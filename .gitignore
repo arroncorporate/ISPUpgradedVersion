@@ -1,0 +1,16 @@
+*
+!WebForms_Bridge/
+!WebForms_Bridge/**
+!.gitignore
+!ArronInsurance.sln
+!ArronInsurance.Api/
+!ArronInsurance.Api/**
+ArronInsurance.Api/appsettings.json
+ArronInsurance.Api/appsettings.*.json
+ArronInsurance.Api/bin/
+ArronInsurance.Api/obj/
+ArronInsurance.Api/.vs/
+
+ArronInsurance.Api/.git-repo-backup/
+
+ArronInsurance.Api/.git-repo-backup/

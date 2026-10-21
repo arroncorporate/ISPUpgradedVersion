@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Adani | Corporate Portal</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css" />
+
+</head>
+
+<body>
+
+    <!-- =========================
+         TOP HEADER
+    ========================== -->
+    <header class="topbar">
+
+        <div class="brand">
+            <img id="Img"
+                 src="/Adani_Logo.png"
+                 height="140"
+                 style="mix-blend-mode:multiply;"
+                 alt="Adani Logo">
+        </div>
+
+        <div class="top-actions">
+            <span id="welcomeUser">
+                Welcome
+            </span>
+
+            <button id="logoutBtn"
+                    class="logout-btn">
+                Logout
+            </button>
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         DYNAMIC MENU
+    ========================== -->
+    <nav class="nav">
+
+        <div id="dynamicMenu">
+
+            <!-- Home -->
+            <a href="/Default.html"
+               class="menu-item active">
+                Home
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================== -->
+    <main class="container">
+
+        <div id="pageMessage"
+             class="message hidden">
+        </div>
+
+
+        <!-- =========================
+             WELCOME
+        ========================== -->
+        <!--<section class="welcome-row">-->
+        <!--<div>
+
+            <h1>
+                Dashboard
+            </h1>
+
+            <p>
+                Insurance Corporate Portal
+            </p>
+
+        </div>-->
+        <!--<div class="user-info"
+                 id="userInfo">
+            </div>
+
+        </section>-->
+        <!-- =========================
+             DASHBOARD CARDS
+        ========================== -->
+        <section class="cards">
+
+            <div class="card">
+                <span>Renewal</span>
+                <strong id="countRenewal">0</strong>
+            </div>
+
+            <!--<div class="card">
+                <span>Prospective</span>
+                <strong id="countProspective">0</strong>
+            </div>
+
+            <div class="card">
+                <span>Lost Policy</span>
+                <strong id="countLost">0</strong>
+            </div>
+
+            <div class="card">
+                <span>Marketing Renewal</span>
+                <strong id="countMarketingRenewal">0</strong>
+            </div>-->
+
+            <div class="card">
+                <span>Renewed</span>
+                <strong id="countRenewed">0</strong>
+            </div>
+
+            <!--<div class="card">
+                <span>Follow-up</span>
+                <strong id="countFollowUp">0</strong>
+            </div>
+
+            <div class="card">
+                <span>New Request</span>
+                <strong id="countNewRequest">0</strong>
+            </div>-->
+
+        </section>
+
+
+        <!-- =========================
+             MARKETING FOLLOW-UP
+        ========================== -->
+        <!--<section id="sectionFollowUp"
+                 class="panel">
+
+            <div class="panel-title">
+                Marketing Follow-up
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Client</th>
+                            <th>Tentative Date</th>
+                            <th>Premium</th>
+                            <th>Follow-up Date</th>
+                            <th>Created By</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="followUpBody">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>-->
+        <!-- =========================
+             NEW MARKETING REQUEST
+        ========================== -->
+        <!--<section id="sectionNewRequest"
+                 class="panel">
+
+            <div class="panel-title">
+                New Marketing Requests
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Date</th>
+                            <th>Client</th>
+                            <th>Group</th>
+                            <th>Policy</th>
+                            <th>Assigned To</th>
+                            <th>Status</th>
+                            <th>Documents</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="newRequestBody">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>-->
+        <!-- =========================
+             RENEWAL
+        ========================== -->
+        <!--<section id="sectionRenewal"
+                 class="panel">
+
+            <div class="panel-title">
+                Renewal Policies
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Insured</th>
+                            <th>Product</th>
+                            <th>Premium</th>
+                            <th>Policy End Date</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="renewalBody">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>-->
+        <!-- =========================
+             PROSPECTIVE CLIENTS
+        ========================== -->
+        <!--<section id="sectionProspective"
+                 class="panel">
+
+            <div class="panel-title">
+                Prospective Clients
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Product</th>
+                            <th>Date</th>
+                            <th>Insured</th>
+                            <th>Amount</th>
+                            <th>Intermediary</th>
+                            <th>Quotation</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="prospectiveBody">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>-->
+        <!-- =========================
+             LOST POLICIES
+        ========================== -->
+        <!--<section id="sectionLost"
+                 class="panel">
+
+            <div class="panel-title">
+                Lost Policies
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Insurer</th>
+                            <th>Product</th>
+                            <th>Premium</th>
+                            <th>Policy End Date</th>
+                            <th>Created</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="lostBody">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>-->
+        <!-- =========================
+             MARKETING RENEWAL
+        ========================== -->
+        <!--<section id="sectionMarketingRenewal"
+                 class="panel">
+
+            <div class="panel-title">
+                Marketing Renewal Policies
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Insured</th>
+                            <th>Product</th>
+                            <th>Premium</th>
+                            <th>End Date</th>
+                            <th>User</th>
+                            <th>Days Left</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="marketingRenewalBody">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>-->
+        <!-- =========================
+             RENEWED
+        ========================== -->
+        <!--<section id="sectionRenewed"
+                 class="panel">
+
+            <div class="panel-title">
+                Renewed Policies
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Product</th>
+                            <th>Insurer</th>
+                            <th>Renew Date</th>
+                            <th>Start</th>
+                            <th>End</th>
+                            <th>Premium</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="renewedBody">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>-->
+        <!-- =========================
+             USERS / CLIENTS
+        ========================== -->
+        <!--<section class="panel">
+
+            <div class="panel-title">
+                Users / Clients
+            </div>
+
+            <div class="client-list"
+                 id="clientList">
+            </div>
+
+        </section>-->
+
+    </main>
+
+
+    <!-- =========================
+         FOOTER
+    ========================== -->
+    <footer>
+
+        Developed &amp; Maintained by  Technical |
+        Copyright &copy;
+
+        <span id="year"></span>
+
+    </footer>
+
+
+    <!-- =========================
+         JAVASCRIPT
+    ========================== -->
+    <!--<script src="/js/dashboard.js?v=2"></script>-->
+    <script src="/js/dashboard.js?v=5"></script>
+
+</body>
+</html>

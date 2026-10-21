@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SAT Premium Calculation</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/SAT/sat-premium-calc.css?v=20261006-1">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <img src="/Adani_Logo.png" alt="Adani Logo">
+        </div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <div id="dynamicMenu">
+            <a href="/Default.html" class="menu-item active">Home</a>
+        </div>
+    </nav>
+
+    <main class="sat-page">
+        <h1 class="sat-title">Stand-Alone Terrorism (SAT) Policy</h1>
+        <div id="message" class="sat-message" role="status" aria-live="polite" hidden></div>
+
+        <form id="premiumForm" novalidate>
+            <div class="sat-two-col">
+                <div class="sat-col">
+
+                    <!-- 1. CLIENT INFORMATION -->
+                    <section class="sat-card">
+                        <h2 class="sat-section-title">1. Client Information</h2>
+                        <div class="sat-grid sat-grid-2">
+                            <div class="sat-field">
+                                <label for="entity">Entity <span class="sat-req">*</span></label>
+                                <select class="sat-input" id="entity" required>
+                                    <option value="">-- Select Entity --</option>
+                                </select>
+                            </div>
+
+                            <div class="sat-field">
+                                <label for="companySearch">Company code</label>
+                                <div class="sat-company-picker">
+                                    <div id="companyControl" class="sat-company-control">
+                                        <div id="companyChips" class="sat-company-chips" aria-live="polite"></div>
+                                        <input id="companySearch" class="sat-company-search" type="search"
+                                               placeholder="Select or search Company Code / Name" autocomplete="off"
+                                               aria-label="Search company code or name" aria-expanded="false"
+                                               aria-controls="companyOptions">
+                                    </div>
+                                    <div id="companyOptions" class="sat-company-options" role="listbox"
+                                         aria-label="Company options" hidden></div>
+                                </div>
+                            </div>
+
+                            <div class="sat-field sat-span-2">
+                                <label for="insuredName">Insured Name</label>
+                                <input class="sat-input" id="insuredName" readonly>
+                            </div>
+
+                            <div class="sat-field sat-span-2">
+                                <label for="address">Insured Address <span class="sat-req">*</span></label>
+                                <textarea class="sat-textarea" id="address" rows="2" required></textarea>
+                            </div>
+
+                            <div class="sat-field">
+                                <label for="email">Email Address <span class="sat-req">*</span></label>
+                                <input class="sat-input" id="email" type="email" maxlength="200" required>
+                            </div>
+
+                            <div class="sat-field">
+                                <label for="mobile">Mobile Number <span class="sat-req">*</span></label>
+                                <input class="sat-input" id="mobile" inputmode="numeric" maxlength="10"
+                                       pattern="[0-9]{10}" required>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 2. RISK & POLICY DETAILS -->
+                    <section class="sat-card">
+                        <h2 class="sat-section-title">2. Risk &amp; Policy Details</h2>
+                        <div class="sat-grid sat-grid-2">
+                            <div class="sat-field sat-span-2">
+                                <label for="insuranceCompany">Insurance Company <span class="sat-req">*</span></label>
+                                <select class="sat-input" id="insuranceCompany" required>
+                                    <option value="">Select</option>
+                                </select>
+                            </div>
+
+                            <div class="sat-field">
+                                <label for="periodFrom">Period of Insurance – From <span class="sat-req">*</span></label>
+                                <input class="sat-input" id="periodFrom" type="date" required>
+                            </div>
+
+                            <div class="sat-field">
+                                <label for="periodTo">Period of Insurance – To <span class="sat-req">*</span></label>
+                                <input class="sat-input" id="periodTo" type="date" required>
+                            </div>
+
+                            <div class="sat-field sat-span-2">
+                                <label for="riskLocation">Risk Location</label>
+                                <textarea class="sat-textarea" id="riskLocation" rows="2">Various as per Annexure</textarea>
+                            </div>
+
+                            <div class="sat-field">
+                                <label for="occupancy">Occupancy</label>
+                                <input class="sat-input" id="occupancy"
+                                       value="e.g. Power Generation - Wind and Solar Plants">
+                            </div>
+
+                            <div class="sat-field">
+                                <label for="lossLimit">Loss Limit</label>
+                                <input class="sat-input" id="lossLimit"
+                                       value="e.g. 20,50,00,00,000 any one occurrence and in aggregate">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 3. OTHER POLICY DETAILS -->
+                    <section class="sat-card">
+                        <h2 class="sat-section-title">3. Other Policy Details</h2>
+                        <div class="sat-grid sat-grid-2">
+                            <div class="sat-field sat-span-2">
+                                <label for="interest">Interest</label>
+                                <textarea class="sat-textarea" id="interest" rows="2"></textarea>
+                            </div>
+
+                            <div class="sat-field sat-span-2">
+                                <label for="deductibles">Deductible(s)</label>
+                                <textarea class="sat-textarea" id="deductibles" rows="2">e.g. MD: INR 25,00,000 any one occurrence / BI: 7 days per occurrence</textarea>
+                            </div>
+
+                            <div class="sat-field sat-span-2">
+                                <label for="claimHistory">Claim History</label>
+                                <textarea class="sat-textarea" id="claimHistory" rows="2">NIL</textarea>
+                            </div>
+
+                            <div class="sat-field sat-span-2">
+                                <label for="notes">Notes</label>
+                                <textarea class="sat-textarea" id="notes" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 4. CLAUSES -->
+                    <section class="sat-card">
+                        <h2 class="sat-section-title">4. Clauses Required</h2>
+                        <div id="clauses" class="sat-check-list">
+                            <span class="sat-loading">Loading clauses...</span>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="sat-col">
+
+                    <!-- 5. ANNEXURE - ADD -->
+                    <section class="sat-card" id="annexureFormCard">
+                        <h2 class="sat-section-title">5. Annexure – Add Location</h2>
+                        <div class="sat-grid sat-grid-2">
+                            <div class="sat-field">
+                                <label for="annexInsuredName">Insured</label>
+                                <select class="sat-input" id="annexInsuredName">
+                                    <option value="">-- Select Insured --</option>
+                                </select>
+                            </div>
+
+                            <div class="sat-field">
+                                <label for="annexState">State</label>
+                                <input class="sat-input" id="annexState">
+                            </div>
+
+                            <div class="sat-field sat-span-2">
+                                <label for="annexLocation">Location</label>
+                                <textarea class="sat-textarea" id="annexLocation" rows="2"
+                                          placeholder="Full address / survey details"></textarea>
+                            </div>
+
+                            <div class="sat-field">
+                                <label for="annexVillageCity">Village / City</label>
+                                <input class="sat-input" id="annexVillageCity">
+                            </div>
+
+                            <div class="sat-field">
+                                <label for="annexMaterialDamage">Material Damage</label>
+                                <input class="sat-input" id="annexMaterialDamage" type="number"
+                                       min="0" step="0.01" placeholder="0.00">
+                            </div>
+
+                            <div class="sat-field">
+                                <label for="annexBusinessInterruption">Business Interruption</label>
+                                <input class="sat-input" id="annexBusinessInterruption" type="number"
+                                       min="0" step="0.01" placeholder="0.00">
+                            </div>
+
+                            <div class="sat-field">
+                                <label>Total Sum Insured (auto)</label>
+                                <input class="sat-input" id="annexTotalSI" readonly value="0">
+                            </div>
+                        </div>
+
+                        <div class="sat-actions" style="margin-top:12px; justify-content:center;">
+                            <button class="sat-btn" id="saveAnnexureRow" type="button">Save Row</button>
+                            <button class="sat-btn secondary" id="cancelAnnexureRow" type="button">Cancel</button>
+                        </div>
+                        <div id="annexMessage" class="sat-message error" hidden></div>
+                    </section>
+
+                    <!-- 6. ANNEXURE LIST -->
+                    <section class="sat-card">
+                        <h2 class="sat-section-title">
+                            6. Annexure – Location List
+                            <span id="annexureCount" style="float:right; font-weight:400; font-size:13px; color:#64748b;">
+                                0 Locations
+                            </span>
+                        </h2>
+                        <div class="sat-table-wrap">
+                            <table class="sat-grid-table">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Insured</th>
+                                        <th>Location</th>
+                                        <th>Village/City</th>
+                                        <th>State</th>
+                                        <th>Material Damage</th>
+                                        <th>Business Interruption</th>
+                                        <th>Total SI</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="annexureRows">
+                                    <tr>
+                                        <td colspan="9" style="text-align:center; color:#9ca3af; padding:20px;">
+                                            No annexure rows added yet.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot id="annexureFoot"></tfoot>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- 7. SUM INSURED & PREMIUM -->
+                    <section class="sat-card">
+                        <h2 class="sat-section-title">7. Sum Insured &amp; Premium</h2>
+                        <div class="sat-grid sat-grid-2">
+                            <div class="sat-field sat-span-2">
+                                <label for="sumInsured">Sum Insured (auto — sum of Annexure)</label>
+                                <input class="sat-input" id="sumInsured" readonly value="0">
+                            </div>
+
+                            <div class="sat-field">
+                                <label for="gstPercent">GST (%)</label>
+                                <input class="sat-input" id="gstPercent" type="number" min="0" max="100"
+                                       step="0.01" value="18">
+                            </div>
+
+                            <div class="sat-field">
+                                <label>GST Amount</label>
+                                <input class="sat-input" id="gstAmount" readonly value="0">
+                            </div>
+
+                            <div class="sat-field sat-span-2">
+                                <label>Premium Amount (incl. GST)</label>
+                                <input class="sat-input" id="premiumWithGst" readonly value="0"
+                                       style="font-weight:700;">
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <section class="sat-card">
+                <div class="sat-actions">
+                    <button class="sat-btn btn-save" id="saveQuote" type="submit">Save Quotation</button>
+                    <button class="sat-btn btn-blue" id="generateSlip" type="button">Generate Slip</button>
+                    <button class="sat-btn btn-purple" id="addCompare" type="button" disabled>Add To Compare</button>
+                    <button class="sat-btn btn-orange" id="placementSlip" type="button" disabled>Placement Slip</button>
+                    <button class="sat-btn btn-red" id="cancelSAT" type="button">Cancel</button>
+                </div>
+            </section>
+        </form>
+    </main>
+
+    <!--<script src="/js/menu.js"></script>-->
+    <script src="/js/dashboard.js?v=6"></script>
+    <script src="/SAT/sat-premium-calc.js?v=20261013-1"></script>
+</body>
+</html>

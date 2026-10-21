@@ -1,0 +1,769 @@
+/* PEEI Risk Calc - standalone stylesheet, colours taken from the reference screenshot.
+        Everything is scoped under .peei-page so other CSS cannot override it. */
+.peei-page, .peei-page * {
+    box-sizing: border-box;
+}
+
+.peei-page {
+    max-width: 1700px;
+    margin: 0 auto;
+    padding: 18px 28px 28px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #263238;
+    background: #fff;
+}
+
+    .peei-page .hidden {
+        display: none !important;
+    }
+
+    .peei-page .peei-hidden {
+        display: none !important;
+    }
+
+    /* page title */
+    .peei-page .peei-title {
+        margin: 0 0 14px;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        color: #0b3cc1;
+    }
+
+    .peei-page .peei-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+    }
+
+    .peei-page .peei-left, .peei-page .peei-right {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    /* LEFT card: white, thin border, sections split by thin lines */
+    .peei-page .left-card {
+        background: #fff;
+        border: 1px solid #dfe6ee;
+        border-radius: 4px;
+        padding-bottom: 10px;
+    }
+
+    .peei-page .sec {
+        padding: 12px 14px 14px;
+        border-bottom: 1px solid #e5eaf1;
+    }
+
+        .peei-page .sec:last-of-type {
+            border-bottom: 0;
+        }
+
+    .peei-page .sec-title {
+        margin: 0 0 8px;
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: .4px;
+        text-transform: uppercase;
+        color: #0b3cc1;
+    }
+
+    .peei-page .g2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 20px;
+    }
+
+    .peei-page .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .peei-page label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #263238;
+        display: block;
+    }
+
+        .peei-page label.plain {
+            font-weight: 400;
+        }
+
+        .peei-page label .req {
+            color: #d32f2f;
+        }
+
+    .peei-page input, .peei-page select, .peei-page textarea {
+        width: 100%;
+        padding: 9px 10px;
+        border: 1px solid #d5dbe3;
+        border-radius: 4px;
+        font-size: 13px;
+        background: #fff;
+        color: #263238;
+        font-family: inherit;
+    }
+
+    .peei-page input, .peei-page select {
+        height: 36px;
+    }
+
+    .peei-page textarea {
+        resize: vertical;
+    }
+
+        .peei-page input:focus, .peei-page select:focus, .peei-page textarea:focus {
+            outline: none;
+            border-color: #0b3cc1;
+        }
+
+    /* mandatory field left empty */
+    .peei-page .field-error {
+        border-color: #d32f2f !important;
+        background: #fff5f5 !important;
+    }
+
+    .peei-page input[type=checkbox] {
+        width: auto;
+        height: auto;
+        padding: 0;
+    }
+
+    .peei-page .plain-ro {
+        border: 0 !important;
+        background: transparent !important;
+        padding-left: 0;
+        font-weight: 700;
+    }
+
+    /* custom multi-select (Company code) */
+    .peei-page .ms {
+        position: relative;
+    }
+
+    .peei-page .ms-box {
+        height: 34px;
+        padding: 3px 6px;
+        border: 1px solid #d5dbe3;
+        border-radius: 4px;
+        font-size: 13px;
+        background: #fff;
+        cursor: pointer;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        gap: 6px;
+        overflow-y: auto;
+        transition: height .15s ease;
+    }
+
+        .peei-page .ms-box.has-companies {
+            height: 106px;
+        }
+
+            .peei-page .ms-box.has-companies + .ms-list {
+                top: 108px;
+            }
+
+    .peei-page .ms-ph {
+        color: #6b7280;
+        line-height: 26px;
+        padding-left: 4px;
+    }
+
+    .peei-page .ms-chip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        min-width: 0;
+        background: #eef1f4;
+        color: #333;
+        border: 1px solid #d7dce2;
+        border-radius: 4px;
+        padding: 3px 10px 3px 3px;
+        flex-shrink: 0;
+    }
+
+    .peei-page .ms-chip-text {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .peei-page .ms-x {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 18px;
+        width: 18px;
+        height: 18px;
+        background: #fff;
+        border: 1px solid #c6ccd3;
+        border-radius: 3px;
+        color: #6b7280;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+        .peei-page .ms-x:hover {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+    .peei-page .ms-list {
+        position: absolute;
+        z-index: 20;
+        left: 0;
+        right: 0;
+        top: 38px;
+        max-height: 200px;
+        overflow: auto;
+        background: #fff;
+        border: 1px solid #d5dbe3;
+        border-radius: 4px;
+        box-shadow: 0 6px 16px rgba(0,0,0,.12);
+        padding: 4px 0;
+    }
+
+    .peei-page .ms-item {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 10px;
+        font-weight: 400;
+        cursor: pointer;
+    }
+
+        .peei-page .ms-item:hover {
+            background: #eef3fb;
+        }
+
+    /* + buttons */
+    .peei-page .plus {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: #0b3cc1;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+        .peei-page .plus.lg {
+            width: 28px;
+            height: 28px;
+            font-size: 20px;
+            border-radius: 5px;
+        }
+
+    .peei-page .toggle-row {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        margin: 10px 0 12px;
+        font-size: 12px;
+        font-weight: 800;
+        color: #0b3cc1;
+    }
+
+        .peei-page .toggle-row .plus.lg {
+            margin-right: 18px;
+        }
+
+            .peei-page .toggle-row .plus.lg:last-child {
+                margin-right: 0;
+            }
+
+    /* premium grid */
+    .peei-page table.pgrid {
+        width: 100%;
+        min-width: 0;
+        border-collapse: separate;
+        border-spacing: 6px 0;
+    }
+
+        .peei-page table.pgrid th {
+            background: #2a6ab1;
+            color: #fff;
+            text-align: center;
+            padding: 10px 6px;
+            font-size: 14px;
+            font-weight: 700;
+            border: 0;
+            border-radius: 2px;
+        }
+
+            .peei-page table.pgrid th.blank {
+                background: #2a6ab1;
+                width: 34%;
+            }
+
+        .peei-page table.pgrid td {
+            text-align: right;
+            padding: 6px 6px;
+            border: 0;
+            border-bottom: 1px solid #2a6ab1;
+            font-size: 12px;
+            background: transparent;
+        }
+
+            .peei-page table.pgrid td.lbl {
+                font-weight: 700;
+                color: #2a6ab1;
+            }
+
+            .peei-page table.pgrid td.ul {
+                border-bottom: 1px solid #2a6ab1;
+            }
+
+            .peei-page table.pgrid td.strong {
+                font-weight: 700;
+                color: #111;
+            }
+
+        .peei-page table.pgrid input[type=number] {
+            height: 24px;
+            padding: 2px 6px;
+            text-align: right;
+            font-size: 11px;
+            width: 100%;
+        }
+
+        .peei-page table.pgrid tr.pay td {
+            border-bottom: 2px solid #2a6ab1;
+        }
+
+    .peei-page .chk {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 700;
+        color: #2a6ab1;
+    }
+
+    /* accordions */
+    .peei-page .accordion {
+        border-top: 1px solid #e5eaf1;
+    }
+
+    .peei-page .acc-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 7px 14px;
+        font-weight: 800;
+        font-size: 12px;
+        color: #0b3cc1;
+        cursor: pointer;
+    }
+
+    .peei-page .acc-body {
+        padding: 4px 14px 12px;
+    }
+
+        .peei-page .acc-body.g2 {
+            display: grid;
+        }
+
+        .peei-page .acc-body.hidden {
+            display: none !important;
+        }
+
+    .peei-page .sub-title {
+        margin: 8px 0 6px;
+        font-weight: 800;
+        font-size: 12px;
+        color: #0b3cc1;
+    }
+
+    .peei-page .inline-add {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .peei-page .list-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 6px;
+    }
+
+    /* note + buttons */
+    .peei-page .note-box {
+        margin: 10px 14px;
+        padding: 8px 12px;
+        border: 1px solid #efe3b4;
+        border-radius: 4px;
+        background: #fffbea;
+        font-size: 11px;
+        color: #333;
+    }
+
+        .peei-page .note-box ul {
+            margin: 4px 0 0 16px;
+            padding: 0;
+        }
+
+    .peei-page .btn {
+        border: 0;
+        border-radius: 4px;
+        padding: 8px 16px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 11px;
+        color: #fff;
+        height: auto;
+        width: auto;
+    }
+
+        .peei-page .btn.small {
+            padding: 6px 14px;
+        }
+
+        .peei-page .btn.green {
+            background: #1e9e3a;
+        }
+
+        .peei-page .btn.blue {
+            background: #0b3cc1;
+        }
+
+        .peei-page .btn.purple {
+            background: #6a1fb5;
+        }
+
+        .peei-page .btn.orange {
+            background: #f26522;
+        }
+
+        .peei-page .btn.red {
+            background: #d32f2f;
+        }
+
+        .peei-page .btn.grey {
+            background: #777;
+        }
+
+    .peei-page .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 6px 14px 12px;
+    }
+
+        .peei-page .btn-row.center {
+            justify-content: center;
+            padding-top: 16px;
+        }
+
+    /* dark-blue bars */
+    .peei-page .bar {
+        background: #0b3cc1;
+        color: #fff;
+        font-weight: 800;
+        font-size: 13px;
+        letter-spacing: .3px;
+        padding: 11px 14px;
+        text-transform: uppercase;
+    }
+
+        .peei-page .bar.big {
+            font-size: 16px;
+            padding: 14px 16px;
+        }
+
+    .peei-page .bar-split {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .peei-page .bar-sub {
+        font-weight: 400;
+        font-size: 12px;
+        text-transform: none;
+    }
+
+    .peei-page .boxed {
+        margin: 10px 14px;
+        border: 1px solid #dfe6ee;
+        border-radius: 3px;
+        padding: 10px;
+        background: #fff;
+    }
+
+    /* RIGHT cards */
+    .peei-page .right-card {
+        background: #fff;
+        border: 1px solid #dfe6ee;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .peei-page .loc-body {
+        padding: 10px 14px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .peei-page .loc-nav {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 6px;
+        font-weight: 800;
+        color: #0b3cc1;
+        font-size: 13px;
+    }
+
+        .peei-page .loc-nav span {
+            margin-right: 6px;
+        }
+
+    .peei-page .nav-btn {
+        width: 32px;
+        height: 30px;
+        padding: 0;
+        border: 1px solid #d5dbe3;
+        border-radius: 4px;
+        background: #fff;
+        color: #0b3cc1;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .peei-page .annex-box {
+        border: 1px solid #dfe6ee;
+        border-radius: 3px;
+        overflow: hidden;
+        margin-top: 6px;
+    }
+
+    .peei-page .annex-pad {
+        padding: 10px;
+    }
+
+    /* tables */
+    .peei-page .table-wrap {
+        overflow-x: auto;
+        margin-bottom: 8px;
+    }
+
+    .peei-page table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .peei-page th, .peei-page td {
+        padding: 8px 8px;
+        border-bottom: 1px solid #e5eaf1;
+        text-align: left;
+        font-size: 12px;
+    }
+
+    .peei-page th {
+        background: #eef3fb;
+        color: #0b3cc1;
+        font-weight: 700;
+    }
+
+    .peei-page .empty {
+        text-align: center;
+        color: #7b8794;
+    }
+
+    .peei-page table.annex {
+        min-width: 640px;
+    }
+
+        .peei-page table.annex th {
+            text-align: center;
+            font-size: 11px;
+        }
+
+        .peei-page table.annex.claim {
+            min-width: 0;
+        }
+
+            .peei-page table.annex.claim th {
+                text-align: left;
+            }
+
+        .peei-page table.annex input {
+            height: 30px;
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .peei-page table.annex tfoot td {
+            font-weight: 800;
+            background: #eef3fb;
+            color: #0b3cc1;
+        }
+
+    .peei-page td.c-ratio {
+        background: #eef1f5;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+
+    .peei-page table.wide {
+        min-width: 1500px;
+    }
+
+    .peei-page table.mini {
+        min-width: 0;
+    }
+
+    .peei-page .grid-scroll {
+        max-height: 320px;
+        overflow: auto;
+    }
+
+    .peei-page td.entity-name-cell {
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: help;
+    }
+
+    .peei-page .action-links {
+        display: flex;
+        gap: 6px;
+    }
+
+        .peei-page .action-links .btn {
+            color: #fff;
+        }
+
+            .peei-page .action-links .btn.secondary {
+                background: #0b3cc1;
+            }
+
+            .peei-page .action-links .btn.danger {
+                background: #d32f2f;
+            }
+
+    /* messages + popup */
+    .peei-page .message {
+        padding: 10px 14px;
+        border-radius: 4px;
+        margin-bottom: 12px;
+        font-size: 13px;
+    }
+
+        .peei-page .message.success {
+            background: #e8f6ed;
+            color: #176b35;
+        }
+
+        .peei-page .message.error {
+            background: #fdeaea;
+            color: #a32020;
+        }
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,42,70,.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+    .modal-overlay.hidden {
+        display: none !important;
+    }
+
+.modal-box {
+    background: #fff;
+    border-radius: 6px;
+    width: 95%;
+    max-width: 460px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.25);
+}
+
+.modal-header {
+    padding: 14px 20px;
+    background: #0b3cc1;
+    color: #fff;
+    font-weight: 800;
+    border-radius: 6px 6px 0 0;
+}
+
+.modal-body {
+    padding: 16px 20px;
+}
+
+.modal-footer {
+    padding: 12px 20px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: flex-end;
+}
+
+    .modal-footer .btn {
+        border: 0;
+        border-radius: 4px;
+        padding: 8px 18px;
+        cursor: pointer;
+        font-weight: 700;
+        background: #0b3cc1;
+        color: #fff;
+    }
+
+@media (max-width: 1100px) {
+    .peei-page .peei-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .peei-page {
+        padding: 12px;
+    }
+
+        .peei-page .g2 {
+            grid-template-columns: 1fr;
+        }
+
+        .peei-page .peei-title {
+            font-size: 20px;
+        }
+}
+
+.peei-page .sc-row {
+    align-items: flex-start;
+}
+
+    .peei-page .sc-row textarea {
+        flex: 1;
+        min-height: 54px;
+    }
+
+    .peei-page .sc-row .btn {
+        height: 36px;
+        min-width: 36px;
+        font-size: 16px;
+    }

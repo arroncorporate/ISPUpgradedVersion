@@ -1,0 +1,612 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Menu Master</title>
+
+    <!-- Common Dashboard CSS -->
+    <link rel="stylesheet"
+          href="/css/dashboard.css?v=5">
+
+    <!-- Menu Master CSS -->
+    <link rel="stylesheet"
+          href="/Master/css/menu-master.css?v=2">
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         COMMON HEADER
+    ====================================================== -->
+
+    <header class="topbar">
+
+        <div class="brand">
+
+            <img id="Img"
+                 src="/Adani_Logo.png"
+                 height="70"
+                 style="object-fit:contain;"
+                 alt="Adani Logo">
+
+        </div>
+
+
+        <div class="top-actions">
+
+            <span id="welcomeUser">
+                Welcome
+            </span>
+
+
+            <button id="logoutBtn"
+                    class="logout-btn">
+
+                Logout
+
+            </button>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- =====================================================
+         COMMON MENU
+    ====================================================== -->
+
+    <nav class="nav">
+
+        <div id="dynamicMenu">
+
+            <a href="/Default.html"
+               class="menu-item active">
+
+                Home
+
+            </a>
+
+        </div>
+
+    </nav>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <main class="container">
+
+        <div class="page">
+
+
+            <!-- =================================================
+                 PAGE HEADER
+            ================================================== -->
+
+            <div class="header">
+
+                <div>
+
+                    <h2>
+                        Menu Master
+                    </h2>
+
+                    <p>
+                        Create, edit and manage application menus
+                    </p>
+
+                </div>
+
+
+                <button id="btnNew"
+                        type="button"
+                        class="btn secondary">
+
+                    + New Menu
+
+                </button>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 MESSAGE
+            ================================================== -->
+
+            <div id="message"
+                 class="message hidden">
+            </div>
+
+
+
+            <!-- =================================================
+                 MENU DETAILS
+            ================================================== -->
+
+            <section class="card">
+
+
+                <div class="card-title-row">
+
+                    <div>
+
+                        <h3>
+                            Menu Details
+                        </h3>
+
+                        <p class="card-subtitle">
+                            Configure menu name, hierarchy and display settings.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Backend only -->
+
+                <input type="hidden"
+                       id="pageId"
+                       value="">
+
+
+
+                <!-- =================================================
+                     FORM
+                ================================================== -->
+
+                <div class="grid">
+
+
+                    <!-- Order Place -->
+
+                    <div class="field">
+
+                        <label for="orderPlace">
+
+                            Order Place
+                            <span class="required">*</span>
+
+                        </label>
+
+
+                        <select id="orderPlace">
+
+                            <option value="">
+                                Select
+                            </option>
+
+                            <option value="1">1</option>
+
+                            <option value="2">2</option>
+
+                            <option value="3">3</option>
+
+                            <option value="4">4</option>
+
+                            <option value="5">5</option>
+
+                            <option value="6">6</option>
+
+                            <option value="7">7</option>
+
+                            <option value="8">8</option>
+
+                            <option value="9">9</option>
+
+                            <option value="10">10</option>
+
+                        </select>
+
+                    </div>
+
+
+
+                    <!-- Page Name -->
+
+                    <div class="field">
+
+                        <label for="pageName">
+
+                            Page Name
+                            <span class="required">*</span>
+
+                        </label>
+
+
+                        <input id="pageName"
+                               type="text"
+                               maxlength="200"
+                               autocomplete="off"
+                               placeholder="Enter page name">
+
+                    </div>
+
+
+
+                    <!-- Page URL -->
+
+                    <div class="field">
+
+                        <label for="pageUrl">
+
+                            Page URL
+
+                        </label>
+
+
+                        <input id="pageUrl"
+                               type="text"
+                               maxlength="500"
+                               autocomplete="off"
+                               placeholder="/Master/PageName.html">
+
+                    </div>
+
+
+
+                    <!-- Page Goes Under -->
+
+                    <div class="field">
+
+                        <label for="goesUnder">
+
+                            Page Goes Under
+
+                        </label>
+
+
+                        <select id="goesUnder">
+
+                            <option value="0">
+
+                                -- Select --
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+
+                    <!-- Page Stage -->
+
+                    <div class="field">
+
+                        <label for="stage">
+
+                            Page Stage
+                            <span class="required">*</span>
+
+                        </label>
+
+
+                        <select id="stage">
+
+                            <option value="0">
+
+                                -- Select --
+
+                            </option>
+
+
+                            <option value="1">
+
+                                1 Stage
+
+                            </option>
+
+
+                            <option value="2">
+
+                                2 Stage
+
+                            </option>
+
+
+                            <option value="3">
+
+                                3 Stage
+
+                            </option>
+
+
+                            <option value="4">
+
+                                4 Stage
+
+                            </option>
+
+
+                            <option value="5">
+
+                                5 Stage
+
+                            </option>
+
+
+                            <option value="6">
+
+                                6 Stage
+
+                            </option>
+
+
+                            <option value="7">
+
+                                7 Stage
+
+                            </option>
+
+
+                            <option value="8">
+
+                                8 Stage
+
+                            </option>
+
+
+                            <option value="9">
+
+                                9 Stage
+
+                            </option>
+
+
+                            <option value="10">
+
+                                10 Stage
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+
+                    <!-- Display For -->
+
+                    <div class="field checkbox-field">
+
+                        <label>
+
+                            Display For
+
+                        </label>
+
+
+                        <label class="checkbox-wrapper">
+
+                            <input id="displayAll"
+                                   type="checkbox">
+
+
+                            <span>
+
+                                Display for all users
+
+                            </span>
+
+                        </label>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- =================================================
+                     ACTIONS
+                ================================================== -->
+
+                <div class="actions">
+
+
+                    <button id="btnSave"
+                            type="button"
+                            class="btn primary">
+
+                        Save Menu
+
+                    </button>
+
+
+                    <button id="btnCancel"
+                            type="button"
+                            class="btn secondary">
+
+                        Clear
+
+                    </button>
+
+
+                </div>
+
+
+            </section>
+
+
+
+            <!-- =================================================
+                 MENU LIST
+            ================================================== -->
+
+            <section class="card">
+
+
+                <div class="table-header">
+
+
+                    <div>
+
+                        <h3>
+                            Menu List
+                        </h3>
+
+                        <p class="card-subtitle">
+                            Existing application menus
+                        </p>
+
+                    </div>
+
+
+                    <button id="btnRefresh"
+                            type="button"
+                            class="btn secondary">
+
+                        Refresh
+
+                    </button>
+
+
+                </div>
+
+
+
+                <div class="table-wrap">
+
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    #
+                                </th>
+
+                                <th>
+                                    Under Page
+                                </th>
+
+                                <th>
+                                    Page Name
+                                </th>
+
+                                <th>
+                                    Page Stage
+                                </th>
+
+                                <th>
+                                    Page URL
+                                </th>
+
+                                <th>
+                                    Order
+                                </th>
+
+                                <th>
+                                    Display All
+                                </th>
+
+                                <th>
+                                    Action
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="menuTableBody">
+
+                            <tr>
+
+                                <td colspan="8"
+                                    class="empty">
+
+                                    Loading...
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- PAGINATION -->
+                    <div class="pagination-container">
+
+                        <div id="paginationInfo"
+                             class="pagination-info">
+                            Showing 0–0 of 0
+                        </div>
+
+                        <div id="pagination"
+                             class="pagination">
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+            </section>
+
+
+        </div>
+
+    </main>
+
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <footer>
+
+        Developed &amp; Maintained by Arron Technical |
+
+        Copyright &copy;
+
+        <span id="year"></span>
+
+    </footer>
+
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+    <!-- Dashboard Menu / Welcome / Logout -->
+
+    <script src="/js/dashboard.js?v=6"></script>
+
+
+    <!-- Menu Master -->
+
+    <script src="/Master/js/menu-master.js?v=2"></script>
+
+
+    <script>
+
+                document.getElementById("year").textContent =
+                    new Date().getFullYear();
+
+    </script>
+
+
+</body>
+
+</html>

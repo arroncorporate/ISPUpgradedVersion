@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>View SAT Quotations</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/SAT/sat-premium-calc.css?v=20261009-1">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="sat-list-body-page">
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"><a href="/Default.html" class="menu-item active">Home</a></div>
+    </nav>
+
+    <main class="sat-page sat-list-page">
+        <div class="sat-list-title-row">
+            <div class="sat-list-title-group">
+                <h1 class="sat-title">View SAT Quotations</h1>
+                <span class="sat-subtitle">Search, review and manage saved Stand-Alone Terrorism quotations</span>
+            </div>
+            <a class="sat-list-button" href="/SAT/SAT_PremiumCalc.html?info=10072">+ New SAT Quotation</a>
+        </div>
+
+        <div id="listError" class="sat-alert sat-alert-error" role="alert" hidden></div>
+        <div id="listSuccess" class="sat-alert sat-alert-success" role="status" hidden></div>
+
+        <section class="sat-card sat-list-filter-card" aria-labelledby="searchFiltersTitle">
+            <div class="sat-filter-head">
+                <h2 class="sat-section-title" id="searchFiltersTitle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    Search Filters
+                </h2>
+                <label class="sat-switch" for="combineFilters">
+                    <input id="combineFilters" type="checkbox">
+                    <span class="sat-switch-track"><span class="sat-switch-thumb"></span></span>
+                    Combine all filters together
+                </label>
+            </div>
+            <div class="sat-filter-grid">
+                <div class="sat-filter-option">
+                    <div class="sat-filter-option-head">
+                        <input id="filterMonth" name="searchMode" type="radio" value="month">
+                        <label for="filterMonth">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                <line x1="16" y1="3" x2="16" y2="7"></line>
+                                <line x1="8" y1="3" x2="8" y2="7"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            By Month
+                        </label>
+                    </div>
+                    <div class="sat-filter-option-body">
+                        <select class="sat-input" id="filterMonthValue" aria-label="Month">
+                            <option value="0">Select</option>
+                        </select>
+                        <select class="sat-input" id="filterYearValue" aria-label="Year"></select>
+                    </div>
+                </div>
+                <div class="sat-filter-option">
+                    <div class="sat-filter-option-head">
+                        <input id="filterName" name="searchMode" type="radio" value="name">
+                        <label for="filterName">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            By Insured Name
+                        </label>
+                    </div>
+                    <div class="sat-filter-option-body">
+                        <div class="sat-field">
+                            <input class="sat-input" id="insuredNameFilter" type="text"
+                                   placeholder="Enter insured name" autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+                <div class="sat-filter-option">
+                    <div class="sat-filter-option-head">
+                        <input id="filterDate" name="searchMode" type="radio" value="date">
+                        <label for="filterDate">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                <line x1="16" y1="3" x2="16" y2="7"></line>
+                                <line x1="8" y1="3" x2="8" y2="7"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            By Created Date
+                        </label>
+                    </div>
+                    <div class="sat-filter-option-body">
+                        <div class="sat-field">
+                            <input class="sat-input" id="generateDateFilter" type="text"
+                                   placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric"
+                                   aria-label="Created date (dd/mm/yyyy)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sat-filter-actions">
+                <button class="sat-list-button secondary" id="resetFilters" type="button">Reset</button>
+                <button class="sat-list-button" id="searchQuotes" type="button">Search</button>
+            </div>
+        </section>
+
+        <section class="sat-card sat-list-card" aria-labelledby="quotationListTitle">
+            <div class="sat-list-header">
+                <span id="quotationListTitle">SAT QUOTATIONS</span>
+                <span class="sat-count-badge" id="quotationCount">0 Quotations</span>
+            </div>
+            <div class="sat-list-body">
+                <div class="sat-empty" id="emptyQuotes" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    No SAT quotations found.
+                </div>
+                <div class="sat-table-wrap" id="quotesTableWrap">
+                    <table class="sat-grid-table" id="quotesTable">
+                        <colgroup>
+                            <col style="width:5%">
+                            <col style="width:13%">
+                            <col style="width:9%">
+                            <col style="width:9%">
+                            <col style="width:7%">
+                            <col style="width:17%">
+                            <col style="width:9%">
+                            <col style="width:11%">
+                            <col style="width:9%">
+                            <col style="width:9%">
+                            <col style="width:100px">
+                        </colgroup>
+                        <thead>
+                            <tr class="sat-grid-header-row">
+                                <th scope="col">Sr. No.</th>
+                                <th scope="col">Quote No.</th>
+                                <th scope="col">Generate Date</th>
+                                <th scope="col">Generate Slip Date</th>
+                                <th scope="col">Generate Slip Time</th>
+                                <th scope="col">Insured Name</th>
+                                <th scope="col">Premium (w/ GST)</th>
+                                <th scope="col">Created By</th>
+                                <th scope="col">Slip Status</th>
+                                <th scope="col">Placement Status</th>
+                                <th scope="col">Options</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quotesBody"></tbody>
+                    </table>
+                </div>
+                <div class="sat-list-loading" id="quotesLoading" role="status" hidden>Loading SAT quotations...</div>
+            </div>
+        </section>
+    </main>
+
+    <!--<script src="/js/menu.js"></script>-->
+    <script src="/js/dashboard.js?v=6"></script>
+    <!--<script src="/SAT/view-sat-quotation.js?v=20261009-1"></script>-->
+    <script src="/SAT/view-sat-quotation.js?v=20261013-3"></script>
+</body>
+</html>

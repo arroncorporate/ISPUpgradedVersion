@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Arron Insurance Portal</title>
+<style>body{font-family:Segoe UI,Arial;background:#eef2f7;margin:0}.card{width:520px;max-width:85%;margin:120px auto;background:#fff;padding:40px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);text-align:center}button{padding:10px 24px;border:0;border-radius:6px;background:#0056b3;color:#fff;cursor:pointer}</style></head>
+<body><div class="card"><h2>Login Successful</h2><p id="user"></p><p>Login + OTP + Verify OTP flow completed successfully.</p><button onclick="logout()">Logout</button></div>
+<script>
+if(!sessionStorage.getItem("loginId")) location.href="AdminLogin.html";
+document.getElementById("user").textContent="User ID: "+sessionStorage.getItem("loginId");
+function logout(){sessionStorage.clear();location.href="AdminLogin.html";}
+</script></body></html>

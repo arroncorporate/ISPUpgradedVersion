@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering Above Risk</title>
+<link rel="stylesheet" href="/css/dashboard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+<link rel="stylesheet" href="/Engineering/engineering.css?v=20261013-3">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="engineering-page">
+
+<header class="topbar">
+  <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo" height="140" style="mix-blend-mode:multiply;"></div>
+  <div class="top-actions"><span id="welcomeUser">Welcome</span><button id="logoutBtn" class="logout-btn" type="button">Logout</button></div>
+</header>
+<nav class="nav"><div id="dynamicMenu"><a href="/Default.html" class="menu-item active">Home</a></div></nav>
+
+<div class="iar-page ear-page">
+  <form id="earForm" novalidate autocomplete="off">
+    <!-- hidden ids / legacy values kept so the Save/Update payload stays identical to the ASPX -->
+    <input type="hidden" id="quoteId"><input type="hidden" id="quotationId"><input type="hidden" id="productId">
+    <input type="hidden" id="hfSelectedCompanyCodes">
+
+    <div class="ear-layout">
+    <div class="ear-main">
+    <h1 class="iar-title">Erection All Risk (EAR) Policy</h1>
+    <div id="message" class="ear-notice" role="status" aria-live="polite"></div>
+
+    <!-- =============== 1. CLIENT INFORMATION =============== -->
+    <div class="ear-client-card">
+      <div class="ear-section-title">1. CLIENT INFORMATION</div>
+      <div class="ear-client-grid">
+        <div class="ear-field">
+          <label for="ddlListedEntityMaster">Entity</label>
+          <select id="ddlListedEntityMaster" class="iar-input ear-input"><option value="">Select Entity</option></select>
+        </div>
+        <div class="ear-field ear-company-code">
+          <label for="ddlListedCompanyCode">Company Code</label>
+          <select id="ddlListedCompanyCode" class="iar-multiselect" multiple="multiple"></select>
+        </div>
+        <div class="ear-field">
+          <label for="TxtNameofInsured">Insured Name</label>
+          <input id="TxtNameofInsured" class="iar-input capText" type="text" readonly placeholder="Auto-filled from the selected Company Code(s)">
+        </div>
+        <div class="ear-field">
+          <label for="TxtAddress">Insured Address</label>
+          <textarea id="TxtAddress" class="iar-textarea"></textarea>
+        </div>
+        <div class="ear-field">
+          <label for="TxtEmailID">Email Address <span class="req">*</span></label>
+          <input id="TxtEmailID" class="iar-input" type="text" inputmode="email" autocomplete="email">
+          <span class="ear-err" id="TxtEmailIDErr"></span>
+        </div>
+        <div class="ear-field">
+          <label for="TxtMobileNo">Mobile Number <span class="req">*</span></label>
+          <input id="TxtMobileNo" class="iar-input" type="text" inputmode="numeric" maxlength="10" autocomplete="tel">
+          <span class="ear-err" id="TxtMobileNoErr"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- =============== 2. INSURED DETAILS & SUM INSURED =============== -->
+    <div class="iar-card ear-location-trigger-card">
+      <div class="ear-location-trigger-header">
+        <strong>2. INSURED DETAILS &amp; SUM INSURED</strong>
+        <button type="button" class="iar-btn btn-blue ear-add-location-btn" id="btnAddLocation">+ Add Location</button>
+      </div>
+    </div>
+
+    <!-- SAVED LOCATIONS -->
+    <div id="pnlEARSavedLocations" class="iar-card location-grid-card" style="display:none">
+      <div class="location-header saved-header"><span>SAVED LOCATIONS</span><span id="lblEARLocationCount">0 Locations</span></div>
+      <div class="location-body">
+        <div class="grid-scroll-wrap">
+          <table class="ear-saved-locations-table">
+            <thead><tr><th style="width:6%">Sr No</th><th style="width:19%">Location / Company</th><th style="width:23%">Occupancy</th><th style="width:13%">State</th><th style="width:6%">EQ Zone</th><th style="width:12%">Sum Insured (Cr.)</th><th style="width:12%">Final Premium</th><th style="width:9%">Actions</th></tr></thead>
+            <tbody id="gvEARLocations"></tbody>
+          </table>
+        </div>
+        <div class="ear-total-summary">
+          <div class="ear-total-summary-head">TOTAL PREMIUM SUMMARY (ALL LOCATIONS)</div>
+          <table>
+            <tr class="alt"><td>Total Sum Insured (All Locations) in Cr.</td><td class="r sum-si" id="lblEARTotalSumInsured">0.00</td></tr>
+            <tr><td>Total Basic EAR Premium</td><td class="r" id="lblEARTotalBasicPremium">0.00</td></tr>
+            <tr class="alt"><td>Total STFI Premium</td><td class="r" id="lblEARTotalSTFIPremium">0.00</td></tr>
+            <tr><td>Total EQ Premium</td><td class="r" id="lblEARTotalEQPremium">0.00</td></tr>
+            <tr class="alt"><td>Total NATCAT Premium</td><td class="r" id="lblEARTotalNatcatPremium">0.00</td></tr>
+            <tr><td>Total Terrorism Premium</td><td class="r" id="lblEARTotalTerrorismPremium">0.00</td></tr>
+            <tr class="before-gst"><td>Total Premium (Before GST)</td><td class="r" id="lblEARTotalPremiumBeforeGST">0.00</td></tr>
+            <tr><td>Add: GST @ 18%</td><td class="r" id="lblEARTotalGST">0.00</td></tr>
+            <tr class="grand"><td>GRAND TOTAL FINAL PREMIUM (All Locations)</td><td class="r" id="lblEARGrandTotalFinalPremium">0.00</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =============== PROJECT / POLICY + PREMIUM + ACCORDIONS =============== -->
+    <div class="ear-legacy-panel">
+      <table class="ear-legacy-form">
+        <tr><td><label for="ddlInsuranceCompany">Insurance Company</label></td>
+            <td><select id="ddlInsuranceCompany" class="textboxstyle" style="width:250px"><option value="0">Select</option></select></td></tr>
+        <tr><td><label for="TxtPolicyStartDate">Policy Start Date</label></td>
+            <td><input type="date" id="TxtPolicyStartDate" class="textboxstyle"></td></tr>
+        <tr><td><label for="TxtPolicyEndDate">Policy End Date</label></td>
+            <td><input type="date" id="TxtPolicyEndDate" class="textboxstyle"></td></tr>
+        <tr><td><label for="TxtStartDate">Project Start Date</label></td>
+            <td><input type="date" id="TxtStartDate" class="textboxstyle"></td></tr>
+        <tr><td><label for="TxtEndDate">Project End Date</label></td>
+            <td><input type="date" id="TxtEndDate" class="textboxstyle"></td></tr>
+        <tr><td><label for="DDLPolicyPeriod">Project Period</label></td>
+            <td><select id="DDLPolicyPeriod" class="textboxstyle" style="width:136px"></select>&nbsp;Month <span class="req">*</span></td></tr>
+        <tr><td><label for="TxtPrincipal">Project Name</label></td>
+            <td><input type="text" id="TxtPrincipal" class="textboxstyle" style="width:320px"></td></tr>
+        <tr><td style="vertical-align:top"><label for="TxtProjectDiscription">Project Description</label></td>
+            <td><textarea id="TxtProjectDiscription" class="textboxstyle" rows="3" style="width:320px"></textarea></td></tr>
+        <tr><td style="vertical-align:top"><label>Hypothecation :</label></td>
+            <td><div id="grdHypotication"></div><button type="button" class="AllButtonDesign" id="btnAddmore">Add More</button></td></tr>
+        <tr><td colspan="2" class="sum-insured-head"><u>Sum Insured</u></td></tr>
+        <tr><td><strong>Total Project Cost</strong></td><td><strong id="LblTotalCost">0</strong></td></tr>
+      </table>
+
+      <!-- PREMIUM CALCULATION (all locations) - same design as the location-wise calculation table -->
+      <div class="OtherHeading">Premium Calculation :</div>
+      <div class="ear-premium-calc-card ear-premium-main" id="earMainPremium">
+        <table class="ear-premium-calc-table">
+          <thead><tr><th class="left">Errection All Risk</th><th>Month</th><th>Rate Per Month</th><th>Rate AS per Project Period</th></tr></thead>
+          <tbody>
+            <tr><td class="left">Rate for 1st Month + 1 month testing</td><td class="num">1 + 1</td><td class="num"><input id="mpRateFMonth" class="ear-pc-input" type="text" value="0.000" inputmode="decimal" disabled></td><td class="num"><span id="mpFMonthTotal">0.000</span></td></tr>
+            <tr><td class="left">Rate for 1 month or part thereof, for subsequent 10 months</td><td class="num"><span id="mp10Months">0</span></td><td class="num"><input id="mpRateTenMonth" class="ear-pc-input" type="text" value="0.000" inputmode="decimal" disabled></td><td class="num"><span id="mpTenMonthTotal">0.000</span></td></tr>
+            <tr><td class="left">Rate for 1 month or part thereof, for period exceeding 12 months</td><td class="num"><span id="mp24Months">0</span></td><td class="num"><input id="mpRate24Month" class="ear-pc-input" type="text" value="0.000" inputmode="decimal" disabled></td><td class="num"><span id="mp24MonthTotal">0.000</span></td></tr>
+            <tr class="ear-pc-blank"><td colspan="4"></td></tr>
+            <tr><td class="left" colspan="3"><strong>Basic EAR rate for months</strong></td><td class="num"><span id="mpBasicRate">0.000</span></td></tr>
+            <tr><td class="left" colspan="2"><strong>Discount</strong></td><td class="num"><input id="mpDiscount" class="ear-pc-input" type="text" value="0" inputmode="decimal" disabled> %</td><td class="num"><span id="mpDiscountAmt">0.000</span></td></tr>
+            <tr><td class="left" colspan="3"><strong>Rate After Discount</strong></td><td class="num"><span id="mpRateAfterDiscount">0.000</span></td></tr>
+            <tr class="ear-pc-blank"><td colspan="4"></td></tr>
+            <tr><th class="left"></th><th>Sum Insured</th><th>Rate/Per Mille</th><th>Premium Amt</th></tr>
+            <tr><td class="left"><strong>Basic EAR Premium</strong></td><td class="num"><span id="mpSumInsured">0.00</span></td><td class="num"><span id="mpRate">0.000</span></td><td class="num"><span id="mpBasicPremium">0.00</span></td></tr>
+            <tr class="ear-pc-blank"><td colspan="4"></td></tr>
+            <tr><td class="left" colspan="3"><strong>Total EAR Premium</strong></td><td class="num"><span id="mpTotalEARPremium">0.00</span></td></tr>
+            <tr><td class="left" colspan="2">STFI Premium</td><td class="num"><input id="mpSTFIRate" class="ear-pc-input" type="text" value="0.000" inputmode="decimal" disabled></td><td class="num"><span id="mpSTFIAmt">0.00</span></td></tr>
+            <tr><td class="left" colspan="2">Earthquake - Zone</td><td class="num"><span id="mpEQRate">0.000</span></td><td class="num"><span id="mpEQAmt">0.00</span></td></tr>
+            <tr><td class="left" colspan="3"><strong>Total Premium NATCAT</strong></td><td class="num"><span id="mpNatcatTotal">0.00</span></td></tr>
+            <tr class="ear-pc-blank"><td colspan="4"></td></tr>
+            <tr><td class="left" colspan="2"><strong>Discount on NATCAT</strong></td><td class="num"><input id="mpNatcatDiscount" class="ear-pc-input" type="text" value="0" inputmode="decimal" disabled> %</td><td class="num"><span id="mpNatcatDiscountAmt">0.00</span></td></tr>
+            <tr><td class="left" colspan="3"><strong>Premium After NATCAT discount</strong></td><td class="num"><span id="mpAfterNatcat">0.00</span></td></tr>
+            <tr class="ear-pc-blank"><td colspan="4"></td></tr>
+            <tr><th class="left"></th><th>Escalation</th><th>Amount</th><th>Total</th></tr>
+            <tr><td class="left"><strong>Terrorism Sum Insured Including Escalation @ :</strong></td><td class="num"><span id="mpEscalation">0</span> %</td><td class="num"><span id="mpEscalationAmt">0.00</span></td><td class="num"><span id="mpEscalationTotal">0.00</span></td></tr>
+            <tr><td class="left" colspan="4"><strong>Terrorism Premium Calculation</strong></td></tr>
+            <tr><td class="left" colspan="2">Terrorism Premium Up to INR 500 crores</td><td class="num"><span id="mpTerrorismRate">0.000</span></td><td class="num"><span id="mpTerrorismAmt">0.00</span></td></tr>
+            <tr><td class="left" colspan="2"><strong>Less : Long Term Discount</strong></td><td class="num"><input id="mpLongTermDiscount" class="ear-pc-input" type="text" value="0" inputmode="decimal" disabled> %</td><td class="num"><span id="mpLongTermAmt">0.00</span></td></tr>
+            <tr><td class="left" colspan="3"><strong>Total Premium</strong></td><td class="num"><span id="mpTotalPremium">0.00</span></td></tr>
+            <tr><td class="left" colspan="3">Add: GST 18%</td><td class="num"><span id="mpGSTAmt">0.00</span></td></tr>
+            <tr><td class="left" colspan="3"><strong>Final Premium</strong></td><td class="num"><span id="mpFinalPremium">0.00</span></td></tr>
+          </tbody>
+        </table>
+        <table class="ear-premium-calc-table ear-pc-installment-table">
+          <tbody>
+            <tr><td class="left"><strong>Option :</strong>
+              <label><input type="radio" name="mainInstallOption" value="quarterly"> Quarterly</label>
+              <label><input type="radio" name="mainInstallOption" value="half-yearly"> Half-Yearly</label>
+              <label><input type="radio" name="mainInstallOption" value="no-installment" checked> No Installment</label></td></tr>
+            <tr><td class="left"><strong><u>Installment Working</u></strong></td></tr>
+            <tr><td class="left">No. of Installment <span class="ear-pc-right" id="mpNoOfInstallment">0</span></td></tr>
+            <tr><td class="left">First Installment Amount <span class="ear-pc-right" id="mpFirstInstallment">0.00</span></td></tr>
+            <tr><td class="left">Other Installment Amount <span class="ear-pc-right" id="mpOtherInstallment">0.00</span></td></tr>
+          </tbody>
+        </table>
+        <p class="ear-mp-hint">Figures above are the totals of all saved locations. Rates and discounts can be edited here and are applied to every saved location. Use <b>Edit</b> on a saved location to change a single location or its sum insured.</p>
+      </div>
+
+      <!-- ACCORDIONS -->
+      <div class="ear-acc-group">
+      <div class="accordion"><div class="accordion-head" data-acc="earAddonBody"><span>ADD ON COVERS</span><span class="accordion-toggle-icon">+</span></div>
+        <div id="earAddonBody" class="accordion-body"></div></div>
+      <div class="accordion"><div class="accordion-head" data-acc="earClauseBody"><span>CLAUSES</span><span class="accordion-toggle-icon">+</span></div>
+        <div id="earClauseBody" class="accordion-body"></div></div>
+      <div class="accordion"><div class="accordion-head" data-acc="earDeductBody"><span>DEDUCTIBLES</span><span class="accordion-toggle-icon">+</span></div>
+        <div id="earDeductBody" class="accordion-body"></div></div>
+      <div class="accordion"><div class="accordion-head" data-acc="earSpecialBody"><span>SPECIAL CONDITIONS</span><span class="accordion-toggle-icon">+</span></div>
+        <div id="earSpecialBody" class="accordion-body"><div id="rptSpecialConditions"></div><button type="button" class="ear-plus-btn" id="btnAddSpecial" title="Add" aria-label="Add special condition">+</button></div></div>
+      <div class="accordion"><div class="accordion-head" data-acc="earExclusionBody"><span>EXCLUSIONS</span><span class="accordion-toggle-icon">+</span></div>
+        <div id="earExclusionBody" class="accordion-body"><div id="rptExclusions"></div><button type="button" class="ear-plus-btn" id="btnAddExclusion" title="Add" aria-label="Add exclusion">+</button></div></div>
+      <div class="accordion"><div class="accordion-head" data-acc="NotesBody"><span>Notes</span><span class="accordion-toggle-icon">+</span></div>
+        <div id="NotesBody" class="accordion-body"><textarea id="txtnotes" class="iar-textarea" placeholder="Enter Notes..."></textarea></div></div>
+      </div>
+    </div>
+
+    <div class="iar-note">
+      <strong>Note:</strong>
+      <ul><li>Maximum 25 locations can be added using the Add Location button.</li><li>Fields marked with <span class="req">*</span> are mandatory.</li></ul>
+    </div>
+    <div class="iar-actions">
+      <button type="button" class="iar-btn btn-save" id="btnSave">Save Quotation</button>
+      <button type="button" class="iar-btn btn-save" id="BtnUpdate" style="display:none">Update Quotation</button>
+      <button type="button" class="iar-btn btn-blue" id="btnSlip">Generate Slip</button>
+      <button type="button" class="iar-btn btn-purple" id="btnAddToCompare" disabled title="Not wired yet">Add to Compare</button>
+      <button type="button" class="iar-btn btn-peach" id="btnPlacementSlip" disabled title="Not wired yet">Placement Slip</button>
+      <button type="button" class="iar-btn btn-red" id="btnCancelQuotation">Cancel</button>
+    </div>
+    </div><!-- /.ear-main -->
+
+    <aside class="ear-side" aria-label="Location details">
+    <!-- LOCATION CARD (same open/close pattern as the ASPX) -->
+    <div id="earLocationCard" class="iar-card ear-location-modal" style="display:none">
+      <div class="location-header">
+        <span>INSURED DETAILS &amp; SUM INSURED - LOCATION WISE</span>
+        <span class="close-icon" id="btnCloseLocation" title="Close"></span>
+      </div>
+      <div class="location-body">
+        <div class="location-nav">
+          <span class="location-count" id="earLocationNavCount">0 of 25</span>
+          <button type="button" class="nav-btn" id="btnPrevLocation" aria-label="Previous location">&#8249;</button>
+          <button type="button" class="nav-btn" id="btnNextLocation" aria-label="Next location">&#8250;</button>
+        </div>
+
+        <div class="location-top">
+          <div class="iar-field"><label for="earLocNo">Location No. <span class="req">*</span></label><select id="earLocNo" class="iar-input ear-input"></select></div>
+          <div class="iar-field"><label for="ddlEARLocationCompanyNameDisplay">Company Name</label>
+            <select id="ddlEARLocationCompanyNameDisplay" class="iar-input ear-input"><option value="">Select</option></select></div>
+          <div class="iar-field"><label for="TxtDescription">Occupancy <span class="req">*</span></label>
+            <select id="TxtDescription" class="iar-input ear-input"><option value="">Select Occupancy</option></select></div>
+          <div class="iar-field"><label for="ddlState">State <span class="req">*</span></label>
+            <select id="ddlState" class="iar-input ear-input"><option value="0">Select State</option></select></div>
+          <div class="iar-field"><label for="ddlDistricts">District / City <span class="req">*</span></label>
+            <select id="ddlDistricts" class="iar-input ear-input"><option value="0">Select District</option></select></div>
+          <div class="iar-field"><label>EQ Zone</label><div class="iar-input ear-input ear-readonly-value"><span id="lblZone"></span></div></div>
+          <div class="iar-field"><label>Rate</label><div class="iar-input ear-input ear-readonly-value"><span id="LblRate"></span></div><input id="earLocRate" type="hidden" value="0"></div>
+          <div class="iar-field"><label>Risk Code</label><div class="iar-input ear-input ear-readonly-value"><span id="LblRiskCodePopup"></span></div></div>
+        </div>
+
+        <div class="ear-wrap">
+          <div class="ear-project-label">Project name</div>
+          <input id="earProjectName" class="ear-project-input" type="text" placeholder="Enter project name">
+
+          <div class="ear-card">
+            <div class="ear-card-header"><h3>Details for EAR Policy</h3><p id="earProjectNameEcho"></p></div>
+            <table class="ear-table">
+              <thead><tr><th>Sr No</th><th>Headings</th><th class="ear-col-inputs">Amount</th><th>Remarks</th><th></th></tr></thead>
+              <tbody id="earRowsBody"></tbody>
+              <tfoot><tr class="ear-total-row"><td></td><td>Total Sum Insured</td><td><input id="earTotalSI" class="ear-amount-input" type="text" value="0.00" readonly></td><td></td><td></td></tr></tfoot>
+            </table>
+          </div>
+          <button type="button" class="ear-add-row-btn" id="btnAddRow">+ Add row</button>
+        </div>
+
+        <!-- PREMIUM CALCULATION (LOCATION) -->
+        <div class="ear-premium-calc-card">
+          <h4 class="ear-premium-calc-title">PREMIUM CALCULATION :</h4>
+          <table class="ear-premium-calc-table">
+            <thead><tr><th class="left">Errection All Risk</th><th>Month</th><th>Rate Per Month</th><th>Rate AS per Project Period</th></tr></thead>
+            <tbody>
+              <tr><td class="left">Rate for 1st Month + 1 month testing</td><td class="num">1 + 1</td><td class="num"><input id="earPcRateFMonth" class="ear-pc-input" type="text" value="0"></td><td class="num"><span id="earPcFMonthTotal">0</span></td></tr>
+              <tr><td class="left">Rate for 1 month or part thereof, for subsequent 10 months</td><td class="num"><input id="earPc10Months" class="ear-pc-input" type="text" value="0"></td><td class="num"><input id="earPcRateTenMonth" class="ear-pc-input" type="text" value="0"></td><td class="num"><span id="earPcTenMonthTotal">0</span></td></tr>
+              <tr><td class="left">Rate for 1 month or part thereof, for period exceeding 12 months</td><td class="num"><input id="earPc24Months" class="ear-pc-input" type="text" value="0"></td><td class="num"><input id="earPcRate24Month" class="ear-pc-input" type="text" value="0"></td><td class="num"><span id="earPc24MonthTotal">0</span></td></tr>
+              <tr class="ear-pc-blank"><td colspan="4"></td></tr>
+              <tr><td class="left" colspan="3"><strong>Basic EAR rate for months</strong></td><td class="num"><span id="earPcBasicRate">0</span></td></tr>
+              <tr><td class="left" colspan="2"><strong>Discount</strong></td><td class="num"><input id="earPcDiscount" class="ear-pc-input" type="text" value="0"> %</td><td class="num"><span id="earPcDiscountAmt">0</span></td></tr>
+              <tr><td class="left" colspan="3"><strong>Rate After Discount</strong></td><td class="num"><span id="earPcRateAfterDiscount">0</span></td></tr>
+              <tr class="ear-pc-blank"><td colspan="4"></td></tr>
+              <tr><th class="left"></th><th>Sum Insured</th><th>Rate/Per Mille</th><th>Premium Amt</th></tr>
+              <tr><td class="left"><strong>Basic EAR Premium</strong></td><td class="num"><span id="earPcSumInsured">0</span></td><td class="num"><span id="earPcRate">0</span></td><td class="num"><span id="earPcBasicPremium">0</span></td></tr>
+              <tr class="ear-pc-blank"><td colspan="4"></td></tr>
+              <tr><td class="left" colspan="3"><strong>Total EAR Premium</strong></td><td class="num"><span id="earPcTotalEARPremium">0</span></td></tr>
+              <tr><td class="left" colspan="2"><input type="checkbox" id="earPcSTFI" checked> STFI Premium</td><td class="num"><input id="earPcSTFIRate" class="ear-pc-input" type="text" value="0"></td><td class="num"><span id="earPcSTFIAmt">0</span></td></tr>
+              <tr><td class="left" colspan="2"><input type="checkbox" id="earPcEQ" checked> Earthquake - Zone</td><td class="num"><input id="earPcEQRate" class="ear-pc-input" type="text" value="0.000" readonly data-raw-value="0"></td><td class="num"><span id="earPcEQAmt">0</span></td></tr>
+              <tr><td class="left" colspan="3"><strong>Total Premium NATCAT</strong></td><td class="num"><span id="earPcNatcatTotal">0</span></td></tr>
+              <tr class="ear-pc-blank"><td colspan="4"></td></tr>
+              <tr><td class="left" colspan="2"><strong>Discount on NATCAT</strong></td><td class="num"><input id="earPcNatcatDiscount" class="ear-pc-input" type="text" value="0"> %</td><td class="num"><span id="earPcNatcatDiscountAmt">0</span></td></tr>
+              <tr><td class="left" colspan="3"><strong>Premium After NATCAT discount</strong></td><td class="num"><span id="earPcAfterNatcat">0</span></td></tr>
+              <tr class="ear-pc-blank"><td colspan="4"></td></tr>
+              <tr><th class="left"></th><th>Escalation</th><th>Amount</th><th>Total</th></tr>
+              <tr><td class="left"><strong>Terrorism Sum Insured Including Escalation @ :</strong></td><td class="num"><input id="earPcEscalation" class="ear-pc-input" type="text" value="0"> %</td><td class="num"><span id="earPcEscalationAmt">0</span></td><td class="num"><span id="earPcEscalationTotal">0</span></td></tr>
+              <tr><td class="left" colspan="4"><strong>Terrorism Premium Calculation</strong></td></tr>
+              <tr><td class="left" colspan="2"><input type="checkbox" id="earPcTerrorism500"> Terrorism Premium Up to INR 500 crores</td><td class="num"><span id="earPcTerrorismRate">0</span></td><td class="num"><span id="earPcTerrorismAmt">0</span></td></tr>
+              <tr><td class="left" colspan="2"><strong>Less : Long Term Discount</strong></td><td class="num"><input id="earPcLongTermDiscount" class="ear-pc-input" type="text" value="0"> %</td><td class="num"><span id="earPcLongTermAmt">0</span></td></tr>
+              <tr><td class="left" colspan="3"><strong>Total Premium</strong></td><td class="num"><span id="earPcTotalPremium">0</span></td></tr>
+              <tr><td class="left" colspan="3">Add: GST 18%</td><td class="num"><span id="earPcGSTAmt">0</span></td></tr>
+              <tr><td class="left" colspan="3"><strong>Final Premium</strong></td><td class="num"><span id="earPcFinalPremium">0</span></td></tr>
+            </tbody>
+          </table>
+          <table class="ear-premium-calc-table ear-pc-installment-table">
+            <tbody>
+              <tr><td class="left"><strong>Option :</strong>
+                <label><input type="radio" name="earPcInstallOption" value="quarterly"> Quarterly</label>
+                <label><input type="radio" name="earPcInstallOption" value="half-yearly"> Half-Yearly</label>
+                <label><input type="radio" name="earPcInstallOption" value="no-installment" checked> No Installment</label></td></tr>
+              <tr><td class="left"><strong><u>Installment Working</u></strong></td></tr>
+              <tr><td class="left">No. of Installment <span class="ear-pc-right" id="earPcNoOfInstallment">0</span></td></tr>
+              <tr><td class="left">First Installment Amount <span class="ear-pc-right" id="earPcFirstInstallment">0</span></td></tr>
+              <tr><td class="left">Other Installment Amount <span class="ear-pc-right" id="earPcOtherInstallment">0</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="location-actions">
+          <button type="button" class="iar-btn loc-save" id="btnSaveLocation">Save Location</button>
+          <button type="button" class="iar-btn loc-cancel" id="btnCancelLocation">Cancel</button>
+        </div>
+      </div>
+    </div>
+    </aside>
+    </div><!-- /.ear-layout -->
+  </form>
+
+  <footer class="ear-footer">Developed &amp; Maintained by Arron Technical | Copyright &copy; <span id="year"></span></footer>
+    
+    <script src="/js/dashboard.js?v=6"></script>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="/js/dashboard.js?v=5"></script>
+<script src="/Engineering/premium-calc.js?v=20261013-3"></script>
+<script>document.getElementById("btnCancelQuotation").addEventListener("click",function(){window.location.href="/Default.html";});</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://w3.org">
+<html xmlns="http://w3.org/1999/xhtml">
+<head>
+<title>Adani | Corporate Portal</title>
+<meta charset="UTF-8">
+<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
+<link rel="manifest" href="images/site.webmanifest">
+<meta name="Designer" content="prius-solutions.co.in">
+<meta name="Author" content="Divyesh Jhaveri">
+<link href="css/reset.css" rel="stylesheet" type="text/css">
+<link href="css/structure.css" rel="stylesheet" type="text/css">
+<!--<style type="text/css">
+html, body {
+    margin: 0px !important; padding: 0px !important;
+    width: 100% !important; height: 100% !important;
+}
+.app-viewport {
+    width: 100% !important; height: 100vh !important;
+    border: none !important; margin: 0px !important; padding: 0px !important;
+    display: block !important; overflow: hidden !important;
+}
+</style>-->
+<style type="text/css">
+
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    body {
+        background: #ffffff !important;
+    }
+
+    /* Login box - exact screen center */
+    .box.login {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        float: none !important;
+        margin: 0 !important;
+        right: auto !important;
+        bottom: auto !important;
+    }
+
+    /* Application viewport */
+    .app-viewport {
+        width: 100% !important;
+        height: 100vh !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+        overflow: hidden !important;
+    }
+</style>
+</head>
+<body>
+<form id="form1">
+<div>
+    <div id="DivDenied" style="display:none;background-color:#fefefe;width:40%;text-align:center;position:absolute;left:28%;right:35%;border-radius:8px;top:25%;box-shadow:0px 8px 15px 5px #0000002e;">
+        <table style="line-height:20px;font-family:monospace;margin:60px 40px 60px 40px;">
+            <tr><td align="center" style="padding-bottom:10px;"><img src="images/Alert.gif" style="height:60px;"></td></tr>
+            <tr><td align="center" style="font-size:40px;padding-bottom:13px;">Access Denied</td></tr>
+            <tr><td align="center" style="font-size:20px;">You do not have permission to access this from another location</td></tr>
+        </table>
+    </div>
+
+    <table class="box login" align="center" id="DivMain">
+        <tr>
+            <td align="center" class="boxBody" colspan="2">
+                <img id="Img"
+                     src="/Adani_Logo.png"
+                     height="140"
+                     style="mix-blend-mode:multiply;"
+                     alt="Adani Logo">
+                <!--<img id="Img" src="images/Adani_Logo.png" height="140" style="mix-blend-mode:multiply;" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block';">-->
+                <!--<div id="logoFallback" style="display:none;font-size:34px;font-weight:bold;color:#1b3b6f;">ADANI</div>-->
+            </td>
+        </tr>
+        <tr>
+            <td align="left" style="padding:0px 20px 20px 20px">
+                <table width="100%">
+                    <tr><td><span id="lblError" style="color:Red;"></span></td></tr>
+                    <tr>
+                        <td style="padding-top:20px;height:30px;" align="left">
+                            <label style="font-size:17px;color:Black;font-weight:bold;padding-bottom:20px;">Username</label>
+                            <input id="txtUsername" type="text" style="font-weight:bold;border-width:2px;" autocomplete="username">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="left" style="padding-top:20px">
+                            <label style="font-size:17px;font-weight:bold;color:Black;">Password</label>
+                            <input id="txtPassword" type="password" style="font-weight:bold;border-width:2px;" autocomplete="current-password">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right" style="padding-right:6px;padding-top:15px;">
+                            <button id="btnSubmit" type="button" class="ButtonDesign">Login</button>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr height="20px">
+            <td style="text-align:center;font-size:small;padding-top:40px;padding-bottom:20px">
+                <strong>Developed &amp; Maintained by Arron Technical<br>Copyright &copy; <span id="copyrightYear"></span></strong>
+            </td>
+        </tr>
+    </table>
+</div>
+</form>
+
+<script>
+document.getElementById("copyrightYear").textContent = "2014 - " + new Date().getFullYear();
+
+async function postJson(url, data) {
+    const response = await fetch(url + "?_=" + Date.now(), {
+        method: "POST",
+        headers: {"Content-Type":"application/json","Cache-Control":"no-cache"},
+        cache: "no-store",
+        body: JSON.stringify(data)
+    });
+    const body = await response.text();
+    if (!body) throw new Error("Empty response received from API. HTTP " + response.status);
+    let result;
+    try { result = JSON.parse(body); }
+    catch(e) { throw new Error("Invalid API response. HTTP " + response.status); }
+    return result;
+}
+
+function prop(o, lower, upper) {
+    return o && o[lower] !== undefined ? o[lower] : o ? o[upper] : undefined;
+}
+
+async function btnSubmit_Click() {
+    const lblError = document.getElementById("lblError");
+    const username = document.getElementById("txtUsername").value.trim();
+    const password = document.getElementById("txtPassword").value;
+
+    if (!username) { lblError.textContent = "Please Enter User Name..!!"; return; }
+    if (!password) { lblError.textContent = "Please Enter Password..!!"; return; }
+
+    lblError.textContent = "";
+    const btn = document.getElementById("btnSubmit");
+    btn.disabled = true;
+
+    try {
+        const login = await postJson("/api/auth/login", {
+            Username: username,
+            Password: password,
+            IpAddress: ""
+        });
+
+        if (prop(login,"success","Success") !== true) {
+            const message = prop(login,"message","Message");
+            if (String(message || "").toUpperCase() === "IP_DENIED") {
+                document.getElementById("DivMain").style.display = "none";
+                document.getElementById("DivDenied").style.display = "block";
+            } else {
+                lblError.textContent = message || "Username or password is wrong..Please try again...!";
+            }
+            return;
+        }
+
+        const userId = prop(login,"userId","UserId");
+        const email = prop(login,"email","Email");
+        const loginType = prop(login,"loginType","LoginType");
+        const locationId = prop(login,"locationId","LocationId");
+
+        sessionStorage.setItem("OTPUserID", userId);
+        sessionStorage.setItem("OTPEmail", email || "");
+        sessionStorage.setItem("TempLoginType", loginType ?? "");
+        sessionStorage.setItem("TempLocation", locationId ?? "");
+        sessionStorage.setItem("UserID", username);
+        const otp = await postJson("/api/auth/request-otp", {
+            UserId: Number(userId),
+            Email: email
+        });
+
+        const otpSuccess = prop(otp,"success","Success") === true;
+        if (!otpSuccess) {
+            lblError.textContent = prop(otp,"message","Message") || "Unable to send OTP.";
+            return;
+        }
+
+        window.location.replace("Default.html");
+
+        window.location.replace("VerifyOTP.html");
+    } catch (e) {
+        lblError.textContent = "Unable to connect to Login API. " + e.message;
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+document.getElementById("btnSubmit").addEventListener("click", btnSubmit_Click);
+document.getElementById("txtPassword").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") btnSubmit_Click();
+});
+</script>
+</body>
+</html>

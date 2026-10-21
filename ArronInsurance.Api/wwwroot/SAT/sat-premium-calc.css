@@ -1,0 +1,985 @@
+/* =============================================================================
+   wwwroot/SAT/sat-premium-calc.css
+   SAT Premium Calc page — styles.
+   Loaded after /css/dashboard.css.
+   The company-code picker block is IDENTICAL to cgl.css.
+   ============================================================================= */
+
+/* ── Page shell ───────────────────────────────────────────────────────────── */
+.sat-page,
+.sat-page * {
+    box-sizing: border-box;
+}
+
+.sat-page {
+    width: 100%;
+    padding: 10px 24px 24px;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #fff;
+    color: #111827;
+}
+
+.sat-title {
+    margin: 0 0 10px;
+    color: #0739b8;
+    font-size: 24px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.sat-two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.sat-col {
+    min-width: 0;
+}
+
+.sat-card {
+    margin-bottom: 16px;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.sat-section-title {
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 0 0 6px;
+    border: 0;
+    border-bottom: 2px solid #e5e7eb;
+    background: transparent;
+    color: #0739b8;
+    text-align: left;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.sat-grid {
+    display: grid;
+    gap: 10px 16px;
+}
+
+.sat-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sat-span-2 {
+    grid-column: 1 / -1;
+}
+
+.sat-field {
+    min-width: 0;
+}
+
+    .sat-field label {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+.sat-input,
+.sat-textarea,
+.sat-page select {
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #fff;
+    color: #111827;
+    font: inherit;
+    font-size: 13px;
+}
+
+    .sat-input:focus,
+    .sat-textarea:focus,
+    .sat-page select:focus {
+        outline: 2px solid #9bb8ff;
+        outline-offset: 1px;
+        border-color: #0739b8;
+    }
+
+    .sat-input[readonly] {
+        background: #f8fafc;
+    }
+
+.sat-textarea {
+    resize: vertical;
+}
+
+.sat-req {
+    color: #e11d48;
+}
+
+.sat-loading,
+.sat-empty {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* ── Company picker — IDENTICAL to cgl.css ────────────────────────────────── */
+.sat-company-picker {
+    position: relative;
+}
+
+.sat-company-control {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    width: 100%;
+    min-height: 34px;
+    padding: 3px 6px;
+    overflow: hidden;
+    border: 1px solid #d8dee8;
+    border-radius: 6px;
+    background: #fff;
+    cursor: text;
+}
+
+    .sat-company-control:focus-within {
+        border-color: #0739b8;
+        outline: 2px solid #9bb8ff;
+        outline-offset: 1px;
+    }
+
+    .sat-company-control.has-companies {
+        height: 106px;
+        overflow-y: auto;
+    }
+
+.sat-company-chips {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 0 1 auto;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.sat-company-control.has-companies .sat-company-chips {
+    flex: 0 0 100%;
+}
+
+.sat-company-search {
+    flex: 1 1 150px;
+    width: 100%;
+    min-width: 90px;
+    height: 25px;
+    padding: 3px 2px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #111827;
+    font: inherit;
+    font-size: 12px;
+}
+
+.sat-company-control.has-companies .sat-company-search {
+    flex-basis: 100%;
+}
+
+.sat-company-search:focus {
+    outline: 0;
+}
+
+.sat-company-search::placeholder {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.sat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+    min-height: 24px;
+    padding: 2px 6px 2px 3px;
+    border: 1px solid #d7dce2;
+    border-radius: 4px;
+    background: #eef1f4;
+    font-size: 12px;
+}
+
+    .sat-chip button {
+        flex: 0 0 18px;
+        margin-left: 0;
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        border: 1px solid #c6ccd3;
+        border-radius: 3px;
+        background: #fff;
+        color: #6b7280;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+.sat-company-options {
+    position: absolute;
+    z-index: 10001;
+    top: calc(100% + 2px);
+    right: 0;
+    left: 0;
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 5px 14px #0002;
+}
+
+    .sat-company-options[hidden] {
+        display: none;
+    }
+
+.sat-company-option {
+    display: flex;
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    background: #fff;
+    color: #111827;
+    text-align: left;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+    .sat-company-option[aria-selected="true"] {
+        background: #eaf1ff;
+        color: #0739b8;
+        font-weight: 700;
+    }
+
+        .sat-company-option[aria-selected="true"]::before {
+            width: 18px;
+            flex: 0 0 18px;
+            color: #0739b8;
+            content: "\2713";
+        }
+
+    .sat-company-option:hover,
+    .sat-company-option[aria-selected="true"] {
+        background: #eaf1ff;
+        color: #0739b8;
+    }
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+.sat-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.sat-btn {
+    margin: 0;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 4px;
+    background: #0739b8;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .sat-btn.secondary {
+        background: #64748b;
+    }
+
+    .sat-btn.btn-save {
+        background: #13a33a;
+    }
+
+    .sat-btn.btn-blue {
+        background: #143fc0;
+    }
+
+    .sat-btn.btn-purple {
+        background: #5b19b8;
+    }
+
+    .sat-btn.btn-orange {
+        background: #f25b17;
+    }
+
+    .sat-btn.btn-red {
+        background: #d81919;
+    }
+
+    .sat-btn:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+/* ── Annexure table ───────────────────────────────────────────────────────── */
+.sat-table-wrap {
+    overflow-x: auto;
+}
+
+.sat-grid-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .sat-grid-table th,
+    .sat-grid-table td {
+        padding: 6px 8px;
+        border: 1px solid #e5e7eb;
+        text-align: left;
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    .sat-grid-table thead th {
+        background: #0033a0;
+        color: #fff;
+    }
+
+    .sat-grid-table tbody tr:nth-child(even) {
+        background: #f7f9fc;
+    }
+
+    .sat-grid-table tfoot td {
+        background: #eef2fb;
+        font-weight: 700;
+    }
+
+.sat-grid-action {
+    margin-right: 8px;
+    border: 0;
+    background: transparent;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+    .sat-grid-action.edit {
+        color: #0033a0;
+    }
+
+    .sat-grid-action.delete {
+        color: #c0392b;
+    }
+
+/* ── Messages ─────────────────────────────────────────────────────────────── */
+.sat-message {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border: 1px solid;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+    .sat-message.error {
+        border-color: #fecaca;
+        background: #fef2f2;
+        color: #991b1b;
+    }
+
+    .sat-message.success {
+        border-color: #bbf7d0;
+        background: #f0fdf4;
+        color: #166534;
+    }
+
+/* ── Check-list ───────────────────────────────────────────────────────────── */
+.sat-check-list {
+    display: grid;
+    gap: 8px;
+}
+
+.sat-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 13px;
+}
+
+    .sat-check-item input {
+        margin: 2px 0 0;
+    }
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+    .sat-two-col {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .sat-page {
+        padding: 10px 8px 20px;
+    }
+
+    .sat-grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .sat-span-2 {
+        grid-column: auto;
+    }
+
+    .sat-actions .sat-btn {
+        flex: 1 1 45%;
+    }
+}
+/* =============================================================================
+   wwwroot/SAT/sat-premium-calc.css  —  ADDITIONS for View SAT Quotations page
+   Mirrors the .cgl-list-page block in cgl.css 1:1 (same tokens, spacing,
+   colors — #0739b8 is already SAT's accent color, so no new theme is
+   introduced). Scoped under .sat-list-page so nothing here affects the
+   Premium Calculation form above.
+   ============================================================================= */
+
+.sat-list-page {
+    width: 80%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 18px 0 32px;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #fff;
+    color: #111827;
+}
+
+.sat-list-body-page {
+    background: #fff;
+}
+
+.sat-list-page .sat-list-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.sat-list-page .sat-list-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sat-list-page .sat-title {
+    margin: 0;
+    color: #0739b8;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+}
+
+.sat-list-page .sat-subtitle {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.sat-list-page .sat-list-filter-card {
+    margin-bottom: 18px;
+    padding: 16px;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .04);
+}
+
+.sat-list-page .sat-filter-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eef0f4;
+}
+
+.sat-list-page .sat-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #0739b8;
+    font-size: 15px;
+}
+
+    .sat-list-page .sat-section-title svg {
+        width: 17px;
+        height: 17px;
+    }
+
+.sat-list-page .sat-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+}
+
+.sat-list-page .sat-switch-track {
+    position: relative;
+    width: 34px;
+    height: 19px;
+    flex: none;
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: background .15s ease;
+}
+
+.sat-list-page .sat-switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    transition: left .15s ease;
+}
+
+.sat-list-page .sat-switch input:checked + .sat-switch-track {
+    background: #0739b8;
+}
+
+    .sat-list-page .sat-switch input:checked + .sat-switch-track .sat-switch-thumb {
+        left: 17px;
+    }
+
+.sat-list-page .sat-switch input:focus-visible + .sat-switch-track {
+    outline: 2px solid #0739b8;
+    outline-offset: 2px;
+}
+
+.sat-list-page .sat-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.sat-list-page .sat-filter-option {
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fafbfd;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+    .sat-list-page .sat-filter-option.selected {
+        border-color: #0739b8;
+        background: #eef3ff;
+    }
+
+.sat-list-page .sat-filter-option-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+}
+
+    .sat-list-page .sat-filter-option-head input[type="radio"] {
+        width: 15px;
+        height: 15px;
+        flex: none;
+        accent-color: #0739b8;
+    }
+
+    .sat-list-page .sat-filter-option-head label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #1f2937;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+        .sat-list-page .sat-filter-option-head label svg {
+            width: 15px;
+            height: 15px;
+            color: #0739b8;
+        }
+
+.sat-list-page .sat-filter-option-body {
+    display: flex;
+    gap: 8px;
+}
+
+.sat-list-page .sat-field {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+}
+
+.sat-list-page .sat-input,
+.sat-list-page select {
+    width: 100%;
+    min-height: 34px;
+    padding: 7px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: #fff;
+    color: #111827;
+    font: inherit;
+    font-size: 13px;
+}
+
+    .sat-list-page .sat-input:focus,
+    .sat-list-page select:focus {
+        outline: none;
+        border-color: #0739b8;
+        box-shadow: 0 0 0 2px rgba(7, 57, 184, .12);
+    }
+
+.sat-list-page .sat-filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.sat-list-page .sat-list-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 20px;
+    border: 0;
+    border-radius: 6px;
+    background: #0739b8;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+    .sat-list-page .sat-list-button:hover {
+        background: #06319c;
+    }
+
+    .sat-list-page .sat-list-button.secondary {
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        color: #374151;
+    }
+
+        .sat-list-page .sat-list-button.secondary:hover {
+            background: #f3f4f6;
+        }
+
+.sat-list-page .sat-alert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 9px 12px;
+    border: 1px solid;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+    .sat-list-page .sat-alert[hidden],
+    .sat-list-page [hidden] {
+        display: none !important;
+    }
+
+.sat-list-page .sat-alert-error {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.sat-list-page .sat-alert-success {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+.sat-list-page .sat-list-card {
+    margin-bottom: 18px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .04);
+}
+
+.sat-list-page .sat-list-header {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: linear-gradient(90deg, #0637b5, #0b45ca);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: .3px;
+}
+
+.sat-list-page .sat-count-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .18);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.sat-list-page .sat-list-body {
+    padding: 14px 16px 16px;
+}
+
+.sat-list-page .sat-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.sat-list-page table.sat-grid-table {
+    width: 100%;
+    min-width: 1050px;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+    .sat-list-page table.sat-grid-table th:last-child,
+    .sat-list-page table.sat-grid-table td:last-child {
+        width: 100px;
+        min-width: 100px;
+    }
+
+    .sat-list-page table.sat-grid-table th,
+    .sat-list-page table.sat-grid-table td {
+        padding: 7px 8px;
+        border: 1px solid #eef0f4;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: break-word;
+        word-break: break-word;
+        font-size: 12.5px;
+    }
+
+        .sat-list-page table.sat-grid-table td.sat-cell-center {
+            text-align: center;
+        }
+
+.sat-list-page .sat-grid-header-row,
+.sat-list-page .sat-grid-header-row th {
+    background: #0033a0;
+    color: #fff;
+    font-size: 12.5px;
+    letter-spacing: .2px;
+    text-transform: uppercase;
+}
+
+.sat-list-page table.sat-grid-table tbody tr:hover {
+    background: #f5f8ff;
+}
+
+.sat-list-page .sat-grid-alt-row {
+    background: #f7f9fc;
+}
+
+.sat-list-page .sat-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 36px 20px;
+    color: #9ca3af;
+    text-align: center;
+}
+
+    .sat-list-page .sat-empty svg {
+        width: 34px;
+        height: 34px;
+        color: #cbd5e1;
+    }
+
+.sat-list-page .sat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+    .sat-list-page .sat-badge::before {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+    }
+
+.sat-list-page .sat-status-ok {
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+.sat-list-page .sat-status-pending {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.sat-list-page .sat-insured-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sat-list-page .sat-insured-item {
+    position: relative;
+    padding-left: 13px;
+    line-height: 1.4;
+}
+
+    .sat-list-page .sat-insured-item::before {
+        position: absolute;
+        top: 6px;
+        left: 0;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #94a3b8;
+        content: "";
+    }
+
+.sat-list-page .sat-created-by {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sat-list-page .sat-avatar {
+    display: flex;
+    width: 22px;
+    height: 22px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #dbe4ff;
+    color: #0739b8;
+    font-size: 10.5px;
+    font-weight: 800;
+}
+
+.sat-list-page .sat-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.sat-list-page .sat-icon-btn {
+    display: inline-flex;
+    width: 24px;
+    min-width: 24px;
+    height: 30px;
+    flex: 0 0 24px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: #f3f4f6;
+    color: #4b5563;
+    cursor: pointer;
+}
+
+    .sat-list-page .sat-icon-btn svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .sat-list-page .sat-icon-btn.edit:hover {
+        border-color: #c7d4ff;
+        background: #e8edff;
+        color: #0033a0;
+    }
+
+    .sat-list-page .sat-icon-btn.slip:hover {
+        border-color: #ddc6ff;
+        background: #f2e9ff;
+        color: #5b19b8;
+    }
+
+    .sat-list-page .sat-icon-btn.delete:hover {
+        border-color: #f6c6c1;
+        background: #fdecec;
+        color: #c0392b;
+    }
+
+    .sat-list-page .sat-icon-btn:focus-visible,
+    .sat-list-page .sat-list-button:focus-visible {
+        outline: 2px solid #0739b8;
+        outline-offset: 2px;
+    }
+
+.sat-list-page .sat-list-loading {
+    padding: 30px 20px;
+    color: #64748b;
+    text-align: center;
+    font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+    .sat-list-page {
+        width: 96%;
+    }
+
+        .sat-list-page .sat-filter-grid {
+            grid-template-columns: 1fr;
+        }
+}
+
+@media (max-width: 640px) {
+    .sat-list-page {
+        width: 96%;
+        padding-top: 14px;
+    }
+
+        .sat-list-page .sat-list-title-row {
+            align-items: flex-start;
+        }
+
+        .sat-list-page .sat-title {
+            font-size: 20px;
+        }
+
+        .sat-list-page .sat-filter-head {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .sat-list-page .sat-filter-option-body {
+            flex-wrap: wrap;
+        }
+
+            .sat-list-page .sat-filter-option-body > .sat-input,
+            .sat-list-page .sat-filter-option-body > select {
+                min-width: 0;
+                flex: 1;
+            }
+}
+

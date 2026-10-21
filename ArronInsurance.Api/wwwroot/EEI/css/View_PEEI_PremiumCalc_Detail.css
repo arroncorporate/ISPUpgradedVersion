@@ -1,0 +1,482 @@
+.cgl-page,
+.cgl-page * {
+    box-sizing: border-box;
+}
+
+.cgl-page {
+    width: 80%;
+    margin: 0 auto;
+    padding: 18px 0 32px;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #fff;
+    color: #111827;
+}
+
+    .cgl-page .cgl-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+
+    .cgl-page .cgl-title-group {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .cgl-page .cgl-title {
+        font-size: 23px;
+        font-weight: 800;
+        color: #0739b8;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: .3px;
+    }
+
+    .cgl-page .cgl-subtitle {
+        font-size: 13px;
+        color: #6b7280;
+    }
+
+    .cgl-page .cgl-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .04);
+    }
+
+    .cgl-page .cgl-section-title {
+        font-weight: 700;
+        font-size: 15px;
+        color: #0739b8;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .cgl-page .cgl-section-title svg {
+            width: 17px;
+            height: 17px;
+        }
+
+    /* ---------- Search filter card ---------- */
+    .cgl-page .cgl-filter-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #eef0f4;
+    }
+
+    .cgl-page .cgl-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: #374151;
+        user-select: none;
+    }
+
+        .cgl-page .cgl-switch input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .cgl-page .cgl-switch-track {
+        width: 34px;
+        height: 19px;
+        border-radius: 999px;
+        background: #cbd5e1;
+        position: relative;
+        transition: background .15s ease;
+        flex: none;
+    }
+
+    .cgl-page .cgl-switch-thumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #fff;
+        transition: left .15s ease;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    }
+
+    .cgl-page .cgl-switch input[type="checkbox"]:checked + .cgl-switch-track {
+        background: #0739b8;
+    }
+
+        .cgl-page .cgl-switch input[type="checkbox"]:checked + .cgl-switch-track .cgl-switch-thumb {
+            left: 17px;
+        }
+
+    .cgl-page .cgl-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .cgl-page .cgl-filter-option {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: #fafbfd;
+        transition: border-color .15s ease, background .15s ease;
+    }
+
+        .cgl-page .cgl-filter-option:has(input:checked) {
+            border-color: #0739b8;
+            background: #eef3ff;
+        }
+
+    .cgl-page .cgl-filter-option-head {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 8px;
+    }
+
+        .cgl-page .cgl-filter-option-head input[type="radio"] {
+            accent-color: #0739b8;
+            width: 15px;
+            height: 15px;
+            flex: none;
+        }
+
+        .cgl-page .cgl-filter-option-head label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 13px;
+            color: #1f2937;
+            cursor: pointer;
+        }
+
+            .cgl-page .cgl-filter-option-head label svg {
+                width: 15px;
+                height: 15px;
+                color: #0739b8;
+            }
+
+    .cgl-page .cgl-filter-option-body {
+        display: flex;
+        gap: 8px;
+    }
+
+    .cgl-page .cgl-field {
+        min-width: 0;
+        flex: 1;
+        position: relative;
+    }
+
+    .cgl-page .cgl-input,
+    .cgl-page select {
+        width: 100%;
+        padding: 7px 9px;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        font-size: 13px;
+        background: #fff;
+    }
+
+        .cgl-page .cgl-input:focus,
+        .cgl-page select:focus {
+            outline: none;
+            border-color: #0739b8;
+            box-shadow: 0 0 0 2px rgba(7, 57, 184, .12);
+        }
+
+    .cgl-page .cgl-filter-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    .cgl-page .cgl-btn {
+        background: #0739b8;
+        color: #fff;
+        border: none;
+        padding: 9px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+        .cgl-page .cgl-btn svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .cgl-page .cgl-btn:hover {
+            background: #06319c;
+        }
+
+        .cgl-page .cgl-btn.secondary {
+            background: #fff;
+            color: #374151;
+            border: 1px solid #cbd5e1;
+        }
+
+            .cgl-page .cgl-btn.secondary:hover {
+                background: #f3f4f6;
+            }
+
+    .cgl-page .cgl-alert {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+        .cgl-page .cgl-alert:empty {
+            display: none;
+        }
+
+    .cgl-page .cgl-alert-error {
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+    }
+
+    .cgl-page .cgl-alert-success {
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+    }
+
+    /* ---------- Quotation list card ---------- */
+    .cgl-page .cgl-list-card {
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .cgl-page .cgl-list-header {
+        min-height: 46px;
+        background: linear-gradient(90deg, #0637b5, #0b45ca);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        font-size: 14.5px;
+        font-weight: 800;
+        letter-spacing: .3px;
+    }
+
+    .cgl-page .cgl-count-badge {
+        font-size: 12.5px;
+        font-weight: 600;
+        background: rgba(255, 255, 255, .18);
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .cgl-page .cgl-list-body {
+        padding: 14px 16px 16px;
+    }
+
+    /* Scroll container - keeps a wide table from stretching the whole page. */
+    .cgl-page .cgl-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .cgl-page table.cgl-grid-table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+    }
+
+        .cgl-page table.cgl-grid-table th,
+        .cgl-page table.cgl-grid-table td {
+            border: 1px solid #eef0f4;
+            padding: 9px 10px;
+            text-align: left;
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            font-size: 13px;
+        }
+
+    .cgl-page .cgl-grid-header-row,
+    .cgl-page .cgl-grid-header-row th {
+        background: #0033a0;
+        color: #fff;
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: .2px;
+    }
+
+    .cgl-page table.cgl-grid-table tbody tr:hover {
+        background: #f5f8ff;
+    }
+
+    .cgl-page .cgl-grid-alt-row {
+        background: #f7f9fc;
+    }
+
+    .cgl-page .cgl-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+        padding: 36px 20px;
+        color: #9ca3af;
+    }
+
+        .cgl-page .cgl-empty svg {
+            width: 34px;
+            height: 34px;
+            color: #cbd5e1;
+        }
+
+    .cgl-page .cgl-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+        .cgl-page .cgl-badge::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+    .cgl-page .cgl-status-ok {
+        color: #15803d;
+        background: #f0fdf4;
+    }
+
+    .cgl-page .cgl-status-pending {
+        color: #d97706;
+        background: #fffbeb;
+    }
+
+    .cgl-page .cgl-insured-list {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .cgl-page .cgl-insured-item {
+        position: relative;
+        padding-left: 13px;
+        line-height: 1.4;
+    }
+
+        .cgl-page .cgl-insured-item::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 6px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #94a3b8;
+        }
+
+    .cgl-page .cgl-created-by {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .cgl-page .cgl-avatar {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #dbe4ff;
+        color: #0739b8;
+        font-size: 10.5px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+    }
+
+    .cgl-page .cgl-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .cgl-page .cgl-icon-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        text-decoration: none;
+        border: 1px solid transparent;
+        background: #f3f4f6;
+        color: #4b5563;
+    }
+
+        .cgl-page .cgl-icon-btn svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .cgl-page .cgl-icon-btn.edit:hover {
+            background: #e8edff;
+            color: #0033a0;
+            border-color: #c7d4ff;
+        }
+
+        .cgl-page .cgl-icon-btn.slip:hover {
+            background: #f2e9ff;
+            color: #5b19b8;
+            border-color: #ddc6ff;
+        }
+
+        .cgl-page .cgl-icon-btn.delete:hover {
+            background: #fdecec;
+            color: #c0392b;
+            border-color: #f6c6c1;
+        }
+
+@media (max-width: 1100px) {
+    .cgl-page {
+        width: 96%;
+    }
+
+        .cgl-page .cgl-filter-grid {
+            grid-template-columns: 1fr;
+        }
+}

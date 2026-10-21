@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>View Marine Quotations</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/Marine/view-quotation.css?v=20261014-placement-status">
+</head>
+
+<body class="marine-list-body-page">
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"><a href="/Default.html" class="menu-item active">Home</a></div>
+    </nav>
+
+    <div id="pageProgress" class="page-progress" role="status" aria-live="polite" hidden>
+        <div class="page-progress-card">
+            <span class="page-progress-spinner" aria-hidden="true"></span>
+            <strong id="pageProgressText">Loading quotations...</strong>
+        </div>
+    </div>
+
+    <main id="marineListPage" class="marine-list-page">
+        <div class="marine-title-row">
+            <div class="marine-title-group">
+                <h1 class="marine-title">View Marine Quotations</h1>
+                <span class="marine-subtitle">Search, review and manage saved Marine quotations</span>
+            </div>
+            <a class="marine-button" href="/Marine/premium-calc">+ New Marine Quotation</a>
+        </div>
+
+        <div id="listError" class="marine-alert marine-alert-error" role="alert" hidden></div>
+        <div id="listSuccess" class="marine-alert marine-alert-success" role="status" hidden></div>
+
+        <section class="marine-card marine-filter-card" aria-labelledby="filterTitle">
+            <div class="marine-filter-head">
+                <h2 class="marine-section-title" id="filterTitle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    Search Filters
+                </h2>
+                <label class="marine-switch" for="combineFilters">
+                    <input id="combineFilters" type="checkbox">
+                    <span class="marine-switch-track" aria-hidden="true">
+                        <span class="marine-switch-thumb"></span>
+                    </span>
+                    <span>Combine all filters together</span>
+                </label>
+            </div>
+
+            <div id="locationFilterRow" class="marine-location-filter" hidden>
+                <label for="locationFilter">Location</label>
+                <select id="locationFilter" class="marine-input">
+                    <option value="0">All Locations</option>
+                </select>
+            </div>
+
+            <div class="marine-filter-grid">
+                <section class="marine-filter-option">
+                    <div class="marine-filter-option-head">
+                        <input id="filterMonth" name="searchMode" type="radio" value="month">
+                        <label for="filterMonth">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                <line x1="16" y1="3" x2="16" y2="7"></line>
+                                <line x1="8" y1="3" x2="8" y2="7"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            By Month
+                        </label>
+                    </div>
+                    <div class="marine-filter-option-body">
+                        <select id="filterMonthValue" class="marine-input" aria-label="Month">
+                            <option value="0">Select</option>
+                        </select>
+                        <select id="filterYearValue" class="marine-input" aria-label="Year"></select>
+                    </div>
+                </section>
+
+                <section class="marine-filter-option">
+                    <div class="marine-filter-option-head">
+                        <input id="filterName" name="searchMode" type="radio" value="name">
+                        <label for="filterName">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            By Insured Name
+                        </label>
+                    </div>
+                    <div class="marine-filter-option-body">
+                        <div class="marine-field">
+                            <input id="insuredNameFilter" class="marine-input" type="search"
+                                   placeholder="Enter insured name" autocomplete="off">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="marine-filter-option">
+                    <div class="marine-filter-option-head">
+                        <input id="filterDate" name="searchMode" type="radio" value="date">
+                        <label for="filterDate">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                <line x1="16" y1="3" x2="16" y2="7"></line>
+                                <line x1="8" y1="3" x2="8" y2="7"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            By Generate Date
+                        </label>
+                    </div>
+                    <div class="marine-filter-option-body">
+                        <div class="marine-field">
+                            <input id="generateDateFilter" class="marine-input" type="text" placeholder="dd/mm/yyyy"
+                                   maxlength="10" inputmode="numeric" aria-label="Generate date (dd/mm/yyyy)">
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="marine-filter-actions">
+                <button id="resetFilters" class="marine-button secondary" type="button">Reset</button>
+                <button id="searchQuotes" class="marine-button" type="button">Search</button>
+            </div>
+        </section>
+
+        <section class="marine-card marine-list-card" aria-labelledby="quotationTitle">
+            <div class="marine-list-header">
+                <span id="quotationTitle" class="marine-list-title">Marine Quotations</span>
+                <span id="quotationCount" class="marine-count-badge">0 Quotations</span>
+            </div>
+            <div class="marine-list-body">
+                <div id="quotesLoading" class="marine-list-loading" role="status">Loading Marine quotations...</div>
+                <div id="emptyQuotes" class="marine-empty" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <span id="emptyQuotesMessage">No Marine quotations found.</span>
+                </div>
+                <div id="quotesTableWrap" class="marine-table-wrap" hidden>
+                    <table class="marine-grid-table">
+                        <colgroup>
+                            <col style="width:5%">
+                            <col style="width:12%">
+                            <col style="width:9%">
+                            <col style="width:9%">
+                            <col style="width:7%">
+                            <col style="width:18%">
+                            <col style="width:8%">
+                            <col style="width:11%">
+                            <col style="width:9%">
+                            <col style="width:10%">
+                            <col style="width:100px">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th scope="col">Sr. No.</th>
+                                <th scope="col">Quote Number</th>
+                                <th scope="col">Generate Date</th>
+                                <th scope="col">Placement Date</th>
+                                <th scope="col">Placement Time</th>
+                                <th scope="col">Insured Name</th>
+                                <th scope="col">Premium</th>
+                                <th scope="col">Created By</th>
+                                <th scope="col">Generate Status</th>
+                                <th scope="col">Placement<br>Status</th>
+                                <th scope="col">Options</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quotesBody"></tbody>
+                    </table>
+                </div>
+                <div id="pagination" class="marine-pagination" hidden>
+                    <span id="pageSummary"></span>
+                    <div>
+                        <button id="previousPage" class="marine-button secondary" type="button">Previous</button>
+                        <button id="nextPage" class="marine-button" type="button">Next</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!--<script src="/js/menu.js"></script>-->
+    <script src="/js/dashboard.js?v=6"></script>
+    <script src="/Marine/view-quotation.js?v=20261014-pagination-design"></script>
+</body>
+
+</html>

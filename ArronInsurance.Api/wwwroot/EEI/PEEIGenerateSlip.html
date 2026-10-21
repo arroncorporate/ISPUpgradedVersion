@@ -1,0 +1,1230 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Generate Slip</title>
+    <link href="css/PEEI_GenerateSlip.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="Common/PEEI_Common.js?v=2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js"></script>
+    <!-- Your updated configuration -->
+    <script src="/js/msal-config.js"></script>
+    <script src="js/PEEI_GenerateSlip.js?v=5"></script>
+    <script src="/js/dashboard.js?v=5"></script>
+    <script src="/EEI/Common/common.js"></script>
+    <style type="text/css">
+        /* Prevent corrupted pseudo-character/separator from appearing in Annexure heading. */
+        .annex-content h3:before,
+        .annex-content h3:after {
+            content: none !important;
+        }
+    </style>
+    <style>
+        /* ================================================================
+        PEEI GENERATE SLIP STYLES
+        ================================================================ */
+        .PEEI-slip-page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 24px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f8fafc;
+            color: #1a1a2e;
+        }
+
+            .PEEI-slip-page .header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 10px 20px !important;
+                background: #0d47c4 !important;
+                background-image: none !important;
+                background-repeat: no-repeat !important;
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0,0,0,.12);
+                margin-bottom: 14px !important;
+                margin: 0 0 14px !important;
+                flex-wrap: wrap;
+                gap: 10px;
+                min-height: 0 !important;
+                height: auto !important;
+                width: auto !important;
+                position: relative;
+            }
+
+                .PEEI-slip-page .header div b {
+                    font-size: 15px;
+                    color: #fff;
+                    letter-spacing: .3px;
+                }
+
+                .PEEI-slip-page .header div span {
+                    font-size: 11px;
+                    color: rgba(255,255,255,.8);
+                    margin-left: 12px;
+                    font-weight: 400;
+                }
+
+            .PEEI-slip-page .back {
+                background: rgba(255,255,255,.14);
+                color: #fff;
+                border: 1px solid rgba(255,255,255,.45);
+                padding: 7px 16px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+                .PEEI-slip-page .back:hover {
+                    background: rgba(255,255,255,.26);
+                }
+
+            .PEEI-slip-page .actions {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 8px;
+                margin-bottom: 20px;
+            }
+
+                .PEEI-slip-page .actions input[type="submit"],
+                .PEEI-slip-page .actions .btn {
+                    padding: 7px 16px;
+                    border-radius: 5px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    background: #fff !important;
+                }
+
+                    .PEEI-slip-page .actions .excel,
+                    .PEEI-slip-page .actions .btn.excel,
+                    #btnExcel {
+                        color: #1d7b3e !important;
+                        border: 1px solid #1d7b3e !important;
+                    }
+
+                        .PEEI-slip-page .actions .excel:hover {
+                            background: #eaf6ee !important;
+                        }
+
+                    .PEEI-slip-page .actions .word,
+                    .PEEI-slip-page .actions .btn.word,
+                    #btnWord {
+                        color: #2a5699 !important;
+                        border: 1px solid #2a5699 !important;
+                    }
+
+                        .PEEI-slip-page .actions .word:hover {
+                            background: #eaf0fb !important;
+                        }
+
+                    .PEEI-slip-page .actions .mail,
+                    .PEEI-slip-page .actions .btn.mail,
+                    #btnMail {
+                        color: #6f42c1 !important;
+                        border: 1px solid #6f42c1 !important;
+                    }
+
+                        .PEEI-slip-page .actions .mail:hover {
+                            background: #f3edfb !important;
+                        }
+
+                    .PEEI-slip-page .actions .print,
+                    .PEEI-slip-page .actions .btn.print,
+                    #btnPrint {
+                        background: #0d47c4 !important;
+                        color: #ffffff !important;
+                        border: 1px solid #0d47c4 !important;
+                    }
+
+                        .PEEI-slip-page .actions .print:hover,
+                        #btnPrint:hover {
+                            background: #0a37a0 !important;
+                        }
+
+                .PEEI-slip-page .actions .pdf,
+                #btnPDF {
+                    color: #b3541e !important;
+                    border: 1px solid #b3541e !important;
+                }
+
+                    .PEEI-slip-page .actions .pdf:hover,
+                    #btnPDF:hover {
+                        background: #fbeee4 !important;
+                    }
+
+            .PEEI-slip-page .section {
+                background: #fff;
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0,0,0,.06);
+                margin-bottom: 14px;
+                overflow: hidden;
+            }
+
+            .PEEI-slip-page .section-head {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 14px 20px;
+                cursor: pointer;
+                background: #fff;
+                border-bottom: 1px solid #eef2f6;
+                transition: background 0.15s;
+            }
+
+                .PEEI-slip-page .section-head:hover {
+                    background: #f7f9fc;
+                }
+
+            .PEEI-slip-page .section-head-left {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+                .PEEI-slip-page .section-head-left i {
+                    font-style: normal;
+                    background: #0739b8;
+                    color: #fff;
+                    width: 26px;
+                    height: 26px;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 13px;
+                    font-weight: 700;
+                }
+
+                .PEEI-slip-page .section-head-left b {
+                    font-size: 15px;
+                    color: #1a1a2e;
+                }
+
+            .PEEI-slip-page .section-arrow {
+                font-size: 18px;
+                color: #9ca3af;
+                transition: transform 0.2s;
+                display: inline-block;
+            }
+
+                .PEEI-slip-page .section-arrow.open {
+                    transform: rotate(180deg);
+                }
+
+            .PEEI-slip-page .content {
+                padding: 20px 24px;
+                display: none;
+            }
+
+            .PEEI-slip-page .section.expanded .content {
+                display: block;
+            }
+
+            /* RFQ rows */
+            .PEEI-slip-page .rfq {
+                display: grid;
+                grid-template-columns: 30px 200px 1fr;
+                gap: 6px 14px;
+                padding: 6px 0;
+                border-bottom: 1px solid #f0f2f5;
+                align-items: baseline;
+            }
+
+                .PEEI-slip-page .rfq:last-child {
+                    border-bottom: none;
+                }
+
+                .PEEI-slip-page .rfq b {
+                    font-weight: 700;
+                    color: #1a1a2e;
+                }
+
+                .PEEI-slip-page .rfq span {
+                    color: #333;
+                    word-break: break-word;
+                }
+
+            /* Annexure table */
+            .PEEI-slip-page .table-wrap {
+                overflow-x: auto;
+                margin-top: 12px;
+            }
+
+                .PEEI-slip-page .table-wrap table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 13px;
+                }
+
+                .PEEI-slip-page .table-wrap th {
+                    background: #0739b8;
+                    color: #fff;
+                    padding: 10px 10px;
+                    text-align: center;
+                    font-weight: 600;
+                    white-space: nowrap;
+                }
+
+                .PEEI-slip-page .table-wrap td {
+                    border: 1px solid #e2e8f0;
+                    padding: 8px 10px;
+                    text-align: center;
+                }
+
+                    .PEEI-slip-page .table-wrap td.left {
+                        text-align: left;
+                    }
+
+                .PEEI-slip-page .table-wrap tfoot td {
+                    background: #f3f7fd;
+                    font-weight: 700;
+                    border-top: 2px solid #0739b8;
+                }
+
+            /* Clauses grid - same as reference screenshot */
+            .PEEI-slip-page .clause-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 4px 30px;
+            }
+
+            .PEEI-slip-page .clause-item {
+                padding: 4px 0;
+                font-size: 13px;
+                color: #333;
+            }
+
+            .PEEI-slip-page .clause-section-title {
+                font-size: 14px;
+                font-weight: 700;
+                color: #0739b8;
+                margin: 6px 0 4px;
+            }
+
+        /* ================================================================
+        MAIL POPUP - EXACTLY LIKE PEEI/GenerateSlip
+        ================================================================ */
+        #mailOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.55);
+            z-index: 999;
+        }
+
+        #mailPopup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 560px;
+            max-width: 96vw;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 12px 32px rgba(0,0,0,.30);
+            z-index: 1000;
+            font-family: Arial, sans-serif;
+        }
+
+            #mailPopup .mail-header {
+                background: linear-gradient(90deg, #0637b8, #0639c8);
+                color: #fff;
+                padding: 16px 20px;
+                border-radius: 10px 10px 0 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            #mailPopup .mail-header-left {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            #mailPopup .mail-logo {
+                background: #fff;
+                border-radius: 6px;
+                padding: 4px 8px;
+                display: flex;
+                align-items: center;
+            }
+
+                #mailPopup .mail-logo img {
+                    height: 32px;
+                    width: auto;
+                }
+
+            #mailPopup .mail-header b {
+                font-size: 18px;
+                color: #fff;
+            }
+
+            #mailPopup .mail-close {
+                cursor: pointer;
+                font-size: 22px;
+                line-height: 1;
+                color: #fff;
+            }
+
+                #mailPopup .mail-close:hover {
+                    opacity: 0.8;
+                }
+
+            #mailPopup .mail-body {
+                padding: 22px 24px;
+            }
+
+                #mailPopup .mail-body table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+            #mailPopup .mail-label {
+                font-weight: bold;
+                color: #444;
+                padding: 7px 0;
+                width: 90px;
+                vertical-align: top;
+            }
+
+            #mailPopup .mail-field {
+                padding: 4px 0;
+            }
+
+            #mailPopup .mail-input {
+                width: 100%;
+                height: 38px;
+                border: 1px solid #ccc;
+                border-radius: 6px;
+                padding: 6px 10px;
+                font-size: 14px;
+                box-sizing: border-box;
+            }
+
+                #mailPopup .mail-input:focus {
+                    border-color: #0638bd;
+                    outline: none;
+                    box-shadow: 0 0 0 2px rgba(6, 56, 189, 0.15);
+                }
+
+            #mailPopup .mail-textarea {
+                width: 100%;
+                border: 1px solid #ccc;
+                border-radius: 6px;
+                padding: 8px 10px;
+                font-size: 13px;
+                resize: vertical;
+                box-sizing: border-box;
+                font-family: Arial, sans-serif;
+            }
+
+                #mailPopup .mail-textarea:focus {
+                    border-color: #0638bd;
+                    outline: none;
+                    box-shadow: 0 0 0 2px rgba(6, 56, 189, 0.15);
+                }
+
+            #mailPopup .mail-attachment {
+                background: #f3f7ff;
+                border: 1px solid #c8d8f0;
+                border-radius: 6px;
+                padding: 10px 14px;
+                font-size: 13px;
+                color: #0638bd;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            #mailPopup .mail-attachment-remove {
+                cursor: pointer;
+                color: #b00020;
+                font-size: 16px;
+                font-weight: bold;
+                line-height: 1;
+                padding: 0 4px;
+            }
+
+                #mailPopup .mail-attachment-remove:hover {
+                    color: #ff0000;
+                }
+
+            #mailPopup .mail-error {
+                display: block;
+                margin-top: 8px;
+                font-size: 13px;
+                color: Red;
+            }
+
+            #mailPopup .mail-footer {
+                background: #f5f5f5;
+                border-radius: 0 0 10px 10px;
+                padding: 14px 22px;
+                text-align: right;
+            }
+
+            #mailPopup .mail-btn-send {
+                background: #0638bd;
+                color: #fff;
+                border: none;
+                padding: 9px 26px;
+                border-radius: 6px;
+                font-weight: bold;
+                cursor: pointer;
+                font-size: 14px;
+                margin-right: 8px;
+            }
+
+                #mailPopup .mail-btn-send:hover {
+                    background: #052fa0;
+                }
+
+            #mailPopup .mail-btn-cancel {
+                background: #6c757d;
+                color: #fff;
+                border: none;
+                padding: 9px 22px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 14px;
+            }
+
+                #mailPopup .mail-btn-cancel:hover {
+                    background: #5a6268;
+                }
+
+        /* ================================================================
+        LOADING OVERLAY
+        ================================================================ */
+        #mailLoadingOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.45);
+            z-index: 1001;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+            #mailLoadingOverlay .loader-box {
+                background: #fff;
+                padding: 40px 50px;
+                border-radius: 12px;
+                text-align: center;
+                box-shadow: 0 12px 40px rgba(0,0,0,.2);
+                max-width: 400px;
+            }
+
+            #mailLoadingOverlay .loader-spinner {
+                display: inline-block;
+                width: 48px;
+                height: 48px;
+                border: 4px solid #f3f3f3;
+                border-top: 4px solid #0638bd;
+                border-radius: 50%;
+                animation: spin 0.8s linear infinite;
+            }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        #mailLoadingOverlay .loader-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0638bd;
+            margin-top: 16px;
+        }
+
+        #mailLoadingOverlay .loader-sub {
+            font-size: 13px;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .PEEI-slip-page .rfq {
+                grid-template-columns: 30px 1fr;
+                gap: 2px 10px;
+            }
+
+                .PEEI-slip-page .rfq b {
+                    grid-column: 2;
+                }
+
+                .PEEI-slip-page .rfq span {
+                    grid-column: 2;
+                }
+
+            .PEEI-slip-page .clause-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .PEEI-slip-page .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            #mailPopup {
+                width: 95vw;
+                max-width: 95vw;
+            }
+
+                #mailPopup .mail-label {
+                    width: 70px;
+                    font-size: 13px;
+                }
+        }
+
+        @media print {
+            /* Print isolation: hide EVERYTHING on the page (master page's
+            Adani logo, nav bar, "Welcome VAS Admin" bar, etc. all live
+            outside our content placeholder, so they can't be targeted
+            by class name here) — then explicitly re-show only the slip
+            container itself. This guarantees a clean printout regardless
+            of what the master page's header markup actually is. */
+            body * {
+                visibility: hidden;
+            }
+
+            .page,
+            .page * {
+                visibility: visible;
+            }
+
+            .page {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+                .page .header {
+                    display: none;
+                }
+
+                .page .actions {
+                    display: none;
+                }
+
+                .page .section {
+                    box-shadow: none;
+                    border: 1px solid #ddd;
+                }
+
+                    .page .section.collapsed .content,
+                    .page .section.expanded .content {
+                        display: block !important;
+                    }
+
+                .page .content {
+                    padding: 12px 16px;
+                }
+
+                .page .section-head {
+                    cursor: default;
+                }
+
+                    .page .section-head:hover {
+                        background: #fff;
+                    }
+
+                .page .section-arrow {
+                    display: none;
+                }
+
+                .page .rfq {
+                    padding: 4px 0;
+                }
+
+            #mailOverlay,
+            #mailPopup,
+            #mailLoadingOverlay {
+                display: none !important;
+            }
+        }
+    </style>
+    <style id="claimFixStyle">
+        /* ============================================================
+        DESIGN FIX v2 — PEEI Claim Experience: equal compact cards
+        Problem: grid items stretched to the row height, so the
+        company-wise table grew very tall (huge row heights) while
+        the consolidated card was compact.
+        Fix: cards align to top, height follows content, table and
+        rows never stretch. Uses !important so it wins over
+        dashboard.css / earlier rules. Keep this block at END of file.
+        ============================================================ */
+
+        /* ---- TWEAK HERE ------------------------------------------ */
+        :root {
+            --claim-gap: 14px; /* space between the 2 cards      */
+            --claim-row-height: 35px; /* body row height (green = ~35)  */
+            --claim-head-height: 52px; /* header row height              */
+            --claim-font-size: 12px; /* table text size                */
+        }
+        /* ---------------------------------------------------------- */
+
+        .page .claim-cards {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: var(--claim-gap) !important;
+            align-items: start !important; /* KEY FIX: stop stretching */
+            align-content: start !important;
+            grid-auto-rows: auto !important;
+            width: 100%;
+        }
+
+        .page .claim-card {
+            height: auto !important;
+            min-height: 0 !important;
+            align-self: start !important;
+            display: block !important;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+            .page .claim-card .claim-table {
+                height: auto !important; /* table must not fill the card */
+                min-height: 0 !important;
+                width: 100% !important;
+                table-layout: fixed;
+                font-size: var(--claim-font-size);
+            }
+
+                .page .claim-card .claim-table thead,
+                .page .claim-card .claim-table tbody,
+                .page .claim-card .claim-table tfoot,
+                .page .claim-card .claim-table tr {
+                    height: auto !important;
+                }
+
+                .page .claim-card .claim-table th,
+                .page .claim-card .claim-table td {
+                    height: auto !important;
+                    padding: 9px 6px !important;
+                    vertical-align: middle;
+                    font-size: var(--claim-font-size);
+                }
+
+                .page .claim-card .claim-table th {
+                    height: var(--claim-head-height) !important;
+                }
+
+                .page .claim-card .claim-table tbody td,
+                .page .claim-card .claim-table tfoot td {
+                    height: var(--claim-row-height) !important;
+                }
+
+            /* Column widths by column COUNT (works even with several company cards) */
+            /* 3-column table: Year | Premium | Claims */
+            .page .claim-card:not(:has(.claim-table th:nth-child(4))) .claim-table th:nth-child(1),
+            .page .claim-card:not(:has(.claim-table th:nth-child(4))) .claim-table td:nth-child(1) {
+                width: 32% !important;
+            }
+
+            .page .claim-card:not(:has(.claim-table th:nth-child(4))) .claim-table th:nth-child(2),
+            .page .claim-card:not(:has(.claim-table th:nth-child(4))) .claim-table td:nth-child(2),
+            .page .claim-card:not(:has(.claim-table th:nth-child(4))) .claim-table th:nth-child(3),
+            .page .claim-card:not(:has(.claim-table th:nth-child(4))) .claim-table td:nth-child(3) {
+                width: 34% !important;
+            }
+
+            /* 5-column table: Year | Premium | Claims | Ratio | Incident */
+            .page .claim-card:has(.claim-table th:nth-child(5)) .claim-table th:nth-child(1),
+            .page .claim-card:has(.claim-table th:nth-child(5)) .claim-table td:nth-child(1) {
+                width: 18% !important;
+            }
+
+            .page .claim-card:has(.claim-table th:nth-child(5)) .claim-table th:nth-child(2),
+            .page .claim-card:has(.claim-table th:nth-child(5)) .claim-table td:nth-child(2),
+            .page .claim-card:has(.claim-table th:nth-child(5)) .claim-table th:nth-child(3),
+            .page .claim-card:has(.claim-table th:nth-child(5)) .claim-table td:nth-child(3) {
+                width: 21% !important;
+            }
+
+            .page .claim-card:has(.claim-table th:nth-child(5)) .claim-table th:nth-child(4),
+            .page .claim-card:has(.claim-table th:nth-child(5)) .claim-table td:nth-child(4),
+            .page .claim-card:has(.claim-table th:nth-child(5)) .claim-table th:nth-child(5),
+            .page .claim-card:has(.claim-table th:nth-child(5)) .claim-table td:nth-child(5) {
+                width: 20% !important;
+            }
+
+        /* Small screens: stack the cards */
+        @media (max-width: 650px) {
+            .page .claim-cards {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        /* Print: keep 2 side-by-side compact cards */
+        @media print {
+            .page .claim-cards {
+                grid-template-columns: 1fr 1fr !important;
+                align-items: start !important;
+            }
+
+            .page .claim-card .claim-table th,
+            .page .claim-card .claim-table td {
+                height: auto !important;
+                padding: 4px 3px !important;
+            }
+        }
+    </style>
+    <style id="mailFixStyle">
+        /* ==== MAIL POPUP FIX (grid layout, no table) ==== */
+        #mailOverlay {
+            z-index: 99998 !important;
+        }
+
+        #mailLoadingOverlay {
+            z-index: 100000 !important;
+        }
+
+        #mailPopup {
+            z-index: 99999 !important;
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) !important;
+            width: 560px !important;
+            min-width: 0 !important;
+            max-width: 96vw !important;
+            max-height: 94vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            box-sizing: border-box;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: #fff;
+        }
+
+            #mailPopup, #mailPopup *, #mailPopup *::before, #mailPopup *::after {
+                box-sizing: border-box;
+            }
+
+                #mailPopup .mail-header,
+                #mailPopup .mail-body,
+                #mailPopup .mail-footer {
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    margin: 0 !important;
+                }
+
+                #mailPopup .mail-header {
+                    display: flex !important;
+                    align-items: center;
+                    justify-content: space-between;
+                }
+
+                #mailPopup .mail-header-left {
+                    min-width: 0;
+                }
+
+                #mailPopup .mail-logo {
+                    flex: none;
+                }
+
+                    #mailPopup .mail-logo img {
+                        height: 32px !important;
+                        width: auto !important;
+                        max-width: 120px;
+                        display: block;
+                    }
+
+                #mailPopup .mail-body {
+                    padding: 22px 24px !important;
+                }
+
+                #mailPopup .mail-grid {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr);
+                    gap: 6px;
+                    width: 100%;
+                }
+
+                #mailPopup .mail-row {
+                    display: grid;
+                    grid-template-columns: 90px minmax(0, 1fr);
+                    column-gap: 8px;
+                    align-items: start;
+                    width: 100%;
+                }
+
+                #mailPopup .mail-label {
+                    padding: 9px 0 0 !important;
+                    width: auto !important;
+                    font-size: 13px;
+                    font-weight: bold;
+                    color: #444;
+                    white-space: nowrap;
+                }
+
+                #mailPopup .mail-field {
+                    padding: 0 !important;
+                    min-width: 0;
+                    width: 100% !important;
+                }
+
+                #mailPopup .mail-input,
+                #mailPopup .mail-textarea {
+                    display: block;
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    min-width: 0 !important;
+                    margin: 0 !important;
+                }
+
+                #mailPopup .mail-input {
+                    height: 38px !important;
+                }
+
+                #mailPopup .mail-textarea {
+                    height: auto !important;
+                    min-height: 110px;
+                    resize: vertical;
+                }
+
+                #mailPopup .mail-attachment {
+                    width: 100%;
+                    margin: 0;
+                }
+
+                #mailPopup .mail-footer {
+                    padding: 14px 22px !important;
+                    text-align: right;
+                }
+
+        @media (max-width: 650px) {
+            #mailPopup .mail-body {
+                padding: 16px !important;
+            }
+
+            #mailPopup .mail-row {
+                grid-template-columns: 70px minmax(0, 1fr);
+            }
+
+            #mailPopup .mail-label {
+                font-size: 12px;
+            }
+        }
+    </style>
+    <style id="slipSpacingStyle">
+        /* space between the menu bar and the GENERATE SLIP banner */
+        #pnlSlipRoot {
+            padding-top: 18px !important;
+        }
+
+        @media print {
+            #pnlSlipRoot {
+                padding-top: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand"><img id="Img" src="/Adani_Logo.png" height="140" style="mix-blend-mode:multiply;" alt="Adani Logo"></div>
+        <div class="top-actions"><span id="welcomeUser">Welcome</span><button id="logoutBtn" class="logout-btn">Logout</button></div>
+    </header>
+    <nav class="nav"><div id="dynamicMenu"><a href="/Default.html" class="menu-item active">Home</a></div></nav>
+
+    <!-- ══ MAIL POPUP ══ -->
+    <div id="mailOverlay"></div>
+    <div id="mailPopup">
+        <div class="mail-header">
+            <div class="mail-header-left">
+                <div class="mail-logo"><img alt="Arron Logo" src="/Adani_Logo.png" /></div>
+                <b>Send PEEI Quotation</b>
+            </div>
+            <span data-click="closeMailPopup()" class="mail-close">&times;</span>
+        </div>
+        <div class="mail-body">
+            <div class="mail-grid">
+                <div class="mail-row">
+                    <div class="mail-label">To *</div>
+                    <div class="mail-field"><input type="text" id="txtMailTo" class="mail-input" placeholder="Search group name or enter email addresses" autocomplete="off" /></div>
+                </div>
+                <div class="mail-row">
+                    <div class="mail-label">CC</div>
+                    <div class="mail-field"><input type="text" id="txtMailCC" class="mail-input" placeholder="Optional CC - search group or enter email" autocomplete="off" /></div>
+                </div>
+                <div class="mail-row">
+                    <div class="mail-label">Subject</div>
+                    <div class="mail-field"><input type="text" id="txtMailSubject" class="mail-input" value="Policy Electronic Equipment Insurance(PEEI) &mdash; Quotation" /></div>
+                </div>
+                <div class="mail-row">
+                    <div class="mail-label" style="vertical-align: top; padding-top: 12px;">Message</div>
+                    <div class="mail-field">
+                        <textarea id="txtMailBody" rows="5" class="mail-textarea">Dear Sir/Madam,
+
+We request you to kindly provide your quotation for the captioned PEEI insurance based on the enclosed information and documents.
+
+Kindly review the attached information and share your most competitive terms and conditions.
+
+Should you require any additional information or clarification, please let us know.
+
+We appreciate receiving your quotation at your earliest.</textarea>
+                    </div>
+                </div>
+                <div class="mail-row">
+                    <div class="mail-label">Attachment</div>
+                    <div class="mail-field">
+                        <div class="mail-attachment" id="attachRowExcel">
+                            <span>&#x1F4CE;&nbsp; PEEI_GenerateSlip.xlsx</span>
+                            <span class="mail-attachment-remove" data-click="removeAttachment('Excel')" title="Remove attachment">&times;</span>
+                        </div>
+                        <div class="mail-attachment" id="attachRowPdf" style="margin-top:6px;">
+                            <span>&#x1F4CE;&nbsp; PEEI_GenerateSlip.pdf</span>
+                            <span class="mail-attachment-remove" data-click="removeAttachment('Pdf')" title="Remove attachment">&times;</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <span id="lblMailError" class="mail-error"></span>
+        </div>
+        <div class="mail-footer">
+            <input type="button" id="btnSendMail" value="Send Mail" data-click="sendMail()" class="mail-btn-send" />
+            <input type="button" value="Cancel" data-click="closeMailPopup();" class="mail-btn-cancel" />
+        </div>
+    </div>
+
+    <!-- ══ LOADING OVERLAY ══ -->
+    <div id="mailLoadingOverlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 1001; align-items: center; justify-content: center;">
+        <div class="loader-box">
+            <div class="loader-spinner"></div>
+            <div class="loader-title">Sending Mail...</div>
+            <div class="loader-sub">Please wait while your email is being sent.</div>
+        </div>
+    </div>
+
+    <div class="page" id="pnlSlipRoot">
+        <!-- HEADER -->
+        <div class="header">
+            <div><b>&#9817; GENERATE SLIP</b><span>Create Insurance Slip for the Quotation</span></div>
+            <input type="button" id="btnBack" value="&#x2190;  Back to Quotation" class="back" data-click="goBack()" />
+        </div>
+
+        <div id="lblError" style="display: block; padding: 10px; font-weight: bold; color: Red;"></div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="actions">
+            <input type="button" id="btnExcel" value="&#x25A3;  Export Excel" class="excel" data-click="exportFile('excel')" />
+            <input type="button" id="btnWord" value="&#x25A3;  Export Word" class="word" data-click="exportFile('word')" />
+            <input type="button" id="btnPdf" value="&#x25A3;  Export PDF" class="pdf" data-click="exportFile('pdf')" />
+            <input type="button" id="btnMail" value="&#x2709;  Send Mail" class="mail" data-click="openMailPopup()" />
+            <button type="button"
+                    id="connectMicrosoft365Button" class="export-button mail">
+                Connect Microsoft 365
+            </button>
+            <input type="button" id="btnPrint" value="&#x25A3;  Print Slip" class="print" data-click="printSlip()" />
+        </div>
+
+        <!-- 1 RFQ-PEEI -->
+        <div class="section collapsed" id="rfq">
+            <div class="section-head" data-click="toggle('rfq')">
+                <span><i>1</i><b>RFQ-PEEI</b></span>
+                <span class="section-head-right"><span id="rfqArrow" class="section-arrow">&#x2303;</span></span>
+            </div>
+            <div class="content">
+                <div class="rfq"><b>1</b><strong>Quote Number</strong><span><span id="lblQuoteNumber"></span></span></div>
+                <div class="rfq"><b>2</b><strong>Name of Insured: </strong><span><span id="lblInsuredName"></span></span></div>
+                <div class="rfq"><b>3</b><strong>Address</strong><span><span id="lblAddress"></span></span></div>
+                <div class="rfq"><b>4</b><strong>Additional Insured</strong><span>As per policy schedule</span></div>
+                <div class="rfq"><b>5</b><strong>Occupancy</strong><span><span id="lblOccupancy"></span></span></div>
+                <div class="rfq"><b>6</b><strong>Type of Policy</strong><span><span id="lblPolicyType"></span></span></div>
+                <div class="rfq"><b>7</b><strong>Policy Period</strong><span><span id="lblPolicyPeriod"></span></span></div>
+                <div class="rfq"><b>8</b><strong>Subject Matter Insured</strong><span><span id="lblSubjectMatter"></span></span></div>
+                <div class="rfq"><b>9</b><strong>Coverage</strong><span><span id="lblCoverage"></span></span></div>
+                <div class="rfq"><b>10</b><strong>Sum Insured (Bifurcation in Annexure ) Values in INR Cr.</strong><span><span id="lblSumInsured"></span></span></div>
+            </div>
+        </div>
+
+        <!-- 2 ANNEXURE A -->
+        <div class="section expanded" id="annex">
+            <div class="section-head" data-click="toggle('annex')">
+                <span><i>2</i><b>ANNEXURE A</b></span>
+                <span class="section-head-right"><span id="annexArrow" class="section-arrow">&#x2303;</span></span>
+            </div>
+            <div class="content annex-content">
+                <h3>Location Wise Sum Insured Bifurcation</h3>
+                <p></p>
+                <div class="table-wrap">
+                    <table class="annexure-table">
+                        <thead>
+                            <tr>
+                                <th>Sr. No.</th>
+                                <th>Company Name.</th>
+                                <th>Address</th>
+                                <th>Current Asset Location</th>
+                                <th>Sum Insured (&#x20B9;)</th>
+                                <th>Unit Details / PO</th>
+                                <th>Installation / Commissioning Date at Current Location</th>
+                                <th>Serial Number / Asset ID</th>
+                                <th>Manufacturing Year</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rptLocations"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" class="total-label">TOTAL</td>
+                                <td class="total-amount"><span id="lblLocGrandTotal"></span></td>
+                                <td colspan="4"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 CLAIM EXPERIENCE -->
+        <div id="pnlClaimExperience">
+            <div class="section expanded" id="claimSection">
+                <div class="section-head" data-click="toggle('claimSection')">
+                    <span class="section-head-left"><i>3</i><b>PEEI CLAIM EXPERIENCE</b></span>
+                    <span class="section-head-right"><span id="claimSectionArrow" class="claim-section-arrow">&#x2303;</span></span>
+                </div>
+                <div class="content claim-content">
+                    <div class="claim-description">We have included below details of Claims Experience as per provided data.</div>
+                    <div class="claim-cards" id="rptClaimCards"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4 ADD ON COVERS -->
+        <div id="pnlAddons">
+            <div class="section collapsed" id="addonSection">
+                <div class="section-head" data-click="toggle('addonSection')">
+                    <span class="section-head-left"><i>4</i><b>ADD ON COVERS</b></span>
+                    <span class="section-head-right"><span id="addonSectionArrow" class="section-arrow">&#x2304;</span></span>
+                </div>
+                <div class="content addon-content">
+                    <div class="addon-intro">Additional covers and limits included in the quotation.</div>
+                    <div class="addon-table-wrap">
+                        <table class="addon-table">
+                            <thead><tr><th>Add On Cover</th><th>Values / Limit</th></tr></thead>
+                            <tbody id="rptAddons"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5 CLAUSES -->
+        <div id="pnlClauses">
+            <div class="section collapsed" id="clausesSection">
+                <div class="section-head" data-click="toggle('clausesSection')">
+                    <span class="section-head-left"><i>5</i><b>CLAUSES</b></span>
+                    <span class="section-head-right"><span id="clausesSectionArrow" class="section-arrow">&#x2304;</span></span>
+                </div>
+                <div class="content clauses-content"><div class="clause-grid" id="rptClauses"></div></div>
+            </div>
+        </div>
+
+        <!-- 6 DEDUCTIBLE -->
+        <div class="section collapsed" id="Deducatable">
+            <div class="section-head" data-click="toggle('Deducatable')">
+                <span class="section-head-left"><i>6</i><b>DEDUCTIBLE</b></span>
+                <span class="section-head-right"><span id="DeducatableArrow" class="section-arrow">&#x2304;</span></span>
+            </div>
+            <div class="content special-content">
+                <div class="special-condition">
+                    <b>Theft Deductible</b> <span id="lblTheftDeductible"></span><br />
+                    <b>Other Claims Deductible</b> <span id="lblOtherClaimsDeductible"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7 SPECIAL CONDITIONS -->
+        <div id="pnlSpecialConditions" style="display:none">
+            <div class="section collapsed" id="specialSection">
+                <div class="section-head" data-click="toggle('specialSection')">
+                    <span class="section-head-left"><i>7</i><b>SPECIAL CONDITIONS</b></span>
+                    <span class="section-head-right"><span id="specialSectionArrow" class="section-arrow">&#x2304;</span></span>
+                </div>
+                <div class="content special-content"><div class="special-condition" id="rptSpecialConditions"></div></div>
+            </div>
+        </div>
+
+        <!-- 8 NOTE -->
+        <div id="pnlNotes" style="display:none">
+            <div class="section collapsed" id="noteSection">
+                <div class="section-head" data-click="toggle('noteSection')">
+                    <span class="section-head-left"><i>8</i><b>NOTE</b></span>
+                    <span class="section-head-right"><span id="noteSectionArrow" class="section-arrow">&#x2304;</span></span>
+                </div>
+                <div class="content special-content"><div class="special-condition" id="rptNotes"></div></div>
+            </div>
+        </div>
+    </div>
+    <!--<script src="Common/PEEI_Common.js?v=2"></script>
+    <script src="https://alcdn.msauth.net/browser/4.25.0/js/msal-browser.min.js"></script>-->
+    <!-- Your updated configuration -->
+    <!--<script src="/js/msal-config.js"></script>-->
+    <script src="js/PEEI_GenerateSlip.js?v=5"></script>
+    <script src="/js/dashboard.js?v=5"></script>
+    <script id="claimFixScript">
+                                                                /* 1) Click handling: replaces inline onclick="..." so the editor no longer reports
+                                                                      "Cannot find name 'toggle' / 'goBack' ..." (functions live in js/PEEI_GenerateSlip.js). */
+                                                                (function () {
+                                                                    document.addEventListener('click', function (ev) {
+                                                                        var t = ev.target;
+                                                                        if (!(t instanceof Element)) { return; }
+                                                                        var el = t.closest('[data-click]');
+                                                                        if (!el) { return; }
+                                                                        var m = /^\s*(\w+)\s*\((.*)\)\s*;?\s*$/.exec(el.getAttribute('data-click') || '');
+                                                                        if (!m) { return; }
+                                                                        var fn = Reflect.get(window, m[1]);
+                                                                        if (typeof fn !== 'function') { return; }
+                                                                        var args = m[2].trim() === '' ? [] : m[2].split(',').map(function (a) {
+                                                                            return a.trim().replace(/^['"]|['"]$/g, '');
+                                                                        });
+                                                                        if (fn.apply(window, args) === false) { ev.preventDefault(); }
+                                                                    });
+                                                                })();
+
+                                                                /* 2) Safety net: remove any inline/JS-set heights on the claim cards so they never stretch. */
+                                                                (function () {
+                                                                    function fix() {
+                                                                        var root = document.getElementById('rptClaimCards');
+                                                                        if (!root) { return; }
+                                                                        root.style.alignItems = 'start';
+                                                                        root.style.alignContent = 'start';
+                                                                        root.style.gridAutoRows = 'auto';
+                                                                        var els = root.querySelectorAll('*');
+                                                                        for (var i = 0; i < els.length; i++) {
+                                                                            var el = els[i];
+                                                                            if (el instanceof HTMLElement) {
+                                                                                el.style.height = '';
+                                                                                el.style.minHeight = '';
+                                                                                el.style.maxHeight = '';
+                                                                            }
+                                                                            el.removeAttribute('height');
+                                                                        }
+                                                                    }
+                                                                    function init() {
+                                                                        var root = document.getElementById('rptClaimCards');
+                                                                        if (!root) { return; }
+                                                                        fix();
+                                                                        new MutationObserver(fix).observe(root, { childList: true, subtree: true });
+                                                                    }
+                                                                    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+                                                                })();
+    </script>
+</body>
+</html>

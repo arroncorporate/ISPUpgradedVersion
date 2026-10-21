@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Generate Marine Slip</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/Marine/generate-slip.css?v=20261015-mail-fit1">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!--<script src="https://alcdn.msauth.net/browser/2.39.0/js/msal-browser.min.js"></script>-->
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js"></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"><a href="/Default.html" class="menu-item active">Home</a></div>
+    </nav>
+
+    <div id="pageProgress" class="page-progress" role="status" aria-live="polite" hidden>
+        <div class="page-progress-card">
+            <span class="page-progress-spinner" aria-hidden="true"></span>
+            <strong id="pageProgressText">Loading...</strong>
+        </div>
+    </div>
+
+    <main class="marine-slip-page">
+        <header class="slip-header">
+            <div class="slip-heading">
+                <h1>GENERATE SLIP</h1>
+                <span>Marine Quotation</span>
+            </div>
+            <a id="backToQuote" class="slip-back" href="/Marine/view-quotation">
+                <span aria-hidden="true">&larr;</span> Back to Quotation
+            </a>
+        </header>
+
+        <div id="slipNotice" class="slip-notice" role="status" aria-live="polite" hidden></div>
+
+        <div id="slipActions" class="slip-actions" aria-label="Slip actions" hidden>
+            <button class="action-button excel" type="button" data-action="export-excel">
+                <span aria-hidden="true">&#9635;</span> Export Excel
+            </button>
+            <button class="action-button word" type="button" data-action="export-word">
+                <span aria-hidden="true">&#9635;</span> Export Word
+            </button>
+            <button class="action-button pdf" type="button" data-action="export-pdf">
+                <span aria-hidden="true">&#9635;</span> Export PDF
+            </button>
+            <button class="action-button mail" id="openMail" type="button">
+                <span aria-hidden="true">&#9993;</span> Send
+                Mail
+            </button>
+            <button type="button" id="connectMicrosoft365Button"
+                    class="action-button excel">
+                Connect Microsoft 365
+            </button>
+            <button class="action-button print" id="printSlip" type="button">
+                <span aria-hidden="true">&#9635;</span>
+                Print Slip
+            </button>
+        </div>
+
+        <section class="slip-section collapsed" id="rfqSection">
+            <button class="section-head" type="button" aria-expanded="false" aria-controls="rfqContent">
+                <span class="section-title"><i>1</i><b>RFQ-MARINE</b></span>
+                <span class="section-arrow" aria-hidden="true">&#8963;</span>
+            </button>
+            <div class="section-content" id="rfqContent">
+            </div>
+        </section>
+
+        <section class="slip-section collapsed" id="proposalSection">
+            <button class="section-head" type="button" aria-expanded="false" aria-controls="proposalContent">
+                <span class="section-title"><i>2</i><b>PROPOSAL DETAILS</b></span>
+                <span class="section-arrow" aria-hidden="true">&#8963;</span>
+            </button>
+            <div class="section-content" id="proposalContent">
+            </div>
+        </section>
+
+        <section class="slip-section expanded" id="annexSection">
+            <button class="section-head" type="button" aria-expanded="true" aria-controls="annexContent">
+                <span class="section-title"><i>3</i><b>INSURED LOCATIONS - ANNEXURE</b></span>
+                <span class="section-arrow" aria-hidden="true">&#8963;</span>
+            </button>
+            <div class="section-content annex-content" id="annexContent">
+                <h2>Location Wise Sum Insured</h2>
+                <div class="table-wrap">
+                    <table class="location-table">
+                        <thead>
+                            <tr>
+                                <th>Sr. No.</th>
+                                <th>Company Name</th>
+                                <th>Insured Name</th>
+                                <th>Address</th>
+                                <th>Import (&#8377;)</th>
+                                <th>Domestic (&#8377;)</th>
+                                <th>Export Sales (&#8377;)</th>
+                                <th>Domestic Sales (&#8377;)</th>
+                                <th>Total (&#8377;)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="9" class="empty-row">
+                                    Location details are not recorded for this quotation.
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4">TOTAL</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="slip-section collapsed" id="claimSection">
+            <button class="section-head" type="button" aria-expanded="false" aria-controls="claimContent">
+                <span class="section-title"><i>4</i><b>CLAIM EXPERIENCE</b></span>
+                <span class="section-arrow" aria-hidden="true">&#8963;</span>
+            </button>
+            <div class="section-content claim-content" id="claimContent">
+                <p class="claim-description">
+                    We have included below details of Claims Experience as per provided data.
+                </p>
+                <div class="claim-cards"></div>
+            </div>
+        </section>
+
+        <section class="slip-section collapsed" id="clausesSection">
+            <button class="section-head" type="button" aria-expanded="false" aria-controls="clausesContent">
+                <span class="section-title"><i>5</i><b>CLAUSES</b></span>
+                <span class="section-arrow" aria-hidden="true">&#8963;</span>
+            </button>
+            <div class="section-content padded-content" id="clausesContent">
+                <div class="clause-grid">
+                    <p class="empty-row">No clauses are selected for this quotation.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slip-section collapsed" id="requirementsSection">
+            <button class="section-head" type="button" aria-expanded="false" aria-controls="requirementsContent">
+                <span class="section-title"><i>6</i><b>SPECIAL REQUIREMENTS</b></span>
+                <span class="section-arrow" aria-hidden="true">&#8963;</span>
+            </button>
+            <div class="section-content padded-content" id="requirementsContent">
+                <div class="requirements-heading special-req-row">
+                    <span class="special-req-text">Requirement</span>
+                    <span class="special-req-value">Has Condition</span>
+                </div>
+                <p class="empty-row">No special requirements are selected.</p>
+            </div>
+        </section>
+
+        <section class="slip-section collapsed" id="conditionsSection">
+            <button class="section-head" type="button" aria-expanded="false" aria-controls="conditionsContent">
+                <span class="section-title"><i>7</i><b>SPECIAL CONDITIONS</b></span>
+                <span class="section-arrow" aria-hidden="true">&#8963;</span>
+            </button>
+            <div class="section-content padded-content" id="conditionsContent">
+                <p class="condition-item empty-row">No special conditions are recorded.</p>
+            </div>
+        </section>
+
+        <section class="slip-section collapsed" id="deductiblesSection">
+            <button class="section-head" type="button" aria-expanded="false" aria-controls="deductiblesContent">
+                <span class="section-title"><i>8</i><b>DEDUCTIBLES</b></span>
+                <span class="section-arrow" aria-hidden="true">&#8963;</span>
+            </button>
+            <div class="section-content" id="deductiblesContent"></div>
+        </section>
+
+        <section class="slip-section collapsed" id="notesSection">
+            <button class="section-head" type="button" aria-expanded="false" aria-controls="notesContent">
+                <span class="section-title"><i>9</i><b>NOTES</b></span>
+                <span class="section-arrow" aria-hidden="true">&#8964;</span>
+            </button>
+            <div class="section-content padded-content" id="notesContent"></div>
+        </section>
+
+        <div class="mail-overlay" id="mailOverlay" hidden></div>
+        <section class="mail-dialog" id="mailDialog" role="dialog" aria-modal="true" aria-labelledby="mailTitle" hidden>
+            <header class="mail-header">
+                <div class="mail-header-brand">
+                    <span><img src="/Adani_Logo.png" alt="Adani logo"></span>
+                    <strong id="mailTitle">Send Quotation</strong>
+                </div>
+                <button id="closeMail" type="button" aria-label="Close">&times;</button>
+            </header>
+            <form id="mailForm">
+                <div class="mail-fields">
+                    <label for="mailTo">To <span>*</span></label>
+                    <div class="mail-recipient-wrap">
+                        <input id="mailTo" type="text" autocomplete="off"
+                               placeholder="Search group or enter email addresses" aria-autocomplete="list"
+                               aria-expanded="false" aria-controls="mailToSuggestions">
+                        <div class="mail-suggestions" id="mailToSuggestions" role="listbox" hidden></div>
+                        <small>
+                            Search a group name to add its email addresses, or enter recipients separated by commas
+                            or semicolons.
+                        </small>
+                    </div>
+                    <label for="mailCc">CC</label>
+                    <div class="mail-recipient-wrap">
+                        <input id="mailCc" type="text" autocomplete="off" placeholder="Optional CC email address(es)"
+                               aria-autocomplete="list" aria-expanded="false" aria-controls="mailCcSuggestions">
+                        <div class="mail-suggestions" id="mailCcSuggestions" role="listbox" hidden></div>
+                    </div>
+                    <label for="mailSubject">Subject</label>
+                    <input id="mailSubject" type="text" value="Request for Quotation - Marine Insurance Programme">
+                    <label for="mailMessage">Message</label>
+                    <textarea id="mailMessage" rows="12">Dear Sir/Madam,
+
+Please provide your quotation for the attached Marine insurance proposal.
+
+Kindly include your proposed:
+- Scope of coverage
+- Premium
+- Deductibles
+- Key terms, conditions, warranties, and exclusions
+- Available capacity
+
+Please let us know if you require any additional information.
+
+We look forward to receiving your quotation.
+
+Regards,
+Adani Insurance</textarea>
+                    <label>Attachments</label>
+                    <div class="mail-attachments">
+                        <div class="attachment-row" id="excelAttachment">
+                            <span>
+                                <span aria-hidden="true">&#128206;</span><span id="excelAttachmentName">Marine_GenerateSlip.xlsx</span>
+                            </span><button type="button"
+                                           data-remove-attachment="excel" aria-label="Remove Excel attachment">
+                                &times;
+                            </button>
+                        </div>
+                        <div class="attachment-row" id="pdfAttachment">
+                            <span>
+                                <span aria-hidden="true">&#128206;</span><span id="pdfAttachmentName">Marine_GenerateSlip.pdf</span>
+                            </span><button type="button"
+                                           data-remove-attachment="pdf" aria-label="Remove PDF attachment">
+                                &times;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="mailMessageStatus" class="mail-message-status" role="status" hidden></div>
+                <footer class="mail-footer">
+                    <button class="send-mail-button" id="sendMailButton" type="submit">Send Mail</button>
+                    <button class="cancel-mail-button" id="cancelMail" type="button">Cancel</button>
+                </footer>
+            </form>
+        </section>
+    </main>
+
+    <!--<script src="/js/menu.js"></script>-->
+    <script src="/js/dashboard.js?v=5"></script>
+    <script src="/js/outlook-graph-config.js?v=20261013-graph2"></script>
+    <script src="/js/outlook-draft.js?v=20261015-remove-hint1"></script>
+    <script src="/Marine/generate-slip.js?v=20261015-mail-fit1"></script>
+    
+</body>
+
+</html>

@@ -1,0 +1,2635 @@
+(function () {
+    'use strict';
+
+    const p = new URLSearchParams(location.search);
+
+    function readStoredToken() {
+        let token =
+            localStorage.getItem('Arron-Token') ||
+            sessionStorage.getItem('Arron-Token') ||
+            sessionStorage.getItem('authToken') ||
+            localStorage.getItem('authToken');
+
+        if (!token) {
+            for (const storage of [localStorage, sessionStorage]) {
+                try {
+                    const userData = JSON.parse(
+                        storage.getItem('LOGINUSERDATA') || '{}'
+                    );
+
+                    token = userData.token || userData.Token ||
+                        userData.accessToken || userData.AccessToken;
+
+                    if (token) break;
+                } catch (e) {
+                    // Existing login data ko modify nahi karna
+                }
+            }
+        }
+
+        return String(token || '').replace(/^Bearer\s+/i, '').trim();
+    }
+
+    async function apiFetch(url, options = {}) {
+        const token = readStoredToken();
+
+        if (!token) {
+            window.location.replace('/AdminLogin.html?reason=session-expired');
+            throw new Error('Login session missing. Please login again.');
+        }
+
+        const headers = new Headers(options.headers || {});
+        headers.set('Authorization', `Bearer ${token}`);
+
+        const response = await fetch(url, {
+            ...options,
+            headers
+        });
+
+        if (response.status === 401) {
+            window.location.replace('/AdminLogin.html?reason=session-expired');
+            throw new Error('Login session expired. Please login again.');
+        }
+
+        return response;
+    }
+
+    const quoteId = Number(p.get('quoteId') || 0);
+    const quotationId = Number(p.get('quotationId') || 0);
+    const productId = Number(p.get('productId') || 0);
+
+    // ASP.NET Core normally serializes C# properties as camelCase.
+    // The old HTML page expected PascalCase. Keep this helper so both formats work.
+    function pick(obj, ...names) {
+        if (!obj || typeof obj !== 'object') return '';
+        for (const name of names) {
+            if (Object.prototype.hasOwnProperty.call(obj, name) && obj[name] !== null && obj[name] !== undefined) {
+                return obj[name];
+            }
+            const key = Object.keys(obj).find(k => k.toLowerCase() === String(name).toLowerCase());
+            if (key && obj[key] !== null && obj[key] !== undefined) return obj[key];
+        }
+        return '';
+    }
+
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
+    const amt = v => Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    const arr = v => Array.isArray(v) ? v : [];
+
+    function toggle(id) {
+        const e = document.getElementById(id);
+        if (e) e.classList.toggle('collapsed');
+    }
+    window.toggle = toggle;
+
+    function setLink(id, url) {
+        const e = document.getElementById(id);
+        if (e) e.href = url;
+    }
+
+
+    function bindAuthenticatedDownload(id, fallbackFileName) {
+        const link = document.getElementById(id);
+
+        if (!link || link.dataset.jwtDownloadBound === '1') return;
+
+        link.dataset.jwtDownloadBound = '1';
+
+        link.addEventListener('click', async function (event) {
+            event.preventDefault();
+
+            if (link.dataset.downloading === '1') return;
+            link.dataset.downloading = '1';
+
+            try {
+                const response = await apiFetch(link.href, {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                });
+
+                if (!response.ok) {
+                    const details = await response.text().catch(() => '');
+                    throw new Error(
+                        `Download failed (${response.status}). ` +
+                        details.substring(0, 200)
+                    );
+                }
+
+                const blob = await response.blob();
+
+                if (!blob.size) {
+                    throw new Error('The downloaded file is empty.');
+                }
+
+                // Prefer the filename supplied by the server.
+                let fileName = fallbackFileName;
+                const disposition = response.headers.get('Content-Disposition');
+
+                if (disposition) {
+                    const match =
+                        disposition.match(/filename\*=UTF-8''([^;]+)/i) ||
+                        disposition.match(/filename="?([^";]+)"?/i);
+
+                    if (match) {
+                        try {
+                            fileName = decodeURIComponent(
+                                match[1].replace(/^UTF-8''/i, '')
+                            );
+                        } catch (_) {
+                            fileName = match[1];
+                        }
+                    }
+                }
+
+                const objectUrl = URL.createObjectURL(blob);
+                const downloadLink = document.createElement('a');
+
+                downloadLink.href = objectUrl;
+                downloadLink.download = fileName;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                downloadLink.remove();
+
+                setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+
+            } catch (error) {
+                console.error(`JWT download error (${id}):`, error);
+                showMessage(
+                    error.message || 'Unable to download the file.',
+                    true
+                );
+            } finally {
+                delete link.dataset.downloading;
+            }
+        });
+    }
+
+
+    function render(model) {
+        const uniqueNumber = pick(model, 'UniqueNumber', 'uniqueNumber');
+        document.title = `IAR Generate Slip - ${uniqueNumber || quoteId}`;
+
+        const q = (label, value, pre = false) =>
+            `<div class="rfq"><b></b><strong>${esc(label)}</strong><span class="${pre ? 'pre-line' : ''}">${esc(value || '')}</span></div>`;
+
+        const insuredName = pick(model, 'InsuredName', 'insuredName');
+        const address = pick(model, 'Address', 'address');
+        const occupancy = pick(model, 'Occupancy', 'occupancy');
+        const policyType = pick(model, 'PolicyType', 'policyType');
+        const policyPeriod = pick(model, 'PolicyPeriod', 'policyPeriod');
+        const subjectMatter = pick(model, 'SubjectMatter', 'subjectMatter');
+        const coverage = pick(model, 'Coverage', 'coverage');
+        const sumInsured = pick(model, 'SumInsured', 'sumInsured');
+
+        document.getElementById('rfqContent').innerHTML =
+            q('Unique Number', uniqueNumber) +
+            q('Name of Insured:', insuredName) +
+            q('Address', address, true) +
+            q('Additional Insured', 'As per policy schedule') +
+            q('Occupancy', occupancy, true) +
+            q('Type of Policy', policyType) +
+            q('Policy Period', policyPeriod) +
+            q('Subject Matter Insured', subjectMatter) +
+            q('Coverage', coverage, true) +
+            q('Business Interruption cover', 'FLOP & MLOP required') +
+            q('Indemnity Period (Loss of Profit cover)', '12 months') +
+            q('Sum Insured (Bifurcation in Annexure 1)', sumInsured);
+
+        // -----------------------------
+        // ANNEXURE A / LOCATIONS
+        // -----------------------------
+        const locations = arr(pick(model, 'Locations', 'locations'));
+        let locationHtml = '';
+        const totals = [0, 0, 0, 0, 0, 0];
+
+        locations.forEach((x, i) => {
+            const building = Number(pick(x, 'Building', 'building') || 0);
+            const pnm = Number(pick(x, 'PlantAndMachinery', 'plantAndMachinery') || 0);
+            const stock = Number(pick(x, 'Stock', 'stock') || 0);
+            const furniture = Number(pick(x, 'Furniture', 'furniture') || 0);
+            const other = Number(pick(x, 'Other', 'other') || 0);
+            const total = Number(pick(x, 'Total', 'total') || (building + pnm + stock + furniture + other));
+
+            totals[0] += building;
+            totals[1] += pnm;
+            totals[2] += stock;
+            totals[3] += furniture;
+            totals[4] += other;
+            totals[5] += total;
+
+            locationHtml += `<tr>
+                <td>${esc(pick(x, 'SrNo', 'srNo') || (i + 1))}</td>
+                <td class="left">${esc(pick(x, 'CompanyName', 'companyName'))}</td>
+                <td>${amt(building)}</td>
+                <td>${amt(pnm)}</td>
+                <td>${amt(stock)}</td>
+                <td>${amt(furniture)}</td>
+                <td>${amt(other)}</td>
+                <td><b>${amt(total)}</b></td>
+            </tr>`;
+        });
+
+        document.getElementById('locationBody').innerHTML =
+            locationHtml || '<tr><td colspan="8">No location details available.</td></tr>';
+        document.getElementById('locationFoot').innerHTML =
+            `<tr><td colspan="2">TOTAL</td><td>${amt(totals[0])}</td><td>${amt(totals[1])}</td><td>${amt(totals[2])}</td><td>${amt(totals[3])}</td><td>${amt(totals[4])}</td><td>${amt(totals[5])}</td></tr>`;
+
+        // -----------------------------
+        // CLAIM EXPERIENCE
+        // -----------------------------
+        const claims = arr(pick(model, 'ClaimCompanies', 'claimCompanies'));
+        document.getElementById('claimsContent').innerHTML = claims.length
+            ? `<div class="claim-description">Claims experience as per the saved quotation.</div>
+               <div class="claim-cards">${claims.map(c => {
+                    const companyName = pick(c, 'CompanyName', 'companyName');
+                    const rows = arr(pick(c, 'Rows', 'rows'));
+                    return `<div class="claim-card">
+                        <div class="claim-card-title">${esc(companyName)}</div>
+                        <table class="claim-table">
+                            <thead><tr><th>Year</th><th>Premium<br>bef. GST (₹)</th><th>Incurred<br>claims (₹)</th><th>Claims<br>Ratio</th></tr></thead>
+                            <tbody>${rows.map(r => {
+                                const premium = Number(pick(r, 'Premium', 'premium') || 0);
+                                const incurred = Number(pick(r, 'Incurred', 'incurred') || 0);
+                                const ratio = Number(pick(r, 'Ratio', 'ratio') || 0);
+                                const isTotal = Boolean(pick(r, 'IsTotal', 'isTotal'));
+                                return `<tr class="${isTotal ? 'claim-total' : ''}"><td>${esc(pick(r, 'Year', 'year'))}</td><td>${premium.toLocaleString('en-IN', { minimumFractionDigits: 3 })}</td><td>${incurred.toLocaleString('en-IN', { minimumFractionDigits: 3 })}</td><td>${ratio.toFixed(2)}%</td></tr>`;
+                            }).join('')}</tbody>
+                        </table>
+                    </div>`;
+               }).join('')}</div>`
+            : '<div>No claim experience available.</div>';
+
+        // -----------------------------
+        // ADD ON COVERS
+        // -----------------------------
+        const addons = arr(pick(model, 'Addons', 'addons'));
+        document.getElementById('addonsBody').innerHTML = addons.length
+            ? addons.map(x => `<tr><td>${esc(pick(x, 'AddonName', 'addonName', 'Name', 'name'))}</td><td>${esc(pick(x, 'AddonValue', 'addonValue', 'Value', 'value'))}</td></tr>`).join('')
+            : '<tr><td colspan="2">No add-on covers selected.</td></tr>';
+
+        // -----------------------------
+        // CLAUSES
+        // -----------------------------
+        // The API repository returns only clauses whose IDs are saved on this quotation.
+        // Match CGL's slip: display only the selected clause names, never a default 'Selected' value.
+        const clauses = arr(pick(model, 'Clauses', 'clauses'))
+            .map(x => typeof x === 'string' ? x : pick(x, 'ClauseName', 'clauseName', 'Name', 'name'))
+            .map(x => String(x || '').trim())
+            .filter(Boolean);
+        const clausesSection = document.getElementById('clausesSection');
+        const clausesBody = document.getElementById('clausesBody');
+        clausesSection.hidden = clauses.length === 0;
+        clausesBody.innerHTML = clauses.map(name => `<tr><td class="clause-name">${esc(name)}</td></tr>`).join('');
+
+        const specialConditions = pick(model, 'SpecialConditions', 'specialConditions');
+        const notes = pick(model, 'Notes', 'notes');
+        document.getElementById('specialText').textContent = specialConditions || 'No special conditions.';
+        document.getElementById('notesText').textContent = notes || 'No notes available.';
+
+        // Always use the static HTML route after the migration.
+        setLink('backLink', `/IAR/PremiumCalc.html?quoteId=${quoteId}&quotationId=${quotationId}&productId=${productId}`);
+        setLink('excelLink', `/GenerateSlip/ExportExcel?quoteId=${quoteId}&quotationId=${quotationId}&productId=${productId}`);
+        setLink('wordLink', `/GenerateSlip/ExportWord?quoteId=${quoteId}&quotationId=${quotationId}&productId=${productId}`);
+        setLink('pdfLink', `/GenerateSlip/ExportPdf?quoteId=${quoteId}&quotationId=${quotationId}&productId=${productId}`);
+        setLink('printLink', `/IAR/GenerateSlip.html?quoteId=${quoteId}&quotationId=${quotationId}&productId=${productId}&print=1`);
+
+
+        bindAuthenticatedDownload(
+            'excelLink',
+            `IAR_GenerateSlip_${quoteId}.xlsx`
+        );
+
+        bindAuthenticatedDownload(
+            'wordLink',
+            `IAR_GenerateSlip_${quoteId}.docx`
+        );
+
+        bindAuthenticatedDownload(
+            'pdfLink',
+            `IAR_GenerateSlip_${quoteId}_${quotationId}.pdf`
+        );
+
+
+        document.getElementById('mailQuoteId').value = quoteId;
+        document.getElementById('mailQuotationId').value = quotationId;
+        document.getElementById('mailProductId').value = productId;
+        document.getElementById('mailSubject').value = pick(model, 'MailSubject', 'mailSubject') || 'Industrial All Risk (IAR) - Quotation';
+        document.getElementById('mailMessage').value = pick(model, 'MailBody', 'mailBody') || 'Dear Sir/Madam,\n\nKindly provide your quotation based on the attached IAR information.';
+    }
+
+    async function load() {
+        if (!quoteId || !quotationId) {
+            showMessage('quoteId and quotationId are required.', true);
+            return;
+        }
+
+        try {
+            const r = await apiFetch(`/api/generate-slip?quoteId=${encodeURIComponent(quoteId)}&quotationId=${encodeURIComponent(quotationId)}&productId=${encodeURIComponent(productId)}`, { cache: 'no-store' });
+            const d = await r.json();
+            if (!r.ok) throw new Error(pick(d, 'message', 'Message') || 'Unable to load slip.');
+            render(d);
+
+            if (p.get('mailsent') === '1') {
+                showMessage(`Quotation mail sent successfully to ${p.get('to') || 'the recipient'}.`, false);
+            }
+
+            if (p.get('print') === '1') {
+                document.querySelectorAll('.section').forEach(x => x.classList.remove('collapsed'));
+                setTimeout(() => window.print(), 400);
+            }
+        } catch (e) {
+            showMessage(e.message || 'Unable to load Generate Slip.', true);
+        }
+    }
+
+    function showMessage(message, isError) {
+        const el = document.getElementById('message');
+        if (!el) return;
+        el.textContent = message;
+        el.hidden = false;
+        el.classList.toggle('error', !!isError);
+        el.classList.toggle('success', !isError);
+    }
+
+    function setMailVisible(visible) {
+        const popup = document.getElementById('mailPopup');
+        const overlay = document.getElementById('mailOverlay');
+        if (!popup || !overlay) return false;
+
+        // Use both the hidden attribute and explicit display so the popup is
+        // reliable even if another stylesheet overrides the HTML hidden rule.
+        popup.hidden = !visible;
+        overlay.hidden = !visible;
+        popup.style.display = visible ? 'block' : 'none';
+        overlay.style.display = visible ? 'block' : 'none';
+        popup.setAttribute('aria-hidden', visible ? 'false' : 'true');
+        overlay.setAttribute('aria-hidden', visible ? 'false' : 'true');
+        document.body.classList.toggle('mail-open', visible);
+        return true;
+    }
+
+    function prepareMailForm() {
+        const q = Number(new URLSearchParams(location.search).get('quoteId') || quoteId || 0);
+        const qo = Number(new URLSearchParams(location.search).get('quotationId') || quotationId || 0);
+        const pr = Number(new URLSearchParams(location.search).get('productId') || productId || 0);
+        const quoteEl = document.getElementById('mailQuoteId');
+        const quotationEl = document.getElementById('mailQuotationId');
+        const productEl = document.getElementById('mailProductId');
+        if (quoteEl) quoteEl.value = q;
+        if (quotationEl) quotationEl.value = qo;
+        if (productEl) productEl.value = pr;
+        return { q, qo, pr };
+    }
+
+    window.openMailPopup = function (event) {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+        prepareMailForm();
+        const popup = document.getElementById('mailPopup');
+        const error = document.getElementById('mailError');
+        if (!popup) {
+            console.error('IAR Generate Slip: #mailPopup was not found.');
+            return false;
+        }
+        setMailVisible(true);
+        if (error) error.hidden = true;
+        const input = document.getElementById('mailTo');
+        if (input) setTimeout(() => input.focus(), 50);
+        return false;
+    };
+
+    window.closeMailPopup = function (event) {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+        setMailVisible(false);
+        return false;
+    };
+
+    function validAddresses(value) {
+        if (!value || !value.trim()) return false;
+        const parts = value.split(/[;,]/).map(x => x.trim()).filter(Boolean);
+        return parts.length > 0 && parts.every(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
+    }
+
+
+//     async function searchRecipients(value) {
+//         const box = document.getElementById('mailSuggestions');
+//         if (!box) return;
+
+//         if (!value || value.trim().length < 2) {
+//             box.innerHTML = '';
+//             box.hidden = true;
+//             return;
+//         }
+
+//         try {
+//             const response = await apiFetch(
+//                 `/GenerateSlip/email-recipients?searchTerm=${encodeURIComponent(value.trim())}`,
+//                 { cache: 'no-store' }
+//             );
+
+//             if (!response.ok) return;
+
+//             const data = await response.json();
+//             const rows = Array.isArray(data) ? data : [];
+
+//             // Group contacts by groupName; individual contacts remain separate.
+//             const groups = new Map();
+
+//             rows.forEach(x => {
+//                 const email = String(
+//                     pick(x, 'emailAddress', 'EmailAddress', 'email') || ''
+//                 ).trim();
+
+//                 const name = String(
+//                     pick(x, 'displayName', 'DisplayName', 'name') || email
+//                 ).trim();
+
+//                 const groupName = String(
+//                     pick(x, 'groupName', 'GroupName') || ''
+//                 ).trim();
+
+//                 if (!email) return;
+
+//                 const key = groupName
+//                     ? `group:${groupName.toLowerCase()}`
+//                     : `contact:${email.toLowerCase()}`;
+
+//                 if (!groups.has(key)) {
+//                     groups.set(key, {
+//                         name: groupName || name,
+//                         isGroup: Boolean(groupName),
+//                         emails: []
+//                     });
+//                 }
+
+//                 const group = groups.get(key);
+
+//                 if (!group.emails.some(
+//                     e => e.toLowerCase() === email.toLowerCase()
+//                 )) {
+//                     group.emails.push(email);
+//                 }
+//             });
+
+//             box.innerHTML = [...groups.values()].map(group => `
+//             <button type="button"
+//                     class="mail-suggestion"
+//                     data-emails="${esc(JSON.stringify(group.emails))}">
+//                 <strong>${esc(group.name)}</strong>
+//                 <small>
+//                     ${group.isGroup
+//                     ? `Group · ${group.emails.length} email(s)`
+//                     : esc(group.emails[0])}
+//                 </small>
+//             </button>
+//         `).join('');
+
+//             box.hidden = groups.size === 0;
+
+//             box.querySelectorAll('.mail-suggestion').forEach(btn => {
+//                 btn.addEventListener('click', () => {
+//                     const input = document.getElementById('mailTo');
+
+//                     let emails = [];
+
+//                     try {
+//                         emails = JSON.parse(btn.dataset.emails || '[]');
+//                     } catch {
+//                         return;
+//                     }
+
+//                     const existing = (input.value || '')
+//                         .split(/[;,]/)
+//                         .map(e => e.trim())
+//                         .filter(Boolean);
+
+//                     const combined = [...existing];
+
+//                     emails.forEach(email => {
+//                         if (!combined.some(
+//                             e => e.toLowerCase() === email.toLowerCase()
+//                         )) {
+//                             combined.push(email);
+//                         }
+//                     });
+
+//                     input.value = combined.join('; ');
+//                     input.dispatchEvent(new Event('change', {
+//                         bubbles: true
+//                     }));
+
+//                     box.hidden = true;
+//                     box.innerHTML = '';
+//                 });
+//             });
+//         } catch (error) {
+//             console.error('Recipient search failed:', error);
+//         }
+//     }
+
+
+//     const suggestions = [];
+
+//     // 1. Group suggestions
+//     groups.forEach(group => {
+//         if (group.isGroup && group.emails.length > 1) {
+//             suggestions.push({
+//                 name: group.name,
+//                 emails: group.emails,
+//                 isGroup: true
+//             });
+//         }
+//     });
+
+//     // 2. Individual email suggestions
+//     rows.forEach(x => {
+//         const email = String(
+//             pick(x, 'emailAddress', 'EmailAddress', 'email') || ''
+//         ).trim();
+
+//         const name = String(
+//             pick(x, 'displayName', 'DisplayName', 'name') || email
+//         ).trim();
+
+//         if (!email) return;
+
+//         // Avoid duplicate individual email suggestions
+//         if (!suggestions.some(s =>
+//             !s.isGroup &&
+//             s.emails[0].toLowerCase() === email.toLowerCase()
+//         )) {
+//             suggestions.push({
+//                 name,
+//                 emails: [email],
+//                 isGroup: false
+//             });
+//         }
+//     });
+
+//     // 3. Render groups and individual contacts together
+//     box.innerHTML = suggestions.map(item => `
+//     <button type="button"
+//             class="mail-suggestion"
+//             data-emails="${esc(JSON.stringify(item.emails))}">
+//         <strong>${esc(item.name)}</strong>
+//         <small>
+//             ${item.isGroup
+//             ? `📁 Group · ${item.emails.length} email(s)`
+//             : `✉ ${esc(item.emails[0])}`}
+//         </small>
+//     </button>
+// `).join('');
+
+//     box.hidden = suggestions.length === 0;
+
+//     // 4. Select group or individual email
+//     box.querySelectorAll('.mail-suggestion').forEach(btn => {
+//         btn.addEventListener('click', () => {
+//             const input = document.getElementById('mailTo');
+
+//             let emails;
+//             try {
+//                 emails = JSON.parse(btn.dataset.emails || '[]');
+//             } catch {
+//                 return;
+//             }
+
+//             const existing = (input.value || '')
+//                 .split(/[;,]/)
+//                 .map(e => e.trim())
+//                 .filter(Boolean);
+
+//             emails.forEach(email => {
+//                 if (!existing.some(
+//                     e => e.toLowerCase() === email.toLowerCase()
+//                 )) {
+//                     existing.push(email);
+//                 }
+//             });
+
+//             input.value = existing.join('; ');
+//             input.dispatchEvent(new Event('change', { bubbles: true }));
+
+//             box.hidden = true;
+//             box.innerHTML = '';
+//         });
+    //     });
+
+    async function searchRecipients(value, targetInput) {
+        const box = document.getElementById('mailSuggestions');
+        if (!box || !targetInput) return;
+
+        const term = (value || '').trim();
+
+        if (term.length < 2) {
+            box.replaceChildren();
+            box.hidden = true;
+            return;
+        }
+
+        try {
+            const response = await apiFetch(
+                `/GenerateSlip/email-recipients?searchTerm=${encodeURIComponent(term)}`,
+                { cache: 'no-store' }
+            );
+
+            // Ignore stale responses if the user has typed something new
+            // or switched between To and CC.
+            if (
+                !response.ok ||
+                targetInput.value.trim() !== term ||
+                document.activeElement !== targetInput
+            ) {
+                return;
+            }
+
+            const data = await response.json();
+            const rows = Array.isArray(data) ? data : [];
+
+            const contacts = new Map();
+            const groups = new Map();
+
+            rows.forEach(x => {
+                const email = String(
+                    pick(x, 'emailAddress', 'EmailAddress', 'email') || ''
+                ).trim();
+
+                if (!email) return;
+
+                const name = String(
+                    pick(x, 'displayName', 'DisplayName', 'name') || email
+                ).trim();
+
+                const groupName = String(
+                    pick(x, 'groupName', 'GroupName') || ''
+                ).trim();
+
+                const emailKey = email.toLowerCase();
+
+                if (!contacts.has(emailKey)) {
+                    contacts.set(emailKey, { name, email });
+                }
+
+                if (groupName) {
+                    const groupKey = groupName.toLowerCase();
+
+                    if (!groups.has(groupKey)) {
+                        groups.set(groupKey, {
+                            name: groupName,
+                            emails: new Map()
+                        });
+                    }
+
+                    groups.get(groupKey).emails.set(emailKey, email);
+                }
+            });
+
+            const suggestions = [];
+
+            // Show groups first.
+            groups.forEach(group => {
+                const emails = [...group.emails.values()];
+
+                if (emails.length > 1) {
+                    suggestions.push({
+                        name: group.name,
+                        detail: `📁 Group · ${emails.length} email(s)`,
+                        emails
+                    });
+                }
+            });
+
+            // Then show individual contacts.
+            contacts.forEach(contact => {
+                suggestions.push({
+                    name: contact.name,
+                    detail: `✉ ${contact.email}`,
+                    emails: [contact.email]
+                });
+            });
+
+            box.replaceChildren();
+
+            suggestions.forEach(item => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'mail-suggestion';
+
+                const title = document.createElement('strong');
+                title.textContent = item.name;
+
+                const detail = document.createElement('small');
+                detail.textContent = item.detail;
+
+                button.append(title, detail);
+
+                button.addEventListener('click', () => {
+                    // Always use the input that triggered this search.
+                    const input = targetInput;
+                    if (!input || !document.contains(input)) return;
+
+                    // Remove the search text, e.g. "Adani", and retain
+                    // only valid email addresses already entered.
+                    const existing = (input.value || '')
+                        .split(/[;,]/)
+                        .map(x => x.trim())
+                        .filter(x =>
+                            x &&
+                            x.toLowerCase() !== term.toLowerCase() &&
+                            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)
+                        );
+
+                    const unique = new Set(
+                        existing.map(x => x.toLowerCase())
+                    );
+
+                    item.emails.forEach(email => {
+                        const normalized = email.toLowerCase();
+
+                        if (!unique.has(normalized)) {
+                            existing.push(email);
+                            unique.add(normalized);
+                        }
+                    });
+
+                    input.value = existing.join('; ');
+                    input.dispatchEvent(
+                        new Event('change', { bubbles: true })
+                    );
+                    input.dispatchEvent(
+                        new Event('input', { bubbles: true })
+                    );
+
+                    box.replaceChildren();
+                    box.hidden = true;
+                });
+
+                box.appendChild(button);
+            });
+
+            box.hidden = suggestions.length === 0;
+
+        } catch (error) {
+            console.error('Recipient search failed:', error);
+            box.replaceChildren();
+            box.hidden = true;
+        }
+    }
+    async function searchRecipientsw1(value, targetInput) {
+        const box = document.getElementById('mailSuggestions');
+        if (!box) return;
+
+        const term = (value || '').trim();
+
+        if (term.length < 2) {
+            box.innerHTML = '';
+            box.hidden = true;
+            return;
+        }
+
+        try {
+            // Keep the existing API endpoint and JWT authentication.
+            const response = await apiFetch(
+                `/GenerateSlip/email-recipients?searchTerm=${encodeURIComponent(term)}`,
+                { cache: 'no-store' }
+            );
+
+            if (!response.ok) {
+                console.error('Recipient API failed:', response.status);
+                box.innerHTML = '';
+                box.hidden = true;
+                return;
+            }
+
+            const data = await response.json();
+            const rows = Array.isArray(data) ? data : [];
+
+            // Keep all unique individual contacts.
+            const contacts = new Map();
+
+            // Collect unique email addresses under each group.
+            const groups = new Map();
+
+            rows.forEach(x => {
+                const email = String(
+                    pick(x, 'emailAddress', 'EmailAddress', 'email') || ''
+                ).trim();
+
+                if (!email) return;
+
+                const name = String(
+                    pick(x, 'displayName', 'DisplayName', 'name') || email
+                ).trim();
+
+                const groupName = String(
+                    pick(x, 'groupName', 'GroupName') || ''
+                ).trim();
+
+                const emailKey = email.toLowerCase();
+
+                if (!contacts.has(emailKey)) {
+                    contacts.set(emailKey, { name, email });
+                }
+
+                if (groupName) {
+                    const groupKey = groupName.toLowerCase();
+
+                    if (!groups.has(groupKey)) {
+                        groups.set(groupKey, {
+                            name: groupName,
+                            emails: new Map()
+                        });
+                    }
+
+                    groups.get(groupKey).emails.set(emailKey, email);
+                }
+            });
+
+            // Show groups first, followed by individual contacts.
+            const suggestions = [];
+
+            groups.forEach(group => {
+                const emails = [...group.emails.values()];
+
+                if (emails.length > 1) {
+                    suggestions.push({
+                        name: group.name,
+                        detail: `📁 Group · ${emails.length} email(s)`,
+                        emails,
+                        isGroup: true
+                    });
+                }
+            });
+
+            contacts.forEach(contact => {
+                suggestions.push({
+                    name: contact.name,
+                    detail: `✉ ${contact.email}`,
+                    emails: [contact.email],
+                    isGroup: false
+                });
+            });
+
+            // Render safely without changing the API response.
+            box.replaceChildren();
+
+            suggestions.forEach(item => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'mail-suggestion';
+
+                const title = document.createElement('strong');
+                title.textContent = item.name;
+
+                const detail = document.createElement('small');
+                detail.textContent = item.detail;
+
+                button.append(title, detail);
+
+                button.addEventListener('click', () => {
+                    // const input = document.getElementById('mailTo');
+                    // const input = document.activeElement?.matches('#mailTo, #mailCc')
+                    //     ? document.activeElement
+                    //     : document.getElementById('mailTo');
+                    // if (!input) return;
+
+                    const input = targetInput;
+
+                    if (!input || !document.contains(input)) return;
+
+                    const existing = (input.value || '')
+                        .split(/[;,]/)
+                        .map(email => email.trim())
+                        .filter(Boolean);
+
+                    const unique = new Set(
+                        existing.map(email => email.toLowerCase())
+                    );
+
+                    item.emails.forEach(email => {
+                        if (!unique.has(email.toLowerCase())) {
+                            existing.push(email);
+                            unique.add(email.toLowerCase());
+                        }
+                    });
+
+                    input.value = existing.join('; ');
+
+                    input.dispatchEvent(
+                        new Event('input', { bubbles: true })
+                    );
+
+                    input.dispatchEvent(
+                        new Event('change', { bubbles: true })
+                    );
+
+                    box.replaceChildren();
+                    box.hidden = true;
+                });
+
+                box.appendChild(button);
+            });
+
+            box.hidden = suggestions.length === 0;
+
+        } catch (error) {
+            console.error('Recipient search failed:', error);
+            box.replaceChildren();
+            box.hidden = true;
+        }
+    }
+
+
+    async function searchRecipientsOld(value) {
+        const box = document.getElementById('mailSuggestions');
+        if (!box) return;
+        if (!value || value.trim().length < 2) {
+            box.innerHTML = '';
+            box.hidden = true;
+            return;
+        }
+        try {
+            const r = await apiFetch(`/GenerateSlip/email-recipients?searchTerm=${encodeURIComponent(value.trim())}`, { cache: 'no-store' });
+            if (!r.ok) return;
+            const data = await r.json();
+            const rows = Array.isArray(data) ? data : [];
+            box.innerHTML = rows.map(x => {
+                const email = pick(x, 'emailAddress', 'EmailAddress', 'email');
+                const name = pick(x, 'displayName', 'DisplayName', 'name');
+                const group = pick(x, 'groupName', 'GroupName');
+                return `<button type="button" class="mail-suggestion" data-email="${esc(email)}"><strong>${esc(name || email)}</strong><small>${esc(email)}${group ? ` · ${esc(group)}` : ''}</small></button>`;
+            }).join('');
+            box.hidden = rows.length === 0;
+            box.querySelectorAll('.mail-suggestion').forEach(btn => btn.addEventListener('click', () => {
+                const input = document.getElementById('mailTo');
+                input.value = btn.getAttribute('data-email') || '';
+                box.hidden = true;
+            }));
+        } catch (_) { /* recipient lookup is optional */ }
+    }
+
+    function initMail() {
+        const mailButton =
+            document.getElementById('openMailButton') ||
+            document.querySelector('[data-action="open-mail"]');
+
+        const mailOverlay = document.getElementById('mailOverlay');
+        const form = document.getElementById('emailForm');
+        const mailTo = document.getElementById('mailTo');
+        const mailCc = document.getElementById('mailCc');
+        const error = document.getElementById('mailError');
+        const sendButton = document.getElementById('sendEmail');
+
+        if (mailButton && !mailButton.dataset.mailBound) {
+            mailButton.dataset.mailBound = '1';
+            mailButton.addEventListener('click', window.openMailPopup);
+        }
+
+        document.addEventListener('click', function (e) {
+            const button = e.target?.closest?.(
+                '#openMailButton,[data-action="open-mail"]'
+            );
+
+            if (button) window.openMailPopup(e);
+        });
+
+        if (mailOverlay) {
+            mailOverlay.addEventListener('click', window.closeMailPopup);
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') window.closeMailPopup();
+        });
+
+        // if (mailTo) {
+        //     let timer;
+
+        //     mailTo.addEventListener('input', function () {
+        //         clearTimeout(timer);
+        //         timer = setTimeout(
+        //             () => searchRecipients(mailTo.value),
+        //             250
+        //         );
+        //     });
+        // }
+
+
+        [mailTo, mailCc].forEach(input => {
+            if (!input) return;
+
+            let timer;
+
+            input.addEventListener('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(() => {
+                    // searchRecipients(input.value);
+                    searchRecipients(input.value, input);
+                }, 250);
+            });
+
+            input.addEventListener('focus', function () {
+                input.dataset.recipientTarget = input.id;
+            });
+        });
+
+
+        // Warn immediately if a CC address is already present in To.
+        let duplicateWarningOpen = false;
+        let lastDuplicateSignature = '';
+
+        const normalizeMailAddresses = value =>
+            (value || '').split(/[;,]/).map(x => x.trim()).filter(Boolean);
+
+        function checkDuplicateToCc() {
+            const toAddresses = normalizeMailAddresses(mailTo?.value);
+            const ccAddresses = normalizeMailAddresses(mailCc?.value);
+            const toSet = new Set(toAddresses.map(x => x.toLowerCase()));
+            const duplicates = [...new Set(
+                ccAddresses.filter(x => toSet.has(x.toLowerCase()))
+            )];
+            const signature = duplicates.map(x => x.toLowerCase()).sort().join('|');
+
+            if (!signature) {
+                lastDuplicateSignature = '';
+                return;
+            }
+            if (signature === lastDuplicateSignature || duplicateWarningOpen) return;
+            lastDuplicateSignature = signature;
+
+            const message = `${duplicates.join(', ')} ${duplicates.length === 1 ? 'is' : 'are'} already present in To. Please remove ${duplicates.length === 1 ? 'this address' : 'these addresses'} from CC.`;
+
+            if (window.Swal && typeof window.Swal.fire === 'function') {
+                duplicateWarningOpen = true;
+                window.Swal.fire({
+                    icon: 'warning',
+                    title: 'Duplicate Email Address',
+                    text: message,
+                    confirmButtonText: 'OK, I’ll Correct It',
+                    confirmButtonColor: '#0638bd',
+                    allowOutsideClick: false
+                }).then(() => {
+                    duplicateWarningOpen = false;
+                    mailCc?.focus();
+                }).catch(() => {
+                    duplicateWarningOpen = false;
+                });
+            } else {
+                const warning = document.getElementById('mailError');
+                if (warning) {
+                    warning.textContent = message;
+                    warning.hidden = false;
+                } else {
+                    alert(message);
+                }
+            }
+        }
+
+        mailTo?.addEventListener('input', checkDuplicateToCc);
+        mailCc?.addEventListener('input', checkDuplicateToCc);
+        mailTo?.addEventListener('change', checkDuplicateToCc);
+        mailCc?.addEventListener('change', checkDuplicateToCc);
+
+        if (!form || form.dataset.mailSubmitBound) return;
+        form.dataset.mailSubmitBound = '1';
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const showError = function (message) {
+                if (error) {
+                    error.textContent = message;
+                    error.hidden = false;
+                } else {
+                    alert(message);
+                }
+            };
+
+            if (error) {
+                error.textContent = '';
+                error.hidden = true;
+            }
+
+            const to = mailTo?.value.trim() || '';
+            const cc = mailCc?.value.trim() || '';
+            const subject =
+                document.getElementById('mailSubject')?.value.trim() || '';
+            const body =
+                document.getElementById('mailMessage')?.value || '';
+
+            const attachExcel =
+                document.getElementById('attachExcel')?.checked || false;
+            const attachPdf =
+                document.getElementById('attachPdf')?.checked || false;
+
+            if (!validAddresses(to)) {
+                showError('Please enter valid recipient email addresses.');
+                mailTo?.focus();
+                return;
+            }
+
+            if (cc && !validAddresses(cc)) {
+                showError('Please enter valid CC email addresses.');
+                mailCc?.focus();
+                return;
+            }
+
+            const normalizeEmails = value =>
+                value.split(/[;,]/).map(x => x.trim()).filter(Boolean);
+
+            const toEmails = normalizeEmails(to);
+            const ccEmails = normalizeEmails(cc);
+            const toSet = new Set(toEmails.map(x => x.toLowerCase()));
+            const duplicateCc = [...new Set(
+                ccEmails.filter(email => toSet.has(email.toLowerCase()))
+            )];
+
+            if (duplicateCc.length) {
+                const message =
+                    `${duplicateCc.join(', ')} ${duplicateCc.length === 1 ? 'is' : 'are'} already present in To. Please remove ${duplicateCc.length === 1 ? 'this address' : 'these addresses'} from CC.`;
+
+                if (window.Swal && typeof window.Swal.fire === 'function') {
+                    await window.Swal.fire({
+                        icon: 'warning',
+                        title: 'Duplicate Email Address',
+                        text: message,
+                        confirmButtonText: 'OK, I’ll Correct It',
+                        confirmButtonColor: '#0638bd',
+                        allowOutsideClick: false
+                    });
+                } else {
+                    showError(message);
+                }
+
+                mailCc?.focus();
+                return;
+            }
+
+            if (!subject) {
+                showError('Please enter the email subject.');
+                return;
+            }
+
+            if (!attachExcel && !attachPdf) {
+                showError('Please select Excel or PDF attachment.');
+                return;
+            }
+
+            // Open a tab synchronously to avoid popup blocking.
+            const outlookWindow = window.open('about:blank', '_blank');
+
+            if (!outlookWindow) {
+                showError('Please allow pop-ups for this website.');
+                return;
+            }
+
+            if (sendButton) {
+                sendButton.disabled = true;
+                sendButton.textContent = 'Preparing Outlook Compose...';
+            }
+
+            try {
+                // 1. Initialize MSAL.
+                if (!window.msalReady || !window.msalInstance) {
+                    throw new Error(
+                        'Microsoft authentication is not initialized. ' +
+                        'Check the existing MSAL library and msal-config.js.'
+                    );
+                }
+
+                const msal = await window.msalReady;
+
+                let account = msal.getActiveAccount();
+
+                if (!account) {
+                    const accounts = msal.getAllAccounts();
+                    account = accounts.length ? accounts[0] : null;
+                }
+
+                if (!account) {
+                    const loginResult = await msal.loginPopup({
+                        scopes: ['User.Read', 'Mail.ReadWrite']
+                    });
+
+                    account = loginResult.account;
+
+                    if (account) msal.setActiveAccount(account);
+                }
+
+                if (!account) {
+                    throw new Error('Microsoft 365 sign-in was not completed.');
+                }
+
+                // 2. Acquire Graph access token.
+                let tokenResult;
+
+                try {
+                    tokenResult = await msal.acquireTokenSilent({
+                        account,
+                        scopes: ['User.Read', 'Mail.ReadWrite']
+                    });
+                } catch (_) {
+                    tokenResult = await msal.acquireTokenPopup({
+                        account,
+                        scopes: ['User.Read', 'Mail.ReadWrite']
+                    });
+                }
+
+                if (!tokenResult?.accessToken) {
+                    throw new Error('Unable to obtain Microsoft Graph access token.');
+                }
+
+                const headers = {
+                    Authorization: 'Bearer ' + tokenResult.accessToken,
+                    'Content-Type': 'application/json'
+                };
+
+                // 3. Recipients were normalized and duplicate To/CC addresses
+                //    were validated before Outlook preparation started.
+                const ccFiltered = ccEmails;
+
+                // 4. Get selected files using existing export links.
+                async function getIarFile(format) {
+                    const isExcel = format === 'xlsx';
+                    const link = document.getElementById(
+                        isExcel ? 'excelLink' : 'pdfLink'
+                    );
+
+                    if (!link?.href) {
+                        throw new Error(`${format.toUpperCase()} export link not found.`);
+                    }
+
+                    const response = await apiFetch(link.href, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    });
+
+                    if (!response.ok) {
+                        const details = await response.text().catch(() => '');
+                        throw new Error(
+                            `${format.toUpperCase()} export failed (${response.status}). ` +
+                            details.substring(0, 200)
+                        );
+                    }
+
+                    const blob = await response.blob();
+
+                    if (!blob.size) {
+                        throw new Error(`${format.toUpperCase()} export returned an empty file.`);
+                    }
+
+                    return {
+                        name: isExcel
+                            ? `IAR_GenerateSlip_${quoteId}.xlsx`
+                            : `IAR_GenerateSlip_${quoteId}_${quotationId}.pdf`,
+                        contentType: isExcel
+                            ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                            : 'application/pdf',
+                        blob
+                    };
+                }
+
+                const files = [];
+
+                if (attachExcel) files.push(await getIarFile('xlsx'));
+                if (attachPdf) files.push(await getIarFile('pdf'));
+
+                for (const file of files) {
+                    if (file.blob.size > 3 * 1024 * 1024) {
+                        throw new Error(
+                            `${file.name} exceeds 3 MB. A Graph upload session is required.`
+                        );
+                    }
+                }
+
+                // 5. Create the email using Microsoft Graph.
+                const graphMessage = {
+                    subject,
+                    body: {
+                        contentType: 'Text',
+                        content: body
+                    },
+                    toRecipients: toEmails.map(address => ({
+                        emailAddress: { address }
+                    })),
+                    ccRecipients: ccFiltered.map(address => ({
+                        emailAddress: { address }
+                    }))
+                };
+
+                const createResponse = await fetch(
+                    'https://graph.microsoft.com/v1.0/me/messages',
+                    {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify(graphMessage)
+                    }
+                );
+
+                if (!createResponse.ok) {
+                    throw new Error(
+                        'Graph message creation failed (' +
+                        createResponse.status + '): ' +
+                        await createResponse.text()
+                    );
+                }
+
+                const draft = await createResponse.json();
+
+                if (!draft.id) {
+                    throw new Error('Microsoft Graph did not return a message ID.');
+                }
+
+                // 6. Convert files to Base64.
+                function blobToBase64(blob) {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+
+                        reader.onload = () => {
+                            const result = reader.result;
+                            resolve(result.substring(result.indexOf(',') + 1));
+                        };
+
+                        reader.onerror = () =>
+                            reject(new Error('Unable to read attachment.'));
+
+                        reader.readAsDataURL(blob);
+                    });
+                }
+
+                // 7. Attach selected files to the Graph message.
+                for (const file of files) {
+                    const attachmentResponse = await fetch(
+                        'https://graph.microsoft.com/v1.0/me/messages/' +
+                        encodeURIComponent(draft.id) + '/attachments',
+                        {
+                            method: 'POST',
+                            headers,
+                            body: JSON.stringify({
+                                '@odata.type': '#microsoft.graph.fileAttachment',
+                                name: file.name,
+                                contentType: file.contentType,
+                                contentBytes: await blobToBase64(file.blob)
+                            })
+                        }
+                    );
+
+                    if (!attachmentResponse.ok) {
+                        throw new Error(
+                            `Attaching ${file.name} failed: ` +
+                            await attachmentResponse.text()
+                        );
+                    }
+                }
+
+                // 8. Open Outlook Compose using the Graph-created message ID.
+                // Do not call /send or sendMail: user sends manually.
+                const composeUrl =
+                    'https://outlook.office.com/mail/deeplink/compose/' +
+                    encodeURIComponent(draft.id);
+
+                outlookWindow.location.replace(composeUrl);
+
+                window.closeMailPopup();
+
+                showMessage(
+                    'Email prepared. Review To, CC and attachments in Outlook, then click Send.',
+                    false
+                );
+
+            } catch (ex) {
+                console.error('IAR Microsoft Graph email error:', ex);
+
+                if (outlookWindow && !outlookWindow.closed) {
+                    outlookWindow.close();
+                }
+
+                showError(
+                    'Unable to prepare Outlook email: ' +
+                    (ex.message || 'Unknown error')
+                );
+
+            } finally {
+                if (sendButton) {
+                    sendButton.disabled = false;
+                    sendButton.textContent = 'Send Mail';
+                }
+            }
+        });
+    }
+    function initMailOld() {
+        const mailButton =
+            document.getElementById('openMailButton') ||
+            document.querySelector('[data-action="open-mail"]');
+
+        const mailOverlay = document.getElementById('mailOverlay');
+        const form = document.getElementById('emailForm');
+        const mailTo = document.getElementById('mailTo');
+        const mailCc = document.getElementById('mailCc');
+        const error = document.getElementById('mailError');
+        const sendButton = document.getElementById('sendEmail');
+
+        if (mailButton && !mailButton.dataset.mailBound) {
+            mailButton.dataset.mailBound = '1';
+            mailButton.addEventListener('click', window.openMailPopup);
+        }
+
+        document.addEventListener('click', function (e) {
+            const button = e.target?.closest?.(
+                '#openMailButton,[data-action="open-mail"]'
+            );
+
+            if (button) window.openMailPopup(e);
+        });
+
+        if (mailOverlay) {
+            mailOverlay.addEventListener('click', window.closeMailPopup);
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') window.closeMailPopup();
+        });
+
+        if (mailTo) {
+            let timer;
+
+            mailTo.addEventListener('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(
+                    () => searchRecipients(mailTo.value),
+                    250
+                );
+            });
+        }
+
+        if (!form || form.dataset.mailSubmitBound) return;
+        form.dataset.mailSubmitBound = '1';
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const showError = function (message) {
+                if (error) {
+                    error.textContent = message;
+                    error.hidden = false;
+                } else {
+                    alert(message);
+                }
+            };
+
+            if (error) {
+                error.textContent = '';
+                error.hidden = true;
+            }
+
+            const to = mailTo?.value.trim() || '';
+            const cc = mailCc?.value.trim() || '';
+            const subject =
+                document.getElementById('mailSubject')?.value.trim() || '';
+            const body =
+                document.getElementById('mailMessage')?.value || '';
+
+            const attachExcel =
+                document.getElementById('attachExcel')?.checked || false;
+            const attachPdf =
+                document.getElementById('attachPdf')?.checked || false;
+
+            if (!validAddresses(to)) {
+                showError('Please enter valid recipient email addresses.');
+                mailTo?.focus();
+                return;
+            }
+
+            if (cc && !validAddresses(cc)) {
+                showError('Please enter valid CC email addresses.');
+                mailCc?.focus();
+                return;
+            }
+
+            if (!subject) {
+                showError('Please enter the email subject.');
+                return;
+            }
+
+            if (!attachExcel && !attachPdf) {
+                showError('Please select Excel or PDF attachment.');
+                return;
+            }
+
+            // Open a tab synchronously to avoid popup blocking.
+            const outlookWindow = window.open('about:blank', '_blank');
+
+            if (!outlookWindow) {
+                showError('Please allow pop-ups for this website.');
+                return;
+            }
+
+            if (sendButton) {
+                sendButton.disabled = true;
+                sendButton.textContent = 'Preparing Outlook Compose...';
+            }
+
+            try {
+                // 1. Initialize MSAL.
+                if (!window.msalReady || !window.msalInstance) {
+                    throw new Error(
+                        'Microsoft authentication is not initialized. ' +
+                        'Check the existing MSAL library and msal-config.js.'
+                    );
+                }
+
+                const msal = await window.msalReady;
+
+                let account = msal.getActiveAccount();
+
+                if (!account) {
+                    const accounts = msal.getAllAccounts();
+                    account = accounts.length ? accounts[0] : null;
+                }
+
+                if (!account) {
+                    const loginResult = await msal.loginPopup({
+                        scopes: ['User.Read', 'Mail.ReadWrite']
+                    });
+
+                    account = loginResult.account;
+
+                    if (account) msal.setActiveAccount(account);
+                }
+
+                if (!account) {
+                    throw new Error('Microsoft 365 sign-in was not completed.');
+                }
+
+                // 2. Acquire Graph access token.
+                let tokenResult;
+
+                try {
+                    tokenResult = await msal.acquireTokenSilent({
+                        account,
+                        scopes: ['User.Read', 'Mail.ReadWrite']
+                    });
+                } catch (_) {
+                    tokenResult = await msal.acquireTokenPopup({
+                        account,
+                        scopes: ['User.Read', 'Mail.ReadWrite']
+                    });
+                }
+
+                if (!tokenResult?.accessToken) {
+                    throw new Error('Unable to obtain Microsoft Graph access token.');
+                }
+
+                const headers = {
+                    Authorization: 'Bearer ' + tokenResult.accessToken,
+                    'Content-Type': 'application/json'
+                };
+
+                // 3. Normalize recipients and remove duplicate CC addresses.
+                const normalizeEmails = value =>
+                    value.split(/[;,]/).map(x => x.trim()).filter(Boolean);
+
+                const toEmails = normalizeEmails(to);
+                const ccEmails = normalizeEmails(cc);
+                const toSet = new Set(toEmails.map(x => x.toLowerCase()));
+
+                const ccFiltered = ccEmails.filter(
+                    email => !toSet.has(email.toLowerCase())
+                );
+
+                // 4. Get selected files using existing export links.
+                async function getIarFile(format) {
+                    const isExcel = format === 'xlsx';
+                    const link = document.getElementById(
+                        isExcel ? 'excelLink' : 'pdfLink'
+                    );
+
+                    if (!link?.href) {
+                        throw new Error(`${format.toUpperCase()} export link not found.`);
+                    }
+
+                    const response = await apiFetch(link.href, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    });
+
+                    if (!response.ok) {
+                        const details = await response.text().catch(() => '');
+                        throw new Error(
+                            `${format.toUpperCase()} export failed (${response.status}). ` +
+                            details.substring(0, 200)
+                        );
+                    }
+
+                    const blob = await response.blob();
+
+                    if (!blob.size) {
+                        throw new Error(`${format.toUpperCase()} export returned an empty file.`);
+                    }
+
+                    return {
+                        name: isExcel
+                            ? `IAR_GenerateSlip_${quoteId}.xlsx`
+                            : `IAR_GenerateSlip_${quoteId}_${quotationId}.pdf`,
+                        contentType: isExcel
+                            ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                            : 'application/pdf',
+                        blob
+                    };
+                }
+
+                const files = [];
+
+                if (attachExcel) files.push(await getIarFile('xlsx'));
+                if (attachPdf) files.push(await getIarFile('pdf'));
+
+                for (const file of files) {
+                    if (file.blob.size > 3 * 1024 * 1024) {
+                        throw new Error(
+                            `${file.name} exceeds 3 MB. A Graph upload session is required.`
+                        );
+                    }
+                }
+
+                // 5. Create the email using Microsoft Graph.
+                const graphMessage = {
+                    subject,
+                    body: {
+                        contentType: 'Text',
+                        content: body
+                    },
+                    toRecipients: toEmails.map(address => ({
+                        emailAddress: { address }
+                    })),
+                    ccRecipients: ccFiltered.map(address => ({
+                        emailAddress: { address }
+                    }))
+                };
+
+                const createResponse = await fetch(
+                    'https://graph.microsoft.com/v1.0/me/messages',
+                    {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify(graphMessage)
+                    }
+                );
+
+                if (!createResponse.ok) {
+                    throw new Error(
+                        'Graph message creation failed (' +
+                        createResponse.status + '): ' +
+                        await createResponse.text()
+                    );
+                }
+
+                const draft = await createResponse.json();
+
+                if (!draft.id) {
+                    throw new Error('Microsoft Graph did not return a message ID.');
+                }
+
+                // 6. Convert files to Base64.
+                function blobToBase64(blob) {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+
+                        reader.onload = () => {
+                            const result = reader.result;
+                            resolve(result.substring(result.indexOf(',') + 1));
+                        };
+
+                        reader.onerror = () =>
+                            reject(new Error('Unable to read attachment.'));
+
+                        reader.readAsDataURL(blob);
+                    });
+                }
+
+                // 7. Attach selected files to the Graph message.
+                for (const file of files) {
+                    const attachmentResponse = await fetch(
+                        'https://graph.microsoft.com/v1.0/me/messages/' +
+                        encodeURIComponent(draft.id) + '/attachments',
+                        {
+                            method: 'POST',
+                            headers,
+                            body: JSON.stringify({
+                                '@odata.type': '#microsoft.graph.fileAttachment',
+                                name: file.name,
+                                contentType: file.contentType,
+                                contentBytes: await blobToBase64(file.blob)
+                            })
+                        }
+                    );
+
+                    if (!attachmentResponse.ok) {
+                        throw new Error(
+                            `Attaching ${file.name} failed: ` +
+                            await attachmentResponse.text()
+                        );
+                    }
+                }
+
+                // 8. Open Outlook Compose using the Graph-created message ID.
+                // Do not call /send or sendMail: user sends manually.
+                const composeUrl =
+                    'https://outlook.office.com/mail/deeplink/compose/' +
+                    encodeURIComponent(draft.id);
+
+                outlookWindow.location.replace(composeUrl);
+
+                window.closeMailPopup();
+
+                showMessage(
+                    'Email prepared. Review To, CC and attachments in Outlook, then click Send.',
+                    false
+                );
+
+            } catch (ex) {
+                console.error('IAR Microsoft Graph email error:', ex);
+
+                if (outlookWindow && !outlookWindow.closed) {
+                    outlookWindow.close();
+                }
+
+                showError(
+                    'Unable to prepare Outlook email: ' +
+                    (ex.message || 'Unknown error')
+                );
+
+            } finally {
+                if (sendButton) {
+                    sendButton.disabled = false;
+                    sendButton.textContent = 'Send Mail';
+                }
+            }
+        });
+    }
+
+// function initMail1() {
+//     const mailButton =
+//         document.getElementById('openMailButton') ||
+//         document.querySelector('[data-action="open-mail"]');
+
+//     const mailOverlay = document.getElementById('mailOverlay');
+//     const form = document.getElementById('emailForm');
+//     const mailTo = document.getElementById('mailTo');
+//     const mailCc = document.getElementById('mailCc');
+//     const error = document.getElementById('mailError');
+//     const sendButton = document.getElementById('sendEmail');
+
+//     // Open the existing IAR mail popup
+//     if (mailButton && !mailButton.dataset.mailBound) {
+//         mailButton.dataset.mailBound = '1';
+//         mailButton.addEventListener('click', window.openMailPopup);
+//     }
+
+//     document.addEventListener('click', function (e) {
+//         const button = e.target?.closest?.(
+//             '#openMailButton,[data-action="open-mail"]'
+//         );
+
+//         if (button) {
+//             window.openMailPopup(e);
+//         }
+//     });
+
+//     if (mailOverlay) {
+//         mailOverlay.addEventListener(
+//             'click',
+//             window.closeMailPopup
+//         );
+//     }
+
+//     document.addEventListener('keydown', function (e) {
+//         if (e.key === 'Escape') {
+//             window.closeMailPopup();
+//         }
+//     });
+
+//     // Existing recipient search
+//     if (mailTo) {
+//         let timer;
+
+//         mailTo.addEventListener('input', function () {
+//             clearTimeout(timer);
+//             timer = setTimeout(
+//                 () => searchRecipients(mailTo.value),
+//                 250
+//             );
+//         });
+//     }
+
+//     if (!form || form.dataset.mailSubmitBound) return;
+//     form.dataset.mailSubmitBound = '1';
+
+//     form.addEventListener('submit', async function (e) {
+//         e.preventDefault();
+
+//         const showError = function (message) {
+//             if (error) {
+//                 error.textContent = message;
+//                 error.hidden = false;
+//             } else {
+//                 alert(message);
+//             }
+//         };
+
+//         if (error) {
+//             error.textContent = '';
+//             error.hidden = true;
+//         }
+
+//         const to = mailTo?.value.trim() || '';
+//         const cc = mailCc?.value.trim() || '';
+//         const subject =
+//             document.getElementById('mailSubject')?.value.trim() || '';
+//         const body =
+//             document.getElementById('mailMessage')?.value || '';
+
+//         const attachExcel =
+//             document.getElementById('attachExcel')?.checked || false;
+//         const attachPdf =
+//             document.getElementById('attachPdf')?.checked || false;
+
+//         if (!validAddresses(to)) {
+//             showError('Please enter valid recipient email addresses.');
+//             mailTo?.focus();
+//             return;
+//         }
+
+//         if (cc && !validAddresses(cc)) {
+//             showError('Please enter valid CC email addresses.');
+//             mailCc?.focus();
+//             return;
+//         }
+
+//         if (!subject) {
+//             showError('Please enter the email subject.');
+//             return;
+//         }
+
+//         if (!attachExcel && !attachPdf) {
+//             showError('Please select Excel or PDF attachment.');
+//             return;
+//         }
+
+//         // Open a tab synchronously to avoid popup blocking
+//         const outlookWindow = window.open('about:blank', '_blank');
+
+//         if (!outlookWindow) {
+//             showError('Please allow pop-ups for this website.');
+//             return;
+//         }
+
+//         if (sendButton) {
+//             sendButton.disabled = true;
+//             sendButton.textContent = 'Preparing Outlook Compose...';
+//         }
+
+//         try {
+//             // 1. Initialize MSAL — same approach as PEEI
+//             if (!window.msalReady || !window.msalInstance) {
+//                 throw new Error(
+//                     'Microsoft authentication is not initialized. ' +
+//                     'Check the existing MSAL library and msal-config.js.'
+//                 );
+//             }
+
+//             const msal = await window.msalReady;
+
+//             let account = msal.getActiveAccount();
+
+//             if (!account) {
+//                 const accounts = msal.getAllAccounts();
+//                 account = accounts.length ? accounts[0] : null;
+//             }
+
+//             if (!account) {
+//                 const loginResult = await msal.loginPopup({
+//                     scopes: ['User.Read', 'Mail.ReadWrite']
+//                 });
+
+//                 account = loginResult.account;
+
+//                 if (account) {
+//                     msal.setActiveAccount(account);
+//                 }
+//             }
+
+//             if (!account) {
+//                 throw new Error('Microsoft 365 sign-in was not completed.');
+//             }
+
+//             // 2. Acquire Microsoft Graph token
+//             let tokenResult;
+
+//             try {
+//                 tokenResult = await msal.acquireTokenSilent({
+//                     account: account,
+//                     scopes: ['User.Read', 'Mail.ReadWrite']
+//                 });
+//             } catch (_) {
+//                 tokenResult = await msal.acquireTokenPopup({
+//                     account: account,
+//                     scopes: ['User.Read', 'Mail.ReadWrite']
+//                 });
+//             }
+
+//             if (!tokenResult?.accessToken) {
+//                 throw new Error(
+//                     'Unable to obtain Microsoft Graph access token.'
+//                 );
+//             }
+
+//             const headers = {
+//                 Authorization: 'Bearer ' + tokenResult.accessToken,
+//                 'Content-Type': 'application/json'
+//             };
+
+//             // 3. Normalize To and CC addresses
+//             const normalizeEmails = value =>
+//                 value.split(/[;,]/)
+//                     .map(email => email.trim())
+//                     .filter(Boolean);
+
+//             const toEmails = normalizeEmails(to);
+//             const ccEmails = normalizeEmails(cc);
+
+//             // Avoid duplicate recipients in CC
+//             const toSet = new Set(
+//                 toEmails.map(email => email.toLowerCase())
+//             );
+
+//             const ccFiltered = ccEmails.filter(
+//                 email => !toSet.has(email.toLowerCase())
+//             );
+
+
+//             async function getIarFile(format) {
+//                 const isExcel = format === 'xlsx';
+
+//                 const linkId = isExcel ? 'excelLink' : 'pdfLink';
+//                 const link = document.getElementById(linkId);
+
+//                 if (!link || !link.href) {
+//                     throw new Error(`${format.toUpperCase()} export link not found.`);
+//                 }
+
+//                 // Use the existing IAR export link; do not build a new route.
+//                 const response = await fetch(link.href, {
+//                     method: 'GET',
+//                     credentials: 'same-origin',
+//                     cache: 'no-store'
+//                 });
+
+//                 if (!response.ok) {
+//                     const details = await response.text().catch(() => '');
+
+//                     throw new Error(
+//                         `${format.toUpperCase()} export failed (${response.status}). ` +
+//                         `URL: ${link.href}. ` +
+//                         details.substring(0, 150)
+//                     );
+//                 }
+
+//                 const blob = await response.blob();
+
+//                 if (!blob.size) {
+//                     throw new Error(`${format.toUpperCase()} export returned an empty file.`);
+//                 }
+
+//                 return {
+//                     name: isExcel
+//                         ? `IAR_GenerateSlip_${quoteId}.xlsx`
+//                         : `IAR_GenerateSlip_${quoteId}_${quotationId}.pdf`,
+
+//                     contentType: isExcel
+//                         ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+//                         : 'application/pdf',
+
+//                     blob: blob
+//                 };
+//             }
+
+
+//             const files = [];
+
+//             if (attachExcel) {
+//                 files.push(await getIarFile('excel'));
+//             }
+
+//             if (attachPdf) {
+//                 files.push(await getIarFile('pdf'));
+//             }
+
+//             // Simple Graph attachment endpoint supports files up to 3 MB
+//             const maxAttachmentSize = 3 * 1024 * 1024;
+
+//             for (const file of files) {
+//                 if (file.blob.size > maxAttachmentSize) {
+//                     throw new Error(
+//                         `${ file.name } exceeds 3 MB. ` +
+//                         'A Microsoft Graph upload session is required for larger files.'
+//                     );
+//                 }
+//             }
+
+//             // 5. Create message with To and CC using Graph
+//             const graphMessage = {
+//                 subject: subject,
+//                 body: {
+//                     contentType: 'Text',
+//                     content: body
+//                 },
+//                 toRecipients: toEmails.map(email => ({
+//                     emailAddress: { address: email }
+//                 })),
+//                 ccRecipients: ccFiltered.map(email => ({
+//                     emailAddress: { address: email }
+//                 }))
+//             };
+
+//             const createResponse = await fetch(
+//                 'https://graph.microsoft.com/v1.0/me/messages',
+//                 {
+//                     method: 'POST',
+//                     headers: headers,
+//                     body: JSON.stringify(graphMessage)
+//                 }
+//             );
+
+//             if (!createResponse.ok) {
+//                 throw new Error(
+//                     'Microsoft Graph message creation failed (' +
+//                     createResponse.status + '): ' +
+//                     await createResponse.text()
+//                 );
+//             }
+
+//             const draft = await createResponse.json();
+
+//             if (!draft.id) {
+//                 throw new Error('Microsoft Graph did not return a message ID.');
+//             }
+
+//             // 6. Convert selected files to Base64
+//             function blobToBase64(blob) {
+//                 return new Promise((resolve, reject) => {
+//                     const reader = new FileReader();
+
+//                     reader.onload = function () {
+//                         const dataUrl = reader.result;
+//                         resolve(dataUrl.substring(dataUrl.indexOf(',') + 1));
+//                     };
+
+//                     reader.onerror = function () {
+//                         reject(new Error('Unable to read attachment.'));
+//                     };
+
+//                     reader.readAsDataURL(blob);
+//                 });
+//             }
+
+//             // 7. Attach Excel/PDF to the Graph message
+//             for (const file of files) {
+//                 const attachment = {
+//                     '@odata.type': '#microsoft.graph.fileAttachment',
+//                     name: file.name,
+//                     contentType: file.contentType,
+//                     contentBytes: await blobToBase64(file.blob)
+//                 };
+
+//                 const attachmentResponse = await fetch(
+//                     'https://graph.microsoft.com/v1.0/me/messages/' +
+//                     encodeURIComponent(draft.id) +
+//                     '/attachments',
+//                     {
+//                         method: 'POST',
+//                         headers: headers,
+//                         body: JSON.stringify(attachment)
+//                     }
+//                 );
+
+//                 if (!attachmentResponse.ok) {
+//                     throw new Error(
+//                         `Attaching ${ file.name } failed(` +
+//                         attachmentResponse.status + '): ' +
+//                         await attachmentResponse.text()
+//                     );
+//                 }
+//             }
+
+// // 8. Verify the saved Graph message and open it in Outlook.
+// const messageResponse = await fetch(
+//     'https://graph.microsoft.com/v1.0/me/messages/' +
+//     encodeURIComponent(draft.id) +
+//     '?$select=id,webLink,isDraft,toRecipients,ccRecipients,hasAttachments',
+//     {
+//         method: 'GET',
+//         headers: {
+//             Authorization: 'Bearer ' + tokenResult.accessToken
+//         },
+//         cache: 'no-store'
+//     }
+// );
+
+// if (!messageResponse.ok) {
+//     throw new Error(
+//         'Unable to retrieve saved email (' +
+//         messageResponse.status + '): ' +
+//         await messageResponse.text()
+//     );
+// }
+
+// const savedMessage = await messageResponse.json();
+
+// if (!savedMessage.isDraft) {
+//     throw new Error(
+//         'The email is not in draft status. Please verify it in Outlook.'
+//     );
+// }
+
+// // Verify CC was saved by Microsoft Graph.
+// const savedCc = savedMessage.ccRecipients || [];
+// const expectedCc = ccFiltered.map(email => email.toLowerCase());
+
+// const missingCc = expectedCc.filter(expected =>
+//     !savedCc.some(recipient =>
+//         recipient.emailAddress?.address?.toLowerCase() === expected
+//     )
+// );
+
+// if (missingCc.length > 0) {
+//     throw new Error(
+//         'The draft was saved, but these CC addresses were not found: ' +
+//         missingCc.join(', ') +
+//         '. Please check the saved message in Outlook.'
+//     );
+// }
+
+// if (files.length > 0 && !savedMessage.hasAttachments) {
+//     throw new Error(
+//         'The draft was saved, but Outlook does not report its attachments.'
+//     );
+// }
+
+// if (!savedMessage.webLink) {
+//     throw new Error(
+//         'Microsoft Graph did not return the Outlook message link.'
+//     );
+// }
+
+// // Open the actual saved message; do not send it automatically.
+// outlookWindow.location.replace(savedMessage.webLink);
+
+// window.closeMailPopup();
+
+// showMessage(
+//     'Email saved in Outlook. Verify recipients and attachments, then click Send.',
+//     false
+// );
+
+//         } catch (ex) {
+//             console.error('IAR Microsoft Graph email error:', ex);
+
+//             if (outlookWindow && !outlookWindow.closed) {
+//                 outlookWindow.close();
+//             }
+
+//             showError(
+//                 'Unable to prepare Outlook email: ' +
+//                 (ex.message || 'Unknown error')
+//             );
+
+//         } finally {
+//             if (sendButton) {
+//                 sendButton.disabled = false;
+//                 sendButton.textContent = 'Send Mail';
+//             }
+//         }
+//     });
+// }
+
+
+//     function initMailOld() {
+//         // Wire by id, data-action and delegated click so the button works even
+//         // when the page is loaded/re-rendered after DOMContentLoaded.
+//         const mailButton = document.getElementById('openMailButton') || document.querySelector('[data-action="open-mail"]');
+//         if (mailButton && !mailButton.dataset.mailBound) {
+//             mailButton.dataset.mailBound = '1';
+//             mailButton.addEventListener('click', window.openMailPopup);
+//         }
+//         document.addEventListener('click', function (e) {
+//             const button = e.target && e.target.closest ? e.target.closest('#openMailButton,[data-action="open-mail"]') : null;
+//             if (button) window.openMailPopup(e);
+//         });
+
+//         const mailOverlay = document.getElementById('mailOverlay');
+//         if (mailOverlay) {
+//             mailOverlay.addEventListener('click', window.closeMailPopup);
+//         }
+
+//         document.addEventListener('keydown', function (e) {
+//             if (e.key === 'Escape') window.closeMailPopup();
+//         });
+
+//         const form = document.getElementById('emailForm');
+//         const mailTo = document.getElementById('mailTo');
+//         const mailCc = document.getElementById('mailCc');
+//         const error = document.getElementById('mailError');
+//         const sendButton = document.getElementById('sendEmail');
+
+//         if (mailTo) {
+//             let timer;
+//             mailTo.addEventListener('input', function () {
+//                 clearTimeout(timer);
+//                 timer = setTimeout(() => searchRecipients(mailTo.value), 250);
+//             });
+//         }
+
+        
+// if (form) {
+//     form.addEventListener('submit', async function (e) {
+//         e.preventDefault();
+
+//         error.hidden = true;
+//         error.textContent = '';
+
+//         const to = mailTo.value.trim();
+//         const cc = mailCc.value.trim();
+//         const subject = document.getElementById('mailSubject').value.trim();
+//         const message = document.getElementById('mailMessage').value;
+
+//         if (!validAddresses(to)) {
+//             error.textContent = 'Please enter valid To email addresses.';
+//             error.hidden = false;
+//             mailTo.focus();
+//             return;
+//         }
+
+//         if (cc && !validAddresses(cc)) {
+//             error.textContent = 'Please enter valid CC email addresses.';
+//             error.hidden = false;
+//             mailCc.focus();
+//             return;
+//         }
+
+//         if (!subject) {
+//             error.textContent = 'Please enter the email subject.';
+//             error.hidden = false;
+//             return;
+//         }
+
+//         const attachExcel = document.getElementById('attachExcel')?.checked;
+//         const attachPdf = document.getElementById('attachPdf')?.checked;
+
+//         if (!attachExcel && !attachPdf) {
+//             error.textContent = 'Select Excel or PDF attachment.';
+//             error.hidden = false;
+//             return;
+//         }
+
+//         // Open a tab immediately to avoid popup blocking.
+//         const outlookWindow = window.open('about:blank', '_blank');
+
+//         if (!outlookWindow) {
+//             error.textContent = 'Please allow pop-ups for this website.';
+//             error.hidden = false;
+//             return;
+//         }
+
+//         sendButton.disabled = true;
+//         sendButton.textContent = 'Preparing Email...';
+
+//         try {
+//             // 1. Initialize MSAL.
+//             if (!window.msal || !window.msalReady) {
+//                 throw new Error(
+//                     'MSAL is not configured. Load MSAL and msal-config.js.'
+//                 );
+//             }
+
+//             const msal = await window.msalReady;
+
+//             let account = msal.getActiveAccount();
+
+//             if (!account) {
+//                 const accounts = msal.getAllAccounts();
+//                 account = accounts.length ? accounts[0] : null;
+//             }
+
+//             if (!account) {
+//                 const login = await msal.loginPopup({
+//                     scopes: ['User.Read', 'Mail.ReadWrite']
+//                 });
+
+//                 account = login.account;
+
+//                 if (account) {
+//                     msal.setActiveAccount(account);
+//                 }
+//             }
+
+//             if (!account) {
+//                 throw new Error('Microsoft 365 sign-in was not completed.');
+//             }
+
+//             // 2. Get Graph access token.
+//             let tokenResult;
+
+//             try {
+//                 tokenResult = await msal.acquireTokenSilent({
+//                     account,
+//                     scopes: ['User.Read', 'Mail.ReadWrite']
+//                 });
+//             } catch (_) {
+//                 tokenResult = await msal.acquireTokenPopup({
+//                     account,
+//                     scopes: ['User.Read', 'Mail.ReadWrite']
+//                 });
+//             }
+
+//             const accessToken = tokenResult?.accessToken;
+
+//             if (!accessToken) {
+//                 throw new Error('Unable to obtain Microsoft Graph token.');
+//             }
+
+//             const graphHeaders = {
+//                 Authorization: `Bearer ${accessToken}`,
+//                 'Content-Type': 'application/json'
+//             };
+
+//             const normalizeEmails = value =>
+//                 value.split(/[;,]/).map(x => x.trim()).filter(Boolean);
+
+//             const toEmails = normalizeEmails(to);
+//             let ccEmails = normalizeEmails(cc);
+
+//             const toSet = new Set(toEmails.map(x => x.toLowerCase()));
+
+//             ccEmails = ccEmails.filter(x => !toSet.has(x.toLowerCase()));
+
+
+//             // async function getIarFile(format) {
+//             //     const linkId = format === "excel" ? "excelLink" : "pdfLink";
+//             //     const link = document.getElementById(linkId);
+
+//             //     if (!link || !link.href) {
+//             //         throw new Error(
+//             //             `${format.toUpperCase()} export link not found.`
+//             //         );
+//             //     }
+
+//             //     // Reuse the existing IAR export URL without changing its route.
+//             //     const url = new URL(link.href, window.location.origin);
+
+//             //     // Ensure the current quotation IDs are passed correctly.
+//             //     url.searchParams.set("quoteId", String(quoteId));
+//             //     url.searchParams.set("quotationId", String(quotationId));
+//             //     url.searchParams.set("productId", String(productId));
+
+//             //     const response = await fetch(url.toString(), {
+//             //         method: "GET",
+//             //         credentials: "same-origin",
+//             //         cache: "no-store"
+//             //     });
+
+//             //     if (!response.ok) {
+//             //         const errorText = await response.text().catch(() => "");
+//             //         throw new Error(
+//             //             `${format.toUpperCase()} generation failed (${response.status}).` +
+//             //             (errorText ? ` ${errorText.substring(0, 200)}` : "")
+//             //         );
+//             //     }
+
+//             //     const blob = await response.blob();
+
+//             //     if (!blob.size) {
+//             //         throw new Error(`${format.toUpperCase()} export returned an empty file.`);
+//             //     }
+
+//             //     return {
+//             //         blob,
+//             //         fileName: format === "excel"
+//             //             ? `IAR_GenerateSlip_${quoteId}.xlsx`
+//             //             : `IAR_GenerateSlip_${quoteId}_${quotationId}.pdf`,
+//             //         contentType: format === "excel"
+//             //             ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+//             //             : "application/pdf"
+//             //     };
+//             // }
+
+//             // 3. Download selected IAR files without triggering downloads. hz
+//             async function getIarFile(format) {
+//                 const endpoint = format === 'xlsx'
+//                     ? '/GenerateSlip/ExportExcel'
+//                     : '/GenerateSlip/ExportPdf';
+
+//                 const url = endpoint +
+//                     `?quoteId=${encodeURIComponent(quoteId)}` +
+//                     `&quotationId=${encodeURIComponent(quotationId)}` +
+//                     `&productId=${encodeURIComponent(productId)}`;
+
+//                 const response = await fetch(url, {
+//                     method: 'GET',
+//                     credentials: 'same-origin',
+//                     cache: 'no-store'
+//                 });
+
+//                 if (!response.ok) {
+//                     throw new Error(
+//                         `${format.toUpperCase()} export failed (${response.status}).`
+//                     );
+//                 }
+
+//                 const blob = await response.blob();
+
+//                 if (!blob.size) {
+//                     throw new Error(`${format.toUpperCase()} file is empty.`);
+//                 }
+
+//                 const linkId = format === 'xlsx' ? 'excelLink' : 'pdfLink';
+//                 const link = document.getElementById(linkId);
+
+//                 const fileName = link?.href
+//                     ? (format === 'xlsx'
+//                         ? `IAR_GenerateSlip_${quoteId}.xlsx`
+//                         : `IAR_GenerateSlip_${quoteId}.pdf`)
+//                     : `IAR_GenerateSlip_${quoteId}.${format}`;
+
+//                 return {
+//                     name: fileName,
+//                     contentType: format === 'xlsx'
+//                         ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+//                         : 'application/pdf',
+//                     blob
+//                 };
+//             }
+
+//             const files = [];
+
+//             if (attachExcel) {
+//                 files.push(await getIarFile('xlsx'));
+//             }
+
+//             if (attachPdf) {
+//                 files.push(await getIarFile('pdf'));
+//             }
+
+//             // Simple Graph attachment endpoint limit: 3 MB per file.
+//             for (const file of files) {
+//                 if (file.blob.size > 3 * 1024 * 1024) {
+//                     throw new Error(
+//                         `${file.name} exceeds 3 MB. A Graph upload session is required.`
+//                     );
+//                 }
+//             }
+
+//             // 4. Create email draft.
+//             const createResponse = await fetch(
+//                 'https://graph.microsoft.com/v1.0/me/messages',
+//                 {
+//                     method: 'POST',
+//                     headers: graphHeaders,
+//                     body: JSON.stringify({
+//                         subject,
+//                         body: {
+//                             contentType: 'Text',
+//                             content: message
+//                         },
+//                         toRecipients: toEmails.map(address => ({
+//                             emailAddress: { address }
+//                         })),
+//                         ccRecipients: ccEmails.map(address => ({
+//                             emailAddress: { address }
+//                         }))
+//                     })
+//                 }
+//             );
+
+//             if (!createResponse.ok) {
+//                 throw new Error(
+//                     `Email preparation failed (${createResponse.status}): ` +
+//                     await createResponse.text()
+//                 );
+//             }
+
+//             const draft = await createResponse.json();
+
+//             if (!draft.id) {
+//                 throw new Error('Outlook did not return the email ID.');
+//             }
+
+//             // 5. Convert files to Base64.
+//             function blobToBase64(blob) {
+//                 return new Promise((resolve, reject) => {
+//                     const reader = new FileReader();
+
+//                     reader.onload = () => {
+//                         const result = reader.result;
+//                         resolve(result.substring(result.indexOf(',') + 1));
+//                     };
+
+//                     reader.onerror = () =>
+//                         reject(new Error('Unable to read attachment.'));
+
+//                     reader.readAsDataURL(blob);
+//                 });
+//             }
+
+//             // 6. Attach selected files to the saved message.
+//             for (const file of files) {
+//                 const attachmentResponse = await fetch(
+//                     'https://graph.microsoft.com/v1.0/me/messages/' +
+//                     encodeURIComponent(draft.id) + '/attachments',
+//                     {
+//                         method: 'POST',
+//                         headers: graphHeaders,
+//                         body: JSON.stringify({
+//                             '@odata.type': '#microsoft.graph.fileAttachment',
+//                             name: file.name,
+//                             contentType: file.contentType,
+//                             contentBytes: await blobToBase64(file.blob)
+//                         })
+//                     }
+//                 );
+
+//                 if (!attachmentResponse.ok) {
+//                     throw new Error(
+//                         `Could not attach ${file.name}: ` +
+//                         await attachmentResponse.text()
+//                     );
+//                 }
+//             }
+
+//             // 7. Open the saved Outlook message.
+//             // This may open the message view; compose-mode behavior
+//             // depends on the Outlook Web client.
+//             const messageResponse = await fetch(
+//                 'https://graph.microsoft.com/v1.0/me/messages/' +
+//                 encodeURIComponent(draft.id) +
+//                 '?$select=id,webLink',
+//                 {
+//                     headers: {
+//                         Authorization: `Bearer ${accessToken}`
+//                     }
+//                 }
+//             );
+
+//             if (!messageResponse.ok) {
+//                 throw new Error(
+//                     'Files were attached, but Outlook link retrieval failed.'
+//                 );
+//             }
+
+//             const savedMessage = await messageResponse.json();
+
+//             if (!savedMessage.webLink) {
+//                 throw new Error('Outlook did not return a message link.');
+//             }
+
+//             closeMailPopup();
+
+//             outlookWindow.location.replace(savedMessage.webLink);
+
+//             if (window.Swal) {
+//                 await window.Swal.fire({
+//                     icon: 'success',
+//                     title: 'IAR Email Prepared',
+//                     text:
+//                         'Selected attachments are added. Review the email in Outlook and click Send.',
+//                     confirmButtonColor: '#2a6ab1'
+//                 });
+//             }
+//         } catch (ex) {
+//             console.error('IAR Outlook email error:', ex);
+
+//             if (!outlookWindow.closed) {
+//                 outlookWindow.close();
+//             }
+
+//             error.textContent =
+//                 ex.message || 'Unable to prepare Outlook email.';
+//             error.hidden = false;
+//         } finally {
+//             sendButton.disabled = false;
+//             sendButton.textContent = 'Send Mail';
+//         }
+//     });
+// }
+
+
+//     }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initMail, { once: true });
+    } else {
+        initMail();
+    } //setLink
+
+    load();
+})();

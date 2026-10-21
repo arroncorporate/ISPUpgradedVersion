@@ -1,0 +1,383 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using ArronInsurance.Api.Models.Engineering;
+using Dapper;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
+
+namespace ArronInsurance.Api.Repositories.Engineering;
+
+public interface IEngineeringAboveGenerateSlipRepository
+{
+    Task<EngineeringAboveGenerateSlipViewModel?> GetAsync(long quoteId, long quotationId, int productId, CancellationToken ct);
+    Task MarkGeneratedAsync(long quotationId, CancellationToken ct);
+    Task<IReadOnlyDictionary<int, string>> GetStateNamesAsync(CancellationToken ct);
+    Task<IReadOnlyList<ArronInsurance.Api.Models.Common.EmailRecipientViewModel>> SearchEmailRecipientsAsync(string searchTerm, CancellationToken ct);
+}
+
+public sealed class EngineeringAboveGenerateSlipRepository : IEngineeringAboveGenerateSlipRepository
+{
+    private readonly IConfiguration _configuration;
+
+    public EngineeringAboveGenerateSlipRepository(IConfiguration configuration)
+    {
+        _configuration = configuration;
+    }
+
+    private SqlConnection Connection => new(
+        _configuration.GetConnectionString("InsuranceDb")
+        ?? _configuration.GetConnectionString("DefaultConnection")
+        ?? throw new InvalidOperationException("InsuranceDb or DefaultConnection connection string is required."));
+
+    public async Task<IReadOnlyList<ArronInsurance.Api.Models.Common.EmailRecipientViewModel>> SearchEmailRecipientsAsync(
+        string searchTerm, CancellationToken ct)
+    {
+        searchTerm = (searchTerm ?? string.Empty).Trim();
+        if (searchTerm.Length < 2)
+            return Array.Empty<ArronInsurance.Api.Models.Common.EmailRecipientViewModel>();
+
+        await using var db = Connection;
+        await db.OpenAsync(ct);
+        var rows = await db.QueryAsync<dynamic>(new CommandDefinition(
+            "[dbo].SP_Search_EmailMaster",
+            new { SearchTerm = searchTerm },
+            commandType: CommandType.StoredProcedure,
+            cancellationToken: ct));
+
+        var result = new List<ArronInsurance.Api.Models.Common.EmailRecipientViewModel>();
+        foreach (var row in rows)
+        {
+            var d = AsDictionary(row);
+            var email = GetString(d, "EmailAddress");
+            if (string.IsNullOrWhiteSpace(email)) continue;
+            result.Add(new ArronInsurance.Api.Models.Common.EmailRecipientViewModel(
+                email, GetString(d, "GroupName"), GetString(d, "DisplayName")));
+        }
+        return result;
+    }
+
+    public async Task<EngineeringAboveGenerateSlipViewModel?> GetAsync(
+        long quoteId, long quotationId, int productId, CancellationToken ct)
+    {
+        await using var db = Connection;
+        await db.OpenAsync(ct);
+
+        var q = await db.QueryFirstOrDefaultAsync<dynamic>(new CommandDefinition(
+            "EXEC [C358413_imguru].[SP_Get_Ear_Engineering_Above_Risk_Desc_Detail_ByQouteID_QuotationID] @QuoteId,@QuotationId",
+            new { QuoteId = quoteId, QuotationId = quotationId },
+            commandType: CommandType.Text,
+            cancellationToken: ct));
+
+        if (q == null)
+            return null;
+
+        var qd = AsDictionary(q);
+
+        var uniqueNumber = GetString(qd, "UniqueNumber");
+        if (string.IsNullOrWhiteSpace(uniqueNumber))
+            uniqueNumber = await GetUniqueNumberFromEarHeaderAsync(db, quoteId, ct);
+
+        var model = new EngineeringAboveGenerateSlipViewModel
+        {
+            QuoteId = quoteId,
+            QuotationId = quotationId,
+            ProductId = productId,
+            UniqueNumber = uniqueNumber,
+            InsuredName = GetString(qd, "Ear_NameofInsured"),
+            Address = GetString(qd, "Ear_Address"),
+            ProjectDescription = GetString(qd, "ProjectDiscription_EAR"),
+            ProjectCost = GetDecimal(qd, "Ear_Project_Cost"),
+            PolicyPeriod = FormatDateRange(GetDate(qd, "Ear_Policy_SDate"), GetDate(qd, "Ear_Policy_EDate")),
+            ProjectPeriod = FormatMonths(GetString(qd, "Ear_PolicyPeriod")),
+            Notes = GetString(qd, "Ear_Notes")
+        };
+
+        var locations = await db.QueryAsync<dynamic>(new CommandDefinition(@"
+SELECT
+    Ear_Location_Wise_ID,
+    Ear_Insured_Name,
+    Ear_Occupancy,
+    Ear_State,
+    Ear_EQ_Zone,
+    Ear_Project_Cost,
+    Ear_Final_Premium,
+    Ear_EAR_Premium_Amt,
+    Ear_STFI_Premium,
+    Ear_EQ_Amt,
+    Ear_Terrorism_Premium,
+    Ear_Total_Premium,
+    Ear_STax_Amt
+FROM [C358413_imguru].[Engineering_Insured_Details_Location_Wise]
+WHERE Ear_QuoteId = @QuoteId AND Ear_QuotationId = @QuotationId
+ORDER BY Ear_Location_Wise_ID", new { QuoteId = quoteId, QuotationId = quotationId }, cancellationToken: ct));
+
+        int sr = 1;
+        foreach (var row in locations)
+        {
+            var d = AsDictionary(row);
+            model.Locations.Add(new EngineeringAboveGenerateSlipLocation
+            {
+                LocationNo = sr++,
+                CompanyName = GetString(d, "Ear_Insured_Name"),
+                Occupancy = GetString(d, "Ear_Occupancy"),
+                StateId = GetInt(d, "Ear_State"),
+                EQZone = GetString(d, "Ear_EQ_Zone"),
+                TotalSI = GetDecimal(d, "Ear_Project_Cost"),
+                FinalPremium = GetDecimal(d, "Ear_Final_Premium"),
+                BasicPremium = GetDecimal(d, "Ear_EAR_Premium_Amt"),
+                StfiAmt = GetDecimal(d, "Ear_STFI_Premium"),
+                EqAmt = GetDecimal(d, "Ear_EQ_Amt"),
+                TerrorismAmt = GetDecimal(d, "Ear_Terrorism_Premium"),
+                TotalPremium = GetDecimal(d, "Ear_Total_Premium"),
+                GstAmt = GetDecimal(d, "Ear_STax_Amt")
+            });
+        }
+
+        var states = await GetStateNamesAsync(db, ct);
+        foreach (var location in model.Locations)
+            location.StateName = states.TryGetValue(location.StateId, out var state) ? state : "";
+
+        var occupancies = model.Locations
+            .Select(x => x.Occupancy)
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        model.Occupancy = string.Join(Environment.NewLine, occupancies);
+
+        var addons = await db.QueryAsync<dynamic>(new CommandDefinition(
+            "EXEC [C358413_imguru].[SP_Get_Ear_Engineering_Above_Risk_Addon_Detail_ByQouteID_QuotationID] @QuoteId,@QuotationId",
+            new { QuoteId = quoteId, QuotationId = quotationId },
+            commandType: CommandType.Text,
+            cancellationToken: ct));
+        foreach (var row in addons)
+        {
+            var d = AsDictionary(row);
+            model.Addons.Add(new EngineeringAboveGenerateSlipAddon
+            {
+                Name = GetString(d, "Ear_AddonName"),
+                Value = GetString(d, "Ear_Addon_Value")
+            });
+        }
+
+        var clauses = await db.QueryAsync<dynamic>(new CommandDefinition(
+            "EXEC [C358413_imguru].[SP_Get_Ear_Engineering_Above_Risk_Clause_Detail_ByQouteID_QuotationID] @QuoteId,@QuotationId",
+            new { QuoteId = quoteId, QuotationId = quotationId },
+            commandType: CommandType.Text,
+            cancellationToken: ct));
+        foreach (var row in clauses)
+        {
+            var d = AsDictionary(row);
+            var name = GetString(d, "Ear_ClauseName");
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                model.Clauses.Add(new EngineeringAboveGenerateSlipClause
+                {
+                    Name = name,
+                    Value = GetString(d, "Ear_Clause_Value")
+                });
+            }
+        }
+
+        var conditions = await db.QueryAsync<string>(new CommandDefinition(@"
+SELECT Special_Conditions
+FROM [dbo].[EAR_Special_Conditions_Data]
+WHERE Above_QuoteID = @QuoteId
+  AND Above_QuotationID = @QuotationId
+  AND ModuleName = 'EAR'
+  AND Special_Conditions IS NOT NULL
+  AND LTRIM(RTRIM(Special_Conditions)) <> ''", new { QuoteId = quoteId, QuotationId = quotationId }, cancellationToken: ct));
+        model.SpecialConditions = conditions.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+
+        var exclusions = await db.QueryAsync<string>(new CommandDefinition(@"
+SELECT Exclusions
+FROM [dbo].[Common_Exclusions_Data]
+WHERE QuoteID = @QuoteId
+  AND QuotationID = @QuotationId
+  AND ModuleName = 'EAR'
+  AND Exclusions IS NOT NULL
+  AND LTRIM(RTRIM(Exclusions)) <> ''", new { QuoteId = quoteId, QuotationId = quotationId }, cancellationToken: ct));
+        model.Exclusions = exclusions.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+
+        var deductibles = await db.QueryAsync<dynamic>(new CommandDefinition(@"
+SELECT
+    D.Deductible,
+    COALESCE(NULLIF(LTRIM(RTRIM(D.DeductibleValue)), ''),
+             NULLIF(LTRIM(RTRIM(M.Deductibles_Values)), ''), '') AS DeductibleValue
+FROM [dbo].[EAR_Deductible_Data] AS D
+LEFT JOIN [dbo].[EAR_Above_Deductibles] AS M
+    ON LTRIM(RTRIM(M.Deductibles)) = LTRIM(RTRIM(D.Deductible))
+WHERE D.Above_QuoteID = @QuoteId
+  AND D.Above_QuotationID = @QuotationId
+  AND D.ModuleName = 'EAR'
+ORDER BY D.Above_DeductibleID", new { QuoteId = quoteId, QuotationId = quotationId }, cancellationToken: ct));
+        foreach (var row in deductibles)
+        {
+            var d = AsDictionary(row);
+            model.Deductibles.Add(new EngineeringAboveGenerateSlipDeductible
+            {
+                Description = GetString(d, "Deductible"),
+                Value = GetString(d, "DeductibleValue")
+            });
+        }
+
+        var projectRows = await db.QueryAsync<dynamic>(new CommandDefinition(@"
+SELECT Details_Policy_ID, Project, SR_No, Heading, Inputs_In_Cr, Remarks
+FROM [C358413_imguru].[Engineering_Details_for_EAR_Policy]
+WHERE Ear_QuoteId = @QuoteId
+  AND Ear_QuotationId = @QuotationId
+  AND SR_No IS NOT NULL
+ORDER BY Details_Policy_ID", new { QuoteId = quoteId, QuotationId = quotationId }, cancellationToken: ct));
+
+        var groups = projectRows
+            .Select(row =>
+            {
+                var d = AsDictionary(row);
+                return new
+                {
+                    Project = string.IsNullOrWhiteSpace(GetString(d, "Project")) ? "Project" : GetString(d, "Project").Trim(),
+                    Row = new EngineeringAboveProjectDetailRow
+                    {
+                        SrNo = GetString(d, "SR_No"),
+                        Heading = GetString(d, "Heading"),
+                        Amount = GetDecimal(d, "Inputs_In_Cr"),
+                        Remarks = GetString(d, "Remarks")
+                    }
+                };
+            })
+            .GroupBy(x => x.Project);
+
+        foreach (var group in groups)
+        {
+            var rows = group.Select(x => x.Row).ToList();
+            var total = rows.Sum(x => x.Amount);
+            rows.Add(new EngineeringAboveProjectDetailRow { Heading = "Total Sum Insured", Amount = total, IsTotal = true });
+            model.Projects.Add(new EngineeringAboveProjectGroup { ProjectName = group.Key, Rows = rows, TotalAmount = total });
+        }
+
+        return model;
+    }
+
+    public async Task MarkGeneratedAsync(long quotationId, CancellationToken ct)
+    {
+        await using var db = Connection;
+        await db.OpenAsync(ct);
+        await db.ExecuteAsync(new CommandDefinition(
+            "EXEC [C358413_imguru].[SP_MarkEAR_Above_Quotation_Detail_Generated] @QuotationId",
+            new { QuotationId = quotationId },
+            commandType: CommandType.Text,
+            cancellationToken: ct));
+    }
+
+    public async Task<IReadOnlyDictionary<int, string>> GetStateNamesAsync(CancellationToken ct)
+    {
+        await using var db = Connection;
+        await db.OpenAsync(ct);
+        return await GetStateNamesAsync(db, ct);
+    }
+
+    private static async Task<IReadOnlyDictionary<int, string>> GetStateNamesAsync(SqlConnection db, CancellationToken ct)
+    {
+        var rows = await db.QueryAsync<dynamic>(new CommandDefinition(
+            "EXEC [dbo].[SelectState]",
+            commandType: CommandType.Text,
+            cancellationToken: ct));
+
+        var dict = new Dictionary<int, string>();
+        foreach (var row in rows)
+        {
+            var d = AsDictionary(row);
+            var id = GetInt(d, "PK_StateID");
+            if (id > 0) dict[id] = GetString(d, "Statename");
+        }
+        return dict;
+    }
+
+    private static async Task<string> GetUniqueNumberFromEarHeaderAsync(
+        SqlConnection db, long quoteId, CancellationToken ct)
+    {
+        // Search every plausible EAR/Engineering header table. Some installations expose
+        // the UniqueNumber on a different header table than the first metadata match.
+        const string metadataSql = @"
+SELECT
+       QUOTENAME(s.name) + '.' + QUOTENAME(t.name) AS TableName,
+       QUOTENAME(qc.name) AS QuoteColumn
+FROM sys.tables t
+INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+INNER JOIN sys.columns uc ON uc.object_id = t.object_id AND uc.name = 'UniqueNumber'
+INNER JOIN sys.columns qc ON qc.object_id = t.object_id
+WHERE (t.name LIKE '%Ear%' OR t.name LIKE '%Engineering%')
+  AND qc.name IN ('PK_QuoteID','PK_QuoteId','QuoteID','QuoteId')
+ORDER BY CASE
+    WHEN t.name LIKE '%Above%Risk%' THEN 0
+    WHEN t.name LIKE '%Header%' THEN 1
+    ELSE 2
+END, t.name;";
+
+        var candidates = await db.QueryAsync<dynamic>(
+            new CommandDefinition(metadataSql, cancellationToken: ct));
+        foreach (var candidate in candidates)
+        {
+            var values = (IDictionary<string, object>)candidate;
+            var tableName = values.TryGetValue("TableName", out var tableValue)
+                ? Convert.ToString(tableValue) ?? string.Empty
+                : string.Empty;
+            var quoteColumn = values.TryGetValue("QuoteColumn", out var columnValue)
+                ? Convert.ToString(columnValue) ?? string.Empty
+                : string.Empty;
+            if (string.IsNullOrWhiteSpace(tableName) || string.IsNullOrWhiteSpace(quoteColumn))
+                continue;
+
+            var sql = $"SELECT TOP (1) UniqueNumber FROM {tableName} WHERE {quoteColumn} = @QuoteId AND NULLIF(LTRIM(RTRIM(UniqueNumber)), '') IS NOT NULL;";
+            var value = await db.ExecuteScalarAsync<string?>(
+                new CommandDefinition(sql, new { QuoteId = quoteId }, cancellationToken: ct));
+            if (!string.IsNullOrWhiteSpace(value))
+                return value.Trim();
+        }
+
+        return string.Empty;
+    }
+
+    private static IDictionary<string, object?> AsDictionary(object row)
+        => (IDictionary<string, object?>)row;
+
+    private static string GetString(IDictionary<string, object?> row, string key, string fallback = "")
+        => row.TryGetValue(key, out var value) && value != null ? Convert.ToString(value) ?? fallback : fallback;
+
+    private static decimal GetDecimal(IDictionary<string, object?> row, string key)
+    {
+        if (!row.TryGetValue(key, out var value) || value == null || value == DBNull.Value) return 0m;
+        return decimal.TryParse(Convert.ToString(value), out var d) ? d : 0m;
+    }
+
+    private static int GetInt(IDictionary<string, object?> row, string key)
+    {
+        if (!row.TryGetValue(key, out var value) || value == null || value == DBNull.Value) return 0;
+        return int.TryParse(Convert.ToString(value), out var i) ? i : 0;
+    }
+
+    private static DateTime? GetDate(IDictionary<string, object?> row, string key)
+    {
+        if (!row.TryGetValue(key, out var value) || value == null || value == DBNull.Value) return null;
+        return DateTime.TryParse(Convert.ToString(value), out var d) ? d : null;
+    }
+
+    private static string FormatDateRange(DateTime? from, DateTime? to)
+    {
+        string f = from.HasValue ? from.Value.ToString("dd-MMM-yyyy") : "";
+        string t = to.HasValue ? to.Value.ToString("dd-MMM-yyyy") : "";
+        if (string.IsNullOrEmpty(f) && string.IsNullOrEmpty(t)) return "";
+        if (string.IsNullOrEmpty(f)) return t;
+        if (string.IsNullOrEmpty(t)) return f;
+        return f + " to " + t + " (Both Days Inclusive)";
+    }
+
+    private static string FormatMonths(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return "";
+        return value.Trim() + " Month" + (value.Trim() == "1" ? "" : "s");
+    }
+}

@@ -1,0 +1,58 @@
+Replace ONLY btnSubmit_Click in the existing AdminLogin.aspx.cs for the first API test.
+
+protected async void btnSubmit_Click(object sender, EventArgs e)
+{
+    lblError.Text = "";
+    DivDenied.Visible = false;
+    DivMain.Visible = true;
+
+    if (string.IsNullOrWhiteSpace(txtUsername.Text))
+    {
+        lblError.Text = "Please Enter User Name..!!";
+        return;
+    }
+
+    if (string.IsNullOrWhiteSpace(txtPassword.Text))
+    {
+        lblError.Text = "Please Enter Password..!!";
+        return;
+    }
+
+    try
+    {
+        // Change to your running .NET 10 API URL.
+        var api = new AuthApiClient("https://localhost:7001");
+
+        var result = await api.LoginAsync(
+            txtUsername.Text.Trim(),
+            txtPassword.Text.Trim());
+
+        if (!result.Success)
+        {
+            if (result.Message == "IP_DENIED")
+            {
+                DivMain.Visible = false;
+                DivDenied.Visible = true;
+            }
+            else
+            {
+                lblError.Text = result.Message;
+            }
+
+            return;
+        }
+
+        Session["OTPUserID"] = result.UserId;
+        Session["OTPEmail"] = result.Email;
+
+        Session["TempLoginId"] = result.UserId;
+        Session["TempLoginType"] = result.LoginType;
+        Session["TempLocation"] = result.LocationId;
+
+        Response.Redirect("VerifyOTP.aspx");
+    }
+    catch (Exception ex)
+    {
+        lblError.Text = "Unable to connect to login service. " + ex.Message;
+    }
+}

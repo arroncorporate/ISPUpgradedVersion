@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User Permission Master</title>
+    <link rel="stylesheet" href="/css/dashboard.css?v=5">
+    <link rel="stylesheet"
+          href="/Master/css/menu-master.css?v=2">
+    <link rel="stylesheet" href="/Master/css/user-permission.css?v=1">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <img src="/Adani_Logo.png" height="70" style="object-fit:contain;" alt="Adani Logo">
+    </div>
+    <div class="top-actions">
+        <span id="welcomeUser">Welcome</span>
+        <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+    </div>
+</header>
+
+<nav class="nav">
+    <div id="dynamicMenu">
+        <a href="/Default.html" class="menu-item active">Home</a>
+    </div>
+</nav>
+
+<main class="container">
+    <div class="page permission-page">
+        <div class="header">
+            <div>
+                <h2>User Permission Master</h2>
+                <p>Manage menu permissions for application users.</p>
+            </div>
+            <button id="btnRefresh" class="btn secondary" type="button">Refresh</button>
+        </div>
+
+        <div id="message" class="message hidden"></div>
+
+        <section class="card">
+            <div class="card-title-row">
+                <div>
+                    <h3>User &amp; Module</h3>
+                    <p class="card-subtitle">Select a user and configure the permissions available to that user.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="field user-field">
+                    <label for="ddlUser">User <span class="required">*</span></label>
+                    <select id="ddlUser">
+                        <option value="">Select User</option>
+                    </select>
+                </div>
+
+                <!--<div class="field location-field">
+                    <label>Location</label>
+                    <div id="locationText" class="readonly-value">Loading...</div>
+                </div>-->
+
+                <div id="otherLocationWrap" class="field checkbox-field hidden-field">
+                    <label>Location Menu</label>
+                    <label class="checkbox-wrapper">
+                        <input id="applyAllLocation" type="checkbox">
+                        <span>Apply these menus for all users of this location</span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="moduleWrap" class="module-section">
+                <div class="section-label">Module</div>
+                <div id="moduleList" class="module-list"></div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="table-header">
+                <div>
+                    <h3>Menu Permissions</h3>
+                    <p class="card-subtitle">Select Add, Edit, Update, Delete and Placement Slip permissions.</p>
+                </div>
+                <div id="permissionCount" class="record-count">0 records</div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="permission-table">
+                    <thead>
+                        <tr>
+                            <th class="index-col">#</th>
+                            <th>Under Page</th>
+                            <th>Page Name</th>
+                            <th class="check-col">
+                                <label class="header-check"><input id="allAdd" type="checkbox"> <span>Add All</span></label>
+                            </th>
+                            <th class="check-col">
+                                <label class="header-check"><input id="allEdit" type="checkbox"> <span>Edit All</span></label>
+                            </th>
+                            <th class="check-col">
+                                <label class="header-check"><input id="allUpdate" type="checkbox"> <span>Update All</span></label>
+                            </th>
+                            <th class="check-col">
+                                <label class="header-check"><input id="allDelete" type="checkbox"> <span>Delete All</span></label>
+                            </th>
+                            <th class="slip-col">
+                                <label class="header-check"><input id="allPlacement" type="checkbox"> <span>Generate P.Slip All</span></label>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="permissionTableBody">
+                        <tr><td colspan="8" class="empty">Select a user to load permissions.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination-container">
+                <div id="paginationInfo" class="pagination-info">Showing 0–0 of 0</div>
+                <div id="pagination" class="pagination"></div>
+            </div>
+
+            <div class="actions">
+                <button id="btnSubmit" class="btn primary" type="button">Save Permissions</button>
+                <button id="btnClear" class="btn secondary" type="button">Clear</button>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer>
+    Developed &amp; Maintained by Arron Technical | Copyright &copy; <span id="year"></span>
+</footer>
+
+<script src="/js/dashboard.js?v=6"></script>
+<script src="/Master/js/user-permission.js?v=1"></script>
+</body>
+</html>

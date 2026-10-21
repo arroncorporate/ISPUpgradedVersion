@@ -1,0 +1,1086 @@
+/* ============================================================
+   GenerateSlip.css — scoped to .page so master page is safe
+   ============================================================ */
+
+.page,
+.page * {
+    box-sizing: border-box;
+}
+
+.page {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 14px 30px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #10184f;
+    background: #fff;
+}
+
+/* ── GENERATE SLIP HEADER BAR ── */
+.page .header {
+    height: 56px;
+    background: linear-gradient(90deg, #0637b8, #0639c8);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    color: #fff;
+    border-radius: 0;
+}
+
+.page .header b {
+    font-size: 27px;
+}
+
+.page .header span {
+    font-size: 15px;
+    font-weight: bold;
+    margin-left: 18px;
+}
+
+/* ── BACK BUTTON ── */
+.page .back {
+    background: #fff !important;
+    color: #0638bd !important;
+    border: 1px solid #d5def4 !important;
+    border-radius: 5px;
+    padding: 9px 18px;
+    font-weight: bold;
+}
+
+/* ── ACTION BUTTONS ── */
+.page .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 18px 0 12px;
+}
+
+.page .actions input {
+    height: 42px;
+    padding: 0 22px;
+    border-radius: 5px !important;
+    background: #fff;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.page .excel {
+    color: #168443 !important;
+    border: 1px solid #91d5ad !important;
+}
+
+.page .word {
+    color: #073fc2 !important;
+    border: 1px solid #809ce4 !important;
+}
+
+.page .pdf {
+    color: #c0272d !important;
+    border: 1px solid #e5a4a8 !important;
+}
+
+.page .mail {
+    color: #7224d2 !important;
+    border: 1px solid #c19bea !important;
+}
+
+.page .print {
+    background: #073bc2 !important;
+    color: #fff !important;
+    border: 1px solid #073bc2 !important;
+}
+
+/* ── COLLAPSIBLE SECTIONS ── */
+.page .section {
+    border: 1px solid #dce4f3;
+    border-radius: 7px;
+    margin-top: 12px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.page .section-head {
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    cursor: pointer;
+}
+
+.page .section-head>span:first-child,
+.page .section-head-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.page .section-head-right {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}
+
+.page .section-head i {
+    width: 32px;
+    height: 32px;
+    background: #073bc2;
+    color: #fff;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-style: normal;
+}
+
+.page .section-head b {
+    color: #0738b7;
+    font-size: 16px;
+}
+
+.page .section-head button {
+    display: none !important;
+}
+
+.page .content {
+    border-top: 1px solid #e0e6f0;
+}
+
+.page .collapsed .content {
+    display: none;
+}
+
+/* ── SECTION ARROWS ── */
+.page .section-arrow,
+.page .claim-section-arrow {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #073bc2;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 8px;
+    margin-left: 12px;
+    transition: background-color .12s ease, transform .08s ease;
+    cursor: pointer;
+    user-select: none;
+}
+
+.page .section-arrow:hover,
+.page .claim-section-arrow:hover {
+    background-color: #f2f7ff;
+    transform: translateY(-1px);
+}
+
+/* ── RFQ ROWS ── */
+.page .rfq {
+    display: grid;
+    grid-template-columns: 65px 280px 1fr;
+    border-bottom: 1px solid #e1e6ef;
+    min-height: 48px;
+}
+
+.page .rfq:last-child {
+    border: 0;
+}
+
+.page .rfq>b {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #e1e6ef;
+}
+
+.page .rfq>strong {
+    padding: 10px 18px;
+    border-right: 1px solid #e1e6ef;
+    display: flex;
+    align-items: center;
+}
+
+.page .rfq>span {
+    padding: 12px 18px;
+    line-height: 1.6;
+}
+
+/* ── ANNEXURE A ── */
+.page .annex-content {
+    padding: 0 14px 14px;
+}
+
+.page .annex-content h3 {
+    font-size: 16px;
+    color: #17399d;
+    margin: 5px 0 6px;
+    text-align: center;
+    font-variant: small-caps;
+}
+
+.page .annex-content p {
+    font-size: 13px;
+    color: #60688a;
+    margin-bottom: 14px;
+    text-align: center;
+}
+
+.page .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.page .table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13px;
+}
+
+.page .table-wrap th {
+    background: #f3f7fd;
+    color: #0a278d;
+    border: 1px solid #dce4f0;
+    padding: 12px 8px;
+    text-align: center;
+}
+
+.page .table-wrap td {
+    border: 1px solid #dce4f0;
+    padding: 12px 9px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.page .table-wrap th:nth-child(1) {
+    width: 4%;
+}
+
+.page .table-wrap th:nth-child(2) {
+    width: 12%;
+}
+
+.page .table-wrap th:nth-child(3) {
+    width: 18%;
+}
+
+.page .table-wrap th:nth-child(4) {
+    width: 9%;
+}
+
+.page .table-wrap th:nth-child(n+5):nth-child(-n+8) {
+    width: 8%;
+}
+
+.page .table-wrap th:nth-child(9) {
+    width: 8%;
+}
+
+.page .table-wrap th:nth-child(10) {
+    width: 10%;
+}
+
+.page .table-wrap td.left {
+    text-align: left;
+    line-height: 1.6;
+    white-space: normal;
+    word-break: break-word;
+}
+
+.page .table-wrap tfoot td {
+    background: #f5f8fc;
+    font-weight: bold;
+    padding: 14px 8px;
+}
+
+/* ── IAR CLAIM EXPERIENCE ── */
+.page .claim-content {
+    padding: 0 14px 16px;
+}
+
+.page .claim-description {
+    font-size: 14px;
+    color: #4f587f;
+    margin: 14px 0;
+}
+
+.page .claim-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.page .claim-card {
+    border: 1px solid #dce4f0;
+    border-radius: 7px;
+    background: #fff;
+    padding: 10px;
+    min-width: 0;
+}
+
+.page .claim-card-title {
+    color: #123bb5;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 2px 4px 10px;
+}
+
+.page .claim-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 12px;
+}
+
+.page .claim-table th {
+    background: #f3f7fd;
+    color: #111b55;
+    border: 1px solid #dce4f0;
+    padding: 9px 5px;
+    text-align: center;
+    font-weight: 800;
+}
+
+.page .claim-table td {
+    border: 1px solid #dce4f0;
+    padding: 9px 5px;
+    text-align: center;
+    color: #111742;
+}
+
+.page .claim-total td {
+    font-weight: 800;
+    background: #f7f9fc;
+}
+
+/* ── ADD ON COVERS ── */
+.page .addon-content,
+.page .clauses-content,
+.page .special-content {
+    padding: 18px;
+}
+
+.page .addon-intro {
+    color: #304b8b;
+    font-size: 15px;
+    margin-bottom: 14px;
+}
+
+.page .addon-table-wrap {
+    overflow-x: auto;
+}
+
+.page .addon-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13px;
+}
+
+.page .addon-table th {
+    background: #f2f6fc;
+    color: #111b55;
+    border: 1px solid #d8e2f0;
+    padding: 11px 8px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.page .addon-table td {
+    border: 1px solid #d8e2f0;
+    padding: 10px 8px;
+    color: #111742;
+    vertical-align: top;
+}
+
+page .addon-table td:first-child {
+    width: 22%;
+    text-align: left;
+}
+.page .addon-table td:nth-child(2) {
+    width: 38%;
+}
+
+.page .addon-table td:nth-child(3) {
+    width: 40%;
+}
+
+/* ── CLAUSES ── */
+.page .clause-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1px solid #d8e2f0;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.page .clause-item {
+    padding: 12px 14px;
+    border-right: 1px solid #d8e2f0;
+    border-bottom: 1px solid #d8e2f0;
+    color: #111742;
+    font-size: 14px;
+    background: #fff;
+}
+
+.page .clause-item:before {
+    content: '•';
+    color: #063fc1;
+    font-weight: 700;
+    margin-right: 8px;
+}
+
+/* ── SPECIAL CONDITIONS ── */
+.page .special-condition {
+    border: 1px solid #d8e2f0;
+    border-radius: 7px;
+    background: #f8fbff;
+    padding: 16px;
+    color: #111742;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1100px) {
+    .page .claim-cards {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 1000px) {
+    .page .actions {
+        flex-wrap: wrap;
+    }
+
+    .page .table-wrap table {
+        min-width: 900px;
+    }
+}
+
+@media (max-width: 900px) {
+    .page .clause-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .page .header span {
+        display: none;
+    }
+
+    .page .header b {
+        font-size: 20px;
+    }
+
+    .page .rfq {
+        grid-template-columns: 45px 150px 1fr;
+    }
+
+    .page .claim-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .page .clause-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page .addon-table {
+        min-width: 800px;
+    }
+}
+
+/* ── PRINT STYLES ── */
+@media print {
+
+    .page .actions,
+    .page .back {
+        display: none !important;
+    }
+
+    .page .collapsed .content {
+        display: block !important;
+    }
+
+    .page .section {
+        break-inside: avoid;
+        margin-top: 6px;
+        page-break-inside: avoid;
+    }
+
+    .page .actions,
+    .page .back {
+        display: none !important;
+    }
+
+    .page .header {
+        background: #10184f !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        height: auto;
+        padding: 8px 14px;
+    }
+
+    .page .header span {
+        display: none !important;
+    }
+
+    .page .section-head {
+        background: #f3f7fd !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page .section-head i {
+        background: #073bc2 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page {
+        padding: 0;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        font-size: 11px;
+        color: #000;
+    }
+
+    /* Annexure A table */
+    .page .table-wrap {
+        overflow: visible !important;
+        width: 100% !important;
+    }
+
+    .page .table-wrap table {
+        width: 100% !important;
+        min-width: unset !important;
+        font-size: 8px !important;
+        word-break: break-word;
+    }
+
+    .page .table-wrap th,
+    .page .table-wrap td {
+        padding: 4px 2px !important;
+        font-size: 8px !important;
+    }
+
+    .page .table-wrap th:nth-child(1) {
+        width: 5% !important;
+    }
+
+    .page .table-wrap th:nth-child(2) {
+        width: 12% !important;
+    }
+
+    .page .table-wrap th:nth-child(3) {
+        width: 20% !important;
+    }
+
+    .page .table-wrap th:nth-child(4) {
+        width: 13% !important;
+    }
+
+    .page .table-wrap th:nth-child(5) {
+        width: 13% !important;
+    }
+
+    .page .table-wrap th:nth-child(6) {
+        width: 11% !important;
+    }
+
+    .page .table-wrap th:nth-child(7) {
+        width: 11% !important;
+    }
+
+    .page .table-wrap th:nth-child(8) {
+        width: 15% !important;
+    }
+
+    .page .table-wrap th:nth-child(9) {
+        width: 15% !important;
+    }
+
+    /* Claim experience */
+    .page .claim-content {
+        padding: 0 8px 8px !important;
+    }
+
+    .page .claim-cards {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+        width: 100% !important;
+        overflow: visible !important;
+    }
+
+    .page .claim-card {
+        border: 1px solid #dce4f0 !important;
+        border-radius: 4px !important;
+        padding: 6px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        overflow: visible !important;
+        min-width: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page .claim-card-title {
+        font-size: 11px !important;
+        padding: 2px 2px 6px !important;
+    }
+
+    .page .claim-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+        font-size: 7.5px !important;
+        overflow: visible !important;
+    }
+
+    .page .claim-table th,
+    .page .claim-table td {
+        padding: 4px 3px !important;
+        font-size: 8px !important;
+    }
+
+    .page .claim-table th {
+        background: #f3f7fd !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page .claim-total td {
+        background: #f7f9fc !important;
+        font-weight: bold;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page .claim-card .claim-table th:nth-child(1),
+    .page .claim-card .claim-table td:nth-child(1) {
+        width: 18% !important;
+    }
+
+    .page .claim-card .claim-table th:nth-child(2),
+    .page .claim-card .claim-table td:nth-child(2) {
+        width: 32% !important;
+        word-break: break-word !important;
+    }
+
+    .page .claim-card .claim-table th:nth-child(3),
+    .page .claim-card .claim-table td:nth-child(3) {
+        width: 32% !important;
+        word-break: break-word !important;
+    }
+
+    .page .claim-card .claim-table th:nth-child(4),
+    .page .claim-card .claim-table td:nth-child(4) {
+        width: 18% !important;
+    }
+
+    /* Add on covers */
+    .page .addon-table-wrap {
+        overflow: visible !important;
+        width: 100% !important;
+    }
+
+    .page .addon-table {
+        width: 100% !important;
+        min-width: unset !important;
+        font-size: 9px !important;
+        word-break: break-word;
+    }
+
+    .page .addon-table th,
+    .page .addon-table td {
+        padding: 5px 4px !important;
+        font-size: 9px !important;
+    }
+
+    .page .addon-table th {
+        background: #f2f6fc !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page .addon-table td:first-child {
+        width: 40% !important;
+        text-align: left !important;
+    }
+
+    .page .addon-table td:nth-child(2) {
+        width: 60% !important;
+        text-align: left !important;
+    }
+
+    /* Clauses */
+    .page .clause-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+    }
+
+    .page .clause-item {
+        padding: 6px 8px !important;
+        font-size: 9px !important;
+    }
+
+    /* Special conditions */
+    .page .special-condition {
+        font-size: 9px !important;
+        padding: 10px !important;
+    }
+
+    /* tfoot */
+    .page .table-wrap tfoot td {
+        background: #f5f8fc !important;
+        font-weight: bold;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page .section+.page .section {
+        margin-top: 6px !important;
+    }
+}
+
+/* ============================================================
+   MVC GenerateSlip mail popup
+   ============================================================ */
+
+.mvc-alert {
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+.mvc-alert.success {
+    color: #166534;
+    background: #ecfdf5;
+    border: 1px solid #86efac;
+}
+
+.mvc-alert.error {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+}
+
+..pre-line {
+    white-space: pre-line;
+    text-align: left !important;
+}
+
+.export-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 22px;
+    border-radius: 5px;
+    background: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+/* Align NOTES section data to the left */
+#notesSection #notesText {
+    text-align: left !important;
+    white-space: pre-line;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+}
+.page .actions .export-button.excel {
+    color: #168443 !important;
+    border: 1px solid #91d5ad !important;
+}
+
+.page .actions .export-button.word {
+    color: #073fc2 !important;
+    border: 1px solid #809ce4 !important;
+}
+
+.page .actions .export-button.pdf {
+    color: #c0272d !important;
+    border: 1px solid #e5a4a8 !important;
+}
+
+.page .actions .export-button.mail {
+    color: #7224d2 !important;
+    border: 1px solid #c19bea !important;
+}
+
+.page .actions .export-button.print {
+    background: #073bc2 !important;
+    color: #fff !important;
+    border: 1px solid #073bc2 !important;
+}
+
+.mail-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    z-index: 999;
+}
+
+.mail-popup {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    width: 560px;
+    max-width: 96vw;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.30);
+    z-index: 1000;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+.mail-header {
+    background: linear-gradient(90deg,#0637b8,#0639c8);
+    color: #fff;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mail-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mail-title img {
+    height: 32px;
+    width: auto;
+    background: #fff;
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+
+.mail-title b {
+    font-size: 18px;
+}
+
+.mail-close {
+    border: 0;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    font-size: 26px;
+    line-height: 1;
+}
+
+.mail-body {
+    padding: 22px 24px;
+}
+
+.mail-row {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.mail-row > label {
+    font-weight: bold;
+    color: #444;
+    padding-top: 9px;
+}
+
+.mail-row input[type="text"],
+.mail-row textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 14px;
+}
+
+.mail-row input[type="text"] {
+    height: 38px;
+}
+
+.mail-row textarea {
+    resize: vertical;
+}
+
+.attachment-check {
+    display: block;
+    margin: 7px 0;
+    color: #0638bd;
+}
+
+.field-error {
+    color: #dc2626;
+    font-size: 12px;
+    display: block;
+    margin-top: 4px;
+}
+
+.mail-error {
+    margin-left: 102px;
+}
+
+.mail-footer {
+    background: #f5f5f5;
+    padding: 14px 22px;
+    text-align: right;
+}
+
+.send-mail-button,
+.cancel-mail-button {
+    border: 0;
+    padding: 9px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.send-mail-button {
+    background: #0638bd;
+    color: #fff;
+    margin-right: 8px;
+}
+
+.cancel-mail-button {
+    background: #6c757d;
+    color: #fff;
+}
+
+@media (max-width: 650px) {
+    .mail-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .mail-error {
+        margin-left: 0;
+    }
+}
+
+
+/* ============================================================
+   CGL-style Send Quotation popup / recipient autocomplete
+   ============================================================ */
+.mail-overlay[hidden], .mail-popup[hidden] { display: none !important; }
+.mail-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 9999; }
+.mail-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 630px; max-width: 96vw; max-height: 92vh; overflow: visible; background: #fff; border-radius: 12px; box-shadow: 0 14px 38px rgba(0,0,0,.30); z-index: 10000; font-family: Arial, Helvetica, sans-serif; }
+.mail-header { background: linear-gradient(90deg,#0637b8,#0639c8); color: #fff; padding: 16px 20px; border-radius: 12px 12px 0 0; display:flex; align-items:center; justify-content:space-between; }
+.mail-title { display:flex; align-items:center; gap:12px; }
+.mail-title img { height:32px; width:auto; background:#fff; border-radius:6px; padding:4px 8px; box-sizing:border-box; }
+.mail-title b { font-size:18px; }
+.mail-close { border:0; background:transparent; color:#fff; cursor:pointer; font-size:28px; line-height:1; }
+.mail-body { padding:22px 26px; max-height:66vh; overflow-y:auto; }
+.mail-row { display:grid; grid-template-columns:100px 1fr; gap:12px; margin-bottom:14px; align-items:start; }
+.mail-row > label { font-weight:700; color:#444; padding-top:10px; }
+.mail-row input[type=text], .mail-row textarea { width:100%; box-sizing:border-box; border:1px solid #cfcfcf; border-radius:7px; padding:9px 11px; font-size:14px; background:#fff; }
+.mail-row input[type=text] { height:43px; }
+.mail-row textarea { resize:vertical; min-height:130px; line-height:1.45; }
+.mail-recipient-wrap { position:relative; width:100%; }
+.mail-recipient-wrap small { display:block; margin-top:5px; color:#6b7280; font-size:11px; }
+.mail-suggestions { position:absolute; top:calc(100% + 2px); left:0; width:100%; background:#fff; border:1px solid #d5def5; border-radius:7px; box-shadow:0 8px 22px rgba(13,32,91,.14); z-index:11000; max-height:230px; overflow-y:auto; }
+.mail-suggestion { display:block; width:100%; border:0; border-bottom:1px solid #edf2ff; padding:10px 12px; cursor:pointer; text-align:left; font-size:13px; color:#111742; background:#fff; box-sizing:border-box; }
+.mail-suggestion:last-child { border-bottom:0; }
+.mail-suggestion:hover { background:#edf4ff; color:#0b3dcb; }
+.mail-suggestion strong, .mail-suggestion small { display:block; }
+.mail-suggestion small { margin-top:2px; color:#6b7280; font-size:11px; }
+.mail-attachment-list { display:flex; flex-direction:column; gap:8px; padding-top:3px; }
+.attachment-check { color:#0638bd; font-size:14px; cursor:pointer; }
+.attachment-check input { margin-right:7px; }
+.field-error, .mail-error { color:#dc2626; font-size:12px; display:block; margin-top:5px; }
+.mail-footer { background:#f5f5f5; padding:14px 22px; text-align:right; border-radius:0 0 12px 12px; }
+.send-mail-button, .cancel-mail-button { border:0; padding:10px 25px; border-radius:6px; cursor:pointer; font-weight:700; font-size:14px; }
+.send-mail-button { background:#0638bd; color:#fff; margin-right:8px; }
+.send-mail-button:disabled { opacity:.7; cursor:wait; }
+.cancel-mail-button { background:#6c757d; color:#fff; }
+@media (max-width:650px) { .mail-popup{width:96vw}.mail-row{grid-template-columns:1fr;gap:5px}.mail-row>label{padding-top:0}.mail-body{padding:18px}.mail-footer{padding:12px 18px} }
+
+
+/* ============================================================
+   IAR Send Mail popup - final static HTML hardening
+   ============================================================ */
+body.mail-open { overflow: hidden; }
+#openMailButton { position: relative; z-index: 10001; pointer-events: auto !important; cursor: pointer !important; }
+.mail-overlay { display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,.58); z-index: 99998; pointer-events: auto; }
+.mail-popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 640px; max-width: calc(100vw - 30px); max-height: calc(100vh - 30px); overflow: hidden; background: #fff; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.35); z-index: 99999; }
+.mail-popup[aria-hidden="false"], .mail-overlay[aria-hidden="false"] { display: block !important; }
+.mail-popup form { margin: 0; }
+.mail-close, .send-mail-button, .cancel-mail-button { pointer-events: auto !important; cursor: pointer !important; }
+.mail-footer { position: relative; z-index: 2; }
+@media (max-width: 700px) {
+  .mail-popup { width: calc(100vw - 20px); max-height: calc(100vh - 20px); }
+}
+
+
+/* CGL-style selected-clause list: one column, no synthetic status/value column. */
+.page .clauses-table { width: 100%; table-layout: auto; }/*
+.page .clauses-table td.clause-name { text-align: left; padding: 10px 14px; white-space: normal; }*/
+    .page .clauses-table td.clause-name {
+        text-align: left !important;
+        padding: 10px 14px;
+        white-space: normal;
+    }
+#clausesSection[hidden] { display: none !important; }
+/* Keep the IAR slip header and action row aligned consistently with the CGL slip. */
+.page .header { min-height: 56px; height: auto; gap: 16px; flex-wrap: wrap; }
+.page .actions { display: flex; justify-content: flex-end; align-items: center; gap: 9px; flex-wrap: wrap; padding: 12px 0 16px; }
+@media (max-width: 760px) { .page .header { align-items: flex-start; padding: 12px; } .page .actions { justify-content: flex-start; } }
+
+/* IAR Send Mail popup */
+#mailPopup {
+    display: none;
+    flex-direction: column;
+    height: min(92vh, 735px);
+    max-height: calc(100vh - 20px);
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+    #mailPopup[aria-hidden="false"] {
+        display: flex !important;
+    }
+
+    #mailPopup #emailForm {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    #mailPopup .mail-header {
+        flex: 0 0 auto;
+    }
+
+    #mailPopup .mail-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+    }
+
+    #mailPopup .mail-footer {
+        flex: 0 0 auto;
+        margin-top: auto;
+        position: relative;
+        background: #f5f5f5;
+        border-top: 1px solid #e5e7eb;
+        text-align: right;
+    }

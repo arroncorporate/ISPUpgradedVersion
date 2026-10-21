@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>View Engineering Above Quotations</title>
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/IAR/iar.css?v=20261013-2">
+</head>
+<body class="cgl-list-body-page">
+  <header class="topbar"><div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div><div class="top-actions"><span id="welcomeUser">Welcome</span><button id="logoutBtn" class="logout-btn" type="button">Logout</button></div></header>
+  <nav class="nav"><div id="dynamicMenu"><a href="/Default.html" class="menu-item active">Home</a></div></nav>
+  <main class="cgl-page cgl-list-page">
+    <div class="cgl-list-title-row"><div class="cgl-list-title-group"><h1 class="cgl-title">View Engineering Above Quotations</h1><span class="cgl-subtitle">Search, review and manage saved Engineering (Above) quotations</span></div><button class="cgl-list-button" id="newQuote" type="button">+ New Quotation</button></div>
+    <div id="errorMessage" class="cgl-alert cgl-alert-error" role="alert" hidden></div>
+    <div id="successMessage" class="cgl-alert cgl-alert-success" role="status" hidden></div>
+    <section class="cgl-card cgl-list-filter-card" aria-labelledby="searchFiltersTitle">
+      <div class="cgl-filter-head"><h2 class="cgl-section-title" id="searchFiltersTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>Search Filters</h2><label class="cgl-switch" for="combineFilters"><input id="combineFilters" type="checkbox"><span class="cgl-switch-track"><span class="cgl-switch-thumb"></span></span>Combine all filters together</label></div>
+      <div class="cgl-filter-grid">
+        <div class="cgl-filter-option" id="monthFilterBox"><div class="cgl-filter-option-head"><input id="byMonth" type="checkbox" data-mode="Month"><label for="byMonth">By Month</label></div><div class="cgl-filter-option-body"><select class="cgl-input" id="month" aria-label="Month"><option value="0">Select month</option></select><select class="cgl-input" id="year" aria-label="Year"></select></div></div>
+        <div class="cgl-filter-option" id="nameFilterBox"><div class="cgl-filter-option-head"><input id="byName" type="checkbox" data-mode="Name"><label for="byName">By Insured Name</label></div><div class="cgl-filter-option-body"><input class="cgl-input" id="insuredName" type="text" placeholder="Enter insured name" autocomplete="off"></div></div>
+        <div class="cgl-filter-option" id="dateFilterBox"><div class="cgl-filter-option-head"><input id="byDate" type="checkbox" data-mode="Date"><label for="byDate">By Generate Date</label></div><div class="cgl-filter-option-body"><input class="cgl-input" id="generateDate" type="text" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" aria-label="Generate date (dd/mm/yyyy)"></div></div>
+      </div>
+      <div class="cgl-filter-actions"><button class="cgl-list-button secondary" id="resetSearch" type="button">Reset / All</button><button class="cgl-list-button" id="searchQuotes" type="button">Search</button></div>
+    </section>
+    <section class="cgl-card cgl-list-card" aria-labelledby="quotationListTitle"><div class="cgl-list-header"><span id="quotationListTitle">ENGINEERING (ABOVE) QUOTATIONS</span><span class="cgl-count-badge" id="countBadge">0 Quotations</span></div><div class="cgl-list-body">
+      <div class="cgl-empty" id="emptyState" hidden>No Engineering (Above) quotations found.</div>
+      <div class="cgl-table-wrap" id="quotesTableWrap"><table class="cgl-grid-table" id="quotesTable"><thead><tr class="cgl-grid-header-row"><th>Sr. No.</th><th>Quote No.</th><th>Generate Date</th><th>Insured Name</th><th>Premium</th><th>Created By</th><th>Generate Status</th><th>Placement Status</th><th>Options</th></tr></thead><tbody id="quotesBody"></tbody></table></div>
+      <div class="cgl-list-loading" id="quotesLoading" role="status" hidden>Loading Engineering (Above) quotations...</div>
+    </div></section>
+  </main>
+  <footer class="iar-footer">Developed &amp; Maintained by Arron Technical | Copyright &copy; <span id="year-footer"></span></footer>
+  <script src="/js/dashboard.js?v=6"></script>
+  <script src="/Engineering/engineering-above-quotation.js?v=20261015-1" defer></script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CGL Premium Calculation</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/CGL/cgl.css?v=20261001-1846">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <img src="/Adani_Logo.png" alt="Adani Logo">
+        </div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu">
+            <a href="/Default.html" class="menu-item active">Home</a>
+        </div>
+    </nav>
+
+    <main class="cgl-page">
+        <h1 class="cgl-title">Commercial General Liability (CGL) Policy</h1>
+        <div id="message" class="cgl-message" role="status" aria-live="polite" hidden></div>
+
+        <form id="premiumForm" novalidate>
+            <div class="cgl-two-col">
+                <div class="cgl-col">
+                    <section class="cgl-card">
+                        <h2 class="cgl-section-title">1. Client Information</h2>
+                        <div class="cgl-grid cgl-grid-2">
+                            <div class="cgl-field">
+                                <label for="entity">Entity <span class="cgl-req">*</span></label>
+                                <select class="cgl-input" id="entity" required>
+                                    <option value="">-- Select Entity --</option>
+                                </select>
+                            </div>
+                            <div class="cgl-field">
+                                <label for="companySearch">Company code</label>
+                                <div class="cgl-company-picker">
+                                    <div id="companyControl" class="cgl-company-control">
+                                        <div id="companyChips" class="cgl-company-chips" aria-live="polite"></div>
+                                        <input id="companySearch" class="cgl-company-search" type="search"
+                                               placeholder="Select or search Company Code / Name" autocomplete="off"
+                                               aria-label="Search company code or name" aria-expanded="false"
+                                               aria-controls="companyOptions">
+                                    </div>
+                                    <div id="companyOptions" class="cgl-company-options" role="listbox"
+                                         aria-label="Company options" hidden></div>
+                                </div>
+                            </div>
+                            <div class="cgl-field cgl-span-2">
+                                <label for="insuredName">Insured Name</label>
+                                <input class="cgl-input" id="insuredName" readonly>
+                            </div>
+                            <div class="cgl-field cgl-span-2">
+                                <label for="address">Insured Address <span class="cgl-req">*</span></label>
+                                <textarea class="cgl-textarea" id="address" rows="2" required></textarea>
+                            </div>
+                            <div class="cgl-field">
+                                <label for="email">Email Address <span class="cgl-req">*</span></label>
+                                <input class="cgl-input" id="email" type="email" maxlength="200" required>
+                            </div>
+                            <div class="cgl-field">
+                                <label for="mobile">Mobile Number <span class="cgl-req">*</span></label>
+                                <input class="cgl-input" id="mobile" inputmode="numeric" maxlength="10"
+                                       pattern="[0-9]{10}" required>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="cgl-card">
+                        <h2 class="cgl-section-title">2. Policy Details</h2>
+                        <div class="cgl-grid cgl-grid-2">
+                            <div class="cgl-field cgl-span-2">
+                                <label for="insuranceCompany">Insurance Company <span class="cgl-req">*</span></label>
+                                <select class="cgl-input" id="insuranceCompany" required>
+                                    <option value="">Select</option>
+                                </select>
+                            </div>
+                            <div class="cgl-field">
+                                <label for="inceptionDate">Inception Date <span class="cgl-req">*</span></label>
+                                <input class="cgl-input" id="inceptionDate" type="date" required>
+                            </div>
+                            <div class="cgl-field">
+                                <label for="expiryDate">Expiry Date <span class="cgl-req">*</span></label>
+                                <input class="cgl-input" id="expiryDate" type="date" required>
+                            </div>
+                            <div class="cgl-field cgl-span-2">
+                                <label for="occupancy">Occupancy</label>
+                                <input class="cgl-input" id="occupancy"
+                                       value="Generation of electricity from Solar &amp; Wind plants">
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="cgl-card">
+                        <h2 class="cgl-section-title">3. Sum Insured &amp; Premium</h2>
+                        <div class="cgl-field">
+                            <label for="sumInsured">Sum Insured (Rs.)</label>
+                            <input class="cgl-input" id="sumInsured" type="number" min="0.01" step="0.01" value="0" required>
+                        </div>
+                        <table class="cgl-premium-table">
+                            <tbody>
+                                <tr>
+                                    <td class="lbl"><label for="netPremium">Net Premium</label></td>
+                                    <td><input class="cgl-input" id="netPremium" type="number" min="0.01" step="0.01" value="0" required></td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">
+                                        <label class="cgl-gst-label">
+                                            <input id="applyGst" type="checkbox">
+                                            Add GST @ <span id="gstPercentLabel">18</span>%
+                                        </label>
+                                    </td>
+                                    <td><span id="gstAmount">0</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">Gross Premium Payable</td>
+                                    <td><strong id="grossPremium">0</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </section>
+
+                    <section class="cgl-card">
+                        <h2 class="cgl-section-title">4. Clauses</h2>
+                        <div id="clauses" class="cgl-check-list"><span class="cgl-loading">Loading clauses...</span></div>
+                    </section>
+                </div>
+
+                <div class="cgl-col">
+                    <section class="cgl-card">
+                        <h2 class="cgl-section-title">5. Location-wise Details</h2>
+                        <p class="cgl-hint">Pick companies in Client Information, then add one row per location below. The same company can be used for more than one location.</p>
+                        <div class="cgl-grid cgl-grid-2">
+                            <div class="cgl-field">
+                                <label for="locationNo">Location No.</label>
+                                <select class="cgl-input" id="locationNo"></select>
+                            </div>
+                            <div class="cgl-field">
+                                <label for="locationCompany">Company Name</label>
+                                <select class="cgl-input" id="locationCompany">
+                                    <option value="">Select</option>
+                                </select>
+                            </div>
+                            <div class="cgl-field">
+                                <label for="plantType">Type of Plant</label>
+                                <input class="cgl-input" id="plantType" value="Solar">
+                            </div>
+                            <div class="cgl-field">
+                                <label for="opsProject">Ops / Project</label>
+                                <input class="cgl-input" id="opsProject" value="Operational">
+                            </div>
+                            <div class="cgl-field">
+                                <label for="location">Location</label>
+                                <input class="cgl-input" id="location" placeholder="e.g. Mundra">
+                            </div>
+                            <div class="cgl-field">
+                                <label for="site">Site</label>
+                                <input class="cgl-input" id="site" placeholder="e.g. Site 1">
+                            </div>
+                            <div class="cgl-field">
+                                <label for="mwAc">MW-AC</label>
+                                <input class="cgl-input" id="mwAc" type="number" min="0" step="any" placeholder="e.g. 50">
+                            </div>
+                            <div class="cgl-field">
+                                <label for="limitInCr">Limit (Rs.)</label>
+                                <input class="cgl-input" id="limitInCr" type="number" min="0" step="any">
+                            </div>
+                            <div class="cgl-field cgl-span-2">
+                                <label for="turnoverInCr">Annual Turnover (Rs.)</label>
+                                <input class="cgl-input" id="turnoverInCr" type="number" min="0" step="any">
+                            </div>
+                        </div>
+                        <div class="cgl-location-actions">
+                            <button class="cgl-btn" id="saveLocation" type="button">Add Location</button>
+                            <button class="cgl-btn secondary" id="cancelLocationEdit" type="button">Cancel</button>
+                        </div>
+                        <div class="cgl-location-list-card">
+                            <div class="cgl-location-list-header">
+                                <span>Location Details</span>
+                                <span id="locationCount" class="cgl-location-count-badge">0 Locations</span>
+                            </div>
+                            <div class="cgl-location-list-body">
+                                <div id="locationEmpty" class="cgl-location-empty">No locations added yet.</div>
+                                <div class="cgl-table-wrap" hidden>
+                                    <table class="cgl-grid-table cgl-location-grid">
+                                        <thead>
+                                            <tr>
+                                                <th>Location No.</th>
+                                                <th>Company Name</th>
+                                                <th>Type of Plant</th>
+                                                <th>Ops / Project</th>
+                                                <th>Location</th>
+                                                <th>Site</th>
+                                                <th>MW-AC</th>
+                                                <th>Limit (Rs.)</th>
+                                                <th>Annual Turnover (Rs.)</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="locationRows"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <section class="cgl-card">
+                <h2 class="cgl-section-title">7. Special Requirement</h2>
+                <div id="specialRequirements" class="cgl-check-list"><span class="cgl-loading">Loading requirements...</span></div>
+            </section>
+
+            <section class="cgl-card">
+                <button class="cgl-section-title cgl-accordion-head" id="notesToggle" type="button"
+                        aria-expanded="false" aria-controls="notesBody">
+                    <span>Notes</span><span id="notesToggleIcon" class="cgl-accordion-icon">+</span>
+                </button>
+                <div id="notesBody" class="cgl-accordion-body" hidden>
+                    <textarea class="cgl-textarea" id="notes" rows="4" placeholder="Enter Notes..."></textarea>
+                </div>
+            </section>
+
+            <section class="cgl-card">
+                <div class="cgl-note">
+                    <strong>Note:</strong>
+                    <ul>
+                        <li>Maximum 25 locations can be added using the Add Location button.</li>
+                        <li>Fields marked with <span class="cgl-req">*</span> are mandatory.</li>
+                    </ul>
+                </div>
+                <div class="cgl-actions">
+                    <button class="cgl-btn btn-save" id="saveQuote" type="submit">Save Quotation</button>
+                    <button class="cgl-btn btn-blue" id="generateSlip" type="button">Generate Slip</button>
+                    <button class="cgl-btn btn-purple" type="button" disabled>Add To Compare</button>
+                    <button class="cgl-btn btn-orange" type="button" disabled>Placement Slip</button>
+                    <button class="cgl-btn btn-red" type="button" disabled>Cancel</button>
+                </div>
+            </section>
+        </form>
+    </main>
+    <footer>
+        Developed &amp; Maintained by Arron Technical | Copyright &copy; <span id="year"></span>
+    </footer>
+
+    <script src="/js/dashboard.js?v=6"></script>
+    <!--<script src="/js/menu.js"></script>-->
+    <script src="/CGL/premium-calc.js?v=20261006-1"></script>
+</body>
+</html>

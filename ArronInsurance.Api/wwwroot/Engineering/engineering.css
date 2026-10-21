@@ -1,0 +1,408 @@
+/* =========================================================================
+   Engineering Above Risk - design ported from Engineering_Above_Risk_Calc_Master.aspx
+   (client card, location card, premium-calc table, accordions, action buttons)
+   ========================================================================= */
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#111827;font-family:Arial,Helvetica,sans-serif;font-size:14px}
+
+/* ---------- page shell ---------- */
+html,body.engineering-page{max-width:100%;overflow-x:hidden}
+.iar-page,.iar-page *{box-sizing:border-box}
+.iar-page{width:100%;max-width:none;margin:0 auto;padding:12px 16px 24px;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111827}
+.iar-page .req,.engineering-page .req{color:#e11d48}
+.iar-card{background:#fff;border:1px solid #e2e8f0;box-shadow:0 2px 9px rgba(15,23,42,.06)}
+
+/* two-column workspace: form on the left, location panel on the right */
+.ear-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.ear-main,.ear-side{min-width:0}
+.ear-side{align-self:start}
+.iar-page .iar-title{margin:0 0 12px;padding:13px 16px;background:#0b3fc4;border-radius:6px;color:#fff;text-align:center;font-size:22px;font-weight:800;letter-spacing:.2px;text-transform:uppercase}
+@media(max-width:1100px){
+  .ear-layout{grid-template-columns:minmax(0,1fr)}
+  .ear-side{order:-1}
+}
+
+/* ---------- notice ---------- */
+.ear-notice{display:none;padding:10px 14px;border-radius:4px;margin:0 0 12px;background:#fff4e5;border:1px solid #f3d3a6;color:#794500;font-size:13px}
+.ear-notice.show{display:block}
+.ear-notice.error{background:#fff0f0;border-color:#f1c5c5;color:#a21b2b}
+.ear-notice.success{background:#ecfdf3;border-color:#b7ebc9;color:#11632f}
+
+/* ---------- 1. client information ---------- */
+.engineering-page .ear-client-card{background:#fff;border:1px solid #e2e8f0;box-shadow:0 2px 9px rgba(15,23,42,.06);margin:0 0 14px;padding:0}
+.engineering-page .ear-section-title{font-size:15px;font-weight:800;color:#0739b8;padding:11px 14px 7px;text-transform:uppercase;border-bottom:1px solid #e5e7eb}
+.engineering-page .ear-client-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:10px 14px 14px}
+.engineering-page .ear-field{min-width:0}
+.engineering-page .ear-field label,.iar-field label{display:block;font-size:12px;font-weight:700;color:#111827;margin-bottom:5px}
+.iar-page .iar-input,.iar-page .iar-select,.iar-page .iar-textarea{width:100%;height:34px;border:1px solid #d8dee8;border-radius:4px;padding:7px 9px;background:#fff;font-size:13px;color:#111827;outline:none}
+.iar-page .iar-textarea{height:66px;resize:vertical;display:block}
+.iar-page .iar-input:focus,.iar-page .iar-select:focus,.iar-page .iar-textarea:focus,.iar-page .textboxstyle:focus,.iar-page .ear-pc-input:focus{border-color:#0739b8;box-shadow:0 0 0 2px rgba(7,57,184,.08)}
+.iar-page input[readonly].iar-input{background:#f8fafc}
+.iar-page .iar-input.is-invalid,.iar-page .ear-pc-input.is-invalid,.iar-page .textboxstyle.is-invalid{border:1px solid #e11d48 !important;background:#fff7f8 !important;box-shadow:0 0 0 2px rgba(225,29,72,.15)}
+.ear-err{display:none;color:#e11d48;font-size:12px;margin-top:3px}
+.ear-err.show{display:block}
+.iar-page .iar-multiselect{width:100%;min-height:34px;border:1px solid #d8dee8;border-radius:4px;background:#fff;font-size:13px}
+
+/* company code select2 (compact -> expanded chip box, as in the ASPX) */
+.iar-page #ddlListedCompanyCode + .select2-container{width:100% !important}
+.iar-page #ddlListedCompanyCode + .select2-container .select2-selection--multiple{height:34px;overflow:hidden;border:1px solid #d8dee8;border-radius:6px;background:#fff;transition:height .15s ease}
+.iar-page #ddlListedCompanyCode + .select2-container .select2-selection--multiple.has-companies{height:106px}
+.iar-page #ddlListedCompanyCode + .select2-container .select2-selection__rendered{display:flex;flex-wrap:wrap;gap:6px;padding:4px 6px;height:100%;max-height:100%;overflow-y:auto;align-content:flex-start}
+.iar-page #ddlListedCompanyCode + .select2-container .select2-selection__choice{display:flex;align-items:center;gap:6px;background:#eef1f4;color:#333;border:1px solid #d7dce2;border-radius:4px;font-size:13px;padding:3px 10px 3px 3px;margin:0;width:100%;flex-shrink:0}
+.iar-page #ddlListedCompanyCode + .select2-container .select2-selection__choice__display{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;min-width:0;flex:1 1 auto;padding-left:0}
+.iar-page #ddlListedCompanyCode + .select2-container .select2-selection__choice__remove{display:flex;align-items:center;justify-content:center;width:18px;height:18px;background:#fff;border:1px solid #c6ccd3;border-radius:3px;color:#6b7280;font-weight:700;font-size:12px;line-height:1;order:-1;flex:0 0 18px;position:static;margin:0}
+.iar-page #ddlListedEntityMaster + .select2-container,.iar-page .select2-container{width:100% !important}
+.iar-page .select2-container .select2-selection--single{height:34px;border:1px solid #d8dee8;border-radius:4px}
+.iar-page .select2-container--default .select2-selection--single .select2-selection__rendered{line-height:32px;font-size:13px}
+.iar-page .select2-container--default .select2-selection--single .select2-selection__arrow{height:32px}
+.select2-container--open{z-index:9999}
+.select2-results__option{font-size:12px}
+
+/* ---------- 2. location trigger / card ---------- */
+.engineering-page .ear-location-trigger-card{margin-top:14px;border:1px solid #dbe3ef;border-radius:0;overflow:hidden}
+.engineering-page .ear-location-trigger-header{min-height:42px;padding:6px 10px;background:linear-gradient(90deg,#0637b5,#0b45ca);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.engineering-page .ear-location-trigger-header strong{font-size:14px;font-weight:800}
+.engineering-page .ear-add-location-btn{min-width:105px;height:30px;padding:5px 10px;background:#0637a9;border:1px solid rgba(255,255,255,.16)}
+.iar-page .iar-btn{border:0;border-radius:4px;padding:9px 17px;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.iar-page .iar-btn:disabled{opacity:.5;cursor:not-allowed}
+.iar-page .btn-save{background:#13a33a}
+.iar-page .btn-blue{background:#143fc0}
+
+.engineering-page .ear-location-modal{display:none;width:100%;max-width:100%;background:#fff;border:1px solid #dbe3ef;box-shadow:0 2px 9px rgba(15,23,42,.06);margin-top:0}
+.engineering-page .ear-location-modal.open{display:block !important}
+.location-header{position:relative;height:42px;background:linear-gradient(90deg,#0637b5,#0b45ca);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px;font-weight:800}
+.location-header.saved-header span:last-child{font-size:12px;font-weight:600}
+.close-icon{position:absolute;right:18px;top:50%;width:28px;height:28px;transform:translateY(-50%);cursor:pointer}
+.close-icon::before,.close-icon::after{content:"";position:absolute;top:13px;left:2px;width:24px;height:3px;background:#fff;border-radius:2px}
+.close-icon::before{transform:rotate(45deg)}.close-icon::after{transform:rotate(-45deg)}
+.close-icon:hover{opacity:.75}
+.iar-page .location-body{padding:14px;max-width:100%}
+.iar-page .location-nav{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px}
+.iar-page .location-count{font-size:12px;color:#0637b5;font-weight:800;margin-right:4px}
+.iar-page .nav-btn{width:31px;height:30px;border:1px solid #dbe2eb;background:#fff;color:#0739b8;border-radius:4px;font-weight:800;cursor:pointer;font-size:16px;line-height:1}
+.iar-page .nav-btn:hover{background:#f1f5ff}
+.location-top{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-bottom:18px}
+.location-top .iar-field{min-width:0}
+.iar-page .ear-readonly-value{display:flex;align-items:center;background:#f8fafc;font-weight:700;min-height:34px}
+.iar-page .location-actions{display:flex;justify-content:center;gap:18px;padding:16px 0 2px}
+.iar-page .loc-save{background:#0739b8;min-width:135px}
+.iar-page .loc-cancel{background:#777;min-width:105px}
+
+/* details for EAR policy */
+.ear-wrap{max-width:900px;margin:0 auto;font-family:Arial,sans-serif}
+.ear-project-label{font-size:13px;color:#333;margin-bottom:6px}
+.ear-project-input{width:100%;padding:10px 12px;border:1px solid #d7dce2;border-radius:6px;font-size:15px;margin-bottom:20px}
+.ear-card{background:#fff;border:1px solid #e3e6ea;border-radius:10px;overflow:hidden;max-width:900px;margin:0 auto 20px}
+.ear-card-header{background:#eaf2ff;text-align:center;padding:16px 10px}
+.ear-card-header h3{margin:0;color:#1a4fb4;font-size:18px;font-weight:700}
+.ear-card-header p{margin:4px 0 0;color:#1a4fb4;font-size:13px}
+.ear-table{width:100%;border-collapse:collapse;font-size:14px}
+.ear-table th{text-align:left;padding:12px 16px;font-weight:600;color:#333;border-bottom:1px solid #e3e6ea}
+.ear-table th.ear-col-inputs{text-align:right}
+.ear-table td{padding:10px 16px;border-bottom:1px solid #eef0f2;vertical-align:middle}
+.sr-badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;border:1px solid #d7dce2;font-weight:600;font-size:13px}
+.ear-heading-input,.ear-remarks-input{width:100%;padding:8px 10px;border:1px solid #d7dce2;border-radius:6px;font-size:14px}
+.ear-amount-input{width:100%;padding:8px 10px;border:1px solid #d7dce2;border-radius:6px;font-size:14px;text-align:right}
+.ear-total-row td{font-weight:700;background:#fafbfc}
+.ear-total-row .ear-amount-input,.ear-table input[readonly]{background:#fafbfc;font-weight:700;color:#1a4fb4;border-color:#e3e6ea}
+.ear-remove-btn{width:28px;height:28px;border:1px solid #e8b0ad;border-radius:5px;background:#fdecea;cursor:pointer;font-size:15px;color:#c0392b;display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.ear-remove-btn:hover{background:#f5c0bd;border-color:#c0392b}
+.ear-add-row-btn{padding:8px 14px;border:1px solid #d7dce2;border-radius:6px;background:#fff;font-size:14px;cursor:pointer}
+.ear-add-row-btn:hover{background:#f5f7fa}
+
+/* ---------- PREMIUM CALCULATION table (location card AND main section) ---------- */
+.ear-premium-calc-card{max-width:900px;margin:20px auto 0}
+.ear-premium-calc-title{color:#1a4fb4;font-size:15px;font-weight:700;margin:0 0 8px;text-decoration:underline}
+.ear-premium-calc-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px}
+.ear-premium-calc-table th,.ear-premium-calc-table td{border:1px solid #d7dce2;padding:6px 8px;text-align:center;vertical-align:middle}
+.ear-premium-calc-table th{background:#f5f7fa;font-weight:700;color:#333}
+.ear-premium-calc-table td.left,.ear-premium-calc-table th.left{text-align:left}
+.ear-premium-calc-table td.num{text-align:right}
+.ear-pc-blank td{border:none;padding:2px}
+.ear-pc-input{width:70px;padding:4px 6px;border:1px solid #d7dce2;border-radius:4px;font-size:13px;text-align:right}
+.ear-pc-input[readonly]{background:#f8fafc}
+.ear-pc-installment-table td.left{padding:6px 8px}
+.ear-pc-installment-table label{margin-left:10px;font-weight:400}
+.ear-pc-right{float:right;font-weight:700}
+.ear-premium-calc-table input[type=checkbox],.ear-premium-calc-table input[type=radio]{accent-color:#0739b8}
+.ear-premium-main{margin:6px 0 18px;max-width:none}
+.ear-mp-hint{font-size:12px;color:#64748b;margin:0}
+
+/* ---------- saved locations grid + summary ---------- */
+.location-grid-card{margin-top:14px}
+.grid-scroll-wrap{overflow-x:auto}
+.ear-saved-locations-table{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px}
+.ear-saved-locations-table th{background:#0033a0;color:#fff;font-weight:700;padding:8px 6px;text-align:center}
+.ear-saved-locations-table td{border:1px solid #e4e9f0;padding:8px 7px;overflow-wrap:break-word;word-break:break-word;text-align:left}
+.ear-saved-locations-table tbody tr:nth-child(even){background:#f7f9fc}
+.ear-saved-locations-table td.c{text-align:center}.ear-saved-locations-table td.r{text-align:right}
+.ear-saved-locations-table td.empty{text-align:center;color:#7b8595;padding:16px}
+.ear-actions{display:flex;align-items:center;justify-content:center;gap:6px}
+.ear-icon-btn{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;background:#f3f4f6;color:#4b5563;padding:0}
+.ear-icon-btn svg{width:14px;height:14px}
+.ear-icon-btn.edit:hover{background:#e8edff;color:#0033a0;border-color:#c7d4ff}
+.ear-icon-btn.delete:hover{background:#fdecec;color:#c0392b;border-color:#f6c6c1}
+.ear-total-summary{margin-top:18px;border:1px solid #dbe3ef;border-radius:8px;overflow:hidden}
+.ear-total-summary-head{background:#0739b8;color:#fff;padding:9px 14px;font-size:13px;font-weight:800}
+.ear-total-summary table{width:100%;border-collapse:collapse;font-size:13px}
+.ear-total-summary td{padding:8px 14px;font-weight:700;border-bottom:1px solid #e3e6ea}
+.ear-total-summary td.r{text-align:right}
+.ear-total-summary tr.alt{background:#f5f7fa}
+.ear-total-summary .sum-si{color:#0739b8}
+.ear-total-summary tr.before-gst{background:#fff8e1}.ear-total-summary tr.before-gst td{font-size:14px;font-weight:800;padding:9px 14px}
+.ear-total-summary tr.grand{background:#e8f5e9}.ear-total-summary tr.grand td{font-size:15px;font-weight:800;color:#0739b8;padding:10px 14px;border-bottom:0}
+
+/* ---------- project / policy panel (legacy form) ---------- */
+.engineering-page .ear-legacy-panel{padding:14px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;margin-top:14px}
+.engineering-page .ear-legacy-form{border-collapse:separate;border-spacing:0 6px;font-size:12px;width:100%}
+.engineering-page .ear-legacy-form>tbody>tr>td:first-child{font-size:12px;font-weight:700;color:#111827;padding-right:12px;width:17%;white-space:nowrap}
+.engineering-page .ear-legacy-form label{font-weight:700;font-size:12px}
+.iar-page .textboxstyle,.engineering-page .ear-legacy-form select,.engineering-page .ear-legacy-form input[type=date]{height:34px;border:1px solid #d8dee8;border-radius:4px;padding:7px 9px;background:#fff;font-size:13px;color:#111827;outline:none}
+.engineering-page .ear-legacy-form textarea.textboxstyle{height:auto;min-height:66px}
+.engineering-page .ear-legacy-form input[type=date]{width:150px}
+.iar-page .AllButtonDesign{background:#143fc0;color:#fff;border:0;border-radius:4px;padding:9px 17px;font-size:12px;font-weight:700;cursor:pointer}
+.sum-insured-head{font-size:14px;font-weight:800;padding-top:10px}
+.hypo-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;max-width:420px}
+.hypo-row input{flex:1;min-width:0}
+.hypo-row .ear-icon-btn{flex:0 0 28px}
+.engineering-page .OtherHeading{color:#0739b8;font-size:18px;font-weight:800;padding:14px 0 10px;text-transform:uppercase}
+
+/* ---------- accordions ---------- */
+.iar-page .accordion{border-top:1px solid #e5e7eb}
+.iar-page .accordion-head{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;color:#0a3da9;font-size:13px;font-weight:800;cursor:pointer;text-transform:uppercase;user-select:none}
+.iar-page .accordion-head:hover{background:#f5f8ff}
+.iar-page .accordion-body{display:none;padding:8px 15px 12px;background:#fafcff}
+.iar-page .accordion-body.open{display:block}
+.accordion-toggle-icon{font-size:18px;transition:transform .2s ease}
+.accordion-toggle-icon.open{transform:rotate(45deg)}
+.ear-grid{width:100%;border-collapse:collapse;font-size:13px}
+.ear-grid th{text-align:left;color:#0a3da9;font-size:12px;padding:6px 8px;border-bottom:1px solid #dbe3ef}
+.ear-grid td{padding:6px 8px;vertical-align:middle}
+.ear-grid tbody tr{background:#fff}.ear-grid tbody tr:nth-child(even){background:#f7f9fc}.ear-grid tbody tr:hover{background:#e9edf5}
+.ear-grid td.chk{width:26px;text-align:center}.ear-grid td.val{width:230px;text-align:right}
+.ear-grid input[type=checkbox]{width:16px;height:16px;accent-color:#0739b8}
+.ear-grid input[type=text]{width:100%;max-width:220px;height:30px;border:1px solid #d8dee8;border-radius:4px;padding:4px 8px;font-size:13px}
+.ear-empty{color:#64748b;font-size:12px;padding:8px 2px}
+.ear-note-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.ear-note-row textarea{flex:1 1 auto;min-width:0;height:66px;border:1px solid #d8dee8;border-radius:4px;padding:7px 9px;font-size:13px;resize:vertical;font-family:inherit}
+.ear-note-row .ear-icon-btn{margin-top:6px;flex:0 0 28px;background:#fdecea;color:#c0392b;border-color:#e8b0ad;font-size:18px;line-height:1}
+.ear-plus-btn{width:26px;height:26px;border-radius:50%;border:0;background:#0739b8;color:#fff;font-size:18px;line-height:1;cursor:pointer;margin-top:4px}
+.ear-plus-btn:hover{background:#0a47d6}
+
+/* ---------- note / actions / footer ---------- */
+.iar-page .iar-note{margin:10px 0;background:#fffaf0;border:1px solid #f3ead7;padding:9px 12px;font-size:12px}
+.iar-page .iar-note ul{margin:0;padding-left:18px;line-height:1.7}
+.iar-page .iar-actions{display:flex;gap:10px;padding:0 0 14px;flex-wrap:wrap}
+.ear-footer{text-align:center;padding:14px 0 0;color:#222;font-weight:700;font-size:12px}
+
+/* ---------- responsive ---------- */
+@media(max-width:900px){
+  .engineering-page .ear-client-grid,.location-top{grid-template-columns:1fr}
+  .engineering-page .ear-legacy-form>tbody>tr>td:first-child{white-space:normal;width:34%}
+  .ear-grid td.val{width:130px}
+}
+@media(max-width:640px){
+  .iar-page{padding:8px}
+  .iar-page .iar-title{font-size:20px}
+  .engineering-page .ear-legacy-form,.engineering-page .ear-legacy-form tbody,.engineering-page .ear-legacy-form tr,.engineering-page .ear-legacy-form td{display:block;width:100% !important}
+  .engineering-page .ear-legacy-form select,.engineering-page .ear-legacy-form input.textboxstyle,.engineering-page .ear-legacy-form textarea{max-width:100%}
+  .iar-page .iar-actions .iar-btn{flex:1 1 140px}
+  .ear-premium-calc-table{font-size:12px}
+  .ear-pc-input{width:56px}
+}
+
+
+/* =========================================================================
+   UI FIX PASS - layout matched to the approved screenshots
+   ========================================================================= */
+
+/* defensive resets: global label/input rules in dashboard.css must not leak in */
+.engineering-page .iar-page label{border:0;background:none;box-shadow:none}
+.engineering-page .iar-page input[type=radio],.engineering-page .iar-page input[type=checkbox]{width:auto;height:auto;min-height:0;margin:0;padding:0;box-shadow:none}
+.engineering-page .iar-page table{max-width:100%}
+
+/* inputs: one consistent height */
+.iar-page .iar-input,.iar-page .iar-select,.iar-page .textboxstyle,
+.engineering-page .ear-legacy-form select,.engineering-page .ear-legacy-form input[type=date]{height:38px;font-size:14px}
+.iar-page .iar-textarea{height:84px;font-size:14px}
+.iar-page .select2-container .select2-selection--single{height:38px}
+.iar-page .select2-container--default .select2-selection--single .select2-selection__rendered{line-height:36px;font-size:14px}
+.iar-page .select2-container--default .select2-selection--single .select2-selection__arrow{height:36px}
+.iar-page .iar-input:disabled,.iar-page .iar-select:disabled{background:#f8fafc}
+.iar-page .ear-readonly-value{background:#fff;font-weight:600}
+.engineering-page .ear-field label,.iar-field label{font-size:13px}
+
+/* 1. client card */
+.engineering-page .ear-client-card{border-radius:6px}
+.engineering-page .ear-section-title{font-size:16px;padding:13px 16px 10px}
+.engineering-page .ear-client-grid{gap:12px 14px;padding:12px 16px 18px}
+
+/* 2. section bar with Add Location */
+.engineering-page .ear-location-trigger-card{margin-top:16px;border:0;box-shadow:none;border-radius:4px}
+.engineering-page .ear-location-trigger-header{min-height:54px;padding:8px 14px;border-radius:4px}
+.engineering-page .ear-location-trigger-header strong{font-size:16px;letter-spacing:.2px}
+.engineering-page .ear-add-location-btn{height:38px;min-width:128px;padding:0 14px;background:#0a2f9a;border:2px solid #fff;border-radius:4px;font-size:13px}
+.engineering-page .ear-add-location-btn:hover{background:#0c38b3}
+
+/* saved locations sit directly under the section bar */
+.location-grid-card{margin-top:12px}
+
+/* location panel (right column) */
+.engineering-page .ear-location-modal{margin-top:0;border-radius:0}
+.location-header{height:54px;padding:0 60px 0 18px;font-size:16px;letter-spacing:.2px;justify-content:flex-start}
+.location-header.saved-header{height:44px;padding:0 16px;justify-content:space-between;font-size:14px}
+.iar-page .location-body{padding:14px 16px 20px}
+.iar-page .location-nav{margin-bottom:10px}
+.iar-page .nav-btn{width:36px;height:36px}
+.location-top{gap:14px 16px;margin-bottom:16px}
+.location-top .iar-field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+
+/* details for EAR policy block */
+.ear-wrap{max-width:none;margin:0}
+.ear-project-label{font-size:14px;margin:0 0 6px}
+.ear-project-input{height:44px;padding:0 14px;border:1px solid #d8dee8;border-radius:4px;font-size:16px;margin-bottom:16px}
+.ear-card{max-width:none;margin:0 0 14px;border-radius:6px}
+.ear-card-header{padding:14px 10px}
+.ear-card-header h3{font-size:20px;font-weight:600;font-variant:small-caps;letter-spacing:.3px}
+.ear-card-header p:empty{display:none}
+.ear-table{table-layout:fixed}
+.ear-table th{padding:12px 8px;font-size:14px}
+.ear-table td{padding:10px 8px}
+.ear-table th:nth-child(1),.ear-table td:nth-child(1){width:54px;text-align:center}
+.ear-table th:nth-child(3),.ear-table td:nth-child(3){width:26%}
+.ear-table th:nth-child(5),.ear-table td:nth-child(5){width:44px;text-align:center}
+.ear-table th:nth-child(4),.ear-table td:nth-child(4){width:26%}
+.ear-table input{min-width:0}
+.ear-total-row td:nth-child(2){font-weight:700}
+.ear-add-row-btn{padding:10px 16px;font-weight:600;border-radius:6px}
+.ear-wrap .ear-add-row-btn{margin-top:2px}
+
+/* PREMIUM CALCULATION tables (location + all-locations) */
+.ear-premium-calc-card{max-width:none;margin:22px 0 0}
+.ear-premium-calc-title{font-size:16px;font-weight:800;margin:0 0 10px}
+.ear-premium-calc-table{table-layout:fixed;font-size:14px;margin-bottom:14px;border:1px solid #d7dce2}
+.ear-premium-calc-table th,.ear-premium-calc-table td{padding:7px 10px;border-color:#d7dce2;line-height:1.3;overflow-wrap:anywhere}
+.ear-premium-calc-table thead th:nth-child(2){width:19%}
+.ear-premium-calc-table thead th:nth-child(3){width:19%}
+.ear-premium-calc-table thead th:nth-child(4){width:19%}
+.ear-premium-calc-table th{background:#fff;color:#111827}
+.ear-premium-calc-table td.num{text-align:right}
+.ear-premium-calc-table td:has(>.ear-pc-input){white-space:nowrap}
+.ear-pc-input{width:100%;max-width:92px;height:32px;padding:0 8px;border:1px solid #d8dee8;border-radius:4px;font-size:14px;text-align:right;background:#fff}
+.ear-pc-input[readonly]{background:#fff;color:#111827}
+.ear-pc-blank td{height:10px;padding:0 !important;border-left:0 !important;border-right:0 !important}
+.ear-premium-main{margin:6px 0 20px}
+.ear-mp-hint{margin-top:-4px}
+.OtherHeading,.engineering-page .OtherHeading{color:#0739b8;font-size:16px;font-weight:800;padding:18px 0 10px;text-transform:uppercase;text-decoration:underline}
+
+/* installment option row - fixes the boxed labels / stray empty cells */
+.ear-pc-installment-table{table-layout:auto}
+.ear-pc-installment-table td{display:table-cell}
+.ear-pc-installment-table td.left{padding:8px 10px}
+.ear-pc-installment-table label{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 16px;padding:0;border:0;background:none;font-weight:400;font-size:14px;cursor:pointer;white-space:nowrap}
+.ear-pc-installment-table label:first-of-type{margin-left:12px}
+.ear-pc-installment-table td.left>strong:first-child{margin-right:2px}
+.ear-pc-right{float:right;font-weight:700}
+
+/* policy / project panel */
+.engineering-page .ear-legacy-panel{border:1px solid #e2e8f0;border-radius:6px;padding:14px 18px 18px;margin-top:12px;box-shadow:0 2px 9px rgba(15,23,42,.06)}
+.engineering-page .ear-legacy-form{border-spacing:0 10px}
+.engineering-page .ear-legacy-form>tbody>tr>td:first-child{width:150px;font-size:13px;white-space:normal;padding-right:14px}
+.engineering-page .ear-legacy-form label{font-size:13px}
+.engineering-page .ear-legacy-form input[type=date]{width:172px}
+.engineering-page .ear-legacy-form select#ddlInsuranceCompany{width:min(312px,100%) !important}
+.engineering-page .ear-legacy-form input#TxtPrincipal,.engineering-page .ear-legacy-form textarea#TxtProjectDiscription{width:min(470px,100%) !important}
+.engineering-page .ear-legacy-form textarea.textboxstyle{min-height:90px;padding:8px 10px}
+.hypo-row{max-width:340px;gap:12px;margin-bottom:8px}
+.hypo-row input{height:38px}
+.hypo-row .ear-icon-btn{width:20px;height:20px;flex:0 0 20px;border-radius:4px;background:#d90f0f;border-color:#d90f0f;color:#fff;font-size:16px;font-weight:900;line-height:1}
+.hypo-row .ear-icon-btn:hover{background:#b30b0b;color:#fff}
+.iar-page .AllButtonDesign{background:#143fc0;padding:11px 20px;font-size:13px;text-transform:uppercase;border-radius:4px}
+.iar-page .AllButtonDesign:hover{background:#0f33a0}
+.sum-insured-head{font-size:16px;padding-top:12px}
+
+/* accordions grouped in one bordered box */
+.ear-acc-group{border:1px solid #d7dce2;margin-top:6px;padding:6px 10px}
+.iar-page .ear-acc-group .accordion:first-child{border-top:0}
+.iar-page .accordion-head{height:48px;padding:0 14px;font-size:15px;letter-spacing:.3px}
+.accordion-toggle-icon{font-size:20px}
+.iar-page .accordion-body{padding:10px 14px 14px}
+
+/* note + action buttons */
+.iar-page .iar-note{margin:14px 0 10px;font-size:13px}
+.iar-page .iar-actions{gap:12px;padding:0 0 16px}
+.iar-page .iar-btn{padding:0 20px;height:40px;font-size:13px;border-radius:4px}
+.iar-page .btn-purple{background:#a56ee0}
+.iar-page .btn-peach{background:#f4925c}
+.iar-page .btn-red{background:#d91e1e}
+.iar-page .iar-btn:disabled.btn-purple,.iar-page .iar-btn:disabled.btn-peach{opacity:.6}
+.iar-page .loc-save{min-width:150px}
+.iar-page .loc-cancel{min-width:110px}
+
+@media(max-width:640px){
+  .iar-page .iar-title{font-size:17px;padding:11px}
+  .engineering-page .ear-legacy-form>tbody>tr>td:first-child{width:100% !important;padding:6px 0 0}
+  .ear-premium-calc-table{font-size:12px}
+  .ear-pc-input{max-width:64px}
+}
+
+/* main premium calculation: editable rate / discount inputs */
+.ear-pc-input:disabled{background:#f8fafc;color:#94a3b8;cursor:not-allowed}
+.ear-pc-input::placeholder{color:#94a3b8;font-size:12px}
+
+/* =========================================================================
+   FIX: compact "2. Insured Details & Sum Insured" form  +  premium header wrap
+   ========================================================================= */
+
+/* --- policy / project form: label + field pairs, two per row when there is room --- */
+.engineering-page .ear-legacy-panel{container-type:inline-size;padding:14px 18px 16px}
+.engineering-page .ear-legacy-form,
+.engineering-page .ear-legacy-form>tbody{display:grid;width:100%;border-spacing:0;border-collapse:collapse;background:none}
+.engineering-page .ear-legacy-form>tbody{grid-template-columns:minmax(0,1fr);gap:10px 28px}
+.engineering-page .ear-legacy-form>tbody>tr{display:grid;grid-template-columns:128px minmax(0,1fr);align-items:center;column-gap:10px;margin:0;padding:0;background:none !important;border:0 !important;min-width:0}
+.engineering-page .ear-legacy-form>tbody>tr>td{display:block;width:auto !important;min-width:0;padding:0 !important;margin:0;border:0 !important;background:none !important;white-space:normal;vertical-align:top}
+.engineering-page .ear-legacy-form>tbody>tr>td:first-child{font-size:13px;font-weight:700;line-height:1.25;padding-right:0}
+.engineering-page .ear-legacy-form>tbody>tr>td[colspan]{grid-column:1 / -1}
+
+/* fields fill their cell, with sensible caps */
+.engineering-page .ear-legacy-form input[type=date]{width:100%;max-width:170px;height:36px}
+.engineering-page .ear-legacy-form select#ddlInsuranceCompany{width:100% !important;max-width:260px;height:36px}
+.engineering-page .ear-legacy-form select#DDLPolicyPeriod{height:36px}
+.engineering-page .ear-legacy-form input#TxtPrincipal,
+.engineering-page .ear-legacy-form textarea#TxtProjectDiscription{width:100% !important;max-width:none}
+.engineering-page .ear-legacy-form input#TxtPrincipal{height:36px}
+.engineering-page .ear-legacy-form textarea.textboxstyle{min-height:60px;height:60px;padding:7px 10px;resize:vertical}
+
+/* hypothecation + totals */
+.engineering-page .ear-legacy-form>tbody>tr:nth-child(9){align-items:start}
+.engineering-page .ear-legacy-form>tbody>tr:nth-child(8){align-items:start}
+.hypo-row{max-width:360px;margin-bottom:6px}
+.hypo-row input{height:36px}
+.iar-page .AllButtonDesign{padding:9px 18px}
+.engineering-page .sum-insured-head{padding-top:4px !important}
+.engineering-page .ear-legacy-form>tbody>tr:nth-child(10),
+.engineering-page .ear-legacy-form>tbody>tr:nth-child(11){grid-template-columns:128px minmax(0,1fr)}
+.engineering-page .ear-legacy-form>tbody>tr:nth-child(10){grid-template-columns:minmax(0,1fr)}
+
+/* wide enough panel: pair the short fields side by side */
+@container (min-width:760px){
+  .engineering-page .ear-legacy-form>tbody{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  /* visual order: Insurance Co | Period, Policy start | end, Project start | end */
+  .engineering-page .ear-legacy-form>tbody>tr:nth-child(1){order:1}
+  .engineering-page .ear-legacy-form>tbody>tr:nth-child(6){order:2}
+  .engineering-page .ear-legacy-form>tbody>tr:nth-child(2){order:3}
+  .engineering-page .ear-legacy-form>tbody>tr:nth-child(3){order:4}
+  .engineering-page .ear-legacy-form>tbody>tr:nth-child(4){order:5}
+  .engineering-page .ear-legacy-form>tbody>tr:nth-child(5){order:6}
+  .engineering-page .ear-legacy-form>tbody>tr:nth-child(n+7){order:7;grid-column:1 / -1}
+}
+@media(max-width:640px){
+  .engineering-page .ear-legacy-form>tbody>tr{grid-template-columns:minmax(0,1fr);row-gap:4px}
+}
+
+/* --- PREMIUM CALCULATION header: wrap instead of overflowing the last column --- */
+.ear-premium-calc-table th{white-space:normal;word-break:normal;overflow-wrap:break-word;text-align:center;line-height:1.25;vertical-align:middle}
+.ear-premium-calc-table th.left{text-align:left}
+.ear-premium-calc-table thead th:nth-child(2){width:16%}
+.ear-premium-calc-table thead th:nth-child(3){width:21%}
+.ear-premium-calc-table thead th:nth-child(4){width:21%}

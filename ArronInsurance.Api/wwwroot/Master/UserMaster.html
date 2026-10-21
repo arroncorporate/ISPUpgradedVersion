@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>User Master</title>
+
+    <!-- Dashboard / Common CSS -->
+    <link rel="stylesheet" href="/css/dashboard.css">
+
+    <!-- User Master CSS -->
+    <link rel="stylesheet" href="/Master/css/user-master.css?v=1">
+</head>
+
+<body>
+
+    <!-- =====================================================
+         SAME HEADER AS DASHBOARD
+    ====================================================== -->
+
+    <header class="topbar">
+
+        <div class="brand">
+
+            <img id="Img"
+                 src="/Adani_Logo.png"
+                 height="140"
+                 style="mix-blend-mode:multiply;"
+                 alt="Adani Logo">
+
+        </div>
+
+        <div class="top-actions">
+
+            <span id="welcomeUser">
+                Welcome
+            </span>
+
+            <button id="logoutBtn"
+                    class="logout-btn">
+                Logout
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         SAME DYNAMIC MENU AS DASHBOARD
+    ====================================================== -->
+
+    <nav class="nav">
+
+        <div id="dynamicMenu">
+
+            <!-- Home -->
+            <a href="/Default.html"
+               class="menu-item active">
+                Home
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =====================================================
+         USER MASTER PAGE
+    ====================================================== -->
+
+    <div class="page">
+
+        <!-- PAGE HEADER -->
+
+        <div class="header">
+
+            <div>
+
+                <h2>User Master</h2>
+
+                <p>
+                    Create, edit and manage application users
+                </p>
+
+            </div>
+
+            <button id="btnNew"
+                    class="btn secondary">
+                + New User
+            </button>
+
+        </div>
+
+
+        <!-- MESSAGE -->
+
+        <div id="message"
+             class="message hidden">
+        </div>
+
+
+        <!-- =================================================
+             USER DETAILS
+        ================================================== -->
+
+        <section class="card">
+
+            <h3>User Details</h3>
+
+            <!-- Backend User ID - Hidden -->
+            <input type="hidden"
+                   id="userId"
+                   value="">
+
+
+            <div class="grid">
+
+                <!-- Username -->
+
+                <div class="field">
+
+                    <label>
+                        Username *
+                    </label>
+
+                    <input id="userName"
+                           type="text">
+
+                </div>
+
+
+                <!-- Password -->
+
+                <div class="field">
+
+                    <label>
+                        Password
+                        <span id="passwordHint">
+                            (required for new user)
+                        </span>
+                    </label>
+
+                    <input id="password"
+                           type="password">
+
+                </div>
+
+
+                <!-- First Name -->
+
+                <div class="field">
+
+                    <label>
+                        First Name
+                    </label>
+
+                    <input id="firstName"
+                           type="text">
+
+                </div>
+
+
+                <!-- Middle Name -->
+
+                <div class="field">
+
+                    <label>
+                        Middle Name
+                    </label>
+
+                    <input id="middleName"
+                           type="text">
+
+                </div>
+
+
+                <!-- Last Name -->
+
+                <div class="field">
+
+                    <label>
+                        Last Name
+                    </label>
+
+                    <input id="lastName"
+                           type="text">
+
+                </div>
+
+
+                <!-- Email -->
+
+                <div class="field">
+
+                    <label>
+                        Email
+                    </label>
+
+                    <input id="email"
+                           type="email">
+
+                </div>
+
+
+                <!-- Mobile -->
+
+                <div class="field">
+
+                    <label>
+                        Mobile
+                    </label>
+
+                    <input id="mobile"
+                           type="text">
+
+                </div>
+
+
+                <!-- Phone -->
+
+                <div class="field">
+
+                    <label>
+                        Phone
+                    </label>
+
+                    <input id="phone"
+                           type="text">
+
+                </div>
+
+
+                <!-- Date of Birth -->
+
+                <div class="field">
+
+                    <label>
+                        Date of Birth
+                    </label>
+
+                    <input id="dob"
+                           type="date">
+
+                </div>
+
+
+                <!-- Gender -->
+
+                <div class="field">
+
+                    <label>
+                        Gender
+                    </label>
+
+                    <select id="gender">
+
+                        <option value="">
+                            Select
+                        </option>
+
+                        <option value="Male">
+                            Male
+                        </option>
+
+                        <option value="Female">
+                            Female
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Department -->
+
+                <div class="field">
+
+                    <label>
+                        Department
+                    </label>
+
+                    <input id="department"
+                           type="text">
+
+                </div>
+
+
+                <!-- Job Role -->
+
+                <div class="field">
+
+                    <label>
+                        Job Role
+                    </label>
+
+                    <input id="jobRole"
+                           type="text">
+
+                </div>
+
+
+                <!-- Join Date -->
+
+                <div class="field">
+
+                    <label>
+                        Join Date
+                    </label>
+
+                    <input id="joinDate"
+                           type="date">
+
+                </div>
+
+
+                <!-- User Type -->
+
+                <div class="field">
+
+                    <label for="userTypeId">
+                        User Type
+                    </label>
+
+                    <select id="userTypeId"
+                            class="form-control">
+
+                        <option value="0">
+                            Select
+                        </option>
+
+                        <option value="1">
+                            Super Admin
+                        </option>
+
+                        <option value="2">
+                            Admin
+                        </option>
+
+                        <option value="3">
+                            PR Admin
+                        </option>
+
+                        <option value="4">
+                            Quote User
+                        </option>
+
+                        <option value="5">
+                            PR User
+                        </option>
+
+                        <option value="6">
+                            Marketing
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- User Type Name -->
+
+                <div class="field">
+
+                    <label>
+                        User Type Name
+                    </label>
+
+                    <input id="userTypeName"
+                           type="text">
+
+                </div>
+
+
+                <!-- Under Account -->
+
+                <div class="field">
+
+                    <label>
+                        Under Account
+                    </label>
+
+                    <select id="underAccountId">
+
+                        <option value="0">
+                            Select
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Location -->
+
+                <div class="field">
+
+                    <label>
+                        Location
+                    </label>
+
+                    <select id="locationId">
+
+                        <option value="">
+                            Select Location
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Address -->
+
+                <div class="field full">
+
+                    <label>
+                        Address
+                    </label>
+
+                    <textarea id="address"
+                              rows="2"></textarea>
+
+                </div>
+
+
+                <!-- Security Question -->
+
+                <div class="field">
+
+                    <label>
+                        Security Question
+                    </label>
+
+                    <input id="securityQuestion"
+                           type="text">
+
+                </div>
+
+
+                <!-- Security Answer -->
+
+                <div class="field">
+
+                    <label>
+                        Security Answer
+                    </label>
+
+                    <input id="securityAnswer"
+                           type="text">
+
+                </div>
+
+
+                <!-- Note -->
+
+                <div class="field full">
+
+                    <label>
+                        Note
+                    </label>
+
+                    <textarea id="note"
+                              rows="2"></textarea>
+
+                </div>
+
+            </div>
+
+
+            <!-- BUTTONS -->
+
+            <div class="actions">
+
+                <button id="btnSave"
+                        class="btn primary">
+                    Save User
+                </button>
+
+                <button id="btnCancel"
+                        class="btn secondary">
+                    Clear
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             USER LIST
+        ================================================== -->
+
+        <section class="card">
+
+            <div class="table-header">
+
+                <h3>
+                    User List
+                </h3>
+
+                <button id="btnRefresh"
+                        class="btn secondary">
+                    Refresh
+                </button>
+
+            </div>
+
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                ID
+                            </th>
+
+                            <th>
+                                Username
+                            </th>
+
+                            <th>
+                                Job Role
+                            </th>
+
+                            <th>
+                                Mobile
+                            </th>
+
+                            <th>
+                                Email
+                            </th>
+
+                            <th>
+                                User Type
+                            </th>
+
+                            <th>
+                                Under Account
+                            </th>
+
+                            <th>
+                                Location
+                            </th>
+
+                            <th>
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="userTableBody">
+
+                        <tr>
+
+                            <td colspan="9"
+                                class="empty">
+                                Loading...
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- =====================================================
+         SAME FOOTER AS DASHBOARD
+    ====================================================== -->
+
+    <footer>
+
+        Developed &amp; Maintained by Arron Technical |
+        Copyright &copy;
+
+        <span id="year"></span>
+
+    </footer>
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+    <!-- Dashboard Menu / Welcome User / Logout -->
+    <script src="/js/dashboard.js?v=6"></script>
+
+    <!-- User Master -->
+    <script src="/Master/js/user-master.js?v=1"></script>
+
+
+</body>
+
+</html>

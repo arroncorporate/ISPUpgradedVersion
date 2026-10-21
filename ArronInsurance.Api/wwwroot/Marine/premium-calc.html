@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Marine Quotation</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/Marine/premium-calc.css?v=20261009-page-progress2">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"><a href="/Default.html" class="menu-item">Home</a></div>
+    </nav>
+
+    <div id="pageProgress" class="page-progress" role="status" aria-live="polite" hidden>
+        <div class="page-progress-card">
+            <span class="page-progress-spinner" aria-hidden="true"></span>
+            <strong id="pageProgressText">Loading...</strong>
+        </div>
+    </div>
+
+    <main class="marine-page">
+        <h1 id="productHeading" class="marine-heading">Marine Quotation</h1>
+
+        <div class="marine-form">
+            <div class="marine-top-columns">
+                <div class="marine-top-column">
+                    <section class="marine-section marine-client-section">
+                        <button class="section-title client-section-title" type="button" aria-expanded="true">
+                            <span>1. Client Information</span>
+                        </button>
+                        <div class="section-body">
+                            <div class="client-layout client-information-grid">
+                                <div class="field">
+                                    <label for="listedEntity">Entity <span class="required">*</span></label>
+                                    <select id="listedEntity" required>
+                                        <option value="">Loading entities...</option>
+                                    </select>
+                                </div>
+                                <div class="field company-code-field">
+                                    <label for="companySearch">Company code</label>
+                                    <div class="company-picker">
+                                        <div id="companyControl" class="company-control">
+                                            <div id="companyChips" class="company-chips" aria-live="polite"></div>
+                                            <input id="companySearch" class="company-search" type="search"
+                                                   placeholder="Select or search Company Code / Name" autocomplete="off"
+                                                   aria-label="Search company code or name" aria-expanded="false"
+                                                   aria-controls="companyOptions">
+                                        </div>
+                                        <div id="companyOptions" class="company-picker-options" role="listbox"
+                                             aria-label="Company options" hidden></div>
+                                        <select id="companies" multiple hidden aria-hidden="true"></select>
+                                    </div>
+                                </div>
+                                <div class="field cgl-span-2 insured-name-field">
+                                    <label for="insuredName">Insured Name</label>
+                                    <input id="insuredName" autocomplete="off" placeholder="Select company codes"
+                                           readonly>
+                                </div>
+                                <div class="field cgl-span-2">
+                                    <label for="address">Insured Address <span class="required">*</span></label>
+                                    <textarea id="address" rows="2" required></textarea>
+                                </div>
+                                <div class="field">
+                                    <label for="email">Email Address <span class="required">*</span></label>
+                                    <input id="email" type="email" required>
+                                </div>
+                                <div class="field">
+                                    <label for="mobile">Mobile Number <span class="required">*</span></label>
+                                    <input id="mobile" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="marine-section">
+                        <button class="section-title" type="button" aria-expanded="true">
+                            <span>2. Previous Policy Details</span>
+                        </button>
+                        <div class="section-body">
+                            <div class="field-grid policy-grid">
+                                <label class="inline-field policy-company">
+                                    <span>Insurance Company :</span>
+                                    <select id="insuranceCompany">
+                                        <option value="">Loading insurance companies...</option>
+                                    </select>
+                                </label>
+                                <label class="inline-field policy-type">
+                                    <span>Policy Type :</span>
+                                    <input id="policyTypeSearch" list="policyTypes" autocomplete="off"
+                                           placeholder="Search policy type">
+                                    <datalist id="policyTypes"></datalist>
+                                </label>
+                                <label class="inline-field policy-number" data-product-hide="specific">
+                                    <span>
+                                        Previous
+                                        Policy No :
+                                    </span><input id="previousPolicyNo" value="0">
+                                </label>
+                                <label class="inline-field policy-start">
+                                    <span>Policy Period :</span><input id="policyStartDate" type="date">
+                                </label>
+                                <label class="inline-field policy-end">
+                                    <span>To :</span><input id="policyEndDate"
+                                                            type="date">
+                                </label>
+                                <label class="check-field policy-transit-end">
+                                    <input id="endOfTransit" type="checkbox">
+                                    Till the end of transit
+                                </label>
+                                <label class="inline-field product-journey" data-product-show="specific"
+                                       hidden><span>Journey From :</span><input id="journeyFrom"></label>
+                                <label class="inline-field product-journey" data-product-show="specific"
+                                       hidden><span>Journey To :</span><input id="journeyTo"></label>
+                            </div>
+                            <input id="taxRate" type="hidden" data-rate="0">
+                        </div>
+                    </section>
+                    <section class="marine-section premium-calculation-section">
+                        <button class="section-title" type="button" aria-expanded="true">
+                            <span>3. Premium Calculation</span>
+                        </button>
+                        <div class="section-body">
+                            <div class="table-scroll">
+                                <table class="premium-table">
+                                    <colgroup>
+                                        <col class="premium-label-column">
+                                        <col class="premium-sum-column">
+                                        <col class="premium-rate-column">
+                                        <col class="premium-value-column">
+                                    </colgroup>
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th>Sum Insured</th>
+                                            <th>Rate</th>
+                                            <th>Premium</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <th>Total Sum Insured :</th>
+                                            <td id="sumInsuredTotal">0</td>
+                                            <td>
+                                                <input id="rate" type="number" min="0" step="0.0001" value="0"
+                                                       aria-label="Premium rate">
+                                            </td>
+                                            <td id="premium">0</td>
+                                        </tr>
+                                        <tr>
+                                            <th>
+                                                <label class="check-label">
+                                                    <input id="stampDuty" type="checkbox"> Add
+                                                    Stamp Duty :
+                                                </label>
+                                            </th>
+                                            <td id="stampAmount">0</td>
+                                            <td></td>
+                                            <td id="stampPremium">0</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3" class="text-right">Total Premium :</td>
+                                            <td id="totalPremium">0</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <table class="premium-summary">
+                                <colgroup>
+                                    <col class="premium-summary-label-column">
+                                    <col class="premium-summary-value-column">
+                                </colgroup>
+                                <tbody>
+                                    <tr>
+                                        <th>Gross Premium :</th>
+                                        <td id="grossPremium">0</td>
+                                    </tr>
+                                    <tr>
+                                        <th>
+                                            <label class="check-label">
+                                                <input id="applyTax" type="checkbox"> Add GST
+                                                <span id="taxRateCaption"></span>
+                                            </label>
+                                        </th>
+                                        <td></td>
+                                    </tr>
+                                    <tr id="taxRow">
+                                        <th>+ GST :</th>
+                                        <td id="taxAmount">0</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Premium Payable :</th>
+                                        <td id="premiumPayable">0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <span id="excessPremium" hidden>0</span>
+                        </div>
+                    </section>
+                    <section class="marine-section">
+                        <button class="section-title" type="button" aria-expanded="true">
+                            <span>4. Clauses</span>
+                        </button>
+                        <div class="section-body">
+                            <div id="clauses" class="clause-list"><span class="muted">Loading clauses...</span></div>
+                        </div>
+                    </section>
+
+                </div>
+                <div class="marine-top-column">
+                    <section class="marine-section">
+                        <button class="section-title" type="button" aria-expanded="true">
+                            <span>5. Proposal Details</span>
+                        </button>
+                        <div class="section-body proposal-fields">
+                            <label class="proposal-field">
+                                <span>Subject Matters :</span>
+                                <textarea rows="2"
+                                          id="subjectMatters">Insured trade including empty container, rejected/return cargo, capital goods &amp; scrap etc including online sales etc.</textarea>
+                            </label>
+                            <label class="proposal-field">
+                                <span>Conveyance :</span>
+                                <textarea rows="2"
+                                          id="conveyance">By Rail/Road/Courier/Sea/Inland waterways/Post Parcel/Air etc.</textarea>
+                            </label>
+                            <label class="proposal-field">
+                                <span class="check-label">
+                                    <input id="checkPurchase"
+                                           type="checkbox" checked> Inland :
+                                </span>
+                                <textarea rows="2"
+                                          id="inlandTransit">From Anywhere in India to Anywhere in India</textarea>
+                            </label>
+                            <label class="proposal-field">
+                                <span class="check-label">
+                                    <input id="checkDuty"
+                                           type="checkbox"> Duty
+                                </span>
+                                <textarea rows="2" id="dutyTransit" placeholder="Enter Duty / Customs Duty"></textarea>
+                            </label>
+                            <label class="proposal-field">
+                                <span class="check-label">
+                                    <input id="checkExport"
+                                           type="checkbox" checked> Export
+                                </span>
+                                <textarea rows="2"
+                                          id="exportTransit">From Anywhere in India to Anywhere in the World</textarea>
+                            </label>
+                            <label class="proposal-field">
+                                <span class="check-label">
+                                    <input id="checkImport"
+                                           type="checkbox" checked> Import
+                                </span>
+                                <textarea rows="2"
+                                          id="importTransit">From Anywhere in the World to Anywhere in India</textarea>
+                            </label>
+                            <label class="proposal-field">
+                                <span class="check-label">
+                                    <input id="checkCif" type="checkbox"
+                                           checked> CIF Import :
+                                </span>
+                                <textarea rows="2" id="cifTransit">From Any Indian Port to anywhere in India.</textarea>
+                            </label>
+                            <label class="proposal-field">
+                                <span class="check-label">
+                                    <input id="checkStockTransfer"
+                                           type="checkbox" checked> Stock Transfer / Inter Depot Movement
+                                </span>
+                                <textarea rows="2"
+                                          id="stockTransit">Stock transfer note, in absence of value in Stock Transfer note cost will be basis of valuation.</textarea>
+                            </label>
+                            <label class="proposal-field">
+                                <span class="check-label">
+                                    <input id="checkCarrier"
+                                           type="checkbox" checked> Carrier
+                                </span>
+                                <input id="carrier" value="Public/Private/Owned etc or any other.">
+                            </label>
+                            <label class="proposal-field">
+                                <span class="check-label">
+                                    <input id="checkPacking"
+                                           type="checkbox" checked> Packing
+                                </span>
+                                <input id="packing"
+                                       value="Standard &amp; Customary, containerized cargo during sea etc &amp; any other customary packing pertaining to trade">
+                            </label>
+                            <div class="marine-action-row">
+                                <div class="action-card">
+                                    <strong>INSURED DETAILS &amp; SUM INSURED</strong>
+                                    <button type="button" class="icon-button" data-open-dialog="locationDialog"
+                                            aria-label="Add location">
+                                        +
+                                    </button>
+                                    <button type="button" class="icon-button" data-open-dialog="locationViewDialog"
+                                            aria-label="View locations">
+                                        ◎
+                                    </button>
+                                </div>
+                                <div class="action-card">
+                                    <strong>CLAIM DETAILS</strong>
+                                    <button type="button" class="icon-button" data-open-dialog="claimDialog"
+                                            aria-label="Add claim">
+                                        +
+                                    </button>
+                                    <button type="button" class="icon-button" data-open-dialog="claimViewDialog"
+                                            aria-label="View claims">
+                                        ◎
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="marine-section">
+                        <button class="section-title" type="button" aria-expanded="true">
+                            <span>6. Sum Insured &amp; Valuation</span>
+                        </button>
+                        <div class="section-body">
+                            <div class="underlined-heading">Basis of Valuation</div>
+                            <div class="valuation-grid">
+                                <label class="inline-field">
+                                    <span>Inland :</span><input id="basisInland"
+                                                                value="Invoice Value + 10%">
+                                </label>
+                                <label class="inline-field">
+                                    <span>Export :</span><input id="basisExport"
+                                                                value="CIF/FOB/C&amp;F + 10%">
+                                </label>
+                                <label class="inline-field">
+                                    <span>IGM/IDM :</span><textarea id="basisIgm"
+                                                                    rows="2">Stock transfer note, in absence of value in Stock Transfer note cost will be basis of valuation</textarea>
+                                </label>
+                                <label class="inline-field">
+                                    <span>Import :</span><input id="basisImport"
+                                                                value="C&amp;F/FOB/CIF +10%">
+                                </label>
+                                <label class="inline-field">
+                                    <span>Duty :</span><input id="basisDuty"
+                                                              value="Duty / Customs Duty +10%">
+                                </label>
+                                <label class="inline-field">
+                                    <span>Containers / ISO Tanks :</span><input id="basisContainer" value="Depreciated Market Value">
+                                </label>
+                                <label class="inline-field">
+                                    <span id="sendingLimitLabel">Per Sending Limit:</span><input id="perSendingLimit">
+                                </label>
+                                <label class="inline-field">
+                                    <span id="locationLimitLabel">
+                                        Per Location Limit
+                                        :
+                                    </span><input id="perLocationLimit">
+                                </label>
+                                <label class="inline-field" data-product-hide="specific">
+                                    <span>
+                                        Annual Sum
+                                        Insured
+                                    </span><input id="annualSumInsured" type="number" min="0" step="0.01"
+                                                  value="0">
+                                </label>
+                                <label class="inline-field">
+                                    <span id="sumInsuredLabel">Initial Sum Insured</span><input id="sumInsured" type="number" min="0" step="0.01" value="0">
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <section class="marine-section" data-product-hide="specific">
+                <button class="section-title" type="button" aria-expanded="true">
+                    <span>7. Special Requirements</span>
+                </button>
+                <div class="section-body">
+                    <div id="specialConditions" class="requirement-list">
+                        <span class="muted">
+                            Loading special
+                            requirements...
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="marine-section">
+                <button class="section-title" type="button" aria-expanded="true">
+                    <span>8. Special Conditions</span>
+                </button>
+                <div class="section-body">
+                    <div class="subheading">SPECIAL CONDITIONS</div>
+                    <div id="customConditions" class="custom-condition-list"></div>
+                </div>
+            </section>
+
+            <section class="marine-section">
+                <button class="section-title" type="button" aria-expanded="true">
+                    <span>9. Deductibles</span>
+                </button>
+                <div class="section-body">
+                    <label class="deductible-field">
+                        <span>Deductibles</span>
+                        <textarea id="deductibles"
+                                  rows="2">0.5% of the consignment value subject to minimum of Rs. 5,000 for each event</textarea>
+                    </label>
+                </div>
+            </section>
+            <section class="marine-section notes-section">
+                <button class="section-title notes-accordion" id="notesToggle" type="button" aria-expanded="false"
+                        aria-controls="notesBody">
+                    <span>Notes</span><span id="notesToggleIcon" class="notes-toggle-icon">+</span>
+                </button>
+                <div id="notesBody" class="section-body notes-body" hidden>
+                    <textarea id="policyNotes" rows="4" placeholder="Enter Notes..."></textarea>
+                </div>
+            </section>
+
+            <section class="marine-footer-card">
+                <div class="marine-note">
+                    <strong>Note:</strong>
+                    <ul>
+                        <li>Maximum 25 locations can be saved from the Insured Details &amp; Sum Insured window.</li>
+                        <li>Fields marked with <span class="required">*</span> are mandatory.</li>
+                    </ul>
+                </div>
+                <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+                <div class="form-actions">
+                    <button id="saveQuotation" type="button" class="marine-btn btn-save">Save Quotation</button>
+                    <button id="generateSlip" type="button" class="marine-btn btn-blue" disabled>Generate Slip</button>
+                    <button type="button" class="marine-btn btn-purple" disabled>Add To Compare</button>
+                    <button type="button" class="marine-btn btn-orange" disabled>Placement Slip</button>
+                    <button id="cancelQuotation" type="button" class="marine-btn btn-red">Cancel</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <dialog id="locationDialog" class="editor-dialog location-dialog">
+        <div class="dialog-content">
+            <div class="dialog-heading">
+                <h2>INSURED DETAILS &amp; SUM INSURED</h2><button type="button" class="dialog-close" data-close-dialog
+                                                                  aria-label="Close">
+                    ×
+                </button>
+            </div>
+            <div class="location-navigation">
+                <span id="locationCounter">0 of 0</span>
+                <button id="locationPrevious" type="button" aria-label="Previous location">‹</button>
+                <button id="locationNext" type="button" aria-label="Next location">›</button>
+            </div>
+            <div class="location-form">
+                <label>
+                    <span>Location No.</span><span class="required">*</span>
+                    <select id="locationNumber"></select>
+                </label>
+                <label>
+                    <span>Company Name</span><span class="required">*</span>
+                    <select id="locationCompany"></select>
+                </label>
+            </div>
+            <div class="table-scroll location-amount-scroll">
+                <table class="editor-table location-amount-table">
+                    <thead>
+                        <tr>
+                            <th>Sr. No.</th>
+                            <th>Particulars</th>
+                            <th>Sum Insured</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <th>Import</th>
+                            <td><input id="locationImport" type="number" min="0" step="0.01" value="0"></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <th>Domestic</th>
+                            <td><input id="locationDomestic" type="number" min="0" step="0.01" value="0"></td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <th>Export Sales</th>
+                            <td><input id="locationExportSales" type="number" min="0" step="0.01" value="0"></td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <th>Domestic Sales</th>
+                            <td><input id="locationDomesticSales" type="number" min="0" step="0.01" value="0"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <section class="location-premium">
+                <h3>PREMIUM CALCULATION</h3>
+                <table class="editor-table location-premium-table">
+                    <thead>
+                        <tr>
+                            <th>Particulars</th>
+                            <th>Sum Insured</th>
+                            <th>Rate</th>
+                            <th>Premium</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Total Sum Insured</th>
+                            <td id="locationTotalSumInsured">0</td>
+                            <td>
+                                <input id="locationRate" type="number" min="0" step="0.001" value="0"
+                                       aria-label="Location premium rate">
+                            </td>
+                            <td id="locationPremium">0</td>
+                        </tr>
+                        <tr>
+                            <th><label><input id="locationStampDuty" type="checkbox"> Add Stamp Duty</label></th>
+                            <td id="locationStampSumInsured">0</td>
+                            <td>-</td>
+                            <td id="locationStampAmount">0</td>
+                        </tr>
+                        <tr class="premium-total">
+                            <th colspan="3">Total Premium</th>
+                            <td id="locationTotalPremium">0</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table class="editor-table location-tax-table">
+                    <tbody>
+                        <tr>
+                            <th>Gross Premium</th>
+                            <td id="locationGrossPremium">0</td>
+                        </tr>
+                        <tr>
+                            <th>
+                                <label>
+                                    <input id="locationApplyTax" type="checkbox"> Add GST <span id="locationTaxRate"></span>
+                                </label>
+                            </th>
+                            <td id="locationTaxAmount">0</td>
+                        </tr>
+                        <tr class="premium-payable">
+                            <th>Premium Payable</th>
+                            <td id="locationPremiumPayable">0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+            <div class="dialog-actions">
+                <button id="saveLocation" type="button" class="dialog-primary">SAVE LOCATION</button>
+                <button type="button" class="dialog-primary" data-close-dialog>CLOSE</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="locationViewDialog" class="editor-dialog location-view-dialog">
+        <div class="dialog-content">
+            <div class="dialog-heading">
+                <h2>SAVED LOCATIONS</h2><button type="button" class="dialog-close" data-close-dialog
+                                                aria-label="Close">
+                    ×
+                </button>
+            </div>
+            <section class="saved-locations">
+                <div class="saved-header">
+                    <strong>LOCATION SUMMARY</strong><span id="savedLocationCount">
+                        0
+                        Locations
+                    </span>
+                </div>
+                <div class="table-scroll">
+                    <table class="editor-table saved-location-table">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Import</th>
+                                <th>Domestic</th>
+                                <th>Export Sales</th>
+                                <th>Domestic Sales</th>
+                                <th>Total SI</th>
+                                <th>Rate</th>
+                                <th>Premium</th>
+                                <th>Total Premium</th>
+                                <th>GST</th>
+                                <th>Payable</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="savedLocationRows"></tbody>
+                        <tfoot id="savedLocationFooter"></tfoot>
+                    </table>
+                </div>
+            </section>
+            <div class="dialog-actions location-view-actions">
+                <button type="button" class="dialog-primary" data-close-dialog>CLOSE</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="claimDialog" class="editor-dialog claim-dialog">
+        <div class="dialog-content">
+            <div class="dialog-heading">
+                <h2>CLAIM DETAILS</h2><button type="button" class="dialog-close" data-close-dialog
+                                              aria-label="Close">
+                    ×
+                </button>
+            </div>
+            <div class="claim-form">
+                <label>
+                    <span>Company Name</span><span class="required">*</span><select id="claimCompany"></select>
+                </label>
+                <label>
+                    <span>Line of Business</span><input id="claimLineOfBusiness"
+                                                        placeholder="Line of Business">
+                </label>
+            </div>
+            <div class="table-scroll claim-year-scroll">
+                <table class="editor-table claim-year-table">
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Premium bef. GST (Rs.)</th>
+                            <th>Claims Paid</th>
+                            <th>Outstanding Claims</th>
+                            <th>Incurred Claims (Rs.)</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="claimYearRows"></tbody>
+                </table>
+            </div>
+            <div class="dialog-actions">
+                <button id="saveClaim" type="button" class="dialog-primary">SAVE CLAIM</button>
+                <button id="clearClaim" type="button" class="dialog-danger">CLEAR</button>
+                <button type="button" class="dialog-primary" data-close-dialog>CLOSE</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="claimViewDialog" class="editor-dialog claim-view-dialog">
+        <div class="dialog-content">
+            <div class="dialog-heading">
+                <h2>SAVED CLAIM DETAILS</h2><button type="button" class="dialog-close" data-close-dialog
+                                                    aria-label="Close">
+                    ×
+                </button>
+            </div>
+            <div id="savedClaims" class="saved-claims"></div>
+            <div class="dialog-actions claim-view-actions">
+                <button type="button" class="dialog-primary" data-close-dialog>CLOSE</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!--<script src="/js/menu.js"></script>-->
+    <script src="/js/dashboard.js?v=5"></script>
+    <script src="/Marine/premium-calc.js?v=20261015-save-confirm1"></script>
+</body>
+
+</html>

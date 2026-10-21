@@ -1,0 +1,105 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>View PEEI Quotations</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="css/View_PEEI_PremiumCalc_Detail.css" rel="stylesheet" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand"><img id="Img" src="/Adani_Logo.png" height="140" style="mix-blend-mode:multiply;" alt="Adani Logo"></div>
+        <div class="top-actions"><span id="welcomeUser">Welcome</span><button id="logoutBtn" class="logout-btn">Logout</button></div>
+    </header>
+    <nav class="nav"><div id="dynamicMenu"><a href="/Default.html" class="menu-item active">Home</a></div></nav>
+
+    <div class="cgl-page">
+        <div class="cgl-title-row">
+            <div class="cgl-title-group">
+                <h1 class="cgl-title">View PEEI Quotations</h1>
+                <span class="cgl-subtitle">Search, review and manage saved PEEI quotations</span>
+            </div>
+            <input type="button" id="btnNewQuote" value="+ New CGL Quotation" class="cgl-btn" />
+        </div>
+
+        <div id="lblError" class="cgl-alert cgl-alert-error"></div>
+        <div id="lblMsg" class="cgl-alert cgl-alert-success"></div>
+
+        <div class="cgl-card">
+            <div class="cgl-filter-head">
+                <div class="cgl-section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg> Search Filters</div>
+                <label class="cgl-switch" for="chkCombine">
+                    <input type="checkbox" id="chkCombine" />
+                    <span class="cgl-switch-track"><span class="cgl-switch-thumb"></span></span>
+                    Combine all filters together
+                </label>
+            </div>
+            <div class="cgl-filter-grid">
+                <div class="cgl-filter-option">
+                    <div class="cgl-filter-option-head">
+                        <input type="radio" id="rbMonth" name="cglSearchMode" />
+                        <label for="rbMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><line x1="16" y1="3" x2="16" y2="7"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> By Month</label>
+                    </div>
+                    <div class="cgl-filter-option-body"><select id="ddlMonth" class="cgl-input"></select><select id="ddlYear" class="cgl-input"></select></div>
+                </div>
+                <div class="cgl-filter-option">
+                    <div class="cgl-filter-option-head">
+                        <input type="radio" id="rbName" name="cglSearchMode" />
+                        <label for="rbName"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> By Insured Name</label>
+                    </div>
+                    <div class="cgl-filter-option-body"><div class="cgl-field"><input type="text" id="txtName" class="cgl-input" placeholder="Enter insured name" /></div></div>
+                </div>
+                <div class="cgl-filter-option">
+                    <div class="cgl-filter-option-head">
+                        <input type="radio" id="rbDate" name="cglSearchMode" />
+                        <label for="rbDate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><line x1="16" y1="3" x2="16" y2="7"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> By Generate Date</label>
+                    </div>
+                    <div class="cgl-filter-option-body"><div class="cgl-field"><input type="text" id="txtDate" class="cgl-input" placeholder="dd/mm/yyyy" maxlength="10" /></div></div>
+                </div>
+            </div>
+            <div class="cgl-filter-actions">
+                <input type="button" id="btnAll" value="Reset" class="cgl-btn secondary" />
+                <input type="button" id="btnSearch" value="Search" class="cgl-btn" />
+            </div>
+        </div>
+
+        <div class="cgl-card cgl-list-card">
+            <div class="cgl-list-header">
+                <span>CGL QUOTATIONS</span>
+                <span class="cgl-count-badge"><span id="lblCount">0 Quotations</span></span>
+            </div>
+            <div class="cgl-list-body">
+                <div id="pnlEmpty" class="cgl-empty" style="display:none">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    No CGL quotations found.
+                </div>
+                <div class="cgl-table-wrap">
+                    <table id="grdQuotes" class="cgl-grid-table" style="display:none">
+                        <thead>
+                            <tr class="cgl-grid-header-row">
+                                <th style="width:4%">Sr. No.</th>
+                                <th style="width:13%">Quote No.</th>
+                                <th style="width:8%">Generate Date</th>
+                                <th style="width:8%">Generate Slip Date</th>
+                                <th style="width:7%">Generate Slip Time</th>
+                                <th style="width:15%">Insured Name</th>
+                                <th style="width:8%">Premium</th>
+                                <th style="width:10%">Created By</th>
+                                <th style="width:8%">Generate Status</th>
+                                <th style="width:8%">Placement Status</th>
+                                <th style="width:11%">Options</th>
+                            </tr>
+                        </thead>
+                        <tbody id="grdBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="Common/PEEI_Common.js?v=20261007"></script>
+    <script src="js/View_PEEI_PremiumCalc_Detail.js?v=20261007"></script>
+    <script src="/js/dashboard.js?v=5"></script>
+</body>
+</html>

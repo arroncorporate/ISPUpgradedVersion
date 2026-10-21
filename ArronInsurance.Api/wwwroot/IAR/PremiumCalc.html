@@ -1,0 +1,681 @@
+<!DOCTYPE html><html><head>
+<!-- STATIC HTML PAGE: IAR Premium Calculation; data is loaded from the existing API/service layer. --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IAR</title></head><body>
+    <link rel="stylesheet" href="/IAR/iar-premium-calc.css?v=20261012-2" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <!-- =========================
+         TOP HEADER
+    ========================== -->
+    <header class="topbar">
+
+        <div class="brand">
+            <img id="Img"
+                 src="/Adani_Logo.png"
+                 height="140"
+                 style="mix-blend-mode:multiply;"
+                 alt="Adani Logo">
+        </div>
+
+        <div class="top-actions">
+            <span id="welcomeUser">
+                Welcome
+            </span>
+
+            <button id="logoutBtn"
+                    class="logout-btn">
+                Logout
+            </button>
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         DYNAMIC MENU
+    ========================== -->
+    <nav class="nav">
+
+        <div id="dynamicMenu">
+
+            <!-- Home -->
+            <a href="/Default.html"
+               class="menu-item active">
+                Home
+            </a>
+
+        </div>
+
+    </nav>
+
+    <div class="iar-page">
+
+        <h1 class="iar-title">INDUSTRIAL / MEGA ALL RISK POLICY</h1>
+
+
+        <form method="post" id="iarQuotationForm" data-company-code-url="/api/iar/company-codes" data-district-url="/api/iar/districts" data-rates-url="/api/iar/location-rates" data-slip-url="/IAR/GenerateSlip" data-compare-url="/IAR/AddToCompare" data-placement-url="/IAR/PlacementSlip">
+
+
+            <input type="hidden" id="QuotationId" />
+            <input type="hidden" id="QuoteId" />
+            <input type="hidden" id="ProductId" />
+            <input type="hidden" id="EntityName" />
+            <input type="hidden" id="UniqueNumber" />
+            <input type="hidden" id="LocationsJson" name="locationsJson" />
+            <input type="hidden" id="ClaimsJson" name="claimsJson" />
+            <input type="hidden" id="CompanyCodesJson" name="companyCodesJson" />
+            <input type="hidden" id="AddonsJson" name="addonsJson" />
+            <input type="hidden" id="SelectedClausesJson" name="selectedClausesJson" />
+
+            <div class="validation"></div>
+
+            <div class="iar-layout">
+                <div class="iar-card">
+
+                    <div class="iar-section">
+                        <div class="iar-section-title">1. CLIENT INFORMATION</div>
+                        <div class="iar-grid iar-grid-2">
+
+                            <div class="iar-field">
+                                <label>Entity</label>
+                                <select id="ddlListedEntityMaster"
+                                        class="iar-input"
+                                        data-company-code-url="/api/iar/company-codes"
+                                        data-district-url="/IAR/Districts"></select>
+                            </div>
+
+                            <div class="iar-field">
+                                <label>Company code</label>
+                                <select id="ddlListedCompanyCode"
+                                        name="CompanyCodes"
+                                        class="iar-multiselect"
+                                        multiple="multiple"
+                                        data-company-code-url="/api/iar/company-codes">
+                                </select>
+                                <input type="hidden" id="SelectedCompanyCodes" />
+                            </div>
+
+                            <div class="iar-field">
+                                <label>Insured Name</label>
+                                <input id="txtClientName"
+                                       class="iar-input capText" readonly />
+                            </div>
+
+                            <div class="iar-field">
+                                <label>Insured Address</label>
+                                <textarea id="InsuredAddress" class="iar-textarea"></textarea>
+                            </div>
+
+                            <div class="iar-field">
+                                <label>Email Address</label>
+                                <input id="Email" type="email" autocomplete="email" class="iar-input" />
+                                <span id="EmailError" class="validation iar-client-error"></span>
+                            </div>
+
+                            <div class="iar-field">
+                                <label>Mobile Number</label>
+                                <input id="Mobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" class="iar-input" />
+                                <span id="MobileError" class="validation iar-client-error"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="iar-section">
+                        <div class="iar-section-title">2. PREVIOUS POLICY DETAILS</div>
+                        <div class="iar-grid iar-grid-3">
+
+                            <div class="iar-field">
+                                <label>Policy Number</label>
+                                <input id="PolicyNumber" class="iar-input" />
+                            </div>
+
+                            <div class="iar-field">
+                                <label>Insurance Company</label>
+                                <select id="ddlInsuranceCompany"
+                                        class="iar-input"></select>
+                            </div>
+
+                            <div class="iar-field">
+                                <label>Policy Type</label>
+                                <input id="PolicyType" class="iar-input" readonly />
+                            </div>
+
+                            <div class="iar-field">
+                                <label>Inception Date</label>
+                                <input id="txtInceptionDate" class="iar-input"  type="date" />
+                            </div>
+
+                            <div class="iar-field">
+                                <label>Expiry Date</label>
+                                <input id="txtExpiryDate" class="iar-input"  type="date" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="iar-section">
+                        <div class="iar-section-title">3. PROPOSAL DETAILS</div>
+
+                        <div class="iar-grid iar-grid-2">
+                            <div class="iar-field">
+                                <label>Inception Date</label>
+                                <input id="txtProposalInception" class="iar-input"  type="date" />
+                            </div>
+
+                            <div class="iar-field">
+                                <label>Expiry Date</label>
+                                <input id="txtProposalExpiry" class="iar-input"  type="date" />
+                            </div>
+
+                            <div class="iar-field">
+                                <label>Subject Matter Insured <span class="req">*</span></label>
+                                <textarea id="SubjectMatter" class="iar-textarea"></textarea>
+                            </div>
+
+                            <div class="form-group coverage-group">
+                                <label>Coverage <span class="required">*</span></label>
+                                <textarea id="Coverage" class="iar-textarea coverage-textarea"></textarea>
+
+                                <div class="coverage-action-row">
+                                    <div class="coverage-action-item">
+                                        <span class="coverage-action-label">
+                                            INSURED DETAILS &amp; SUM INSURED
+                                        </span>
+                                        <button type="button" class="coverage-plus"
+                                                onclick="openLocation()">
+                                            +
+                                        </button>
+                                    </div>
+                                    <div class="coverage-action-item">
+                                        <span class="coverage-action-label">CLAIM DETAILS</span>
+                                        <button type="button" class="coverage-plus"
+                                                onclick="openClaimDetails()">
+                                            +
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="premium-wrap">
+                            <div class="premium-slabs">
+                                <label class="premium-option">
+                                    <input id="Slab1" class="slab-check" type="checkbox" />
+                                    <span>Up to 100 Cr</span>
+                                </label>
+                                <label class="premium-option">
+                                    <input id="Slab2" class="slab-check" type="checkbox" />
+                                    <span>100 Cr to 1500 Cr</span>
+                                </label>
+                                <label class="premium-option">
+                                    <input id="Slab3" class="slab-check" type="checkbox" />
+                                    <span>1500 Cr to 2500 Cr</span>
+                                </label>
+                                <label class="premium-option">
+                                    <input id="Slab4" class="slab-check" type="checkbox" />
+                                    <span>Above 2500 Cr</span>
+                                </label>
+                            </div>
+
+                            <div class="premium-grid">
+                                <div class="grid-head"></div>
+                                <div class="grid-head">Sum Insured</div>
+                                <div class="grid-head">Discount</div>
+                                <div class="grid-head">Rate / Per Mille</div>
+                                <div class="grid-head">Premium</div>
+
+                                <div class="grid-label row-line">Total Sum Insured</div>
+                                <div class="grid-cell row-line">
+                                    <span id="lblTotalSumAmount" class="val-strong">
+                                        0
+                                    </span>
+                                </div>
+                                <div class="grid-cell row-line"></div>
+                                <div class="grid-cell row-line">
+                                    <span id="lblFireRate">0</span>
+                                </div>
+                                <div class="grid-cell row-line">
+                                    <span id="lblTotalPremium" class="val-strong">
+                                        0
+                                    </span>
+                                </div>
+
+                                <div class="grid-label row-line">Discount (%)</div>
+                                <div class="grid-cell row-line">
+                                    <input id="txtOdDiscount"
+                                           class="premium-input" />
+                                </div>
+                                <div class="grid-cell row-line"></div>
+                                <div class="grid-cell row-line"></div>
+                                <div class="grid-cell row-line">
+                                    <span id="lbldiscountAmount" class="val-strong">
+                                        0
+                                    </span>
+                                </div>
+
+                                <div class="grid-label row-line">Premium after Discount</div>
+                                <div class="grid-cell row-line"></div>
+                                <div class="grid-cell row-line"></div>
+                                <div class="grid-cell row-line">
+                                    <span id="lblRateAfterDisc">0</span>
+                                </div>
+                                <div class="grid-cell row-line">
+                                    <span id="lblPremiumAfterDisc" class="val-strong">
+                                        0
+                                    </span>
+                                </div>
+
+                                <div class="grid-label row-line"><label class="row-check"><input id="chkEarthquake" type="checkbox" checked /> Earthquake</label></div><div class="grid-cell row-line"><span id="lblEqAmount">0</span></div><div class="grid-cell row-line"><input id="txtEqDiscount" class="premium-input" value="0" /></div><div class="grid-cell row-line"><span id="lblEarthquakeRate">0.000</span></div><div class="grid-cell row-line"><span id="lblEarthquakePremium" class="val-strong">0</span></div>
+                                <div class="grid-label row-line"><label class="row-check"><input id="chkStfi" type="checkbox" checked /> Storm Tempest Flood and Inundation</label></div><div class="grid-cell row-line"><span id="lblStfiAmount">0</span></div><div class="grid-cell row-line"><input id="txtStfiDiscount" class="premium-input" value="0" /></div><div class="grid-cell row-line"><span id="lblStfiRate">0.000</span></div><div class="grid-cell row-line"><span id="lblStfiPremium" class="val-strong">0</span></div>
+                                <div class="grid-label row-line"><label class="row-check"><input id="chkMbd" type="checkbox" checked /> MBD</label></div><div class="grid-cell row-line"><span id="lblMbdAmount">0</span></div><div class="grid-cell row-line"><input id="txtMbdDiscount" class="premium-input" value="0" /></div><div class="grid-cell row-line"><span id="lblMbdRate">0.000</span></div><div class="grid-cell row-line"><span id="lblMbdPremium" class="val-strong">0</span></div>
+                                <div class="grid-label row-line">FLOP</div>
+                                <div class="grid-cell row-line">
+                                    <span id="lblflopAmount" class="val-strong">0</span>
+                                </div>
+                                <div class="grid-cell row-line"></div>
+                                <div class="grid-cell row-line">
+                                    <span id="lblFlopRate">0</span>
+                                </div>
+                                <div class="grid-cell row-line">
+                                    <span id="lblFlopPremium" class="val-strong">0</span>
+                                </div>
+
+                                <div class="grid-label row-line"><label class="row-check"><input id="chkMlop" type="checkbox" checked /> MLOP</label></div><div class="grid-cell row-line"><span id="lblMlopAmount">0</span></div><div class="grid-cell row-line"><input id="TxtMlopDiscount" class="premium-input" value="0" /></div><div class="grid-cell row-line"><span id="lblMlopRate">0.000</span></div><div class="grid-cell row-line"><span id="lblMlopPremium" class="val-strong">0</span></div>
+                                <div class="grid-label span4 summary-row">Net Premium</div>
+                                <div class="grid-cell summary-row">
+                                    <span id="lblNetPremium" class="val-strong">0</span>
+                                </div>
+
+                                <div class="grid-label span4 summary-row">
+                                    <label class="row-check">
+                                        <input id="chkKCLoadPremium" type="checkbox" class="kc-loading-checkbox" />
+                                        Kachcha Construction Loading
+                                    </label>
+                                </div>
+                                <div class="grid-cell summary-row">
+                                    <span id="lblKCLoadPremium" class="val-strong">
+                                        0
+                                    </span>
+                                </div>
+
+                                <div class="grid-label span4 summary-row">
+                                    + GST
+                                    <span id="LblServiceTaxPer">
+                                        0
+                                    </span>%
+                                </div>
+                                <div class="grid-cell summary-row">
+                                    <span id="lblServiceTax" class="val-strong">0</span>
+                                </div>
+
+                                <div class="grid-label span4 summary-row premium-payable">Premium Payable</div>
+                                <div class="grid-cell summary-row premium-payable">
+                                    <span id="lblPremiumPayable" class="val-strong">
+                                        0
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion">
+                        <div class="accordion-head" onclick="toggleIARSection('addonBody')">
+                            <span>ADD ON COVERS</span><span id="addonToggleIcon">+</span>
+                        </div>
+                        <div id="addonBody" class="accordion-body" style="display:none">
+                            <div class="addon-grid" id="addonGrid"></div>
+                        </div>
+                    </div>
+
+                    <div class="accordion">
+                        <div class="accordion-head" onclick="toggleIARSection('clauseBody')">
+                            <span>CLAUSES</span><span id="clauseToggleIcon">+</span>
+                        </div>
+                        <div id="clauseBody" class="accordion-body" style="display:none">
+                            <div class="clause-section-label">Standard Clauses</div>
+                            <div id="standardClauses"></div>
+                            <div class="clause-section-label">Additional Clauses</div>
+                            <div id="additionalClauses"></div>
+                        </div>
+                    </div>
+
+                    <div class="accordion">
+                        <div class="accordion-head" onclick="toggleIARSection('specialBody')">
+                            <span>SPECIAL CONDITIONS</span><span>+</span>
+                        </div>
+                        <div id="specialBody" class="accordion-body">
+                            <textarea id="SpecialConditions" class="iar-textarea" placeholder="Enter special conditions..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="accordion">
+                        <div class="accordion-head" onclick="toggleIARSection('NotesBody')">
+                            <span>Notes</span><span>+</span>
+                        </div>
+                        <div id="NotesBody" class="accordion-body" style="display:none">
+                            <textarea id="Notes" class="iar-textarea" placeholder="Enter Notes..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="note">
+                        <strong>&nbsp; Note:</strong>
+                        <ul>
+                            <li>Maximum 25 locations can be added using the + button.</li>
+                            <li>Fields marked with <span class="req">*</span> are mandatory.</li>
+                        </ul>
+                    </div>
+
+                    <div class="iar-actions">
+                        <button type="submit" class="iar-btn btn-save" id="btnSaveQuotation">Save Quotation</button>
+                        <button type="button" class="iar-btn btn-blue"
+                                onclick="generateSlip()">
+                            Generate Slip
+                        </button>
+                        <button type="button" class="iar-btn btn-purple"
+                                onclick="addToCompare()" disabled>
+                            Add To Compare
+                        </button>
+                        <button type="button" class="iar-btn btn-orange"
+                                onclick="placementSlip()" disabled>
+                            Placement Slip
+                        </button>
+                        <button type="button" class="iar-btn btn-red"
+                                onclick="window.history.back()">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RIGHT LOCATION FORM -->
+                <div id="locationCard" class="iar-card location-card" style="display:none">
+                    <div class="location-header">
+                        <span>INSURED DETAILS &amp; SUM INSURED</span>
+                        <span class="close-icon" onclick="closeLocation()" title="Close"></span>
+                    </div>
+
+                    <div class="location-body">
+                        <div class="location-nav">
+                            <span class="location-count" id="lblLocationCountTop">
+                                .Count of 25
+                            </span>
+                            <button type="button" class="nav-btn" onclick="previousLocation()">&#8249;</button>
+                            <button type="button" class="nav-btn" onclick="nextLocation()">&#8250;</button>
+                        </div>
+
+                        <div class="location-top">
+                            <div class="iar-field wide">
+                                <label>Location No. <span class="req">*</span></label>
+                                <select id="locNo" class="iar-select"></select>
+                            </div>
+
+                            <div class="iar-field">
+                                <label>Company Name</label>
+                                <select id="locCompany" class="iar-input">
+                                    <option value="">Select</option>
+                                </select>
+                            </div>
+
+                            <div class="iar-field">
+                                <label>Occupancy</label>
+                                <select id="locOccupancy" class="iar-select">
+                                    <option value="0">Select</option>
+                                </select>
+                            </div>
+
+                            <div class="iar-field">
+                                <label>State <span class="req">*</span></label>
+                                <select id="locState" class="iar-select">
+                                    <option value="">Select Data</option>
+                                </select>
+                            </div>
+
+                            <div class="iar-field">
+                                <label>District <span class="req">*</span></label>
+                                <select id="locDistrict" class="iar-select">
+                                    <option value="">Select Data</option>
+                                </select>
+                            </div>
+
+                            <div class="iar-field">
+                                <label>EQ Zone</label>
+                                <span id="locEQZone" class="location-zone">-</span>
+                            </div>
+                        </div>
+
+                        <table class="sum-table">
+                            <thead>
+                                <tr>
+                                    <th>Sr. No.</th>
+                                    <th>Particulars</th>
+                                    <th>Description</th>
+                                    <th>Sum Insured</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>Building</td>
+                                    <td><input id="locBuildingDescription" class="sum-desc" /></td>
+                                    <td><input id="locBuildingAmount" class="sum-amount" value="0" /></td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>P&amp;M</td>
+                                    <td><input id="locPnMDescription" class="sum-desc" /></td>
+                                    <td><input id="locPnMAmount" class="sum-amount" value="0" /></td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>FFF</td>
+                                    <td><input id="locFFFDescription" class="sum-desc" /></td>
+                                    <td><input id="locFFFAmount" class="sum-amount" value="0" /></td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>Stock</td>
+                                    <td><input id="locStockDescription" class="sum-desc" /></td>
+                                    <td><input id="locStockAmount" class="sum-amount" value="0" /></td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>Other Contents</td>
+                                    <td><input id="locOtherDescription" class="sum-desc" /></td>
+                                    <td><input id="locOtherAmount" class="sum-amount" value="0" /></td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>MBD</td>
+                                    <td><input id="locMBDDescription" class="sum-desc" /></td>
+                                    <td><input id="locMBDAmount" class="sum-amount" value="0" /></td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>FLOP</td>
+                                    <td><input id="locFLOPDescription" class="sum-desc" /></td>
+                                    <td><input id="locFLOPAmount" class="sum-amount" value="0" /></td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>MLOP</td>
+                                    <td><input id="locMLOPDescription" class="sum-desc" /></td>
+                                    <td><input id="locMLOPAmount" class="sum-amount" value="0" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="premium-grid location-premium-grid">
+                            <div class="grid-head"></div>
+                            <div class="grid-head">Sum Insured</div>
+                            <div class="grid-head">Discount</div>
+                            <div class="grid-head">Rate / Per Mille</div>
+                            <div class="grid-head">Premium</div>
+
+                            <div class="grid-label row-line">Total Sum Insured</div>
+                            <div class="grid-cell row-line"><span id="locTotalSI">0</span></div>
+                            <div class="grid-cell row-line"><input id="locOdDiscount" class="premium-input" value="0" /></div>
+                            <div class="grid-cell row-line"><span id="locFireRate">0.000</span></div>
+                            <div class="grid-cell row-line"><span id="locFirePremium">0</span></div>
+
+                            <div class="grid-label row-line">
+                                <label class="row-check"><input id="locEqChecked" type="checkbox" checked /> Earthquake</label>
+                            </div>
+                            <div class="grid-cell row-line"><span id="locEqAmount">0</span></div>
+                            <div class="grid-cell row-line"><input id="locEqDiscount" class="premium-input" value="0" /></div>
+                            <div class="grid-cell row-line"><span id="locEqRate">0.000</span></div>
+                            <div class="grid-cell row-line"><span id="locEqPremium">0</span></div>
+
+                            <div class="grid-label row-line">
+                                <label class="row-check"><input id="locStfiChecked" type="checkbox" checked /> STFI</label>
+                            </div>
+                            <div class="grid-cell row-line"><span id="locStfiAmount">0</span></div>
+                            <div class="grid-cell row-line"><input id="locStfiDiscount" class="premium-input" value="0" /></div>
+                            <div class="grid-cell row-line"><span id="locStfiRate">0.000</span></div>
+                            <div class="grid-cell row-line"><span id="locStfiPremium">0</span></div>
+
+                            <div class="grid-label row-line">
+                                <label class="row-check"><input id="locMbdChecked" type="checkbox" checked /> MBD</label>
+                            </div>
+                            <div class="grid-cell row-line"><span id="locMbdAmount">0</span></div>
+                            <div class="grid-cell row-line"><input id="locMbdDiscount" class="premium-input" value="0" /></div>
+                            <div class="grid-cell row-line"><span id="locMbdRate">0.000</span></div>
+                            <div class="grid-cell row-line"><span id="locMbdPremium">0</span></div>
+
+                            <div class="grid-label row-line">
+                                <label class="row-check"><input id="locMlopChecked" type="checkbox" checked /> MLOP</label>
+                            </div>
+                            <div class="grid-cell row-line"><span id="locMlopAmount">0</span></div>
+                            <div class="grid-cell row-line"><input id="locMlopDiscount" class="premium-input" value="0" /></div>
+                            <div class="grid-cell row-line"><span id="locMlopRate">0.000</span></div>
+                            <div class="grid-cell row-line"><span id="locMlopPremium">0</span></div>
+                        </div>
+
+                        <div class="iar-location-actions">
+                            <button type="button" class="iar-btn btn-save" onclick="saveLocation()">Save Location</button>
+                            <button type="button" class="iar-btn btn-red" onclick="clearLocationForm()">Clear</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="iar-card location-grid-card">
+                <div class="iar-section-title">LOCATION-WISE DATA</div>
+                <div class="table-responsive">
+                    <table class="location-grid">
+                        <thead>
+                            <tr>
+                                <th>Location</th>
+                                <th>Company</th>
+                                <th>Occupancy</th>
+                                <th>State</th>
+                                <th>District</th>
+                                <th>EQ Zone</th>
+                                <th>Total Sum Insured</th>
+                                <th>Fire Premium</th>
+                                <th>Net Premium</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="locationGridBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="claimDetailsCard" class="iar-card location-card claim-details-card" style="display:none">
+                <div class="location-header">
+                    <span>CLAIM DETAILS</span>
+                    <span class="close-icon" onclick="closeClaimDetails()" title="Close"></span>
+                </div>
+
+                <div class="location-body">
+                    <div class="location-top">
+                        <div class="iar-field" style="grid-column: span 2;">
+                            <label>Company Name</label>
+                            <select id="ddlClaimCompanyNameDisplay" class="iar-input">
+                                <option value="">Select</option>
+                            </select>
+                            <input type="hidden" id="txtCompanyName" value="" />
+                        </div>
+
+                        <div class="iar-field" style="grid-column: span 2;">
+                            <label>Line of Business</label>
+                            <input id="txtLineOfBusiness" class="iar-input"
+                                   placeholder="Line of Business" />
+                        </div>
+                    </div>
+
+                    <div class="claim-table-wrap">
+                        <table class="claim-table">
+                            <thead>
+                                <tr>
+                                    <th>Year</th>
+                                    <th>Premium bef. GST (Rs.)</th>
+                                    <th>Claims Paid</th>
+                                    <th>Outstanding Claims</th>
+                                    <th>Incurred Claims (Rs.)</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="claimYearRows"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="claimMessage" class="validation claim-message"></div>
+
+                    <div class="iar-location-actions">
+                        <button type="button" class="iar-btn btn-save" onclick="saveClaimDetails()">Save Claim</button>
+                        <button type="button" class="iar-btn btn-red" onclick="closeClaimDetails()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="iar-card location-grid-card claim-list-card">
+                <div class="location-header">
+                    <span>CLAIM LIST</span>
+                    <span class="location-count-badge" id="lblClaimGridCount">
+                        .Count Claim
+                    </span>
+                </div>
+                <div class="location-body">
+                    <div class="grid-scroll-wrap">
+                        <table class="location-grid claim-grid">
+                            <thead>
+                                <tr>
+                                    <th>Company Name</th>
+                                    <th>Year</th>
+                                    <th>Line of Business</th>
+                                    <th>Premium bef. GST</th>
+                                    <th>Claims Paid</th>
+                                    <th>Outstanding Claims</th>
+                                    <th>Incurred Claims</th>
+                                    <th>Claims Ratio (%)</th>
+                                    <th>Remarks</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="claimGridBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+        </form>
+
+        <footer>
+
+            Developed &amp; Maintained by Arron Technical |
+            Copyright &copy;
+
+            <span id="year"></span>
+
+        </footer>
+    </div>
+
+
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/IAR/iar-bootstrap.js?v=20261012-2"></script>
+    <script src="/js/dashboard.js?v=5"></script>
+
+
+</body></html>

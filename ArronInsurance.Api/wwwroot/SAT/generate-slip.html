@@ -1,0 +1,150 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SAT Generate Slip</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/SAT/sat-premium-calc.css?v=20261010-1">
+
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js"></script>
+    <script src="/js/msal-config.js"></script>
+    <link rel="stylesheet" href="/SAT/sat-generate-slip.css?v=20261013-1">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"><a href="/Default.html" class="menu-item active">Home</a></div>
+    </nav>
+
+    <main class="sat-page sat-slip-page">
+        <div class="sat-slip-heading">
+            <div class="sat-slip-heading-copy">
+                <span class="sat-slip-heading-icon" aria-hidden="true">&#9881;</span>
+                <div class="sat-slip-heading-text">
+                    <h1 class="sat-title" id="slipTitle">Generate Slip</h1>
+                    <p>Create Insurance Slip for the SAT Quotation</p>
+                </div>
+            </div>
+            <a id="backToQuote" class="sat-btn secondary sat-slip-back" href="/SAT/premium-calc.html">
+                <span aria-hidden="true">&larr;</span> Back to Quotation
+            </a>
+        </div>
+        <div id="slipMessage" class="sat-message" role="status" aria-live="polite" hidden></div>
+        <div class="sat-slip-actions" id="slipActions" hidden>
+            <button class="sat-btn btn-save" id="exportExcel" type="button"><span aria-hidden="true">&#9635;</span> Export Excel</button>
+            <button class="sat-btn btn-blue" id="exportWord" type="button"><span aria-hidden="true">&#9635;</span> Export Word</button>
+            <button class="sat-btn btn-red" id="exportPdf" type="button"><span aria-hidden="true">&#9635;</span> Export PDF</button>
+            <button class="sat-btn btn-purple" id="openEmail" type="button"><span aria-hidden="true">&#9993;</span> Send Mail</button>
+            <button type="button" id="connectMicrosoft365Button" class="sat-btn btn-save">
+                Connect Microsoft 365
+            </button>
+            <button class="sat-btn secondary" id="printSlip" type="button"><span aria-hidden="true">&#9635;</span> Print Slip</button>
+        </div>
+
+        <section class="sat-slip-section expanded" id="rfqSection" hidden>
+            <button class="sat-slip-section-head" type="button" aria-expanded="true">
+                <span><b>1</b> RFQ-SAT</span><span class="section-arrow">⌃</span>
+            </button>
+            <div class="sat-slip-section-content" id="rfqContent"></div>
+        </section>
+        <section class="sat-slip-section expanded" id="annexSection" hidden>
+            <button class="sat-slip-section-head" type="button" aria-expanded="true">
+                <span><b>2</b> ANNEXURE A</span><span class="section-arrow">⌃</span>
+            </button>
+            <div class="sat-slip-section-content">
+                <h2>Location Wise Sum Insured Bifurcation</h2>
+                <div class="sat-slip-table-wrap" id="annexureContent"></div>
+            </div>
+        </section>
+
+        <div class="sat-mail-overlay" id="mailOverlay" hidden>
+            <section class="sat-mail-dialog" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
+                <header class="sat-mail-header">
+                    <div class="sat-mail-brand">
+                        <img src="/Adani_Logo.png" alt="">
+                        <strong id="mailTitle">Send SAT Quotation</strong>
+                    </div>
+                    <button class="sat-mail-close" id="closeEmail" type="button" aria-label="Close">&times;</button>
+                </header>
+                <form id="emailForm" novalidate>
+                    <div class="sat-mail-fields">
+                        <label for="mailTo">To <span aria-hidden="true">*</span></label>
+                        <div class="sat-mail-recipient-wrap">
+                            <input id="mailTo" type="text" autocomplete="off"
+                                   placeholder="Search group or enter email addresses"
+                                   aria-autocomplete="list" aria-expanded="false" aria-controls="mailToSuggestions">
+                            <div class="sat-mail-suggestions" id="mailToSuggestions" role="listbox" hidden></div>
+                            <small>Search a group name to add its email addresses, or enter recipients separated by commas or semicolons.</small>
+                        </div>
+
+                        <label for="mailCc">CC</label>
+                        <div class="sat-mail-recipient-wrap">
+                            <input id="mailCc" type="text" autocomplete="off"
+                                   placeholder="Optional CC email address(es)"
+                                   aria-autocomplete="list" aria-expanded="false" aria-controls="mailCcSuggestions">
+                            <div class="sat-mail-suggestions" id="mailCcSuggestions" role="listbox" hidden></div>
+                        </div>
+
+                        <label for="mailSubject">Subject</label>
+                        <input id="mailSubject" type="text" maxlength="200" value="Stand-Alone Terrorism (SAT) — Quotation">
+
+                        <label for="mailMessage">Message</label>
+                        <textarea id="mailMessage" rows="6">Dear Sir/Madam,
+
+We request you to kindly provide your quotation for the captioned insurance based on the enclosed information and documents.
+
+Kindly review the attached information and share your most competitive terms and conditions, including:
+
+- Scope of coverage
+- Premium
+
+Should you require any additional information or clarification, please let us know.
+
+We appreciate receiving your quotation at your earliest.
+
+Regards.
+Adani Insurance.</textarea>
+
+                        <label>Attachment</label>
+                        <div class="sat-mail-attachments" id="mailAttachments">
+                            <div class="sat-mail-attachment-row" id="attachExcelRow">
+                                <span aria-hidden="true">&#128206;</span>
+                                <span class="sat-mail-attachment-name" id="attachExcelName">SAT_GenerateSlip.xlsx</span>
+                                <button type="button" class="sat-mail-attachment-remove" data-attachment="excel" aria-label="Remove Excel attachment">&times;</button>
+                            </div>
+                            <div class="sat-mail-attachment-row" id="attachPdfRow">
+                                <span aria-hidden="true">&#128206;</span>
+                                <span class="sat-mail-attachment-name" id="attachPdfName">SAT_GenerateSlip.pdf</span>
+                                <button type="button" class="sat-mail-attachment-remove" data-attachment="pdf" aria-label="Remove PDF attachment">&times;</button>
+                            </div>
+                            <div class="sat-mail-attachments-empty" id="mailAttachmentsEmpty" hidden>No attachments selected.</div>
+                        </div>
+                    </div>
+                    <div class="sat-mail-error" id="mailError" role="alert" hidden></div>
+                    <footer class="sat-mail-footer">
+                        <button class="sat-btn btn-blue" id="sendEmail" type="submit">Send Mail</button>
+                        
+                        <button class="sat-btn secondary" id="cancelEmail" type="button">Cancel</button>
+                    </footer>
+                </form>
+            </section>
+        </div>
+    </main>
+    <script src="/js/dashboard.js?v=6"></script>
+    <!--<script src="/js/menu.js"></script>-->
+    <script src="/SAT/generate-slip.js?v=20261013-2"></script>
+
+    <!-- Populated fresh by printSlip() in generate-slip.js on every click,
+         isolated from the page's live state. Hidden on screen; shown exclusively
+         by the @media print rules in sat-generate-slip.css. -->
+    <div id="satPrintRoot" aria-hidden="true"></div>
+</body>
+</html>

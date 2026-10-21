@@ -1,0 +1,1279 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fa;
+    color: #222;
+}
+
+
+/* =========================================================
+   TOP HEADER
+========================================================= */
+
+.topbar {
+    height: 70px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    border-bottom: 1px solid #ddd;
+}
+
+.brand img {
+    max-height: 48px;
+    max-width: 180px;
+}
+
+.brand span {
+    font-size: 25px;
+    font-weight: 700;
+    color: #2a6ab1;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    color: #333;
+    font-weight: 600;
+}
+
+.logout-btn {
+    border: 0;
+    background: #2a6ab1;
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+    .logout-btn:hover {
+        background: #1f5795;
+    }
+
+
+/* =========================================================
+   MAIN NAVIGATION
+========================================================= */
+
+.nav {
+    width: 100%;
+    height: 48px;
+    background: #2a6ab1;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    position: relative;
+    z-index: 10000;
+}
+
+#dynamicMenu {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    padding-left: 12px;
+}
+
+
+/* =========================================================
+   ALL MENU ITEMS
+========================================================= */
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 18px;
+    color: #ffffff !important;
+    background: transparent;
+    text-decoration: none !important;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+    .menu-item:hover {
+        background: #1f5795;
+        color: #ffffff !important;
+        text-decoration: none !important;
+    }
+
+    .menu-item.active {
+        background: #245f9f;
+    }
+
+
+/* =========================================================
+   ROOT MENU
+   Example:
+   Premium Calculation
+   View Quotation
+   Premium Register
+   Master's
+========================================================= */
+
+.menu-dropdown {
+    position: relative;
+    height: 48px;
+}
+
+
+    /* =========================================================
+   ROOT DROPDOWN
+========================================================= */
+
+    .menu-dropdown > .submenu {
+        display: none;
+        position: absolute;
+        top: 48px;
+        left: 0;
+        min-width: 310px;
+        background: #ffffff;
+        border: 1px solid #d9d9d9;
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.20);
+        z-index: 99999;
+        padding: 0;
+        margin: 0;
+    }
+
+
+    /*
+    Show root dropdown
+*/
+
+    .menu-dropdown:hover > .submenu {
+        display: block;
+    }
+
+
+/* =========================================================
+   FIRST LEVEL CHILD
+
+   Example:
+
+   Premium Calculation
+        |
+        ├── Auto/Car
+        ├── Fire
+        ├── Engineering
+        └── Health
+========================================================= */
+
+.submenu-item {
+    position: relative;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* =========================================================
+   FIRST LEVEL CHILD LINK
+========================================================= */
+
+.submenu > .submenu-item > .menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 45px;
+    min-height: 45px;
+    padding: 0 16px;
+    color: #333333 !important;
+    background: #ffffff;
+    text-decoration: none !important;
+    font-size: 14px;
+    font-weight: 400;
+    border-bottom: 1px solid #eeeeee;
+    box-sizing: border-box;
+}
+
+
+    .submenu > .submenu-item > .menu-item:hover {
+        background: #f2f2f2;
+        color: #2a6ab1 !important;
+    }
+
+
+/* =========================================================
+   ARROW FOR CHILD HAVING SUBMENU
+========================================================= */
+
+.submenu-item.has-children > .menu-item::after {
+    content: "›";
+    font-size: 22px;
+    line-height: 1;
+    color: #777;
+    margin-left: 15px;
+}
+
+
+/* =========================================================
+   SECOND LEVEL DROPDOWN
+
+   Example:
+
+   Auto/Car
+        |
+        ├── Two Wheelers
+        ├── Private Car
+        └── Commercial Vehicle
+========================================================= */
+
+.submenu-item > .nested-submenu {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 100%;
+    min-width: 360px;
+    background: #ffffff;
+    border: 1px solid #d9d9d9;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.20);
+    z-index: 100000;
+    padding: 0;
+    margin: 0;
+}
+
+
+/*
+    IMPORTANT:
+    Show child menu when hovering Auto/Car
+*/
+
+.submenu-item:hover > .nested-submenu {
+    display: block;
+}
+
+
+/* =========================================================
+   SECOND LEVEL LINKS
+========================================================= */
+
+.nested-submenu > .menu-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    min-height: 45px;
+    padding: 11px 16px;
+    color: #333333 !important;
+    background: #ffffff;
+    text-decoration: none !important;
+    font-size: 14px;
+    font-weight: 400;
+    border-bottom: 1px solid #eeeeee;
+    box-sizing: border-box;
+}
+
+
+    .nested-submenu > .menu-item:hover {
+        background: #f2f2f2;
+        color: #2a6ab1 !important;
+    }
+
+
+/* =========================================================
+   THIRD LEVEL SUPPORT
+
+   For example:
+
+   Master's
+       |
+       └── Auto/Car
+              |
+              └── Two Wheelers
+                     |
+                     ├── Make Master
+                     ├── Model Master
+                     └── Vehicle Info Master
+========================================================= */
+
+.nested-submenu .submenu-item {
+    position: relative;
+    width: 100%;
+}
+
+
+    /*
+    Third-level submenu
+*/
+
+    .nested-submenu .submenu-item > .nested-submenu {
+        display: none;
+        position: absolute;
+        top: 0;
+        left: 100%;
+        min-width: 320px;
+        background: #ffffff;
+        border: 1px solid #d9d9d9;
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.20);
+        z-index: 100001;
+    }
+
+
+    /*
+    Show third level
+*/
+
+    .nested-submenu .submenu-item:hover > .nested-submenu {
+        display: block;
+    }
+
+
+    /* =========================================================
+   THIRD LEVEL LINKS
+========================================================= */
+
+    .nested-submenu .submenu-item > .nested-submenu > .menu-item {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 45px;
+        height: auto;
+        padding: 11px 16px;
+        color: #333333 !important;
+        background: #ffffff;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 400;
+        border-bottom: 1px solid #eeeeee;
+    }
+
+
+        .nested-submenu .submenu-item > .nested-submenu > .menu-item:hover {
+            background: #f2f2f2;
+            color: #2a6ab1 !important;
+        }
+
+
+/* =========================================================
+   PREVENT DROPDOWN FROM BEING CUT
+========================================================= */
+
+.nav,
+#dynamicMenu,
+.menu-dropdown,
+.submenu,
+.submenu-item,
+.nested-submenu {
+    overflow: visible;
+}
+.container {
+    width: 94%;
+    max-width: 1500px;
+    margin: 25px auto 40px;
+}
+
+
+/* =========================================================
+   WELCOME
+========================================================= */
+
+.welcome-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 20px;
+}
+
+    .welcome-row h1 {
+        margin: 0 0 4px;
+        color: #2a6ab1;
+    }
+
+    .welcome-row p {
+        margin: 0;
+        color: #777;
+    }
+
+.user-info {
+    font-size: 13px;
+    color: #777;
+}
+
+
+/* =========================================================
+   DASHBOARD CARDS
+========================================================= */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid #e2e5e9;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
+}
+
+    .card span {
+        display: block;
+        color: #777;
+        font-size: 13px;
+    }
+
+    .card strong {
+        display: block;
+        font-size: 26px;
+        margin-top: 7px;
+        color: #2a6ab1;
+    }
+
+
+/* =========================================================
+   PANELS
+========================================================= */
+
+.panel {
+    background: #fff;
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    overflow: visible;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+}
+
+.panel-title {
+    font-weight: 700;
+    padding: 13px 16px;
+    background: #f1f5f9;
+    color: #2a6ab1;
+    border-bottom: 1px solid #e1e4e8;
+}
+
+.table-wrap {
+    overflow: auto;
+}
+
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+th,
+td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #edf0f2;
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    background: #fafbfc;
+    color: #555;
+    white-space: nowrap;
+}
+
+tr:hover td {
+    background: #fafcff;
+}
+
+.empty {
+    text-align: center;
+    color: #999;
+    padding: 22px;
+}
+
+
+/* =========================================================
+   CREATE QUOTE BUTTON
+========================================================= */
+
+.small-btn {
+    border: 0;
+    background: #2a6ab1;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+    .small-btn:hover {
+        background: #1f5795;
+    }
+
+
+/* =========================================================
+   CLIENT LIST
+========================================================= */
+
+.client-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px;
+}
+
+.client-chip {
+    padding: 7px 11px;
+    background: #eef4fb;
+    border: 1px solid #d6e4f3;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.muted {
+    color: #888;
+}
+
+
+/* =========================================================
+   MESSAGE
+========================================================= */
+
+.message {
+    position: fixed;
+    right: 22px;
+    top: 85px;
+    z-index: 999999;
+    padding: 12px 18px;
+    border-radius: 6px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .15);
+    background: #fff;
+}
+
+    .message.success {
+        border-left: 4px solid #2e8b57;
+    }
+
+    .message.error {
+        border-left: 4px solid #c0392b;
+    }
+
+.hidden {
+    display: none;
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+footer {
+    text-align: center;
+    color: #777;
+    font-size: 12px;
+    padding: 20px;
+    background: #fff;
+    border-top: 1px solid #ddd;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .cards {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+
+@media (max-width: 700px) {
+
+    .topbar {
+        padding: 0 12px;
+    }
+
+    .top-actions span {
+        display: none;
+    }
+
+    .container {
+        width: 96%;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .welcome-row {
+        align-items: start;
+        gap: 10px;
+        flex-direction: column;
+    }
+
+
+    /*
+       On small screens allow
+       menu to scroll horizontally
+    */
+
+    .nav {
+        overflow-x: auto;
+    }
+
+    #dynamicMenu {
+        width: max-content;
+    }
+
+    .submenu {
+        position: fixed;
+        top: auto;
+    }
+
+
+    /* =========================================================
+   FIX DYNAMIC MENU SUBMENU LINKS
+========================================================= */
+
+    #dynamicMenu .submenu {
+        display: none;
+        position: absolute;
+        top: 48px;
+        left: 0;
+        min-width: 270px;
+        background: #ffffff;
+        border: 1px solid #d9d9d9;
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.20);
+        z-index: 99999;
+        padding: 0;
+    }
+
+    #dynamicMenu .menu-dropdown:hover > .submenu {
+        display: block;
+    }
+
+    /* FIRST LEVEL LINKS */
+
+    #dynamicMenu .submenu > a {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 48px !important;
+        padding: 14px 15px !important;
+        color: #333333 !important;
+        background: #ffffff !important;
+        text-decoration: none !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: 16px !important;
+        font-weight: 400 !important;
+        border-bottom: 1px solid #eeeeee !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+    }
+
+        #dynamicMenu .submenu > a:hover {
+            background: #f2f2f2 !important;
+            color: #2a6ab1 !important;
+            text-decoration: none !important;
+        }
+
+
+    /* =========================================================
+   SUBMENU ITEM WITH CHILDREN
+========================================================= */
+
+    #dynamicMenu .submenu-item {
+        position: relative;
+        width: 100%;
+    }
+
+        #dynamicMenu .submenu-item > a {
+            display: block !important;
+            width: 100% !important;
+            min-height: 48px !important;
+            padding: 14px 15px !important;
+            color: #333333 !important;
+            background: #ffffff !important;
+            text-decoration: none !important;
+            font-family: Arial, Helvetica, sans-serif !important;
+            font-size: 16px !important;
+            font-weight: 400 !important;
+            border-bottom: 1px solid #eeeeee !important;
+            white-space: nowrap !important;
+            box-sizing: border-box !important;
+        }
+
+            #dynamicMenu .submenu-item > a:hover {
+                background: #f2f2f2 !important;
+                color: #2a6ab1 !important;
+                text-decoration: none !important;
+            }
+
+
+    /* =========================================================
+   NESTED SUBMENU
+========================================================= */
+
+    #dynamicMenu .nested-submenu {
+        display: none;
+        position: absolute;
+        top: 0;
+        left: 100%;
+        min-width: 300px;
+        background: #ffffff;
+        border: 1px solid #d9d9d9;
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.20);
+        z-index: 100000;
+        padding: 0;
+    }
+
+    #dynamicMenu .submenu-item:hover > .nested-submenu {
+        display: block;
+    }
+
+
+    /* NESTED LINKS */
+
+    #dynamicMenu .nested-submenu a {
+        display: block !important;
+        width: 100% !important;
+        min-height: 48px !important;
+        padding: 14px 15px !important;
+        color: #333333 !important;
+        background: #ffffff !important;
+        text-decoration: none !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: 15px !important;
+        font-weight: 400 !important;
+        border-bottom: 1px solid #eeeeee !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+    }
+
+        #dynamicMenu .nested-submenu a:hover {
+            background: #f2f2f2 !important;
+            color: #2a6ab1 !important;
+            text-decoration: none !important;
+        }
+
+
+    /* =========================================================
+   ARROW FOR ITEMS HAVING CHILDREN
+========================================================= */
+
+    #dynamicMenu .submenu-item > a::after {
+        content: "›";
+        float: right;
+        font-size: 20px;
+        color: #777;
+        margin-left: 20px;
+    }
+
+    #dynamicMenu .submenu-item > a:hover::after {
+        color: #2a6ab1;
+    }
+}
+
+/* =========================================================
+   FINAL DYNAMIC MENU FIX - DESKTOP + NESTED MENUS
+========================================================= */
+
+/* Main navigation */
+#dynamicMenu {
+    display: flex !important;
+    align-items: stretch !important;
+    height: 48px !important;
+    padding-left: 12px !important;
+}
+
+    /* Root menu items */
+    #dynamicMenu > .menu-item,
+    #dynamicMenu > .menu-dropdown > .menu-item {
+        display: flex !important;
+        align-items: center !important;
+        height: 48px !important;
+        min-height: 48px !important;
+        padding: 0 20px !important;
+        color: #ffffff !important;
+        background: transparent !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: 16px !important;
+        font-weight: 600 !important;
+        text-decoration: none !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+    }
+
+        /* Root hover */
+        #dynamicMenu > .menu-item:hover,
+        #dynamicMenu > .menu-dropdown:hover > .menu-item {
+            background: #1f5795 !important;
+            color: #ffffff !important;
+            text-decoration: none !important;
+        }
+
+
+    /* =========================================================
+   ROOT DROPDOWN
+========================================================= */
+
+    #dynamicMenu .menu-dropdown {
+        position: relative !important;
+        height: 48px !important;
+    }
+
+
+        /* IMPORTANT:
+   Support BOTH:
+   1. .submenu > a
+   2. .submenu > .submenu-item > .menu-item
+*/
+
+        #dynamicMenu .menu-dropdown > .submenu {
+            display: none !important;
+            position: absolute !important;
+            top: 48px !important;
+            left: 0 !important;
+            width: 320px !important;
+            min-width: 320px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            border: 1px solid #d9d9d9 !important;
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.20) !important;
+            z-index: 99999 !important;
+            overflow: visible !important;
+        }
+
+
+        /* Show root dropdown */
+        #dynamicMenu .menu-dropdown:hover > .submenu {
+            display: block !important;
+        }
+
+
+        /* =========================================================
+   DIRECT FIRST LEVEL LINKS
+   Example:
+   
+   Premium Calculation
+       Auto/Car
+       Fire
+       Engineering
+       Misc
+       Liability
+========================================================= */
+
+        #dynamicMenu .menu-dropdown > .submenu > a {
+            display: flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            min-height: 48px !important;
+            margin: 0 !important;
+            padding: 0 15px !important;
+            color: #333333 !important;
+            background: #ffffff !important;
+            font-family: Arial, Helvetica, sans-serif !important;
+            font-size: 15px !important;
+            font-weight: 400 !important;
+            line-height: 20px !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+            border-bottom: 1px solid #eeeeee !important;
+            box-sizing: border-box !important;
+            cursor: pointer !important;
+        }
+
+
+            #dynamicMenu .menu-dropdown > .submenu > a:hover {
+                color: #2a6ab1 !important;
+                background: #f2f2f2 !important;
+                text-decoration: none !important;
+            }
+
+
+    /* =========================================================
+   FIRST LEVEL SUBMENU ITEM
+========================================================= */
+
+    #dynamicMenu .submenu > .submenu-item {
+        position: relative !important;
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+
+        /* First level item link */
+
+        #dynamicMenu .submenu > .submenu-item > .menu-item {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            min-height: 48px !important;
+            height: 48px !important;
+            margin: 0 !important;
+            padding: 0 15px !important;
+            color: #333333 !important;
+            background: #ffffff !important;
+            font-family: Arial, Helvetica, sans-serif !important;
+            font-size: 15px !important;
+            font-weight: 400 !important;
+            line-height: 20px !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+            border-bottom: 1px solid #eeeeee !important;
+            box-sizing: border-box !important;
+            cursor: pointer !important;
+        }
+
+
+            #dynamicMenu .submenu > .submenu-item > .menu-item:hover {
+                color: #2a6ab1 !important;
+                background: #f2f2f2 !important;
+                text-decoration: none !important;
+            }
+
+
+        /* =========================================================
+   ARROW FOR FIRST LEVEL WITH CHILDREN
+========================================================= */
+
+        #dynamicMenu .submenu > .submenu-item.has-children > .menu-item::after {
+            content: "›" !important;
+            font-size: 22px !important;
+            line-height: 20px !important;
+            color: #777777 !important;
+            margin-left: auto !important;
+            padding-left: 20px !important;
+        }
+
+
+    /* =========================================================
+   SECOND LEVEL / NESTED MENU
+========================================================= */
+
+    #dynamicMenu .submenu-item > .nested-submenu {
+        display: none !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 100% !important;
+        width: 350px !important;
+        min-width: 350px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        border: 1px solid #d9d9d9 !important;
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.20) !important;
+        z-index: 100000 !important;
+        overflow: visible !important;
+    }
+
+
+    /* Show nested menu */
+
+    #dynamicMenu .submenu-item:hover > .nested-submenu {
+        display: block !important;
+    }
+
+
+    /* =========================================================
+   NESTED MENU LINKS
+========================================================= */
+
+    #dynamicMenu .nested-submenu > a {
+        display: flex !important;
+        align-items: center !important;
+        width: 100% !important;
+        min-height: 48px !important;
+        margin: 0 !important;
+        padding: 0 15px !important;
+        color: #333333 !important;
+        background: #ffffff !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: 15px !important;
+        font-weight: 400 !important;
+        line-height: 20px !important;
+        text-decoration: none !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+        border-bottom: 1px solid #eeeeee !important;
+        box-sizing: border-box !important;
+        cursor: pointer !important;
+    }
+
+
+        #dynamicMenu .nested-submenu > a:hover {
+            background: #f2f2f2 !important;
+            color: #2a6ab1 !important;
+            text-decoration: none !important;
+        }
+
+
+    /* =========================================================
+   NESTED SUBMENU ITEMS
+========================================================= */
+
+    #dynamicMenu .nested-submenu > .submenu-item {
+        position: relative !important;
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+
+        #dynamicMenu .nested-submenu > .submenu-item > .menu-item {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            min-height: 48px !important;
+            height: 48px !important;
+            margin: 0 !important;
+            padding: 0 15px !important;
+            color: #333333 !important;
+            background: #ffffff !important;
+            font-family: Arial, Helvetica, sans-serif !important;
+            font-size: 15px !important;
+            font-weight: 400 !important;
+            line-height: 20px !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+            border-bottom: 1px solid #eeeeee !important;
+            box-sizing: border-box !important;
+            cursor: pointer !important;
+        }
+
+
+            #dynamicMenu .nested-submenu > .submenu-item > .menu-item:hover {
+                background: #f2f2f2 !important;
+                color: #2a6ab1 !important;
+                text-decoration: none !important;
+            }
+
+
+    /* =========================================================
+   THIRD LEVEL
+========================================================= */
+
+    #dynamicMenu .nested-submenu .submenu-item > .nested-submenu {
+        display: none !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 100% !important;
+        width: 350px !important;
+        min-width: 350px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        border: 1px solid #d9d9d9 !important;
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.20) !important;
+        z-index: 100001 !important;
+    }
+
+
+    #dynamicMenu .nested-submenu .submenu-item:hover > .nested-submenu {
+        display: block !important;
+    }
+
+
+    /* =========================================================
+   ALL MENU LINKS - REMOVE BROWSER DEFAULT BLUE UNDERLINE
+========================================================= */
+
+    #dynamicMenu a,
+    #dynamicMenu a:visited,
+    #dynamicMenu a:hover,
+    #dynamicMenu a:active {
+        text-decoration: none !important;
+    }
+
+
+/* =========================================================
+   KEEP DROPDOWN ABOVE DASHBOARD
+========================================================= */
+
+.nav,
+#dynamicMenu,
+.menu-dropdown,
+.submenu,
+.submenu-item,
+.nested-submenu {
+    overflow: visible !important;
+}
+
+    /* =========================================================
+   FINAL MENU LINK FIX
+========================================================= */
+
+    /* ALL dropdown links */
+    #dynamicMenu .submenu a,
+    #dynamicMenu .nested-submenu a {
+        display: flex !important;
+        align-items: center !important;
+        width: 100% !important;
+        min-height: 48px !important;
+        margin: 0 !important;
+        padding: 0 16px !important;
+        box-sizing: border-box !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: 15px !important;
+        font-weight: 400 !important;
+        color: #333333 !important;
+        background: #ffffff !important;
+        text-decoration: none !important;
+        border: 0 !important;
+        border-bottom: 1px solid #eeeeee !important;
+        white-space: nowrap !important;
+        line-height: normal !important;
+        cursor: pointer !important;
+    }
+
+
+        /* Remove browser default blue/underline */
+        #dynamicMenu .submenu a:link,
+        #dynamicMenu .submenu a:visited,
+        #dynamicMenu .submenu a:hover,
+        #dynamicMenu .submenu a:active,
+        #dynamicMenu .nested-submenu a:link,
+        #dynamicMenu .nested-submenu a:visited,
+        #dynamicMenu .nested-submenu a:hover,
+        #dynamicMenu .nested-submenu a:active {
+            text-decoration: none !important;
+        }
+
+
+        /* Hover */
+        #dynamicMenu .submenu a:hover,
+        #dynamicMenu .nested-submenu a:hover {
+            color: #2a6ab1 !important;
+            background: #f2f2f2 !important;
+        }
+
+
+    /* =========================================================
+   FIRST LEVEL DROPDOWN
+========================================================= */
+
+    #dynamicMenu .submenu {
+        width: 400px !important;
+        min-width: 400px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        border: 1px solid #d9d9d9 !important;
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.20) !important;
+        overflow: visible !important;
+    }
+
+
+        /* =========================================================
+   FIRST LEVEL ITEMS
+========================================================= */
+
+        #dynamicMenu .submenu > a {
+            width: 100% !important;
+            min-height: 48px !important;
+            padding: 0 16px !important;
+            display: flex !important;
+            align-items: center !important;
+            color: #333333 !important;
+            background: #ffffff !important;
+            text-decoration: none !important;
+        }
+
+
+        /* =========================================================
+   ITEMS HAVING CHILDREN
+========================================================= */
+
+        #dynamicMenu .submenu > .submenu-item {
+            position: relative !important;
+            width: 100% !important;
+        }
+
+
+            #dynamicMenu .submenu > .submenu-item > a,
+            #dynamicMenu .submenu > .submenu-item > .menu-item {
+                width: 100% !important;
+                min-height: 48px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                padding: 0 16px !important;
+                color: #333333 !important;
+                background: #ffffff !important;
+                text-decoration: none !important;
+                border-bottom: 1px solid #eeeeee !important;
+                box-sizing: border-box !important;
+            }
+
+
+            /* Hover first level */
+            #dynamicMenu .submenu > .submenu-item:hover > a,
+            #dynamicMenu .submenu > .submenu-item:hover > .menu-item {
+                background: #f2f2f2 !important;
+                color: #2a6ab1 !important;
+            }
+
+
+            /* =========================================================
+   ARROW
+========================================================= */
+
+            #dynamicMenu .submenu > .submenu-item.has-children > a::after,
+            #dynamicMenu .submenu > .submenu-item.has-children > .menu-item::after {
+                content: "›" !important;
+                margin-left: auto !important;
+                padding-left: 15px !important;
+                font-size: 22px !important;
+                color: #777 !important;
+            }
+
+
+    /* =========================================================
+   SECOND LEVEL
+========================================================= */
+
+    #dynamicMenu .nested-submenu {
+        width: 400px !important;
+        min-width: 400px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        border: 1px solid #d9d9d9 !important;
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.20) !important;
+        overflow: visible !important;
+    }
+
+
+    /* =========================================================
+   REMOVE BLUE UNDERLINE EVERYWHERE
+========================================================= */
+
+    #dynamicMenu a {
+        text-decoration: none !important;
+    }
+
+        #dynamicMenu a:hover {
+            text-decoration: none !important;
+
+
+         /*   #sectionProspective,
+            #sectionLost,
+            #sectionMarketingRenewal,
+            #sectionFollowUp,
+            #sectionNewRequest {
+                display: none !important;
+            }*/
+        }

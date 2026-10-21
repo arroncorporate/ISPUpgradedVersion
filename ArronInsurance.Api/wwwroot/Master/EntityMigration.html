@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entity Migration</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/Master/css/user-master.css?v=1">
+    <link rel="stylesheet" href="/Master/css/EntityMigration.css?v=1">
+</head>
+<body>
+
+    <!-- =====================================================
+         SAME HEADER AS DASHBOARD
+    ====================================================== -->
+    <header class="topbar">
+        <div class="brand">
+            <img id="Img" src="/Adani_Logo.png" height="140" style="mix-blend-mode:multiply;" alt="Adani Logo">
+        </div>
+
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+    </header>
+
+    <!-- =====================================================
+         SAME DYNAMIC MENU AS DASHBOARD
+    ====================================================== -->
+    <nav class="nav">
+        <div id="dynamicMenu">
+            <a href="/Default.html" class="menu-item active">Home</a>
+        </div>
+    </nav>
+
+    <div class="page">
+        <div class="header">
+            <div>
+                <h2>Entity Migration</h2>
+                <p>Create, edit and manage entity migrations</p>
+            </div>
+            <button id="btnNew" class="btn secondary">+ New Entity</button>
+        </div>
+
+        <div id="message" class="message hidden"></div>
+
+        <section class="card">
+            <h3>Entity Details</h3>
+
+            <input type="hidden" id="entityId" value="0">
+
+            <div class="grid">
+                <div class="field">
+                    <label>Listed Entity <span class="req"></span></label>
+                    <select id="listedEntity">
+                        <option value="">-- Select Listed Entity --</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Co. Code <span class="req"></span></label>
+                    <input id="coCode" type="text" placeholder="Enter Company Code">
+                </div>
+
+                <div class="field">
+                    <label>Name of Entity <span class="req"></span></label>
+                    <input id="entityName" type="text" placeholder="Enter Entity Name (letters only)">
+                </div>
+
+                <div class="field">
+                    <label>Vertical <span class="req"></span></label>
+                    <input id="vertical" type="text" placeholder="Enter Vertical">
+                </div>
+
+                <div class="field">
+                    <label>ABEX Migration Status <span class="req"></span></label>
+                    <select id="migrationStatus">
+                        <option value="">-- Select Migration Status --</option>
+                        <option value="Migrated">Migrated</option>
+                        <option value="Not Migrated">Not Migrated</option>
+                        <option value="In Progress">In Progress</option>
+                    </select>
+                </div>
+
+                <div class="field" id="migrationDateWrap">
+                    <label>Migration Date <span class="req"></span></label>
+                    <input id="migrationDate" type="date">
+                </div>
+
+                <div class="field">
+                    <label>Servers <span class="req"></span></label>
+                    <input id="servers" type="text" placeholder="Enter Server">
+                </div>
+
+                <div class="field">
+                    <label>Listed / Not listed <span class="req"></span></label>
+                    <select id="listedStatus">
+                        <option value="">-- Select Option --</option>
+                        <option value="Listed">Listed</option>
+                        <option value="Not listed">Not listed</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Relationship <span class="req"></span></label>
+                    <input id="relationship" type="text" placeholder="Enter Relationship">
+                </div>
+
+                <div class="field">
+                    <label>Uploaded By</label>
+                    <input id="uploadedBy" type="text" readonly>
+                </div>
+            </div>
+
+            <div class="bottom-bar">
+                <div class="mandatory">* Fields are mandatory</div>
+                <div class="actions">
+                    <button id="btnReset" class="btn secondary">Reset</button>
+                    <button id="btnSave" class="btn primary">Save</button>
+                    <button id="btnAddNew" class="btn secondary">Add New</button>
+                </div>
+            </div>
+
+            <div class="upload-box">
+                <div class="upload-title">Upload Excel / CSV</div>
+                <div class="upload-subtitle">Upload entity migration data in bulk.</div>
+
+                <div class="upload-row">
+                    <input id="fuExcelFile" type="file" accept=".xlsx">
+                    <button id="btnUploadValidate" class="btn primary">Upload &amp; Validate</button>
+                    <button id="btnDownloadTemplate" class="btn secondary">Download Blank Template</button>
+                </div>
+
+                <div class="file-note">Allowed file type: .xlsx</div>
+                <div id="uploadMessage" class="upload-message"></div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="table-title-row">
+                <h3>Entity List</h3>
+                <button id="btnExportExcel" class="btn primary">Export to Excel</button>
+            </div>
+
+            <div class="grid-toolbar">
+                <div class="field-inline">
+                    <label>Co. Code</label>
+                    <input id="filterCoCode" type="text" placeholder="Filter by Co. Code">
+                </div>
+                <div class="field-inline">
+                    <label>Name of Entity</label>
+                    <input id="filterName" type="text" placeholder="Filter by Entity Name">
+                </div>
+                <button id="btnApplyFilter" class="btn primary">Filter</button>
+                <button id="btnClearFilter" class="btn secondary">Clear</button>
+            </div>
+
+            <div class="table-wrap" id="mainGridScroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Co. Code</th>
+                            <th>Name of Entity</th>
+                            <th>ABEX Migration Status</th>
+                            <th>Migration Date</th>
+                            <th>Vertical</th>
+                            <th>Servers</th>
+                            <th>Listed Entity</th>
+                            <th>Listed / Not listed</th>
+                            <th>Relationship</th>
+                            <th>Uploaded By</th>
+                            <th>Uploaded On</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="entityTableBody">
+                        <tr><td colspan="12" class="empty">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div id="pager" class="pager"></div>
+        </section>
+    </div>
+
+    <!-- =====================================================
+         SAME FOOTER AS DASHBOARD
+    ====================================================== -->
+    <footer>
+        Developed &amp; Maintained by Arron Technical | Copyright &copy;
+        <span id="year"></span>
+    </footer>
+
+    <!-- Preview modal -->
+    <div id="previewModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">Preview Uploaded Records</div>
+            <div class="modal-body">
+                <div id="previewSummary" class="preview-summary"></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Co. Code</th>
+                                <th>Name of Entity</th>
+                                <th>ABEX Migration Status</th>
+                                <th>Migration Date</th>
+                                <th>Vertical</th>
+                                <th>Servers</th>
+                                <th>Listed Entity</th>
+                                <th>Listed/Not listed</th>
+                                <th>Relationship</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="previewBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btnPopupCancel" class="btn secondary">Cancel</button>
+                <button id="btnPopupSave" class="btn primary">Save All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notice modal -->
+    <div id="messageModal" class="modal-overlay hidden">
+        <div class="modal-box small">
+            <div class="modal-header" id="messageModalTitle">Notice</div>
+            <div class="modal-body" id="messageModalBody"></div>
+            <div class="modal-footer">
+                <button id="btnMessageOk" class="btn primary">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+    <!-- Dashboard Menu / Welcome User / Logout -->
+    <script src="/js/dashboard.js?v=6"></script>
+    <script src="/Common/js/common.js?v=1"></script>
+    <!-- Entity Migration -->
+    <script src="/Master/js/EntityMigration.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>OTP Verification</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;padding:0;font-family:'Segoe UI',Tahoma;background:#eef2f7}
+.container{width:100%;height:100vh;display:flex;justify-content:center;align-items:center}
+.card{width:420px;background:white;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:40px;text-align:center}
+.logo{width:240px;margin-bottom:20px}
+.title{font-size:28px;font-weight:600;color:#1b3b6f}
+.sub{color:#666;margin-bottom:30px}
+.label{display:block;text-align:left;font-weight:600;margin-bottom:8px}
+.otpBox{width:100%;height:55px;font-size:30px;text-align:center;letter-spacing:12px;border:2px solid #dcdcdc;border-radius:8px;outline:none;transition:.3s;box-sizing:border-box}
+.otpBox:focus{border-color:#0056b3}
+.btn{border:none;color:white;padding:14px 25px;border-radius:6px;font-size:16px;cursor:pointer;margin-top:25px;transition:.3s}
+.verify{background:#0056b3}.verify:hover{background:#003f85}
+.resend{background:#6c757d}.resend:hover{background:#565e64}
+.btn:disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
+.footer{margin-top:35px;color:#666;font-size:14px}
+.message{margin-top:20px;font-weight:bold;color:red;min-height:20px}
+</style>
+</head>
+<body>
+<form id="form1">
+<div class="container">
+    <div class="card">
+        <img id="Img"
+             src="/Adani_Logo.png"
+             height="140"
+             style="mix-blend-mode:multiply;"
+             alt="Adani Logo">
+        <!--<img id="Img" src="images/Adani_Logo.png" class="logo" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block';">
+    <div id="logoFallback" style="display:none;font-size:34px;font-weight:bold;color:#1b3b6f;margin-bottom:20px;">ADANI</div>-->
+        <div class="title">OTP Verification</div>
+        <div class="sub">Enter the OTP sent to your registered email</div>
+        <label class="label">Enter OTP</label>
+        <input id="txtOTP" class="otpBox" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+        <br>
+        <span id="lblMessage" class="message"></span>
+        <br>
+        <button id="btnVerify" type="button" class="btn verify">VERIFY OTP</button>
+        &nbsp;
+        <button id="btnResend" type="button" class="btn resend">RESEND OTP</button>
+        <div class="footer">
+            Developed &amp; Maintained by Arron Technical
+            <br>
+            Copyright &copy; 2014 - <span id="copyrightYear"></span>
+        </div>
+    </div>
+</div>
+</form>
+<script>
+document.getElementById("copyrightYear").textContent = new Date().getFullYear();
+
+const userId = sessionStorage.getItem("OTPUserID");
+const email = sessionStorage.getItem("OTPEmail");
+const message = document.getElementById("lblMessage");
+
+if (!userId) window.location.replace("AdminLogin.html");
+
+async function postJson(url, data) {
+    const response = await fetch(url + "?_=" + Date.now(), {
+        method:"POST",
+        headers:{"Content-Type":"application/json","Cache-Control":"no-cache"},
+        cache:"no-store",
+        body:JSON.stringify(data)
+    });
+    const body=await response.text();
+    if(!body) throw new Error("Empty response received from API. HTTP "+response.status);
+    let result;
+    try { result=JSON.parse(body); } catch(e) { throw new Error("Invalid API response. HTTP "+response.status); }
+    return result;
+}
+function prop(o,lower,upper){return o && o[lower]!==undefined?o[lower]:o?o[upper]:undefined;}
+
+async function verifyOtp(){
+    const otp=document.getElementById("txtOTP").value.trim();
+    if(!otp){message.textContent="Please enter OTP.";return;}
+    message.textContent="";
+    document.getElementById("btnVerify").disabled=true;
+    try{
+        const result=await postJson("/api/auth/verify-otp",{UserId:Number(userId),Otp:otp});
+        // if(prop(result,"success","Success")!==true){
+        //     message.textContent=prop(result,"message","Message")||"Invalid or expired OTP.";
+        //     const mins=Number(prop(result,"minutesRemaining","MinutesRemaining")||0);
+        //     if(mins>0){
+        //         document.getElementById("btnResend").disabled=true;
+        //         document.getElementById("txtOTP").disabled=true;
+        //     }
+        //     document.getElementById("txtOTP").value="";
+        //     return;
+        // }
+        // sessionStorage.setItem("loginId",userId);
+        // sessionStorage.setItem("loginType",sessionStorage.getItem("TempLoginType")||"");
+        // sessionStorage.setItem("LocationID",sessionStorage.getItem("TempLocation")||"");
+        // sessionStorage.removeItem("OTPUserID");
+        // sessionStorage.removeItem("OTPEmail");
+        // sessionStorage.removeItem("TempLoginType");
+        // sessionStorage.removeItem("TempLocation");
+        // message.style.color="green";
+        // message.textContent="OTP verified successfully.";
+        // // window.location.replace("success.html");
+        // window.location.replace("/Default.html"); hz
+
+        if (prop(result, "success", "Success") !== true) {
+            message.textContent = prop(result, "message", "Message") || "Invalid or expired OTP.";
+
+            const mins = Number(
+                prop(result, "minutesRemaining", "MinutesRemaining") || 0
+            );
+
+            if (mins > 0) {
+                document.getElementById("btnResend").disabled = true;
+                document.getElementById("txtOTP").disabled = true;
+            }
+
+            document.getElementById("txtOTP").value = "";
+            return;
+        }
+
+        /* ============================
+           SAVE JWT TOKEN
+        ============================ */
+
+        const token = prop(result, "token", "Token");
+
+        if (!token) {
+            console.error("OTP Response:", result);
+
+            message.style.color = "red";
+            message.textContent = "OTP verified, but JWT token was not received.";
+            return;
+        }
+
+        sessionStorage.setItem("authToken", token);
+
+        /* ============================
+           EXISTING SESSION VALUES
+        ============================ */
+
+        sessionStorage.setItem("loginId", userId);
+
+        sessionStorage.setItem(
+            "loginType",
+            sessionStorage.getItem("TempLoginType") || ""
+        );
+
+        sessionStorage.setItem(
+            "LocationID",
+            sessionStorage.getItem("TempLocation") || ""
+        );
+
+        sessionStorage.removeItem("OTPUserID");
+        sessionStorage.removeItem("OTPEmail");
+        sessionStorage.removeItem("TempLoginType");
+        sessionStorage.removeItem("TempLocation");
+
+        message.style.color = "green";
+        message.textContent = "OTP verified successfully.";
+
+        window.location.replace("/Default.html");
+    }catch(e){
+        message.textContent="Unable to verify OTP. "+e.message;
+    }finally{
+        document.getElementById("btnVerify").disabled=false;
+    }
+}
+async function resendOtp(){
+    document.getElementById("btnResend").disabled=true;
+    try{
+        const result=await postJson("/api/auth/request-otp",{UserId:Number(userId),Email:email});
+        if(prop(result,"success","Success")!==true){
+            message.style.color="red";
+            message.textContent=prop(result,"message","Message")||"Unable to resend OTP.";
+            return;
+        }
+        message.style.color="green";
+        message.textContent="A new OTP has been sent to your registered email.";
+        document.getElementById("txtOTP").value="";
+    }catch(e){
+        message.style.color="red";
+        message.textContent="Unable to resend OTP. "+e.message;
+    }finally{
+        document.getElementById("btnResend").disabled=false;
+    }
+}
+document.getElementById("btnVerify").addEventListener("click",verifyOtp);
+document.getElementById("btnResend").addEventListener("click",resendOtp);
+document.getElementById("txtOTP").addEventListener("keydown",e=>{if(e.key==="Enter")verifyOtp();});
+</script>
+</body>
+</html>
