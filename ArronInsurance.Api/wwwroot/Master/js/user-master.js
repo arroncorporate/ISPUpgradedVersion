@@ -301,6 +301,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     bindEvents();
 
     await loadLocations();
+    await loadInsuranceCompanies();
     await loadUnderAccounts();
     await loadUsers();
 });
@@ -314,6 +315,19 @@ function bindEvents() {
         await loadUnderAccounts();
         await loadUsers();
     });
+
+    $("userTypeId").addEventListener("change", toggleInsuranceCompany);
+}
+
+function toggleInsuranceCompany() {
+    const userTypeId = Number($("userTypeId").value || 0);
+
+    const companyGroup = $("insuranceCompanyGroup");
+
+    if (companyGroup) {
+        companyGroup.style.display =
+            userTypeId === 7 ? "block" : "none";
+    }
 }
 
 
@@ -503,6 +517,47 @@ async function loadLocations() {
             e.message,
             false
         );
+    }
+}
+
+async function loadInsuranceCompanies() {
+    try {
+        const response = await fetch(
+            `${apiBase}/insurance-companies`,
+            {
+                headers: currentHeaders(),
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load insurance companies.");
+        }
+
+        const companies = await response.json();
+
+        const dropdown = $("insuranceCompanyId");
+
+        dropdown.innerHTML =
+            `<option value="">Select Insurance Company</option>`;
+
+        companies.forEach(company => {
+            const option = document.createElement("option");
+
+            option.value =
+                company.insCompanyId ??
+                company.InsCompanyId;
+
+            option.textContent =
+                company.insCompanyName ??
+                company.InsCompanyName;
+
+            dropdown.appendChild(option);
+        });
+
+    } catch (e) {
+        console.error("Insurance Company Error:", e);
+        showMessage(e.message, false);
     }
 }
 function getLocationId() {
@@ -920,6 +975,12 @@ async function editUser(id) {
         $("joinDate").value = toDateInput(x.joinDate);
 
         $("userTypeId").value = x.userTypeId || 0;
+
+        $("insuranceCompanyId").value =
+            x.insuranceCompanyId || "";
+
+        toggleInsuranceCompany();
+
         $("userTypeName").value = x.userTypeName || "";
 
         $("address").value = x.address || "";
@@ -1074,6 +1135,10 @@ async function saveUser() {
 
         userTypeId:
             Number($("userTypeId").value || 0),
+
+
+        insuranceCompanyId:
+            Number($("insuranceCompanyId").value) || null,
 
         userTypeName:
             $("userTypeName").value.trim(),
@@ -1313,6 +1378,8 @@ function clearForm() {
         "(required for new user)";
 
     $("userTypeId").value = 0;
+    $("insuranceCompanyId").value = "";
+    toggleInsuranceCompany();
     $("userTypeName").value = "";
 
     $("gender").value = "";

@@ -52,6 +52,8 @@ public class UserMasterRequest
     public string SecurityQuestion { get; set; } = "";
     public string SecurityAnswer { get; set; } = "";
     public int UserTypeId { get; set; }
+
+    public int? InsuranceCompanyId { get; set; }
     public string UserTypeName { get; set; } = "";
     public int UnderAccountId { get; set; }
     public int LocationId { get; set; }

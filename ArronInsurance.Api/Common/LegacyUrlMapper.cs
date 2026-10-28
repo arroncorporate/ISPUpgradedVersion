@@ -203,16 +203,17 @@ namespace ArronInsurance.Api.Common
 
                 ["/Engineering Risk/Engineering_Above_Risk_Calc_Master.aspx"] = "Engineering/premium-calc.html",
                 ["/Engineering Risk/View_Engineering_Above_Risk_Calc.aspx"] = "Engineering/engineering-above-quotation.html",
-               
+
                 // Marine premium calculator
-                ["/Marine Insurance/Marine_Import.aspx"] ="/Marine/premium-calc.html",
+                ["/Marine Insurance/Marine_Import.aspx"] = "/Marine/premium-calc.html",
 
                 // Marine quotation list
                 ["/Marine Insurance/View_Industrial_Detail.aspx"] = "/Marine/view-quotation.html",
 
                 // Marine slip generation
                 ["/Marine Insurance/Marine_GenerateSlip.aspx"] = "/Marine/generate-slip.html"
-
+,
+                ["/Default.aspx"] = "/Default.html"
             };
 
 

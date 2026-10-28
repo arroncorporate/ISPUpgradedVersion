@@ -314,7 +314,17 @@
         document.getElementById('mailQuoteId').value = quoteId;
         document.getElementById('mailQuotationId').value = quotationId;
         document.getElementById('mailProductId').value = productId;
-        document.getElementById('mailSubject').value = pick(model, 'MailSubject', 'mailSubject') || 'Industrial All Risk (IAR) - Quotation';
+        // document.getElementById('mailSubject').value = pick(model, 'MailSubject', 'mailSubject') || 'Industrial All Risk (IAR) - Quotation';
+        const baseMailSubject = String(pick(model, 'MailSubject', 'mailSubject') ||'Industrial All Risk (IAR) - Quotation').trim();
+        const subjectUniqueNumber = String(uniqueNumber || '').trim();
+
+        document.getElementById('mailSubject').value =
+            subjectUniqueNumber &&
+                !baseMailSubject.toLowerCase().includes(subjectUniqueNumber.toLowerCase())
+                ? `${baseMailSubject} - Unique No: ${subjectUniqueNumber}`
+                : baseMailSubject;
+
+
         document.getElementById('mailMessage').value = pick(model, 'MailBody', 'mailBody') || 'Dear Sir/Madam,\n\nKindly provide your quotation based on the attached IAR information.';
     }
 
@@ -616,6 +626,9 @@
 //         });
     //     });
 
+    // Tracks which selected addresses belong to which group so groups can be emailed separately.
+    const selectedRecipientGroup = new Map();
+
     async function searchRecipients(value, targetInput) {
         const box = document.getElementById('mailSuggestions');
         if (!box || !targetInput) return;
@@ -695,7 +708,8 @@
                     suggestions.push({
                         name: group.name,
                         detail: `📁 Group · ${emails.length} email(s)`,
-                        emails
+                        emails,
+                        isGroup: true
                     });
                 }
             });
@@ -705,7 +719,8 @@
                 suggestions.push({
                     name: contact.name,
                     detail: `✉ ${contact.email}`,
-                    emails: [contact.email]
+                    emails: [contact.email],
+                    isGroup: false
                 });
             });
 
@@ -754,6 +769,16 @@
                     });
 
                     input.value = existing.join('; ');
+
+                    // Remember the group identity for each selected address.
+                    // Manually typed addresses are treated as individual recipients.
+                    item.emails.forEach(email => {
+                        selectedRecipientGroup.set(
+                            email.toLowerCase(),
+                            item.isGroup ? `group:${item.name.toLowerCase()}` : `individual:${email.toLowerCase()}`
+                        );
+                    });
+
                     input.dispatchEvent(
                         new Event('change', { bubbles: true })
                     );
@@ -1369,23 +1394,17 @@
                     });
                 }
 
-                const graphMessage = {
-                    subject,
-                    body: {
-                        contentType: 'Text',
-                        content: body
-                    },
-                    toRecipients: toEmails.map(address => ({
-                        emailAddress: { address }
-                    })),
-                    ccRecipients: ccEmails.map(address => ({
-                        emailAddress: { address }
-                    })),
-                    attachments: []
-                };
-
+                // Send To recipients group-wise so each group sees only its own members.
+                // CC recipients receive a separate notification email listing all To addresses in its body.
+                // The CC recipients are also added to each group message's actual CC field. Putting all To addresses in the CC-only message's
+                // To header would also deliver that message to those To recipients again.
+                const currentTo = new Set(toEmails.map(address => address.toLowerCase()));
+                const safeCcEmails = [...new Set(
+                    ccEmails.filter(address => !currentTo.has(address.toLowerCase()))
+                )];
+                const attachmentPayload = [];
                 for (const file of files) {
-                    graphMessage.attachments.push({
+                    attachmentPayload.push({
                         '@odata.type': '#microsoft.graph.fileAttachment',
                         name: file.name,
                         contentType: file.contentType,
@@ -1393,29 +1412,69 @@
                     });
                 }
 
-                // Send directly from the currently authorized user's Microsoft 365 mailbox.
-                const sendResponse = await fetch(
-                    'https://graph.microsoft.com/v1.0/me/sendMail',
-                    {
-                        method: 'POST',
-                        headers: graphHeaders,
-                        body: JSON.stringify({
-                            message: graphMessage,
-                            saveToSentItems: true
-                        })
+                // Build one To message per selected group. Manually entered addresses
+                // and individual contact selections each get their own message.
+                const recipientBatches = new Map();
+                toEmails.forEach(address => {
+                    const normalized = address.toLowerCase();
+                    const batchKey = selectedRecipientGroup.get(normalized) || `individual:${normalized}`;
+                    if (!recipientBatches.has(batchKey)) recipientBatches.set(batchKey, []);
+                    const batch = recipientBatches.get(batchKey);
+                    if (!batch.some(existing => existing.toLowerCase() === normalized)) {
+                        batch.push(address);
                     }
-                );
+                });
 
-                if (!sendResponse.ok) {
-                    const details = await sendResponse.text().catch(() => '');
-                    throw new Error(
-                        `Microsoft Graph send failed (${sendResponse.status}): ` +
-                        details.substring(0, 500)
+                async function sendGraphMessage(message) {
+                    const response = await fetch(
+                        'https://graph.microsoft.com/v1.0/me/sendMail',
+                        {
+                            method: 'POST',
+                            headers: graphHeaders,
+                            body: JSON.stringify({ message, saveToSentItems: true })
+                        }
                     );
+                    if (!response.ok) {
+                        const details = (await response.text().catch(() => '')).substring(0, 500);
+                        throw new Error(
+                            `Microsoft 365 email sending failed (${response.status}): ${details}`
+                        );
+                    }
+                }
+
+                let sentToMessages = 0;
+                for (const batchEmails of recipientBatches.values()) {
+                    await sendGraphMessage({
+                        subject,
+                        body: { contentType: 'Text', content: body },
+                        toRecipients: batchEmails.map(address => ({ emailAddress: { address } })),
+                        // Each To group can see the selected CC recipients in the real CC field.
+                        // Other groups' To addresses remain private because each group gets a separate message.
+                        ccRecipients: safeCcEmails.map(address => ({ emailAddress: { address } })),
+                        bccRecipients: [],
+                        attachments: attachmentPayload
+                    });
+                    sentToMessages++;
+                }
+
+                // CC gets one separate email (not copied on every group message).
+                // The full To list is included in the message body so To recipients
+                // do not receive a duplicate email and group privacy stays intact.
+                if (safeCcEmails.length) {
+                    const allToList = toEmails.join('; ');
+                    const ccBody = `${body}\n\n------------------------------\nFor reference — all To recipients selected for this email:\n${allToList}`;
+                    await sendGraphMessage({
+                        subject: `[CC Copy] ${subject}`,
+                        body: { contentType: 'Text', content: ccBody },
+                        toRecipients: safeCcEmails.map(address => ({ emailAddress: { address } })),
+                        ccRecipients: [],
+                        bccRecipients: [],
+                        attachments: attachmentPayload
+                    });
                 }
 
                 window.closeMailPopup();
-                showMessage(`Email sent successfully to ${toEmails.join('; ')}.`, false);
+                showMessage(`Email sent successfully: ${toEmails.length} To recipient(s) across ${sentToMessages} group/individual message(s)` + (safeCcEmails.length ? `, plus one separate CC copy to ${safeCcEmails.length} CC recipient(s).` : '.'), false);
 
             } catch (ex) {
                 console.error('IAR direct email send error:', ex);

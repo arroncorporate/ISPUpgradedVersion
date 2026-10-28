@@ -160,7 +160,18 @@ async function verifyOtp(){
         message.style.color = "green";
         message.textContent = "OTP verified successfully.";
 
-        window.location.replace("/Default.html");
+        // window.location.replace("/Default.html"); hz
+
+        const loginType = sessionStorage.getItem("loginType");
+
+        if (loginType === "7") {
+            window.location.replace("/AdaniINS/index.html");
+            // window.location.replace("/InsuranceCompany/index.html");
+            // window.location.replace("/ins/index.html");
+
+        } else {
+            window.location.replace("/Default.html");
+        }
     }catch(e){
         message.textContent="Unable to verify OTP. "+e.message;
     }finally{

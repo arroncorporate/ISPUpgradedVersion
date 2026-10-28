@@ -92,6 +92,24 @@ public sealed class GenerateSlipMailRequest
     public long QuotationId { get; set; }
     public int ProductId { get; set; }
 
+    public string ProductCode { get; set; } = "IAR";
+
+    public int Ins_CompanyId { get; set; }
+
+    public string MailTo { get; set; } = "";
+    public string MailCC { get; set; } = "";
+    public string MailSubject { get; set; } = "";
+    public string MailBody { get; set; } = "";
+
+    public bool AttachExcel { get; set; } = true;
+    public bool AttachPdf { get; set; } = true;
+}
+public sealed class GenerateSlipMailRequestOldhetal
+{
+    public long QuoteId { get; set; }
+    public long QuotationId { get; set; }
+    public int ProductId { get; set; }
+
     public string MailTo { get; set; } = "";
     public string MailCC { get; set; } = "";
     public string MailSubject { get; set; } = "";

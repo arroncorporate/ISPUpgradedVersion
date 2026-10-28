@@ -10,6 +10,8 @@
     let slip;
     const emailSearchStates = new Map();
     const emailRecipientCache = new Map();
+    // Tracks recipients selected through a group suggestion; manual/individual recipients are sent separately.
+    const selectedRecipientGroups = new Map();
 
     document.addEventListener('DOMContentLoaded', initialize);
 
@@ -295,7 +297,34 @@
         errorElement.hidden = !message;
     }
 
+
     function openEmailDialog() {
+        $('mailError').hidden = true;
+        $('mailError').textContent = '';
+
+        const quoteNumber = String(
+            slip?.quote?.quoteNumber ??
+            slip?.quote?.QuoteNumber ??
+            quoteId ??
+            ''
+        ).trim();
+
+        const baseMailSubject = 'Request for Quotation - CGL';
+
+        $('mailSubject').value =
+            quoteNumber &&
+                !baseMailSubject.toLowerCase().includes(quoteNumber.toLowerCase())
+                ? `${baseMailSubject} - Quote No: ${quoteNumber}`
+                : baseMailSubject;
+
+        $('mailAttachmentName').textContent =
+            `CGL_GenerateSlip_${quoteId} — Excel + PDF`;
+
+        $('mailOverlay').hidden = false;
+        $('mailTo').focus();
+    }
+
+    function openEmailDialogOld() {
         $('mailError').hidden = true;
         $('mailError').textContent = '';
         // $('mailAttachmentName').textContent = `CGL_GenerateSlip_${quoteId}.xlsx`; hz
@@ -385,7 +414,7 @@
                 input,
                 `Group: ${group.name}`,
                 `${group.addresses.size} email recipient(s)`,
-                () => addSelectedRecipients(input, [...group.addresses.values()]));
+                () => addSelectedRecipients(input, [...group.addresses.values()], group.name));
         });
 
         const uniqueRecipients = new Map();
@@ -402,7 +431,7 @@
                 input,
                 label,
                 recipient.groupName,
-                () => addSelectedRecipients(input, [recipient.emailAddress]));
+                () => addSelectedRecipients(input, [recipient.emailAddress], null));
         });
 
         if (!list.childElementCount)
@@ -445,7 +474,7 @@
         input.setAttribute('aria-expanded', 'true');
     }
 
-    function addSelectedRecipients(input, addresses) {
+    function addSelectedRecipients(input, addresses, groupName = null) {
         const value = input.value;
         const separatorIndex = Math.max(value.lastIndexOf(';'), value.lastIndexOf(','));
         const precedingRecipients = separatorIndex < 0
@@ -458,6 +487,21 @@
                 recipients.set(normalized.toLocaleLowerCase(), normalized);
         });
         input.value = recipients.size ? `${[...recipients.values()].join('; ')}; ` : '';
+        if (input.id === 'mailTo') {
+            // Keep group metadata only for addresses currently present in the To field.
+            const current = new Set([...recipients.keys()]);
+            for (const address of selectedRecipientGroups.keys()) {
+                if (!current.has(address)) selectedRecipientGroups.delete(address);
+            }
+            if (groupName) {
+                addresses.forEach(address => {
+                    const normalized = address.trim().toLocaleLowerCase();
+                    if (normalized) selectedRecipientGroups.set(normalized, groupName);
+                });
+            } else {
+                addresses.forEach(address => selectedRecipientGroups.delete(address.trim().toLocaleLowerCase()));
+            }
+        }
         $(`${input.id}Suggestions`).hidden = true;
         input.setAttribute('aria-expanded', 'false');
         input.focus();
@@ -474,8 +518,8 @@
 
         const normalizeEmails = value =>
             (value || '').split(/[;,]/).map(email => email.trim()).filter(Boolean);
-        const toEmails = normalizeEmails(to);
-        let ccEmails = normalizeEmails(cc);
+        const toEmails = [...new Set(normalizeEmails(to).map(email => email))];
+        const ccEmails = [...new Set(normalizeEmails(cc).map(email => email))];
 
         if (!toEmails.length) {
             showEmailError('Enter at least one recipient or select a group.');
@@ -504,6 +548,23 @@
             return;
         }
 
+        // Build one message per selected group, plus one message per individual/manual To address.
+        const groupedTo = new Map();
+        const individualTo = [];
+        toEmails.forEach(address => {
+            const groupName = selectedRecipientGroups.get(address.toLocaleLowerCase());
+            if (groupName) {
+                if (!groupedTo.has(groupName)) groupedTo.set(groupName, []);
+                groupedTo.get(groupName).push(address);
+            } else {
+                individualTo.push(address);
+            }
+        });
+        const deliveries = [
+            ...[...groupedTo.entries()].map(([groupName, addresses]) => ({ label: groupName, to: addresses })),
+            ...individualTo.map(address => ({ label: address, to: [address] }))
+        ];
+
         const button = $('sendEmail');
         button.disabled = true;
         button.textContent = 'Sending Mail...';
@@ -517,9 +578,7 @@
                 account = accounts.length ? accounts[0] : null;
             }
             if (!account) {
-                const loginResult = await msal.loginPopup({
-                    scopes: ['User.Read', 'Mail.Send']
-                });
+                const loginResult = await msal.loginPopup({ scopes: ['User.Read', 'Mail.Send'] });
                 account = loginResult.account;
                 if (account) msal.setActiveAccount(account);
             }
@@ -527,15 +586,9 @@
 
             let tokenResult;
             try {
-                tokenResult = await msal.acquireTokenSilent({
-                    account,
-                    scopes: ['User.Read', 'Mail.Send']
-                });
+                tokenResult = await msal.acquireTokenSilent({ account, scopes: ['User.Read', 'Mail.Send'] });
             } catch (_) {
-                tokenResult = await msal.acquireTokenPopup({
-                    account,
-                    scopes: ['User.Read', 'Mail.Send']
-                });
+                tokenResult = await msal.acquireTokenPopup({ account, scopes: ['User.Read', 'Mail.Send'] });
             }
             if (!tokenResult?.accessToken)
                 throw new Error('Unable to obtain Microsoft Graph access token.');
@@ -551,10 +604,7 @@
                     `&format=${encodeURIComponent(format)}`;
                 const response = await fetch(url, {
                     method: 'GET',
-                    headers: {
-                        'X-Login-Id': loginId,
-                        Authorization: `Bearer ${jwt}`
-                    }
+                    headers: { 'X-Login-Id': loginId, Authorization: `Bearer ${jwt}` }
                 });
                 if (!response.ok) {
                     const result = await response.json().catch(() => null);
@@ -575,9 +625,6 @@
             }
 
             const files = [await getCglFile('xlsx'), await getCglFile('pdf')];
-
-            // Graph's simple sendMail request has a small-message limit.
-            // Keep a safety margin for base64 expansion and JSON overhead.
             const maxCombinedBytes = 2.5 * 1024 * 1024;
             const totalBytes = files.reduce((sum, file) => sum + file.blob.size, 0);
             if (totalBytes > maxCombinedBytes) {
@@ -596,53 +643,65 @@
                 });
             }
 
-            const graphMessage = {
-                message: {
-                    subject,
-                    body: {
-                        contentType: 'Text',
-                        content: message
+            const attachments = await Promise.all(files.map(async file => ({
+                '@odata.type': '#microsoft.graph.fileAttachment',
+                name: file.name,
+                contentType: file.contentType,
+                contentBytes: await blobToBase64(file.blob)
+            })));
+
+            async function graphSend(toAddresses, ccAddresses, mailSubject, mailBody) {
+                const graphMessage = {
+                    message: {
+                        subject: mailSubject,
+                        body: { contentType: 'Text', content: mailBody },
+                        toRecipients: toAddresses.map(address => ({ emailAddress: { address } })),
+                        ccRecipients: ccAddresses.map(address => ({ emailAddress: { address } })),
+                        attachments
                     },
-                    toRecipients: toEmails.map(address => ({
-                        emailAddress: { address }
-                    })),
-                    ccRecipients: ccEmails.map(address => ({
-                        emailAddress: { address }
-                    })),
-                    attachments: await Promise.all(files.map(async file => ({
-                        '@odata.type': '#microsoft.graph.fileAttachment',
-                        name: file.name,
-                        contentType: file.contentType,
-                        contentBytes: await blobToBase64(file.blob)
-                    })))
-                },
-                saveToSentItems: true
-            };
+                    saveToSentItems: true
+                };
+                const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${tokenResult.accessToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(graphMessage)
+                });
+                if (!response.ok) {
+                    const detail = (await response.text()).substring(0, 700);
+                    throw new Error(`Microsoft Graph sendMail failed (${response.status}): ${detail}`);
+                }
+            }
 
-            const sendResponse = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${tokenResult.accessToken}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(graphMessage)
-            });
+            let sentCount = 0;
+            for (const delivery of deliveries) {
+                await graphSend(delivery.to, ccEmails, subject, message);
+                sentCount++;
+            }
 
-            if (!sendResponse.ok) {
-                const detail = (await sendResponse.text()).substring(0, 700);
-                throw new Error(`Microsoft Graph sendMail failed (${sendResponse.status}): ${detail}`);
+            // CC recipients get a separate summary listing all To addresses in the body.
+            // This avoids exposing different To groups to one another or duplicating To delivery.
+            if (ccEmails.length) {
+                const summaryBody =
+                    `${message ? message.trim() + '\n\n' : ''}` +
+                    `To Recipients Summary:\n${toEmails.join('\n')}`;
+                await graphSend(ccEmails, [], `${subject} — To Recipients Summary`, summaryBody);
             }
 
             closeEmailDialog();
+            const successText = `CGL email sent in ${sentCount} group/individual message(s) with Excel and PDF attached.` +
+                (ccEmails.length ? ' A separate To-recipient summary was also sent to CC recipients.' : '');
             if (window.Swal) {
                 await window.Swal.fire({
                     icon: 'success',
                     title: 'Mail Sent Successfully',
-                    text: 'The CGL quotation email was sent directly from your connected Microsoft 365 mailbox with Excel and PDF attached.',
+                    text: successText,
                     confirmButtonColor: '#2a6ab1'
                 });
             } else {
-                showMessage('CGL quotation email sent successfully.', true);
+                showMessage(successText, true);
             }
         } catch (error) {
             console.error('CGL direct Microsoft 365 email error:', error);

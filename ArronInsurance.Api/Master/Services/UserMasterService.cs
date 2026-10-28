@@ -1,6 +1,7 @@
-using System.Data;
-using Microsoft.Data.SqlClient;
 using ArronInsurance.Api.Master.DTOs;
+using Dapper;
+using Microsoft.Data.SqlClient;
+using System.Data;
 
 namespace ArronInsurance.Api.Master.Services;
 
@@ -174,6 +175,13 @@ public class UserMasterService : IUserMasterService
             return Fail(
                 "Password must be at least 12 characters and contain upper case, lower case, number and special character.");
 
+        if (request.UserTypeId == 7 &&
+    (!request.InsuranceCompanyId.HasValue ||
+     request.InsuranceCompanyId.Value <= 0))
+        {
+            return Fail("Please select an Insurance Company.");
+        }
+
         var duplicate = await CheckDuplicateAsync(
             request.UserName,
             request.Email,
@@ -201,6 +209,47 @@ public class UserMasterService : IUserMasterService
 
         // Create user using existing legacy SP.
         await cmd.ExecuteNonQueryAsync();
+
+        // Save Insurance Company mapping for UserType 7
+        if (request.UserTypeId == 7)
+        {
+            // Get newly created LoginId
+            using var getLoginIdCmd = new SqlCommand(@"
+        SELECT TOP 1 pk_LogInId
+        FROM C358413_imguru.User_Login_master
+        WHERE login_Name = @UserName
+        ORDER BY pk_LogInId DESC",
+                con);
+
+            getLoginIdCmd.Parameters.AddWithValue(
+                "@UserName",
+                request.UserName);
+
+            var loginId = Convert.ToInt64(
+                await getLoginIdCmd.ExecuteScalarAsync());
+
+            // Insert Insurance Company mapping
+            using var mappingCmd = new SqlCommand(@"
+        INSERT INTO dbo.Insurance_Company_Login_Mapping
+        (
+            LoginId,
+            Ins_CompanyId
+        )
+        VALUES
+        (
+            @LoginId,
+            @InsuranceCompanyId
+        )",
+                con);
+
+            mappingCmd.Parameters.AddWithValue("@LoginId", loginId);
+
+            mappingCmd.Parameters.AddWithValue(
+                "@InsuranceCompanyId",
+                request.InsuranceCompanyId.Value);
+
+            await mappingCmd.ExecuteNonQueryAsync();
+        }
 
         // ------------------------------------------------------------
         // IMPORTANT:
@@ -280,6 +329,13 @@ public class UserMasterService : IUserMasterService
         if (!request.UserId.HasValue)
             return Fail("User ID is required.");
 
+        if (request.UserTypeId == 7 &&
+    (!request.InsuranceCompanyId.HasValue ||
+     request.InsuranceCompanyId.Value <= 0))
+        {
+            return Fail("Please select an Insurance Company.");
+        }
+
         var duplicate = await CheckDuplicateAsync(request.UserName, request.Email, request.UserId.Value);
         if (duplicate == 1) return Fail("Username already exists.");
         if (duplicate == 2) return Fail("Email already exists.");
@@ -311,6 +367,54 @@ public class UserMasterService : IUserMasterService
 
         await con.OpenAsync();
         await cmd.ExecuteNonQueryAsync();
+
+        // Update Insurance Company mapping for UserType 7
+        if (request.UserTypeId == 7)
+        {
+            using var mappingCmd = new SqlCommand(@"
+        UPDATE dbo.Insurance_Company_Login_Mapping
+        SET Ins_CompanyId = @InsuranceCompanyId
+        WHERE LoginId = @LoginId;
+
+        IF @@ROWCOUNT = 0
+        BEGIN
+            INSERT INTO dbo.Insurance_Company_Login_Mapping
+            (
+                LoginId,
+                Ins_CompanyId
+            )
+            VALUES
+            (
+                @LoginId,
+                @InsuranceCompanyId
+            );
+        END",
+                con);
+
+            mappingCmd.Parameters.AddWithValue(
+                "@LoginId",
+                request.UserId.Value);
+
+            mappingCmd.Parameters.AddWithValue(
+                "@InsuranceCompanyId",
+                request.InsuranceCompanyId.Value);
+
+            await mappingCmd.ExecuteNonQueryAsync();
+        }
+        else
+        {
+            // Remove mapping if user is changed to another user type
+            using var mappingCmd = new SqlCommand(@"
+        DELETE FROM dbo.Insurance_Company_Login_Mapping
+        WHERE LoginId = @LoginId",
+                con);
+
+            mappingCmd.Parameters.AddWithValue(
+                "@LoginId",
+                request.UserId.Value);
+
+            await mappingCmd.ExecuteNonQueryAsync();
+        }
 
         return new UserMasterResponse
         {
@@ -427,6 +531,39 @@ public class UserMasterService : IUserMasterService
             return null;
         }
 
+
+        int? insuranceCompanyId = null;
+
+        if (GetInt(reader, "login_UserType", "UserTypeId") == 7)
+        {
+            //await reader.CloseAsync();
+
+            //    using var mappingCmd = new SqlCommand(@"
+            //SELECT TOP 1 Ins_CompanyId
+            //FROM dbo.Insurance_Company_Login_Mapping
+            //WHERE LoginId = @LoginId",
+            //        con);
+
+            await using var mappingCon = new SqlConnection(ConnectionString);
+
+            using var mappingCmd = new SqlCommand(@"
+    SELECT TOP 1 Ins_CompanyId
+    FROM dbo.Insurance_Company_Login_Mapping
+    WHERE LoginId = @LoginId",
+                mappingCon);
+
+            await mappingCon.OpenAsync();
+
+            mappingCmd.Parameters.AddWithValue("@LoginId", userId);
+
+            var result = await mappingCmd.ExecuteScalarAsync();
+
+            if (result != null && result != DBNull.Value)
+            {
+                insuranceCompanyId = Convert.ToInt32(result);
+            }
+        }
+
         return new UserMasterRequest
         {
             UserId = userId,
@@ -533,6 +670,8 @@ public class UserMasterService : IUserMasterService
                 "login_UserType",
                 "UserTypeId"
             ),
+
+            InsuranceCompanyId = insuranceCompanyId,
 
             UserTypeName = GetString(
                 reader,
@@ -911,5 +1050,24 @@ public class UserMasterService : IUserMasterService
         if (DateTime.TryParse(value, out var date))
             return date.ToString("dd/MM/yyyy");
         return value;
+    }
+
+
+    public async Task<List<InsCompanyDto>> GetInsuranceCompaniesAsync()
+    {
+        using var connection = new SqlConnection(ConnectionString);
+
+        const string query = @"
+        SELECT
+            Ins_companyId_pk AS InsCompanyId,
+            Ins_companyName AS InsCompanyName,
+            Ins_companySortName AS InsCompanySortName
+        FROM C358413_imguru.Insurance_company_master
+        WHERE Ins_companyStatus = 1
+        ORDER BY Ins_companyName";
+
+        var companies = await connection.QueryAsync<InsCompanyDto>(query);
+
+        return companies.ToList();
     }
 }

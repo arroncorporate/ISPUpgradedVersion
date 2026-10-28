@@ -68,4 +68,12 @@ public class UserMasterController : ControllerBase
         var result = await _service.DeleteAsync(id, CurrentLoginId);
         return result.Success ? Ok(result) : BadRequest(result);
     }
+
+    [HttpGet("insurance-companies")]
+    public async Task<IActionResult> GetInsuranceCompanies()
+    {
+        var companies = await _service.GetInsuranceCompaniesAsync();
+
+        return Ok(companies);
+    }
 }

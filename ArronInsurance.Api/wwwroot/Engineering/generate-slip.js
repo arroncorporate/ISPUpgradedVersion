@@ -34,7 +34,16 @@
         $('summaryCards').innerHTML = [['Basic Premium', sums.totalBasicPremium], ['STFI', sums.totalSTFI], ['Earthquake', sums.totalEQ], ['NatCat Total', m.totalNatCat], ['Terrorism', sums.totalTerrorism], ['Premium Before GST', sums.totalPremiumBeforeGST], ['GST', sums.totalGST], ['Grand Total', sums.grandTotal]].map((x, i) => `<div class="summary-card ${i === 7 ? 'grand-total' : ''}"><div class="label">${x[0]}</div><div class="value">₹ ${money(x[1])}</div></div>`).join(''); section('annexSection', loc.length > 0);
         $('projects').innerHTML = (m.projects || []).map(p => `<div class="claim-card"><div class="claim-card-title">${esc(p.projectName)}</div><table class="claim-table"><thead><tr><th>Sr. No.</th><th>Details</th><th>Inputs (in Cr.)</th></tr></thead><tbody>${(p.rows || []).map(r => `<tr class="${r.isTotal ? 'claim-total' : ''}"><td>${esc(r.srNo)}</td><td class="left">${esc(r.heading)}${r.remarks ? '<br>' + esc(r.remarks) : ''}</td><td>${money(r.amount)}</td></tr>`).join('')}</tbody></table></div>`).join(''); section('projectSection', (m.projects || []).length > 0);
         fillRows('addons', m.addons, 'name', 'value'); section('addonSection', (m.addons || []).length > 0); fillRows('clauses', m.clauses, 'name', 'value'); section('clauseSection', (m.clauses || []).length > 0); fillRows('deductibles', (m.deductibles || []).map(x => ({ ...x, value: pick(x, 'value', 'Value') || 'As Per Tariff' })), 'description', 'value'); section('deductibleSection', (m.deductibles || []).length > 0); fillList('specialConditions', m.specialConditions); section('specialSection', (m.specialConditions || []).length > 0); fillList('exclusions', m.exclusions); section('exclusionSection', (m.exclusions || []).length > 0);
-        $('mailSubject').value = 'Engineering / Erection All Risk (EAR) - Quotation'; $('mailBody').value = 'Dear Sir/Madam,\n\nWe request you to kindly provide your quotation for the captioned insurance based on the enclosed information and documents.\n\nKindly review the attached information and share your most competitive terms and conditions, including:\n\n- Scope of coverage\n- Premium\n- Deductibles\n- Key terms, conditions, warranties, and exclusions\n\nShould you require any additional information or clarification, please let us know.\n\nWe appreciate receiving your quotation at your earliest.';
+        /* $('mailSubject').value = 'Engineering / Erection All Risk (EAR) - Quotation'; */ const baseMailSubject = 'Engineering / Erection All Risk (EAR) - Quotation';
+        const subjectUniqueNumber = String(uniqueNumber || '').trim();
+
+        $('mailSubject').value =
+            subjectUniqueNumber &&
+                !baseMailSubject.toLowerCase().includes(subjectUniqueNumber.toLowerCase())
+                ? `${baseMailSubject} - Unique No: ${subjectUniqueNumber}`
+                : baseMailSubject;
+
+        $('mailBody').value = 'Dear Sir/Madam,\n\nWe request you to kindly provide your quotation for the captioned insurance based on the enclosed information and documents.\n\nKindly review the attached information and share your most competitive terms and conditions, including:\n\n- Scope of coverage\n- Premium\n- Deductibles\n- Key terms, conditions, warranties, and exclusions\n\nShould you require any additional information or clarification, please let us know.\n\nWe appreciate receiving your quotation at your earliest.';
     }
     async function load() { if (quoteId <= 0 || quotationId <= 0) { showError('Quote ID and Quotation ID are required. Open this page from a saved quotation.'); return; } try { const r = await fetch(base + 'Data?' + new URLSearchParams({ quoteId, quotationId, productId }), { credentials: 'same-origin', headers: getJwtHeaders(), cache: 'no-store' }); handleUnauthorized(r); if (!r.ok) throw new Error(await r.text() || 'Unable to load quotation.'); const m = await r.json(); render(m); if (params.get('mailsent') === 'true') { alert('Quotation has been sent to ' + (params.get('to') || 'recipient')); history.replaceState(null, '', location.pathname + '?' + new URLSearchParams({ quoteId, quotationId, productId })); } if (params.get('print') === 'true') { document.querySelectorAll('.section').forEach(s => { s.classList.remove('collapsed'); s.querySelector('.content').style.display = 'block'; }); setTimeout(() => window.print(), 250); } } catch (e) { showError(e.message || 'Error loading quotation data.'); } }
     async function exportFile(action) {
@@ -58,20 +67,107 @@
     $('excelBtn').onclick = () => exportFile('ExportExcel'); $('wordBtn').onclick = () => exportFile('ExportWord'); $('pdfBtn').onclick = () => exportFile('ExportPdf'); $('printBtn').onclick = () => { document.querySelectorAll('.section').forEach(s => { s.classList.remove('collapsed'); s.querySelector('.content').style.display = 'block'; }); window.print(); }; $('logoutBtn').onclick = () => { sessionStorage.removeItem('authToken'); localStorage.removeItem('authToken'); sessionStorage.clear(); location.replace('/AdminLogin.html'); };
     function setMailError(message) { const el = $('mailError'); el.textContent = message || ''; el.hidden = !message; }
     function openMail() { setMailError(''); $('mailOverlay').hidden = false; $('mailPopup').hidden = false; $('mailOverlay').setAttribute('aria-hidden', 'false'); $('mailPopup').setAttribute('aria-hidden', 'false'); $('mailTo').focus(); }
-    function closeMail() { $('mailOverlay').hidden = true; $('mailPopup').hidden = true; $('mailOverlay').setAttribute('aria-hidden', 'true'); $('mailPopup').setAttribute('aria-hidden', 'true'); document.querySelectorAll('.mail-suggestions').forEach(x => { x.hidden = true; x.replaceChildren(); }); }
+    function closeMail() { selectedRecipientGroups.mailTo.clear(); selectedRecipientGroups.mailCc.clear(); $('mailOverlay').hidden = true; $('mailPopup').hidden = true; $('mailOverlay').setAttribute('aria-hidden', 'true'); $('mailPopup').setAttribute('aria-hidden', 'true'); document.querySelectorAll('.mail-suggestions').forEach(x => { x.hidden = true; x.replaceChildren(); }); }
     $('mailBtn').onclick = openMail; $('closeMail').onclick = closeMail; $('cancelMail').onclick = closeMail; $('mailOverlay').onclick = closeMail;
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mailPopup').hidden) closeMail(); });
     const recipientCache = new Map(), recipientRequests = new Map();
+    // Tracks which selected recipients belong to which group so different groups
+    // can receive separate messages without exposing other groups' addresses.
+    const selectedRecipientGroups = { mailTo: new Map(), mailCc: new Map() };
     function pick(obj, ...keys) { for (const k of keys) { if (obj && obj[k] != null && String(obj[k]).trim() !== '') return String(obj[k]); } return ''; }
-    function appendRecipients(input, addresses) { const pieces = input.value.split(/[;,]/); pieces.pop(); const existing = pieces.map(x => x.trim()).filter(Boolean); const unique = new Map();[...existing, ...addresses].forEach(address => { const v = String(address || '').trim(); if (v) unique.set(v.toLowerCase(), v); }); input.value = unique.size ? [...unique.values()].join('; ') + '; ' : ''; const box = $(input.id === 'mailTo' ? 'acListTo' : 'acListCC'); if (box) { box.hidden = true; box.replaceChildren(); } input.focus(); }
+    function appendRecipients(input, addresses, groupName) {
+        const pieces = input.value.split(/[;,]/); pieces.pop();
+        const existing = pieces.map(x => x.trim()).filter(Boolean);
+        const unique = new Map();
+
+        // Keep the original group mapping for recipients already in the input.
+        existing.forEach(address => {
+            const v = String(address || '').trim();
+            if (v) unique.set(v.toLowerCase(), v);
+        });
+
+        // Only assign the newly selected addresses to the newly selected group.
+        (addresses || []).forEach(address => {
+            const v = String(address || '').trim();
+            if (!v) return;
+            const key = v.toLowerCase();
+            unique.set(key, v);
+            if (groupName) {
+                selectedRecipientGroups[input.id].set(key, groupName);
+            }
+        });
+        input.value = unique.size ? [...unique.values()].join('; ') + '; ' : '';
+        const box = $(input.id === 'mailTo' ? 'acListTo' : 'acListCC');
+        if (box) { box.hidden = true; box.replaceChildren(); }
+        input.focus();
+    }
     function renderRecipients(input, rows) {
-        const box = $(input.id === 'mailTo' ? 'acListTo' : 'acListCC'); if (!box) return; box.replaceChildren();
-        const normalized = (rows || []).map(x => ({ email: pick(x, 'emailAddress', 'EmailAddress', 'email', 'Email').trim(), group: pick(x, 'groupName', 'GroupName', 'group', 'Group').trim(), name: pick(x, 'displayName', 'DisplayName', 'name', 'Name').trim() })).filter(x => x.email);
-        const groups = new Map(); normalized.forEach(x => { if (!x.group) return; const key = x.group.toLowerCase(); if (!groups.has(key)) groups.set(key, { name: x.group, emails: new Map() }); groups.get(key).emails.set(x.email.toLowerCase(), x.email); });
-        function addOption(title, detail, emails, isGroup) { const button = document.createElement('button'); button.type = 'button'; button.className = 'mail-suggestion' + (isGroup ? ' mail-group-suggestion' : ''); button.setAttribute('role', 'option'); const strong = document.createElement('strong'); strong.textContent = title; button.appendChild(strong); const small = document.createElement('small'); small.textContent = detail; button.appendChild(small); button.addEventListener('click', () => appendRecipients(input, emails)); box.appendChild(button); }
-        groups.forEach(g => addOption('Group: ' + g.name, g.emails.size + ' email recipient(s) — select to add all', [...g.emails.values()], true));
-        const unique = new Map(); normalized.forEach(x => { if (!unique.has(x.email.toLowerCase())) unique.set(x.email.toLowerCase(), x); });
-        unique.forEach(x => addOption(x.name ? x.name + ' <' + x.email + '>' : x.email, x.group || 'Email recipient', [x.email], false));
+        const box = $(input.id === 'mailTo' ? 'acListTo' : 'acListCC');
+        if (!box) return;
+        box.replaceChildren();
+
+        // Normalize API results and support multiple addresses returned in one field.
+        const normalized = [];
+        (Array.isArray(rows) ? rows : []).forEach(row => {
+            const rawEmails = pick(row, 'emailAddress', 'EmailAddress', 'email', 'Email');
+            const group = pick(row, 'groupName', 'GroupName', 'group', 'Group').trim();
+            const name = pick(row, 'displayName', 'DisplayName', 'name', 'Name').trim();
+
+            rawEmails.split(/[;,]/).map(value => value.trim()).filter(Boolean).forEach(email => {
+                if (/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)) {
+                    normalized.push({ email, group, name });
+                }
+            });
+        });
+
+        const groups = new Map();
+        normalized.forEach(x => {
+            if (!x.group) return;
+            const key = x.group.toLowerCase();
+            if (!groups.has(key)) groups.set(key, { name: x.group, emails: new Map() });
+            groups.get(key).emails.set(x.email.toLowerCase(), x.email);
+        });
+
+        function addOption(title, detail, emails, isGroup, groupName) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'mail-suggestion' + (isGroup ? ' mail-group-suggestion' : '');
+            button.setAttribute('role', 'option');
+            const strong = document.createElement('strong');
+            strong.textContent = title;
+            button.appendChild(strong);
+            const small = document.createElement('small');
+            small.textContent = detail;
+            button.appendChild(small);
+            button.addEventListener('click', () => appendRecipients(input, emails, groupName || (isGroup ? title.textContent.replace(/^Group: /, '') : '')));
+            box.appendChild(button);
+        }
+
+        groups.forEach(group => {
+            addOption(
+                'Group: ' + group.name,
+                group.emails.size + ' email recipient(s) — select to add all',
+                [...group.emails.values()],
+                true,
+                group.name
+            );
+        });
+
+        const unique = new Map();
+        normalized.forEach(x => {
+            const key = x.email.toLowerCase();
+            if (!unique.has(key)) unique.set(key, x);
+        });
+        unique.forEach(x => {
+            addOption(
+                x.name ? x.name + ' <' + x.email + '>' : x.email,
+                x.group || 'Email recipient',
+                [x.email],
+                false,
+                'Individual:' + x.email.toLowerCase()
+            );
+        });
+
         box.hidden = box.childElementCount === 0;
     }
     async function searchRecipients(input) {
@@ -307,32 +403,83 @@
                 });
             }
 
-            const graphMessage = {
-                message: {
-                    subject,
-                    body: { contentType: 'Text', content: body },
-                    toRecipients: toEmails.map(address => ({ emailAddress: { address } })),
-                    ccRecipients: ccEmails.map(address => ({ emailAddress: { address } })),
-                    attachments
-                },
-                saveToSentItems: true
-            };
-
-            const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(graphMessage)
+            // Keep To privacy by sending one message per selected group.
+            // Every group email includes all selected CC recipients in the real CC field,
+            // so To recipients can see CC addresses and CC recipients can see each group's To list.
+            const groupBuckets = new Map();
+            toEmails.forEach(email => {
+                const groupName = selectedRecipientGroups.mailTo.get(email.toLowerCase()) || ('Individual:' + email.toLowerCase());
+                if (!groupBuckets.has(groupName)) groupBuckets.set(groupName, []);
+                groupBuckets.get(groupName).push(email);
             });
-            if (!response.ok) {
-                const detail = (await response.text()).substring(0, 500);
-                throw new Error(`Microsoft 365 email sending failed (${response.status}): ${detail}`);
+
+            let sentCount = 0;
+            for (const [groupName, groupEmails] of groupBuckets.entries()) {
+                const groupEmailSet = new Set(groupEmails.map(email => email.toLowerCase()));
+                const graphMessage = {
+                    message: {
+                        subject,
+                        body: { contentType: 'Text', content: body },
+                        toRecipients: groupEmails.map(address => ({ emailAddress: { address } })),
+                        ccRecipients: ccEmails
+                            .filter(address => !groupEmailSet.has(address.toLowerCase()))
+                            .map(address => ({ emailAddress: { address } })),
+                        attachments
+                    },
+                    saveToSentItems: true
+                };
+
+                const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(graphMessage)
+                });
+                if (!response.ok) {
+                    const detail = (await response.text()).substring(0, 500);
+                    throw new Error(`Email failed for group "${groupName}" (${response.status}): ${detail}`);
+                }
+                sentCount++;
+            }
+
+            // Send CC recipients one additional summary email. Its To field contains only
+            // the CC recipients (avoids duplicate delivery to the original To recipients);
+            // the full original To list is shown in the message body.
+            if (ccEmails.length) {
+                const ccSummaryBody =
+                    body +
+                    '\n\n------------------------------\nAll selected To email addresses:\n' +
+                    toEmails.join('\n');
+                const ccSummaryMessage = {
+                    message: {
+                        subject,
+                        body: { contentType: 'Text', content: ccSummaryBody },
+                        toRecipients: ccEmails.map(address => ({ emailAddress: { address } })),
+                        ccRecipients: [],
+                        attachments
+                    },
+                    saveToSentItems: true
+                };
+
+                const ccResponse = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(ccSummaryMessage)
+                });
+                if (!ccResponse.ok) {
+                    const detail = (await ccResponse.text()).substring(0, 500);
+                    throw new Error(`Group emails were sent, but the CC summary email failed (${ccResponse.status}): ${detail}`);
+                }
             }
 
             closeMail();
-            alert('Email sent successfully from your connected Microsoft 365 account.');
+            alert(`Email sent successfully. ${sentCount} group-wise message(s) sent to To recipients` +
+                (ccEmails.length ? ' and one separate summary email sent to CC recipients with the full To address list.' : '.'));
         } catch (err) {
             console.error('Engineering direct email error:', err);
             setMailError(err.message || 'Unable to send email.');

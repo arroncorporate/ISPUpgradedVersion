@@ -11,7 +11,7 @@
         auth: {
             clientId: "",
             authority:
-                "https://login.microsoftonline.com/", 
+                "https://login.microsoftonline.com/",
 
             redirectUri: window.location.origin
         },

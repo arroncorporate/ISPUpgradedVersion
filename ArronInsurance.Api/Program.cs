@@ -273,6 +273,10 @@ builder.Services.AddScoped<
 // IAR SERVICES
 // =====================================================
 
+builder.Services.AddScoped<
+    IRFQAssignmentRepository,
+    RFQAssignmentRepository>();
+
 builder.Services.AddScoped<IIARRepository, IARRepository>();
 
 builder.Services.AddScoped<IIARPremiumService, IARPremiumService>();

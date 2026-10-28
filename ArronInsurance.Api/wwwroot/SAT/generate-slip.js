@@ -17,6 +17,8 @@
     let allClauses = [];
     const emailSearchStates = new Map();
     const emailRecipientCache = new Map();
+    // Tracks recipients selected from a named group so To recipients remain group-private.
+    const selectedRecipientGroups = new Map();
 
     // Attachment state for direct Microsoft Graph email sending.
     let attachmentState = { excel: true, pdf: true };
@@ -335,7 +337,7 @@
                 input,
                 `Group: ${group.name}`,
                 `${group.addresses.size} email recipient(s)`,
-                () => addSelectedRecipients(input, [...group.addresses.values()]));
+                () => addSelectedRecipients(input, [...group.addresses.values()], group.name));
         });
 
         const uniqueRecipients = new Map();
@@ -352,7 +354,7 @@
                 input,
                 label,
                 recipient.groupName,
-                () => addSelectedRecipients(input, [recipient.emailAddress]));
+                () => addSelectedRecipients(input, [recipient.emailAddress], null));
         });
 
         if (!list.childElementCount)
@@ -395,7 +397,7 @@
         input.setAttribute('aria-expanded', 'true');
     }
 
-    function addSelectedRecipients(input, addresses) {
+    function addSelectedRecipients(input, addresses, groupName = null) {
         const value = input.value;
         const separatorIndex = Math.max(value.lastIndexOf(';'), value.lastIndexOf(','));
         const precedingRecipients = separatorIndex < 0
@@ -404,8 +406,14 @@
         const recipients = new Map();
         [...precedingRecipients, ...addresses].forEach(address => {
             const normalized = address.trim();
-            if (normalized)
-                recipients.set(normalized.toLocaleLowerCase(), normalized);
+            if (normalized) {
+                const key = normalized.toLocaleLowerCase();
+                recipients.set(key, normalized);
+                if (input.id === 'mailTo' && addresses.some(item => item.trim().toLocaleLowerCase() === key)) {
+                    if (groupName) selectedRecipientGroups.set(key, groupName);
+                    else selectedRecipientGroups.delete(key);
+                }
+            }
         });
         input.value = recipients.size ? `${[...recipients.values()].join('; ')}; ` : '';
         $(`${input.id}Suggestions`).hidden = true;
@@ -486,28 +494,54 @@
                     contentBytes: await blobToBase64(file.blob)
                 });
             }
-            const graphMessage = {
-                message: {
-                    subject,
-                    body: { contentType: 'Text', content: message.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim() },
-                    toRecipients: toEmails.map(address => ({ emailAddress: { address } })),
-                    ccRecipients: ccEmails.map(address => ({ emailAddress: { address } })),
-                    attachments
-                },
-                saveToSentItems: true
-            };
-            const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
-                method: 'POST',
-                headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify(graphMessage)
+            // Group recipients receive only their own group's message. Manually
+            // entered or individually selected To recipients each receive a separate message.
+            const emailGroups = new Map();
+            toEmails.forEach(address => {
+                const key = address.toLocaleLowerCase();
+                const groupName = selectedRecipientGroups.get(key);
+                const groupKey = groupName ? `group:${groupName.toLocaleLowerCase()}` : `individual:${key}`;
+                if (!emailGroups.has(groupKey)) emailGroups.set(groupKey, { name: groupName, emails: [] });
+                if (!emailGroups.get(groupKey).emails.some(item => item.toLocaleLowerCase() === key))
+                    emailGroups.get(groupKey).emails.push(address);
             });
-            if (!response.ok) {
-                const detail = (await response.text()).substring(0, 500);
-                throw new Error(`Microsoft 365 email sending failed (${response.status}): ${detail}`);
+
+            async function sendGraphMail(toAddresses, ccAddresses, mailSubject, mailBody) {
+                const graphMessage = {
+                    message: {
+                        subject: mailSubject,
+                        body: { contentType: 'Text', content: mailBody.replace(/\\r\\n/g, '\\n').replace(/\\r/g, '\\n').trim() },
+                        toRecipients: toAddresses.map(address => ({ emailAddress: { address } })),
+                        ccRecipients: ccAddresses.map(address => ({ emailAddress: { address } })),
+                        attachments
+                    },
+                    saveToSentItems: true
+                };
+                const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify(graphMessage)
+                });
+                if (!response.ok) {
+                    const detail = (await response.text()).substring(0, 500);
+                    throw new Error(`Microsoft 365 email sending failed (${response.status}): ${detail}`);
+                }
+            }
+
+            for (const group of emailGroups.values()) {
+                await sendGraphMail(group.emails, ccEmails, subject, message);
+            }
+
+            // Separate CC summary: CC recipients can see every To address without
+            // exposing one To group to another or adding To recipients to the summary.
+            if (ccEmails.length) {
+                const summaryBody = `${message.trim()}\\n\\nTo Recipients Summary:\\n${toEmails.join('\\n')}`;
+                await sendGraphMail(ccEmails, [], `${subject} — To Recipients Summary`, summaryBody);
             }
             closeEmailDialog();
+            selectedRecipientGroups.clear();
             if (window.Swal) {
-                await window.Swal.fire({ icon: 'success', title: 'Mail Sent!', text: 'SAT quotation email has been sent to ' + toEmails.join('; '), confirmButtonColor: '#0739b8' });
+                await window.Swal.fire({ icon: 'success', title: 'Mail Sent!', text: `SAT email sent in ${emailGroups.size} group/individual message(s). CC recipients also received a separate To-recipients summary.`, confirmButtonColor: '#0739b8' });
             } else {
                 alert('SAT quotation email sent successfully.');
             }
@@ -704,6 +738,15 @@
         const entityName = quote.entityName ?? quote.EntityName ?? '';
         const title = `RFQ FOR RENEWAL OF ${(entityName || 'STAND-ALONE TERRORISM POLICY').toUpperCase()}`;
         $('slipTitle').textContent = title;
+
+        const quoteNumber = String(
+            quote.quoteNumber ?? quote.QuoteNumber ?? ''
+        ).trim();
+
+        const baseMailSubject = 'Request for Quotation - SAT' +
+            (quoteNumber ? ` - Quote No: ${quoteNumber}` : '');
+
+        $('mailSubject').value = baseMailSubject;
 
         const rows = getRfqRowPairs(quote);
         $('rfqSection').hidden = false;

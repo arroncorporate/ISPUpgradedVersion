@@ -172,7 +172,22 @@ async function exportFile(type) {
 var MAIL = { excel: true, pdf: true };
 
 function openMailPopup() {
+    MAIL_SELECTED_GROUPS = [];
     byId('lblMailError').textContent = '';
+
+    var quoteNumber = String(
+        (SLIP.data && SLIP.data.quoteNumber) || SLIP.quoteId || ''
+    ).trim();
+
+    var baseMailSubject = 'Request for Quotation - PEEI';
+
+    byId('txtMailSubject').value =
+        quoteNumber &&
+            !baseMailSubject.toLowerCase().includes(quoteNumber.toLowerCase())
+            ? baseMailSubject + ' - Quote No: ' + quoteNumber
+            : baseMailSubject;
+
+
     // attachment names = the same files that are downloaded / sent, e.g. PEEI_GenerateSlip_2026RE61L0PEEI6868.xlsx
     var key = String((SLIP.data && SLIP.data.quoteNumber) || SLIP.quoteId).replace(/[^A-Za-z0-9_-]/g, '');
     [['Excel', 'xlsx'], ['Pdf', 'pdf']].forEach(function(t) {
@@ -190,6 +205,7 @@ function openMailPopup() {
 
 function closeMailPopup() {
     resetMailRecipientSearch();
+    MAIL_SELECTED_GROUPS = [];
     byId('mailOverlay').style.display = 'none';
     byId('mailPopup').style.display = 'none';
     byId('mailLoadingOverlay').style.display = 'none';
@@ -450,18 +466,27 @@ async function sendMail() {
             throw new Error('Combined attachments exceed 2.5 MB. Please send fewer/smaller attachments.');
         }
 
-        var message = {
-            message: {
-                subject: subject,
-                body: { contentType: 'Text', content: body },
-                toRecipients: toEmails.map(function(email) { return { emailAddress: { address: email } }; }),
-                ccRecipients: ccEmails.map(function(email) { return { emailAddress: { address: email } }; }),
-                attachments: []
-            },
-            saveToSentItems: true
-        };
+        // Split recipients into separate messages by selected group so one group cannot see another group's addresses.
+        var remaining = new Map(toEmails.map(function(email) { return [email.toLowerCase(), email]; }));
+        var recipientBatches = [];
+        MAIL_SELECTED_GROUPS.forEach(function(group) {
+            var members = group.addresses.filter(function(email) {
+                var key = email.toLowerCase();
+                if (!remaining.has(key)) return false;
+                remaining.delete(key);
+                return true;
+            });
+            if (members.length) recipientBatches.push({ name: group.name, emails: members });
+        });
+        // Addresses typed manually or selected individually are sent separately for privacy.
+        remaining.forEach(function(email) {
+            recipientBatches.push({ name: email, emails: [email] });
+        });
+        if (!recipientBatches.length) throw new Error('No valid recipients remain after grouping.');
+
+        var attachmentPayload = [];
         for (var i = 0; i < files.length; i++) {
-            message.message.attachments.push({
+            attachmentPayload.push({
                 '@odata.type': '#microsoft.graph.fileAttachment',
                 name: files[i].name,
                 contentType: files[i].contentType,
@@ -469,18 +494,61 @@ async function sendMail() {
             });
         }
 
-        var response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
-            method: 'POST',
-            headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
-            body: JSON.stringify(message)
-        });
-        if (!response.ok) {
-            var graphError = await response.text();
-            throw new Error('Microsoft Graph send failed (' + response.status + '): ' + graphError.substring(0, 500));
+        var sentGroups = [];
+        for (var batch of recipientBatches) {
+            var message = {
+                message: {
+                    subject: subject,
+                    body: { contentType: 'Text', content: body },
+                    toRecipients: batch.emails.map(function(email) { return { emailAddress: { address: email } }; }),
+                    ccRecipients: ccEmails.map(function(email) { return { emailAddress: { address: email } }; }),
+                    attachments: attachmentPayload
+                },
+                saveToSentItems: true
+            };
+            var response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+                method: 'POST',
+                headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+                body: JSON.stringify(message)
+            });
+            if (!response.ok) {
+                var graphError = await response.text();
+                throw new Error('Microsoft Graph send failed for ' + batch.name + ' (' + response.status + '): ' + graphError.substring(0, 500));
+            }
+            sentGroups.push(batch.name);
+        }
+
+        // CC recipients also need visibility of every selected To address. Send a
+        // separate summary to CC only, so no To recipient receives a duplicate and
+        // no To group can see another group's recipient list in the To header.
+        if (ccEmails.length) {
+            var summaryBody = (body ? body.replace(/\s+$/, '') + '\n\n' : '') +
+                'To recipients for this quotation:\n' + toEmails.join('\n');
+            var summaryMessage = {
+                message: {
+                    subject: subject + ' — To Recipients Summary',
+                    body: { contentType: 'Text', content: summaryBody },
+                    toRecipients: ccEmails.map(function(email) { return { emailAddress: { address: email } }; }),
+                    ccRecipients: [],
+                    attachments: attachmentPayload
+                },
+                saveToSentItems: true
+            };
+            var summaryResponse = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+                method: 'POST',
+                headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+                body: JSON.stringify(summaryMessage)
+            });
+            if (!summaryResponse.ok) {
+                var summaryError = await summaryResponse.text();
+                throw new Error('Group emails were sent, but the CC To-recipients summary failed (' +
+                    summaryResponse.status + '): ' + summaryError.substring(0, 500));
+            }
         }
 
         closeMailPopup();
-        var successMessage = 'PEEI quotation email has been sent to ' + toEmails.join('; ');
+        var successMessage = 'PEEI quotation email sent separately to: ' + sentGroups.join(', ') +
+            (ccEmails.length ? '. CC recipients also received a separate To-recipients summary.' : '');
         if (window.Swal) {
             await Swal.fire({ icon: 'success', title: 'Mail Sent!', text: successMessage, confirmButtonColor: '#0638bd' });
         } else {
@@ -886,6 +954,7 @@ async function downloadSlipForOutlook(type) {
 // pick "Group: X" to add every email of that group, or pick a single person.
 // Calls GET /api/peei/email-recipients (stored procedure SP_SEARCH_EMAILMASTER).
 var MAIL_SEARCH = { states: {}, cache: {}, cacheKeys: [], ready: false };
+var MAIL_SELECTED_GROUPS = [];
 
 function initMailRecipientSearch() {
     if (MAIL_SEARCH.ready) { return; }
@@ -1237,8 +1306,8 @@ function renderMailSuggestions(input, recipients, term) {
     groupOrder.forEach(function(g) {
         var grp = groups[g];
         var emails = grp.order.map(function(a) { return grp.addresses[a]; });
-        addMailSuggestion(list, 'Group: ' + grp.name, emails.length + ' email recipient(s)',
-            function() { addSelectedMailRecipients(input, emails); });
+        addMailSuggestion(list, 'Group: ' + grp.name, emails.length + ' email recipient(s) — select to add all',
+            function() { addSelectedMailGroup(input, grp.name, emails); });
     });
 
     // Individual suggestions (unique by email)
@@ -1282,6 +1351,30 @@ function renderMailSuggestionMessage(input, message) {
     list.appendChild(d);
     list.style.display = 'block';
     input.setAttribute('aria-expanded', 'true');
+}
+
+function addSelectedMailGroup(input, groupName, addresses) {
+    var clean = (addresses || []).map(function(a) { return String(a || '').trim(); }).filter(Boolean);
+    // Only To group selections define the privacy batches. A group selected in CC
+    // remains a normal CC list and must not affect To recipient batching.
+    if (input && input.id === 'txtMailTo') {
+        var key = String(groupName || '').trim().toLowerCase();
+        if (key && clean.length) {
+            var existing = MAIL_SELECTED_GROUPS.find(function(g) { return g.key === key; });
+            if (existing) {
+                var seen = new Set(existing.addresses.map(function(a) { return a.toLowerCase(); }));
+                clean.forEach(function(a) {
+                    if (!seen.has(a.toLowerCase())) {
+                        existing.addresses.push(a);
+                        seen.add(a.toLowerCase());
+                    }
+                });
+            } else {
+                MAIL_SELECTED_GROUPS.push({ key: key, name: groupName, addresses: clean.slice() });
+            }
+        }
+    }
+    addSelectedMailRecipients(input, clean);
 }
 
 function addSelectedMailRecipients(input, addresses) {

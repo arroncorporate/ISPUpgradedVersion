@@ -6,6 +6,8 @@
     const loginId = sessionStorage.getItem('loginId') || sessionStorage.getItem('OTPUserID') || '';
     const emailSearchStates = new Map();
     const emailRecipientCache = new Map();
+    // Tracks To recipients selected through a named group for group-wise privacy.
+    const selectedRecipientGroups = new Map();
     let marineQuoteNumber = '';
 
     document.addEventListener('DOMContentLoaded', initialize);
@@ -124,8 +126,18 @@
                 ? companyNames[0]
                 : `${companyNames.slice(0, -1).join(', ')} & ${companyNames.at(-1)}`
             : insuredName;
-        $('mailSubject').value = `Request for Quotation - Marine Insurance Programme` +
+        // $('mailSubject').value = `Request for Quotation - Marine Insurance Programme` +
+        //     (subjectName ? ` for ${subjectName}` : '');
+        const baseMailSubject = 'Request for Quotation - Marine Insurance Programme' +
             (subjectName ? ` for ${subjectName}` : '');
+
+        const subjectUniqueNumber = String(marineQuoteNumber || '').trim();
+
+        $('mailSubject').value =
+            subjectUniqueNumber &&
+                !baseMailSubject.toLowerCase().includes(subjectUniqueNumber.toLowerCase())
+                ? `${baseMailSubject} - Quote No: ${subjectUniqueNumber}`
+                : baseMailSubject;
 
         const rfqRows = [
             ['Quote Number', getValue(header, 'Marine_QuoteNumber')],
@@ -910,36 +922,47 @@ async function request(url, options = {}) {
     function renderEmailSuggestions(input, recipients, searchTerm) {
         const list = $(`${input.id}Suggestions`);
         list.replaceChildren();
-        const normalized = recipients.map(recipient => ({
-            emailAddress: recipient.emailAddress ?? recipient.EmailAddress ?? '',
-            groupName: recipient.groupName ?? recipient.GroupName ?? '',
-            displayName: recipient.displayName ?? recipient.DisplayName ?? ''
-        })).filter(recipient => recipient.emailAddress);
-        const groups = new Map();
 
+        // Some recipient APIs return one address per row; others return a
+        // comma/semicolon-separated list. Expand both formats into individual
+        // addresses so selecting a group adds every member to the To/CC input.
+        const normalized = [];
+        (Array.isArray(recipients) ? recipients : []).forEach(recipient => {
+            const rawAddresses = recipient.emailAddress ?? recipient.EmailAddress ??
+                recipient.email ?? recipient.Email ?? '';
+            const groupName = String(recipient.groupName ?? recipient.GroupName ?? '').trim();
+            const displayName = String(recipient.displayName ?? recipient.DisplayName ?? '').trim();
+            String(rawAddresses).split(/[;,]/).map(address => address.trim())
+                .filter(Boolean).forEach(emailAddress => {
+                    if (/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(emailAddress)) {
+                        normalized.push({ emailAddress, groupName, displayName });
+                    }
+                });
+        });
+
+        const groups = new Map();
         normalized.forEach(recipient => {
-            const name = recipient.groupName.trim();
+            const name = recipient.groupName;
             const key = name.toLocaleLowerCase();
-            if (!key || !key.includes(searchTerm.toLocaleLowerCase()))
-                return;
+            // Do not require the group name itself to contain the search text:
+            // the API may have matched a member's name/email instead.
+            if (!key) return;
             if (!groups.has(key))
                 groups.set(key, { name, addresses: new Map() });
             groups.get(key).addresses.set(
-                recipient.emailAddress.toLocaleLowerCase(),
-                recipient.emailAddress);
+                recipient.emailAddress.toLocaleLowerCase(), recipient.emailAddress);
         });
 
         groups.forEach(group => addEmailSuggestion(
             input,
             `Group: ${group.name}`,
             `${group.addresses.size} email recipient(s)`,
-            () => addSelectedRecipients(input, [...group.addresses.values()])));
+            () => addSelectedRecipients(input, [...group.addresses.values()], group.name)));
 
         const uniqueRecipients = new Map();
         normalized.forEach(recipient => {
             const key = recipient.emailAddress.toLocaleLowerCase();
-            if (!uniqueRecipients.has(key))
-                uniqueRecipients.set(key, recipient);
+            if (!uniqueRecipients.has(key)) uniqueRecipients.set(key, recipient);
         });
         uniqueRecipients.forEach(recipient => addEmailSuggestion(
             input,
@@ -947,7 +970,7 @@ async function request(url, options = {}) {
                 ? `${recipient.displayName} <${recipient.emailAddress}>`
                 : recipient.emailAddress,
             recipient.groupName,
-            () => addSelectedRecipients(input, [recipient.emailAddress])));
+            () => addSelectedRecipients(input, [recipient.emailAddress], null)));
 
         if (!list.childElementCount)
             renderEmailSuggestionMessage(input, 'No matching email recipients found.');
@@ -988,7 +1011,7 @@ async function request(url, options = {}) {
         input.setAttribute('aria-expanded', 'true');
     }
 
-    function addSelectedRecipients(input, addresses) {
+    function addSelectedRecipients(input, addresses, groupName = null) {
         const value = input.value;
         const separatorIndex = Math.max(value.lastIndexOf(';'), value.lastIndexOf(','));
         const precedingRecipients = separatorIndex < 0
@@ -998,10 +1021,30 @@ async function request(url, options = {}) {
                 .map(address => address.trim())
                 .filter(Boolean);
         const recipients = new Map();
-        [...precedingRecipients, ...addresses].forEach(address => {
-            const normalized = address.trim();
-            if (normalized)
-                recipients.set(normalized.toLocaleLowerCase(), normalized);
+
+        // Preserve recipients already typed/selected and their existing group mapping.
+        precedingRecipients.forEach(address => {
+            const normalized = String(address || '').trim();
+            if (!normalized) return;
+            recipients.set(normalized.toLocaleLowerCase(), normalized);
+        });
+
+        // Only the newly selected addresses get the selected group mapping.
+        (addresses || []).forEach(address => {
+            const normalized = String(address || '').trim();
+            if (!normalized) return;
+            const key = normalized.toLocaleLowerCase();
+            recipients.set(key, normalized);
+
+            if (input.id === 'mailTo') {
+                if (groupName) {
+                    selectedRecipientGroups.set(key, groupName);
+                } else {
+                    // A single-recipient suggestion is an individual recipient;
+                    // do not alter mappings for recipients already in the input.
+                    selectedRecipientGroups.delete(key);
+                }
+            }
         });
         input.value = recipients.size ? `${[...recipients.values()].join('; ')}; ` : '';
         $(`${input.id}Suggestions`).hidden = true;
@@ -1254,44 +1297,76 @@ async function request(url, options = {}) {
                 );
             }
 
-            const graphResponse = await fetch(
-                'https://graph.microsoft.com/v1.0/me/sendMail',
-                {
+            const graphUrl = 'https://graph.microsoft.com/v1.0/me/sendMail';
+            const graphAttachments = attachments.map(file => ({
+                '@odata.type': '#microsoft.graph.fileAttachment',
+                name: file.name,
+                contentType: file.contentType,
+                contentBytes: file.contentBytes
+            }));
+
+            async function sendGraphMessage(message) {
+                const response = await fetch(graphUrl, {
                     method: 'POST',
                     headers: {
                         Authorization: `Bearer ${tokenResult.accessToken}`,
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
-                        message: {
-                            subject,
-                            body: {
-                                contentType: 'Text',
-                                content: body
-                            },
-                            toRecipients: toEmails.map(address => ({
-                                emailAddress: { address }
-                            })),
-                            ccRecipients: ccEmails.map(address => ({
-                                emailAddress: { address }
-                            })),
-                            attachments: attachments.map(file => ({
-                                '@odata.type': '#microsoft.graph.fileAttachment',
-                                name: file.name,
-                                contentType: file.contentType,
-                                contentBytes: file.contentBytes
-                            }))
-                        },
+                        message: { ...message, attachments: graphAttachments },
                         saveToSentItems: true
                     })
+                });
+                if (!response.ok) {
+                    const detail = (await response.text()).slice(0, 700);
+                    throw new Error(`Microsoft Graph sendMail failed (${response.status}): ${detail}`);
                 }
-            );
+            }
 
-            if (!graphResponse.ok) {
-                const detail = (await graphResponse.text()).slice(0, 700);
-                throw new Error(
-                    `Microsoft Graph sendMail failed (${graphResponse.status}): ${detail}`
-                );
+            // Send each selected To group separately to keep other groups private.
+            // CC recipients are actual CC recipients on every group email.
+            const groupBuckets = new Map();
+            toEmails.forEach(address => {
+                const groupName = selectedRecipientGroups.get(address.toLocaleLowerCase()) ||
+                    `Individual:${address.toLocaleLowerCase()}`;
+                if (!groupBuckets.has(groupName)) groupBuckets.set(groupName, []);
+                groupBuckets.get(groupName).push(address);
+            });
+
+            let sentGroupCount = 0;
+            for (const [groupName, groupEmails] of groupBuckets.entries()) {
+                const groupSet = new Set(groupEmails.map(address => address.toLocaleLowerCase()));
+                await sendGraphMessage({
+                    subject,
+                    body: { contentType: 'Text', content: body },
+                    toRecipients: groupEmails.map(address => ({
+                        emailAddress: { address }
+                    })),
+                    ccRecipients: ccEmails
+                        .filter(address => !groupSet.has(address.toLocaleLowerCase()))
+                        .map(address => ({ emailAddress: { address } })),
+                    bccRecipients: []
+                });
+                sentGroupCount++;
+            }
+
+            // Send one additional copy to the CC recipients with the complete To list
+            // in the body. This does not expose other groups' addresses to To recipients
+            // and avoids sending duplicate messages to the original To recipients.
+            if (ccEmails.length) {
+                const allToList = toEmails.map(address => `- ${address}`).join('\\n');
+                const ccSummaryBody =
+                    `${body}\\n\\n------------------------------\\n` +
+                    `All To recipients selected for this quotation:\\n${allToList}`;
+                await sendGraphMessage({
+                    subject: `${subject} — To Recipients Summary`,
+                    body: { contentType: 'Text', content: ccSummaryBody },
+                    toRecipients: ccEmails.map(address => ({
+                        emailAddress: { address }
+                    })),
+                    ccRecipients: [],
+                    bccRecipients: []
+                });
             }
 
             closeMail();
@@ -1300,11 +1375,11 @@ async function request(url, options = {}) {
                 await Swal.fire({
                     icon: 'success',
                     title: 'Mail Sent Successfully',
-                    text: 'Marine quotation email sent with the selected attachments.',
+                    text: `Marine quotation email sent in ${sentGroupCount} group-wise message(s). CC recipients also received a separate To-recipient summary.`,
                     confirmButtonColor: '#2a6ab1'
                 });
             } else {
-                alert('Marine quotation email sent successfully.');
+                alert(`Marine quotation email sent in ${sentGroupCount} group-wise message(s). CC recipients also received a To-recipient summary.`);
             }
         } catch (error) {
             console.error('Marine direct email error:', error);

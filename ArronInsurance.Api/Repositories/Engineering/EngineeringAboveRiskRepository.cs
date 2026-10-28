@@ -2026,21 +2026,52 @@ VALUES (@QuoteId, @QuotationId, 'EAR', @Value);",
             .ToList();
 
         // Add-ons
+        //var addons = await db.QueryAsync<dynamic>(
+        //    new CommandDefinition(
+        //        "[C358413_imguru].[SP_Get_Ear_Engineering_Above_Addon_Master]",
+        //        commandType: CommandType.StoredProcedure,
+        //        cancellationToken: ct));
+
+        //model.Addons = addons.Select(x => new EarAddonViewModel
+        //{
+        //    AddonId = GetLong(
+        //        (IDictionary<string, object>)x, "Ear_AboveAddonId"),
+        //    AddonName = GetString(
+        //        (IDictionary<string, object>)x, "Ear_AddonName"),
+        //    Checked = false,
+        //    AddonValue = string.Empty
+        //}).ToList(); hz
+
+
+        // Add-ons
         var addons = await db.QueryAsync<dynamic>(
             new CommandDefinition(
                 "[C358413_imguru].[SP_Get_Ear_Engineering_Above_Addon_Master]",
                 commandType: CommandType.StoredProcedure,
                 cancellationToken: ct));
 
-        model.Addons = addons.Select(x => new EarAddonViewModel
-        {
-            AddonId = GetLong(
-                (IDictionary<string, object>)x, "Ear_AboveAddonId"),
-            AddonName = GetString(
-                (IDictionary<string, object>)x, "Ear_AddonName"),
-            Checked = false,
-            AddonValue = string.Empty
-        }).ToList();
+        model.Addons = addons
+            .Select(x =>
+            {
+                var row = (IDictionary<string, object>)x;
+
+                return new EarAddonViewModel
+                {
+                    AddonId = GetLong(row, "Ear_AboveAddonId"),
+                    AddonName = GetString(row, "Ear_AddonName"),
+
+                    // Select all add-ons by default for a new quotation
+                    Checked = true,
+
+                    // Read the value only if the stored procedure returns it
+                    AddonValue = GetString(
+                        row,
+                        "AddonValue",
+                        GetString(row, "Ear_AddonValue"))
+                };
+            })
+            .ToList();
+
 
         // Clauses
         var clauses = await db.QueryAsync<dynamic>(
