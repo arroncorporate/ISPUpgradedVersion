@@ -3,6 +3,7 @@
 
     const $ = id => document.getElementById(id);
     const params = new URLSearchParams(window.location.search);
+    let marineUploadedDocuments = [];
     const loginId = sessionStorage.getItem('loginId') || sessionStorage.getItem('OTPUserID') || '';
     const emailSearchStates = new Map();
     const emailRecipientCache = new Map();
@@ -852,6 +853,8 @@ async function request(url, options = {}) {
     }
 
     function openMail() {
+        ensureMarineUploadUi();
+        renderMarineUploadDocuments();
         $('excelAttachment').hidden = false;
         $('pdfAttachment').hidden = false;
         $('mailMessageStatus').hidden = true;
@@ -1146,6 +1149,67 @@ async function request(url, options = {}) {
     }
 
 
+
+    function ensureMarineUploadUi() {
+        const pdfAttachment = $('pdfAttachment');
+        const anchor = pdfAttachment?.parentElement;
+        if (!anchor || $('marineUploadDocuments')) return;
+
+        const wrap = document.createElement('div');
+        wrap.id = 'marineUploadDocumentsWrap';
+        wrap.style.cssText = 'display:inline-flex;align-items:flex-start;flex-wrap:wrap;gap:8px;width:fit-content;max-width:100%;margin:8px 0;padding:8px;border:1px dashed #b8cce5;border-radius:6px;background:#f8fbff;box-sizing:border-box;';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'marineUploadDocuments';
+        button.textContent = '+ Browse & Upload Document';
+        button.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 12px;border:1px solid #2867b2;border-radius:5px;background:#fff;color:#2867b2;font-size:12px;font-weight:600;line-height:1.25;white-space:normal;cursor:pointer;';
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.id = 'marineUploadDocumentsInput';
+        input.multiple = true;
+        input.accept = '.pdf,.xls,.xlsx,.doc,.docx,.jpg,.jpeg,.png,.txt,.csv';
+        input.hidden = true;
+        const list = document.createElement('div');
+        list.id = 'marineUploadDocumentsList';
+        list.style.cssText = 'display:flex;flex:1 0 100%;flex-direction:column;gap:5px;width:100%;max-width:100%;margin-top:2px;';
+        const help = document.createElement('small');
+        help.textContent = 'Select documents to attach with the quotation.';
+        help.style.cssText = 'display:inline-block;align-self:center;max-width:110px;color:#64748b;font-size:11px;line-height:1.25;';
+        wrap.append(button,input,help,list);
+        anchor.insertAdjacentElement('afterend',wrap);
+        button.addEventListener('click',()=>input.click());
+        input.addEventListener('change',()=>{
+            Array.from(input.files||[]).forEach(file=>{
+                const key=`${file.name}:${file.size}:${file.lastModified}`;
+                if(!marineUploadedDocuments.some(item=>item.key===key))
+                    marineUploadedDocuments.push({key,file});
+            });
+            input.value='';
+            renderMarineUploadDocuments();
+        });
+    }
+
+    function renderMarineUploadDocuments() {
+        const list=$('marineUploadDocumentsList');
+        if(!list)return;
+        list.replaceChildren();
+        marineUploadedDocuments.forEach(item=>{
+            const row=document.createElement('div');
+            row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border:1px solid #dbe4ef;border-radius:4px;background:#fff;font-size:12px;';
+            const name=document.createElement('span');
+            name.textContent=item.file.name;
+            name.style.cssText='overflow-wrap:anywhere;';
+            const remove=document.createElement('button');
+            remove.type='button'; remove.textContent='×'; remove.title='Remove file';
+            remove.style.cssText='border:0;background:transparent;color:#b42318;font-size:17px;font-weight:bold;cursor:pointer;';
+            remove.addEventListener('click',()=>{
+                marineUploadedDocuments=marineUploadedDocuments.filter(f=>f.key!==item.key);
+                renderMarineUploadDocuments();
+            });
+            row.append(name,remove); list.appendChild(row);
+        });
+    }
+
     async function sendMail(quoteId, quotationId) {
         const sendButton = $('sendMailButton');
         const to = $('mailTo').value.trim().replace(/[;,]\s*$/, '');
@@ -1285,6 +1349,21 @@ async function request(url, options = {}) {
                 });
             }
 
+            for (const item of marineUploadedDocuments) {
+                const file = item.file;
+                const contentBytes = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+                    reader.onerror = () => reject(new Error(`Unable to read ${file.name}.`));
+                    reader.readAsDataURL(file);
+                });
+                attachments.push({
+                    name: file.name,
+                    contentType: file.type || 'application/octet-stream',
+                    contentBytes
+                });
+            }
+
             // Simple Graph sendMail supports small messages only.
             const totalBytes = attachments.reduce(
                 (sum, file) => sum + Math.floor(file.contentBytes.length * 3 / 4),
@@ -1293,7 +1372,7 @@ async function request(url, options = {}) {
 
             if (totalBytes > 2.5 * 1024 * 1024) {
                 throw new Error(
-                    'Attachments exceed 2.5 MB. A Microsoft Graph upload-session flow is required.'
+                    'Excel, PDF, and uploaded documents exceed 2.5 MB. Please reduce the file sizes before sending.'
                 );
             }
 

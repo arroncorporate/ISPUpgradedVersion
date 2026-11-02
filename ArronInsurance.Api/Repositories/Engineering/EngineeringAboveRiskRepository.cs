@@ -2074,21 +2074,72 @@ VALUES (@QuoteId, @QuotationId, 'EAR', @Value);",
 
 
         // Clauses
+        //var clauses = await db.QueryAsync<dynamic>(
+        //    new CommandDefinition(
+        //        "[C358413_imguru].[SP_Get_Ear_Engineering_Above_Clauses_master]",
+        //        commandType: CommandType.StoredProcedure,
+        //        cancellationToken: ct));
+
+        //model.Clauses = clauses.Select(x => new EarClauseViewModel
+        //{
+        //    ClauseId = GetLong(
+        //        (IDictionary<string, object>)x, "Ear_ClauseId"),
+        //    ClauseName = GetString(
+        //        (IDictionary<string, object>)x, "Ear_ClauseName"),
+        //    Checked = false,
+        //    ClauseValue = string.Empty
+        //}).ToList(); hz
+
+
+        // Clauses / Covers
         var clauses = await db.QueryAsync<dynamic>(
             new CommandDefinition(
                 "[C358413_imguru].[SP_Get_Ear_Engineering_Above_Clauses_master]",
                 commandType: CommandType.StoredProcedure,
                 cancellationToken: ct));
 
-        model.Clauses = clauses.Select(x => new EarClauseViewModel
+        model.Clauses = clauses.Select(x =>
         {
-            ClauseId = GetLong(
-                (IDictionary<string, object>)x, "Ear_ClauseId"),
-            ClauseName = GetString(
-                (IDictionary<string, object>)x, "Ear_ClauseName"),
-            Checked = false,
-            ClauseValue = string.Empty
+            var row = (IDictionary<string, object>)x;
+
+            var clauseName = GetString(row, "Ear_ClauseName");
+
+            var clauseValue = clauseName switch
+            {
+                "Loss Minimisation Expenses Cover" =>
+                    "Covered upto INR 10 Cr AOA:AOY",
+
+                "Professional Fee Cover" =>
+                    "Covered upto INR 5 Cr AOA:AOY",
+
+                "50/50 clause" =>
+                    "50:50 Clause subject to marine policy to be placed with HEGI",
+
+                "72 hrs. clause" =>
+                    "Covered for AOG Perils",
+
+                "Arbitration Clause" =>
+                    "Waiver of Contribution Between Principal & Contractor",
+
+                "Payment of On Account Clause" =>
+                    "Cancellation as per standard EAR policy wordings",
+
+                _ => string.Empty
+            };
+
+            return new EarClauseViewModel
+            {
+                ClauseId = GetLong(row, "Ear_ClauseId"),
+                ClauseName = clauseName,
+
+                // Select all clauses by default for a new quotation
+                Checked = true,
+
+                // Assign default clause values
+                ClauseValue = clauseValue
+            };
         }).ToList();
+
 
         // Deductibles
         var deductibles = await db.QueryAsync<dynamic>(

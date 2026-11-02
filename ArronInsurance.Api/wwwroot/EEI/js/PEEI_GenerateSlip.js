@@ -170,6 +170,82 @@ async function exportFile(type) {
 
 // ── Mail popup ──
 var MAIL = { excel: true, pdf: true };
+var PEEI_UPLOADED_DOCUMENTS = [];
+
+
+function ensurePeeiUploadUi() {
+    var popup = byId('mailPopup');
+    if (!popup || byId('peeiUploadDocuments')) return;
+
+    var attachmentAnchor = byId('attachRowPdf') || popup.querySelector('.mail-attachments, .attachment-list, .mail-attachment-list') || popup;
+    var wrapper = document.createElement('div');
+    wrapper.id = 'peeiUploadDocumentsWrap';
+    wrapper.style.cssText = 'margin:10px 0;padding:10px;border:1px dashed #b8cce5;border-radius:6px;background:#f8fbff;';
+
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'peeiUploadDocuments';
+    button.textContent = '+ Browse & Upload Document';
+    button.style.cssText = 'padding:8px 12px;border:1px solid #2867b2;border-radius:5px;background:#fff;color:#2867b2;font-weight:600;cursor:pointer;';
+
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.id = 'peeiUploadDocumentsInput';
+    input.multiple = true;
+    input.accept = '.pdf,.xls,.xlsx,.doc,.docx,.jpg,.jpeg,.png,.txt,.csv';
+    input.hidden = true;
+
+    var list = document.createElement('div');
+    list.id = 'peeiUploadDocumentsList';
+    list.style.cssText = 'display:flex;flex-direction:column;gap:5px;margin-top:8px;';
+
+    var help = document.createElement('small');
+    help.textContent = 'Select one or more documents to attach with the quotation.';
+    help.style.cssText = 'display:block;margin-top:6px;color:#64748b;';
+
+    wrapper.append(button, input, help, list);
+    if (attachmentAnchor !== popup && attachmentAnchor.parentNode) {
+        attachmentAnchor.parentNode.insertBefore(wrapper, attachmentAnchor.nextSibling);
+    } else {
+        popup.querySelector('.mail-body')?.appendChild(wrapper);
+    }
+
+    button.addEventListener('click', function() { input.click(); });
+    input.addEventListener('change', function() {
+        Array.from(input.files || []).forEach(function(file) {
+            var key = file.name + ':' + file.size + ':' + file.lastModified;
+            if (!PEEI_UPLOADED_DOCUMENTS.some(function(item) { return item.key === key; })) {
+                PEEI_UPLOADED_DOCUMENTS.push({ key: key, file: file });
+            }
+        });
+        input.value = '';
+        renderPeeiUploadDocuments();
+    });
+}
+
+function renderPeeiUploadDocuments() {
+    var list = byId('peeiUploadDocumentsList');
+    if (!list) return;
+    list.replaceChildren();
+    PEEI_UPLOADED_DOCUMENTS.forEach(function(item) {
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border:1px solid #dbe4ef;border-radius:4px;background:#fff;font-size:12px;';
+        var name = document.createElement('span');
+        name.textContent = item.file.name;
+        name.style.cssText = 'overflow-wrap:anywhere;';
+        var remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.title = 'Remove file';
+        remove.style.cssText = 'border:0;background:transparent;color:#b42318;font-size:17px;font-weight:bold;cursor:pointer;';
+        remove.addEventListener('click', function() {
+            PEEI_UPLOADED_DOCUMENTS = PEEI_UPLOADED_DOCUMENTS.filter(function(f) { return f.key !== item.key; });
+            renderPeeiUploadDocuments();
+        });
+        row.append(name, remove);
+        list.appendChild(row);
+    });
+}
 
 function openMailPopup() {
     MAIL_SELECTED_GROUPS = [];
@@ -196,6 +272,8 @@ function openMailPopup() {
     });
     byId('mailOverlay').style.display = 'block';
     byId('mailPopup').style.display = 'block';
+    ensurePeeiUploadUi();
+    renderPeeiUploadDocuments();
     document.body.classList.add('mail-popup-open');
     ensureConnectMicrosoft365Button();
     initMailRecipientSearch();
@@ -404,8 +482,8 @@ async function sendMail() {
         byId('lblMailError').textContent = 'Email subject is required.';
         return;
     }
-    if (!MAIL.excel && !MAIL.pdf) {
-        byId('lblMailError').textContent = 'Please select at least one attachment.';
+    if (!MAIL.excel && !MAIL.pdf && PEEI_UPLOADED_DOCUMENTS.length === 0) {
+        byId('lblMailError').textContent = 'Please select Excel, PDF, or at least one uploaded document.';
         return;
     }
     if (!SLIP.quoteId || !SLIP.quotationId) {
@@ -461,9 +539,16 @@ async function sendMail() {
         var files = [];
         if (MAIL.excel) files.push(await getSlipFile('excel'));
         if (MAIL.pdf) files.push(await getSlipFile('pdf'));
+        PEEI_UPLOADED_DOCUMENTS.forEach(function(item) {
+            files.push({
+                name: item.file.name,
+                contentType: item.file.type || 'application/octet-stream',
+                blob: item.file
+            });
+        });
         var totalBytes = files.reduce(function(total, file) { return total + file.blob.size; }, 0);
         if (totalBytes > 2.5 * 1024 * 1024) {
-            throw new Error('Combined attachments exceed 2.5 MB. Please send fewer/smaller attachments.');
+            throw new Error('Combined Excel, PDF, and uploaded documents exceed 2.5 MB. Please send fewer/smaller attachments.');
         }
 
         // Split recipients into separate messages by selected group so one group cannot see another group's addresses.

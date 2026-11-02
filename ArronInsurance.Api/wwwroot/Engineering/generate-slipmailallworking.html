@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Engineering Generate Slip</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js"></script>
+<script src="/js/msal-config.js"></script>
+
+<link rel="stylesheet" href="/css/dashboard.css"><link rel="stylesheet" href="/Engineering/engineering.css"><link rel="stylesheet" href="/Engineering/generate-slip.css"></head>
+                <body>
+
+                    <!--<header class="topbar"><div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div><div class="top-actions"><span>Engineering</span><button class="logout-btn" id="logoutBtn" type="button">Logout</button></div></header><nav class="nav"><div>--><!--<a href="/Engineering/index.html" class="menu-item">Quotations</a>--><!--</div></nav>-->
+                    <header class="topbar">
+                        <div class="brand">
+                            <img src="/Adani_Logo.png"
+                                 alt="Adani Logo"
+                                 height="140"
+                                 style="mix-blend-mode:multiply;">
+                        </div>
+
+                        <div class="top-actions">
+                            <span id="welcomeUser">Welcome</span>
+                            <button id="logoutBtn"
+                                    class="logout-btn"
+                                    type="button">
+                                Logout
+                            </button>
+                        </div>
+                    </header>
+
+                    <nav class="nav">
+                        <div id="dynamicMenu">
+                            <a href="/Default.html" class="menu-item active">Home</a>
+                        </div>
+                    </nav>
+                    <main class="page" id="slipPage">
+                        <div class="header"><div><b>⚙ GENERATE SLIP</b></div><a class="back" id="backBtnLink" href="#">←&nbsp; Back to Quotation</a></div>
+                        <div id="errorBox" role="alert" style="display:none;color:#b42318;padding:12px;background:#fff1f0;border:1px solid #ffccc7;margin-top:12px;border-radius:6px"></div>
+                        <div class="actions">
+                            <button id="excelBtn" class="export-button excel" type="button">▣&nbsp; Export Excel</button><button id="wordBtn" class="export-button word" type="button">▣&nbsp; Export Word</button><button id="pdfBtn" class="export-button pdf" type="button">▣&nbsp; Export PDF</button><button id="mailBtn" class="export-button mail" type="button">✉&nbsp; Send Mail</button>
+                            <button type="button"
+                                    id="connectMicrosoft365Button" class="export-button mail">
+                                Connect Microsoft 365
+                            </button> 
+                            <button id="printBtn" class="export-button print" type="button">▣&nbsp; Print Slip</button>
+                        </div>
+                        <section class="section" id="basicSection"><div class="section-head" onclick="toggleSection('basicSection')"><span class="section-head-left"><i>1</i><b>QUOTATION DETAILS</b></span><span class="section-head-right"><span class="section-arrow">⌃</span></span></div><div class="content"><div class="rfq"><b></b><strong>Unique Number</strong><span id="uniqueNumber"></span></div><div class="rfq"><b></b><strong>Name of Insured</strong><span id="insuredName"></span></div><div class="rfq"><b></b><strong>Address</strong><span id="address"></span></div><div class="rfq"><b></b><strong>Policy Period</strong><span id="policyPeriod"></span></div><div class="rfq"><b></b><strong>Project Period</strong><span id="projectPeriod"></span></div><div class="rfq"><b></b><strong>Project Description</strong><span id="projectDescription"></span></div><div class="rfq"><b></b><strong>Project Cost</strong><span id="projectCost"></span></div><div class="rfq"><b></b><strong>Occupancy</strong><span id="occupancy"></span></div></div></section>
+                        <section class="section" id="annexSection"><div class="section-head" onclick="toggleSection('annexSection')"><span class="section-head-left"><i>2</i><b>LOCATION-WISE ANNEXURE</b></span><span class="section-head-right"><span class="section-arrow">⌃</span></span></div><div class="content annex-content"><h3>Location-wise Sum Insured and Premium Details</h3><p>Premium breakdown for each insured location</p><div class="table-wrap"><table><thead><tr><th>Sr.</th><th>Company / Insured</th><th>Occupancy</th><th>State</th><th>EQ Zone</th><th>Total Sum<br>Insured</th><th>Basic<br>Premium</th><th>STFI</th><th>Earthquake</th><th>Terrorism</th><th>Premium Before GST</th><th>GST</th><th>Final Premium</th></tr></thead><tbody id="locationsBody"></tbody><tfoot><tr><td colspan="5">TOTAL</td><td id="totalSI"></td><td id="totalBasic"></td><td id="totalStfi"></td><td id="totalEq"></td><td id="totalTerrorism"></td><td id="totalBeforeGst"></td><td id="totalGst"></td><td id="grandTotal"></td></tr></tfoot></table></div><div class="summary-cards" id="summaryCards"></div></div></section>
+                        <section class="section" id="projectSection"><div class="section-head" onclick="toggleSection('projectSection')"><span class="section-head-left"><i>3</i><b>DETAILS FOR EAR POLICY</b></span><span class="section-head-right"><span class="section-arrow">⌃</span></span></div><div class="content claim-content"><div class="claim-cards" id="projects"></div></div></section>
+                        <section class="section" id="addonSection"><div class="section-head" onclick="toggleSection('addonSection')"><span class="section-head-left"><i>4</i><b>ADD-ON COVERS</b></span><span class="section-head-right"><span class="section-arrow">⌃</span></span></div><div class="content addon-content"><div class="addon-table-wrap"><table class="addon-table"><thead><tr><th>Add-on Cover</th><th>Details / Value</th></tr></thead><tbody id="addons"></tbody></table></div></div></section>
+                        <section class="section" id="clauseSection"><div class="section-head" onclick="toggleSection('clauseSection')"><span class="section-head-left"><i>5</i><b>CLAUSES</b></span><span class="section-head-right"><span class="section-arrow">⌃</span></span></div><div class="content addon-content"><div class="addon-table-wrap"><table class="addon-table"><thead><tr><th>Clause</th><th>Value</th></tr></thead><tbody id="clauses"></tbody></table></div></div></section>
+                        <section class="section" id="deductibleSection"><div class="section-head" onclick="toggleSection('deductibleSection')"><span class="section-head-left"><i>6</i><b>DEDUCTIBLES</b></span><span class="section-head-right"><span class="section-arrow">⌃</span></span></div><div class="content addon-content"><div class="addon-table-wrap"><table class="addon-table"><thead><tr><th>Deductible</th><th>Value</th></tr></thead><tbody id="deductibles"></tbody></table></div></div></section>
+                        <section class="section" id="specialSection"><div class="section-head" onclick="toggleSection('specialSection')"><span class="section-head-left"><i>7</i><b>SPECIAL CONDITIONS</b></span><span class="section-head-right"><span class="section-arrow">⌃</span></span></div><div class="content special-content"><div class="special-condition"><ul id="specialConditions"></ul></div></div></section>
+                        <section class="section" id="exclusionSection"><div class="section-head" onclick="toggleSection('exclusionSection')"><span class="section-head-left"><i>8</i><b>EXCLUSIONS</b></span><span class="section-head-right"><span class="section-arrow">⌃</span></span></div><div class="content special-content"><div class="special-condition"><ul id="exclusions"></ul></div></div></section>
+                        <section class="section" id="notesSection"><div class="section-head" onclick="toggleSection('notesSection')"><span class="section-head-left"><i>9</i><b>NOTES</b></span><span class="section-head-right"><span class="section-arrow">⌃</span></span></div><div class="content special-content"><div class="special-condition notes-text" id="notesText"></div></div></section>
+                    </main>
+                    <footer>Developed &amp; Maintained by Arron Technical | Copyright &copy; <span id="year"></span></footer>
+                    <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+                    <div id="mailOverlay" class="mail-overlay" aria-hidden="true" hidden></div>
+                    <div id="mailPopup" class="mail-popup" role="dialog" aria-modal="true" aria-hidden="true" hidden>
+                        <form id="mailForm" novalidate>
+                            <div class="mail-header"><div class="mail-title"><img src="/Adani_Logo.png" alt="Adani Logo"><b>Send Engineering Quotation</b></div><button type="button" class="mail-close" id="closeMail" aria-label="Close">&times;</button></div>
+                            <div class="mail-body">
+                                <div class="mail-row"><label for="mailTo">To *</label><div class="mail-recipient-wrap"><input id="mailTo" type="text" autocomplete="off" placeholder="Search by name, email or group" required><div id="acListTo" class="mail-suggestions" role="listbox" hidden></div><small>Search a group and select “Group: …” to add all matching recipients. Multiple addresses can be separated by comma or semicolon.</small></div></div>
+                                <div class="mail-row"><label for="mailCc">CC</label><div class="mail-recipient-wrap"><input id="mailCc" type="text" autocomplete="off" placeholder="Optional CC recipients"><div id="acListCC" class="mail-suggestions" role="listbox" hidden></div></div></div>
+                                <div class="mail-row"><label for="mailSubject">Subject *</label><input id="mailSubject" type="text" maxlength="200" required></div>
+                                <div class="mail-row"><label for="mailBody">Message</label><textarea id="mailBody" rows="7"></textarea></div>
+                                <div class="mail-row"><label>Attachments</label>
+                                <!--<div class="mail-attachment-list"><label class="attachment-check"><input id="keepExcel" type="checkbox" checked> 📎 Attach Excel RFQ</label><label class="attachment-check"><input id="keepPdf" type="checkbox" checked> 📎 Attach PDF slip</label>
+                                 </div>-->
+                                                      <div class="mail-attachment-list">
+
+                                                          <label class="attachment-check">
+                                                              <input id="keepExcel" type="checkbox" checked>
+                                                              Attach Excel RFQ
+                                                          </label>
+
+                                                          <label class="attachment-check">
+                                                              <input id="keepPdf" type="checkbox" checked>
+                                                              Attach PDF slip
+                                                          </label>
+
+                                                          <!-- Additional Document Upload -->
+                                                          <div class="additional-document-upload">
+                                                              <label for="additionalDocuments">
+                                                                  Browse & Upload Document
+                                                              </label>
+
+                                                              <input type="file"
+                                                                     id="additionalDocuments"
+                                                                     multiple
+                                                                     accept=".pdf,.xls,.xlsx,.doc,.docx,.jpg,.jpeg,.png" />
+
+                                                              <div id="additionalDocumentsList"></div>
+                                                          </div>
+
+                                                      </div>
+                                </div>
+                                <div id="mailError" class="mail-error" role="alert" hidden></div>
+                            </div>
+                            <div class="mail-footer"><button type="submit" class="send-mail-button" id="sendMailBtn">Send Mail</button><button type="button" class="cancel-mail-button" id="cancelMail">Cancel</button></div>
+                        </form>
+                    </div>
+                    <script src="/js/dashboard.js?v=6"></script>
+                    <script src="/Engineering/generate-slip.js"></script>
+                </body></html>

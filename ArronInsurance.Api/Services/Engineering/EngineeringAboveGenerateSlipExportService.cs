@@ -183,10 +183,16 @@ public sealed class EngineeringAboveGenerateSlipExportService
                                new List<EngineeringAboveGenerateSlipClause>())
         {
             // Legacy ASPX puts the clause text in column C.
-            WriteLegacyColumnCRow(
-                ws,
-                ref row,
-                clause.Name);
+            //WriteLegacyColumnCRow(
+            //    ws,
+            //    ref row,
+            //    clause.Name); hz 
+
+            WriteLegacyValueRow(
+        ws,
+        ref row,
+        clause.Name,
+        clause.Value);
         }
 
         // -------------------------------------------------------------
@@ -243,26 +249,26 @@ public sealed class EngineeringAboveGenerateSlipExportService
         // -------------------------------------------------------------
         // 20 - PLACEMENT DETAILS
         // -------------------------------------------------------------
-        WriteLegacySectionRow(
-            ws,
-            ref row,
-            "20",
-            "Placement details");
+        //WriteLegacySectionRow(
+        //    ws,
+        //    ref row,
+        //    "20",
+        //    "Placement details");
 
-        foreach (var placement in new[]
-        {
-            "Quote Capacity",
-            "Type of Placement - Treaty or Facultative or Both",
-            "Treaty lead Reinsurer",
-            "Facultative lead Reinsurer if any",
-            "RI Slip in case of facultative to be submitted along with the quote"
-        })
-        {
-            WriteLegacyColumnCRow(
-                ws,
-                ref row,
-                placement);
-        }
+        //foreach (var placement in new[]
+        //{
+        //    "Quote Capacity",
+        //    "Type of Placement - Treaty or Facultative or Both",
+        //    "Treaty lead Reinsurer",
+        //    "Facultative lead Reinsurer if any",
+        //    "RI Slip in case of facultative to be submitted along with the quote"
+        //})
+        //{
+        //    WriteLegacyColumnCRow(
+        //        ws,
+        //        ref row,
+        //        placement);
+        //} hz
 
         // -------------------------------------------------------------
         // 21 - INTERMEDIARY
@@ -880,15 +886,15 @@ public sealed class EngineeringAboveGenerateSlipExportService
             AppendStringRows(sb, model.Exclusions, "No exclusions specified.");
         }
 
-        AddSection(sb, "Placement Details");
-        AddRfqTableSingle(sb, "Quote Capacity", "");
-        AddRfqTableSingle(sb, "Type of Placement (Treaty / Facultative / Both)", "");
-        AddRfqTableSingle(sb, "Treaty Lead Reinsurer", "");
-        AddRfqTableSingle(sb, "Facultative Lead Reinsurer (if any)", "");
-        AddRfqTableSingle(sb, "RI Slip (in case of Facultative, to be submitted with quote)", "");
+        //AddSection(sb, "Placement Details");
+        //AddRfqTableSingle(sb, "Quote Capacity", "");
+        //AddRfqTableSingle(sb, "Type of Placement (Treaty / Facultative / Both)", "");
+        //AddRfqTableSingle(sb, "Treaty Lead Reinsurer", "");
+        //AddRfqTableSingle(sb, "Facultative Lead Reinsurer (if any)", "");
+        //AddRfqTableSingle(sb, "RI Slip (in case of Facultative, to be submitted with quote)", "");
 
-        AddSection(sb, "Intermediary");
-        AddRfqTableSingle(sb, "", "The policy will be placed through an intermediary. Details will be provided subsequently.");
+        //AddSection(sb, "Intermediary");
+        //AddRfqTableSingle(sb, "", "The policy will be placed through an intermediary. Details will be provided subsequently."); hz
 
         sb.Append("<div class='page-break'></div>");
         sb.Append("<h2>Annexure — Location Wise Premium Summary</h2>");

@@ -317,6 +317,19 @@ function bindEvents() {
     });
 
     $("userTypeId").addEventListener("change", toggleInsuranceCompany);
+
+    // Mobile and Phone: digits only, maximum 10 digits
+    ["mobile", "phone"].forEach(id => {
+        const input = $(id);
+        if (input) {
+            input.setAttribute("maxlength", "10");
+            input.setAttribute("inputmode", "numeric");
+            input.setAttribute("pattern", "[0-9]{10}");
+            input.addEventListener("input", function () {
+                this.value = this.value.replace(/\D/g, "").slice(0, 10);
+            });
+        }
+    });
 }
 
 function toggleInsuranceCompany() {
@@ -1073,6 +1086,30 @@ async function saveUser() {
             false
         );
 
+        return;
+    }
+
+    // Validate Mobile and Phone before calling the API.
+    const mobile = $("mobile").value.trim();
+    const phone = $("phone").value.trim();
+    const email = $("email").value.trim();
+
+    if (mobile && !/^\d{10}$/.test(mobile)) {
+        showMessage("Mobile must contain exactly 10 digits.", false);
+        $("mobile").focus();
+        return;
+    }
+
+    if (phone && !/^\d{10}$/.test(phone)) {
+        showMessage("Phone must contain exactly 10 digits.", false);
+        $("phone").focus();
+        return;
+    }
+
+    // Email is optional, but if entered it must be in a valid format.
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showMessage("Please enter a valid email address.", false);
+        $("email").focus();
         return;
     }
 

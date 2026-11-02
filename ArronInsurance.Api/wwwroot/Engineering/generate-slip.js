@@ -68,6 +68,67 @@
     function setMailError(message) { const el = $('mailError'); el.textContent = message || ''; el.hidden = !message; }
     function openMail() { setMailError(''); $('mailOverlay').hidden = false; $('mailPopup').hidden = false; $('mailOverlay').setAttribute('aria-hidden', 'false'); $('mailPopup').setAttribute('aria-hidden', 'false'); $('mailTo').focus(); }
     function closeMail() { selectedRecipientGroups.mailTo.clear(); selectedRecipientGroups.mailCc.clear(); $('mailOverlay').hidden = true; $('mailPopup').hidden = true; $('mailOverlay').setAttribute('aria-hidden', 'true'); $('mailPopup').setAttribute('aria-hidden', 'true'); document.querySelectorAll('.mail-suggestions').forEach(x => { x.hidden = true; x.replaceChildren(); }); }
+    // Local documents: render selected files with an individual Remove button.
+    (function setupAdditionalDocuments() {
+        const picker = $('additionalDocuments');
+        const list = $('additionalDocumentsList');
+        if (!picker || !list) return;
+
+        let selectedFiles = [];
+        const formatSize = bytes => bytes < 1024 * 1024
+            ? `${(bytes / 1024).toFixed(1)} KB`
+            : `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+
+        function syncPickerFiles() {
+            const transfer = new DataTransfer();
+            selectedFiles.forEach(file => transfer.items.add(file));
+            picker.files = transfer.files;
+        }
+
+        function renderSelectedFiles() {
+            list.replaceChildren();
+            if (!selectedFiles.length) {
+                list.textContent = 'No additional documents selected.';
+                return;
+            }
+            selectedFiles.forEach((file, index) => {
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;padding:7px 9px;background:#fff;border:1px solid #d9e2ec;border-radius:6px;';
+                const name = document.createElement('span');
+                name.style.cssText = 'min-width:0;overflow-wrap:anywhere;';
+                name.textContent = `${file.name} (${formatSize(file.size)})`;
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.textContent = 'Remove ✕';
+                remove.setAttribute('aria-label', `Remove ${file.name}`);
+                remove.style.cssText = 'flex:0 0 auto;border:0;border-radius:4px;padding:5px 9px;background:#fee2e2;color:#991b1b;cursor:pointer;';
+                remove.addEventListener('click', () => {
+                    selectedFiles.splice(index, 1);
+                    syncPickerFiles();
+                    renderSelectedFiles();
+                    setMailError('');
+                });
+                row.append(name, remove);
+                list.appendChild(row);
+            });
+        }
+
+        picker.addEventListener('change', () => {
+            const newlySelected = Array.from(picker.files || []);
+            // Keep previously selected files when user browses again; avoid duplicate names/sizes.
+            newlySelected.forEach(file => {
+                const duplicate = selectedFiles.some(existing =>
+                    existing.name === file.name && existing.size === file.size && existing.lastModified === file.lastModified);
+                if (!duplicate) selectedFiles.push(file);
+            });
+            syncPickerFiles();
+            renderSelectedFiles();
+            setMailError('');
+        });
+
+        renderSelectedFiles();
+    })();
+
     $('mailBtn').onclick = openMail; $('closeMail').onclick = closeMail; $('cancelMail').onclick = closeMail; $('mailOverlay').onclick = closeMail;
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mailPopup').hidden) closeMail(); });
     const recipientCache = new Map(), recipientRequests = new Map();
@@ -374,8 +435,9 @@
         }
         const keepExcel = $('keepExcel').checked;
         const keepPdf = $('keepPdf').checked;
-        if (!keepExcel && !keepPdf) {
-            setMailError('Select at least one attachment (Excel or PDF).');
+        const additionalFiles = Array.from($('additionalDocuments')?.files || []);
+        if (!keepExcel && !keepPdf && additionalFiles.length === 0) {
+            setMailError('Select Excel, PDF, or at least one additional document to attach.');
             return;
         }
 
@@ -387,6 +449,15 @@
             const files = [];
             if (keepExcel) files.push(await getEngineeringAttachment('ExportExcel'));
             if (keepPdf) files.push(await getEngineeringAttachment('ExportPdf'));
+
+            // Add user-selected documents from the computer to the same email.
+            for (const file of additionalFiles) {
+                files.push({
+                    name: file.name,
+                    contentType: file.type || 'application/octet-stream',
+                    blob: file
+                });
+            }
 
             const totalBytes = files.reduce((total, file) => total + file.blob.size, 0);
             if (totalBytes > 2.5 * 1024 * 1024) {

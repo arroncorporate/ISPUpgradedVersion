@@ -12,6 +12,7 @@
     const emailRecipientCache = new Map();
     // Tracks recipients selected through a group suggestion; manual/individual recipients are sent separately.
     const selectedRecipientGroups = new Map();
+    let cglUploadedDocuments = [];
 
     document.addEventListener('DOMContentLoaded', initialize);
 
@@ -102,6 +103,7 @@
         });
         $('emailForm').addEventListener('submit', sendEmail);
         ensureConnectMicrosoft365Button();
+        ensureCglUploadUi();
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && !$('mailOverlay').hidden)
                 closeEmailDialog();
@@ -137,6 +139,92 @@
             button.addEventListener('click', connectCglMicrosoft365);
             button.dataset.microsoft365Bound = 'true';
         }
+    }
+
+
+    // Add document upload controls without changing the existing HTML.
+    function ensureCglUploadUi() {
+        const attachmentName = $('mailAttachmentName');
+        const attachmentRow = attachmentName?.closest('.cgl-mail-attachment');
+        if (!attachmentRow || $('cglUploadDocuments')) return;
+
+        const style = document.createElement('style');
+        style.id = 'cglUploadDocumentsStyle';
+        style.textContent = `
+          .cgl-mail-attachment { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+          #cglUploadDocuments { flex:0 0 auto; min-width:112px; max-width:150px; padding:8px 12px;
+            border:1px solid #2a6ab1; border-radius:6px; background:#fff; color:#2a6ab1;
+            font:600 13px/1.25 Arial,sans-serif; cursor:pointer; white-space:normal; }
+          #cglUploadDocuments:hover { background:#f1f7ff; }
+          #cglUploadDocuments:focus-visible { outline:2px solid #2a6ab1; outline-offset:2px; }
+          #cglUploadDocumentNames { flex:1 1 100%; min-width:0; display:flex; flex-direction:column; gap:5px; }
+          .cgl-uploaded-file { display:flex; align-items:center; justify-content:space-between; gap:8px;
+            padding:5px 8px; border:1px solid #d9e2ef; border-radius:4px; background:#f7faff;
+            color:#334155; font:12px/1.35 Arial,sans-serif; }
+          .cgl-uploaded-file span { overflow-wrap:anywhere; }
+          .cgl-uploaded-file button { border:0; background:transparent; color:#b42318; cursor:pointer;
+            font-size:16px; font-weight:bold; padding:0 4px; flex:0 0 auto; }
+          @media (max-width:600px) {
+            .cgl-mail-attachment { align-items:stretch; }
+            #cglUploadDocuments { max-width:none; }
+          }`;
+        document.head.appendChild(style);
+
+        const uploadButton = document.createElement('button');
+        uploadButton.type = 'button';
+        uploadButton.id = 'cglUploadDocuments';
+        uploadButton.textContent = '+ Browse & Upload';
+        uploadButton.setAttribute('aria-label', 'Browse and upload documents');
+
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.id = 'cglUploadDocumentsInput';
+        fileInput.multiple = true;
+        fileInput.accept = '.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png';
+        fileInput.hidden = true;
+
+        const names = document.createElement('div');
+        names.id = 'cglUploadDocumentNames';
+        names.setAttribute('aria-live', 'polite');
+
+        // Place button beside the existing Excel + PDF attachment label.
+        attachmentRow.appendChild(uploadButton);
+        attachmentRow.appendChild(fileInput);
+        attachmentRow.appendChild(names);
+
+        uploadButton.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', () => {
+            const accepted = Array.from(fileInput.files || []);
+            accepted.forEach(file => {
+                const key = `${file.name}:${file.size}:${file.lastModified}`;
+                if (!cglUploadedDocuments.some(item => item.key === key))
+                    cglUploadedDocuments.push({ key, file });
+            });
+            fileInput.value = '';
+            renderCglUploadedDocuments();
+        });
+    }
+
+    function renderCglUploadedDocuments() {
+        const names = $('cglUploadDocumentNames');
+        if (!names) return;
+        names.replaceChildren();
+        cglUploadedDocuments.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'cgl-uploaded-file';
+            const label = document.createElement('span');
+            label.textContent = item.file.name;
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.textContent = '×';
+            remove.setAttribute('aria-label', `Remove ${item.file.name}`);
+            remove.addEventListener('click', () => {
+                cglUploadedDocuments = cglUploadedDocuments.filter(file => file.key !== item.key);
+                renderCglUploadedDocuments();
+            });
+            row.append(label, remove);
+            names.appendChild(row);
+        });
     }
 
     async function connectCglMicrosoft365() {
@@ -625,10 +713,18 @@
             }
 
             const files = [await getCglFile('xlsx'), await getCglFile('pdf')];
+
+            // Add user-selected documents to the attachment list sent through Graph.
+            cglUploadedDocuments.forEach(item => files.push({
+                name: item.file.name,
+                contentType: item.file.type || 'application/octet-stream',
+                blob: item.file
+            }));
+
             const maxCombinedBytes = 2.5 * 1024 * 1024;
             const totalBytes = files.reduce((sum, file) => sum + file.blob.size, 0);
             if (totalBytes > maxCombinedBytes) {
-                throw new Error('The combined Excel and PDF attachments exceed 2.5 MB. A Microsoft Graph upload-session flow is required for larger attachments.');
+                throw new Error('Combined Excel, PDF, and uploaded documents exceed 2.5 MB. Please reduce file sizes before sending.');
             }
 
             function blobToBase64(blob) {
@@ -691,7 +787,12 @@
             }
 
             closeEmailDialog();
-            const successText = `CGL email sent in ${sentCount} group/individual message(s) with Excel and PDF attached.` +
+            cglUploadedDocuments = [];
+            renderCglUploadedDocuments();
+            const uploadedCount = cglUploadedDocuments.length;
+            const successText = `CGL email sent in ${sentCount} group/individual message(s) with Excel and PDF` +
+                (uploadedCount ? ` and ${uploadedCount} uploaded document(s)` : '') +
+                ` attached.` +
                 (ccEmails.length ? ' A separate To-recipient summary was also sent to CC recipients.' : '');
             if (window.Swal) {
                 await window.Swal.fire({

@@ -206,6 +206,18 @@ public sealed class IARRepository : IIARRepository
         var addons = await db.QueryAsync<dynamic>(
             "EXEC [C358413_imguru].[sp_getAll_Fire_Addon_Master]");
 
+        //model.Addons = addons.Select(x => new IarAddonViewModel
+        //{
+        //    AddonId = Convert.ToInt64(x.fire_AddonId),
+        //    AddonName = Convert.ToString(x.fire_AddonName) ?? "",
+        //    AddonType = Convert.ToInt64(x.fire_Addon_Type),
+        //    Rate = 0,
+        //    Sign = "%",
+        //    Premium = 0,
+        //    Amount = null,
+        //    Selected = false
+        //}).ToList();  HZ
+
         model.Addons = addons.Select(x => new IarAddonViewModel
         {
             AddonId = Convert.ToInt64(x.fire_AddonId),
@@ -214,8 +226,12 @@ public sealed class IARRepository : IIARRepository
             Rate = 0,
             Sign = "%",
             Premium = 0,
-            Amount = null,
-            Selected = false
+
+            // Default value from Add-On Master
+            Amount = Convert.ToString(x.fire_Addon_Value),
+
+            // All Add-Ons checked by default
+            Selected = true
         }).ToList();
 
         // If loading an existing quotation, mark addons saved in DB as selected and restore amounts.
@@ -255,33 +271,63 @@ public sealed class IARRepository : IIARRepository
                 }
             }
         }
-        else
-        {
-            // New quotation: reapply any posted addon values so the client UI shows amounts.
-            //var postedMap = postedAddons
-            //    .Where(x => x.AddonId != 0)
-            //    .ToDictionary(x => x.AddonId, x => x);
+        //else
+        //{
+        //    // New quotation: reapply any posted addon values so the client UI shows amounts.
+        //    //var postedMap = postedAddons
+        //    //    .Where(x => x.AddonId != 0)
+        //    //    .ToDictionary(x => x.AddonId, x => x);
 
-            var postedMap = postedAddons
-                .Where(x => x.AddonId != 0)
-                .GroupBy(x => x.AddonId)
-                .ToDictionary(
-                    g => g.Key,
-                    g => g.Last()
-                );
+                //    var postedMap = postedAddons
+                //        .Where(x => x.AddonId != 0)
+                //        .GroupBy(x => x.AddonId)
+                //        .ToDictionary(
+                //            g => g.Key,
+                //            g => g.Last()
+                //        );
 
-            foreach (var a in model.Addons)
-            {
-                if (postedMap.TryGetValue(a.AddonId, out var posted) &&
-                    !string.IsNullOrWhiteSpace(posted.Amount))
+                //    foreach (var a in model.Addons)
+                //    {
+                //        if (postedMap.TryGetValue(a.AddonId, out var posted) &&
+                //            !string.IsNullOrWhiteSpace(posted.Amount))
+                //        {
+                //            a.Selected = true;
+                //            a.Amount = posted.Amount;
+                //            a.Rate = posted.Rate;
+                //            a.Premium = posted.Premium;
+                //        }
+                //    }
+                //}  HZ
+
+            else
                 {
-                    a.Selected = true;
-                    a.Amount = posted.Amount;
-                    a.Rate = posted.Rate;
-                    a.Premium = posted.Premium;
+                    // New quotation: all Add-Ons are selected by default.
+                    // Apply posted values if available.
+
+                    var postedMap = postedAddons
+                        .Where(x => x.AddonId != 0)
+                        .GroupBy(x => x.AddonId)
+                        .ToDictionary(
+                            g => g.Key,
+                            g => g.Last()
+                        );
+
+                    foreach (var a in model.Addons)
+                    {
+                        a.Selected = true;
+
+                        if (postedMap.TryGetValue(a.AddonId, out var posted))
+                        {
+                            if (!string.IsNullOrWhiteSpace(posted.Amount))
+                            {
+                                a.Amount = posted.Amount;
+                            }
+
+                            a.Rate = posted.Rate;
+                            a.Premium = posted.Premium;
+                        }
+                    }
                 }
-            }
-        }
 
         var clauses = await db.QueryAsync<dynamic>(
             "EXEC [C358413_imguru].[sp_getAll_fire_Clauses_master]");

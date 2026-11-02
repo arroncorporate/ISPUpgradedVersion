@@ -830,3 +830,159 @@
 .cancel-mail-button { background:#6c757d; color:#fff; }
 @media(max-width:650px){.page .header>div{align-items:flex-start;flex-direction:column;gap:5px}.page .header b{font-size:20px}.page .actions{justify-content:flex-start}.page .actions .export-button{flex:1 1 140px}.mail-popup{width:96vw}.mail-row{grid-template-columns:1fr;gap:5px}.mail-row>label{padding-top:0}.mail-body{padding:18px}.mail-footer{padding:12px 18px}}
 @media print {.mail-overlay,.mail-popup{display:none!important}.page .header .back{display:none!important}.page .actions{display:none!important}}
+
+/* ===== Engineering Send Mail Popup - Attachments UI Fix ===== */
+
+/* Attachments row */
+#mailPopup .mail-body .mail-row.mail-attachments-row {
+    display: grid !important;
+    grid-template-columns: 125px minmax(0, 1fr) !important;
+    align-items: start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    margin: 12px 0 0 !important;
+}
+
+/* Attachments label */
+#mailPopup .mail-attachments-label {
+    display: block !important;
+    padding-top: 5px !important;
+    font-weight: 600;
+}
+
+/* Right side content */
+#mailPopup .mail-attachments-content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+/* Excel RFQ and PDF options */
+#mailPopup .mail-attachment-list {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    padding: 0 0 0 20px !important;
+    margin: 0 !important;
+}
+
+    /* Checkbox labels */
+    #mailPopup .mail-attachment-list .attachment-check {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+    }
+
+/* Browse & Upload box */
+#mailPopup .additional-document-upload {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 540px !important;
+    min-width: 0 !important;
+    margin: 16px auto 0 !important;
+    padding: 14px !important;
+    border: 1px dashed #9aaec5 !important;
+    border-radius: 8px !important;
+    background: #f8fbff !important;
+    text-align: center !important;
+}
+
+/* Upload title */
+#mailPopup .additional-document-title {
+    display: block !important;
+    text-align: center !important;
+    font-weight: 600 !important;
+    margin-bottom: 10px !important;
+}
+
+/* File selector */
+#mailPopup #additionalDocuments {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 auto 8px !important;
+}
+
+/* Help text */
+#mailPopup .additional-document-help {
+    display: block !important;
+    text-align: center !important;
+    line-height: 1.4 !important;
+    color: #526579 !important;
+}
+
+/* Uploaded document list */
+#mailPopup .additional-document-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin-top: 10px !important;
+}
+
+    /* Each uploaded file row */
+    #mailPopup .additional-document-list > div {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+        /* Long file names */
+        #mailPopup .additional-document-list > div span {
+            min-width: 0 !important;
+            overflow-wrap: anywhere !important;
+        }
+
+/* Modal body: keep scroll inside popup */
+#mailPopup .mail-body {
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    #mailPopup .mail-body .mail-row.mail-attachments-row {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+
+    #mailPopup .mail-attachments-label {
+        padding-top: 0 !important;
+    }
+
+    #mailPopup .additional-document-upload {
+        max-width: 100% !important;
+    }
+}
+
+/* Center Browse & Upload file picker */
+#mailPopup #additionalDocuments {
+    display: block !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    margin: 0 auto 8px !important;
+    text-align: center !important;
+}
+
+/* Center the file picker row */
+#mailPopup .additional-document-upload {
+    text-align: center !important;
+}
+
+/* Keep upload title centered */
+#mailPopup .additional-document-title {
+    text-align: center !important;
+}

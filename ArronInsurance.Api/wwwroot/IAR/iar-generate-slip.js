@@ -1086,6 +1086,54 @@
         const error = document.getElementById('mailError');
         const sendButton = document.getElementById('sendEmail');
 
+        // Optional user-selected files for this popup. Existing Excel/PDF controls remain unchanged.
+        const additionalDocumentsInput = document.getElementById('additionalDocuments');
+        const additionalDocumentsList = document.getElementById('additionalDocumentsList');
+        let additionalFiles = [];
+
+        function renderAdditionalFiles() {
+            if (!additionalDocumentsList) return;
+            additionalDocumentsList.replaceChildren();
+
+            additionalFiles.forEach((file, index) => {
+                const row = document.createElement('div');
+                row.className = 'additional-document-item';
+
+                const name = document.createElement('span');
+                name.className = 'additional-document-name';
+                name.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'additional-document-remove';
+                remove.textContent = 'Remove ✕';
+                remove.addEventListener('click', () => {
+                    additionalFiles.splice(index, 1);
+                    renderAdditionalFiles();
+                });
+
+                row.append(name, remove);
+                additionalDocumentsList.appendChild(row);
+            });
+        }
+
+        if (additionalDocumentsInput && !additionalDocumentsInput.dataset.uploadBound) {
+            additionalDocumentsInput.dataset.uploadBound = '1';
+            additionalDocumentsInput.addEventListener('change', () => {
+                const pickedFiles = Array.from(additionalDocumentsInput.files || []);
+                pickedFiles.forEach(file => {
+                    const duplicate = additionalFiles.some(existing =>
+                        existing.name === file.name && existing.size === file.size &&
+                        existing.lastModified === file.lastModified
+                    );
+                    if (!duplicate) additionalFiles.push(file);
+                });
+                // Allow selecting the same file again after removing it.
+                additionalDocumentsInput.value = '';
+                renderAdditionalFiles();
+            });
+        }
+
         if (mailButton && !mailButton.dataset.mailBound) {
             mailButton.dataset.mailBound = '1';
             mailButton.addEventListener('click', window.openMailPopup);
@@ -1275,8 +1323,8 @@
                 return;
             }
 
-            if (!attachExcel && !attachPdf) {
-                showError('Please select Excel or PDF attachment.');
+            if (!attachExcel && !attachPdf && additionalFiles.length === 0) {
+                showError('Please select Excel, PDF, or upload a document attachment.');
                 return;
             }
 
@@ -1373,6 +1421,15 @@
                 const files = [];
                 if (attachExcel) files.push(await getIarFile('xlsx'));
                 if (attachPdf) files.push(await getIarFile('pdf'));
+
+                // Include additional documents selected from the user's computer.
+                additionalFiles.forEach(file => {
+                    files.push({
+                        name: file.name,
+                        contentType: file.type || 'application/octet-stream',
+                        blob: file
+                    });
+                });
 
                 // Graph's single-request sendMail attachment payload has a size limit.
                 const totalAttachmentBytes = files.reduce((total, file) => total + file.blob.size, 0);

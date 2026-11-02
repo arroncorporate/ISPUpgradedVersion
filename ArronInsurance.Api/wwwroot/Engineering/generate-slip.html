@@ -4,7 +4,57 @@
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js"></script>
 <script src="/js/msal-config.js"></script>
 
-<link rel="stylesheet" href="/css/dashboard.css"><link rel="stylesheet" href="/Engineering/engineering.css"><link rel="stylesheet" href="/Engineering/generate-slip.css"></head>
+<link rel="stylesheet" href="/css/dashboard.css"><link rel="stylesheet" href="/Engineering/engineering.css"><link rel="stylesheet" href="/Engineering/generate-slip.css"><style>
+/* Attachment-only layout: keep existing mail popup layout untouched. */
+#mailPopup .mail-row.mail-attachments-row{
+    display:grid;
+    grid-template-columns:120px minmax(0,1fr);
+    align-items:start;
+    column-gap:12px;
+    margin-top:8px;
+}
+#mailPopup .mail-attachments-label{display:block;padding-top:7px;}
+#mailPopup .mail-attachments-content{min-width:0;width:100%;}
+#mailPopup .mail-attachment-list{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:flex-start;
+    gap:10px 22px;
+    min-width:0;
+    width:100%;
+}
+#mailPopup .mail-attachment-list .attachment-check{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    margin:0;
+    white-space:nowrap;
+}
+#mailPopup .additional-document-upload{
+    box-sizing:border-box;
+    width:100%;
+    max-width:500px;
+    min-width:0;
+    margin:10px auto 0;
+    padding:10px 12px;
+    border:1px dashed #9aaec5;
+    border-radius:8px;
+    background:#f8fbff;
+    text-align:center;
+}
+#mailPopup .additional-document-title{display:block;font-weight:600;margin-bottom:7px;text-align:center;}
+#mailPopup #additionalDocuments{display:block;width:100%;max-width:100%;box-sizing:border-box;margin:0 auto 6px;text-align:center;}
+#mailPopup .additional-document-help{display:block;color:#526579;line-height:1.35;}
+#mailPopup .additional-document-list{font-size:13px;margin-top:6px;overflow-wrap:anywhere;min-width:0;}
+#mailPopup .additional-document-list>div{max-width:100%;box-sizing:border-box;}
+@media(max-width:640px){
+    #mailPopup .mail-row.mail-attachments-row{grid-template-columns:minmax(0,1fr);row-gap:6px;}
+    #mailPopup .mail-attachments-label{padding-top:0;}
+    #mailPopup .additional-document-upload{max-width:100%;}
+}
+</style>
+</head>
                 <body>
 
                     <!--<header class="topbar"><div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div><div class="top-actions"><span>Engineering</span><button class="logout-btn" id="logoutBtn" type="button">Logout</button></div></header><nav class="nav"><div>--><!--<a href="/Engineering/index.html" class="menu-item">Quotations</a>--><!--</div></nav>-->
@@ -63,7 +113,57 @@
                                 <div class="mail-row"><label for="mailCc">CC</label><div class="mail-recipient-wrap"><input id="mailCc" type="text" autocomplete="off" placeholder="Optional CC recipients"><div id="acListCC" class="mail-suggestions" role="listbox" hidden></div></div></div>
                                 <div class="mail-row"><label for="mailSubject">Subject *</label><input id="mailSubject" type="text" maxlength="200" required></div>
                                 <div class="mail-row"><label for="mailBody">Message</label><textarea id="mailBody" rows="7"></textarea></div>
-                                <div class="mail-row"><label>Attachments</label><div class="mail-attachment-list"><label class="attachment-check"><input id="keepExcel" type="checkbox" checked> 📎 Attach Excel RFQ</label><label class="attachment-check"><input id="keepPdf" type="checkbox" checked> 📎 Attach PDF slip</label></div></div>
+                                <!--<div class="mail-row mail-attachments-row"><label class="mail-attachments-label">Attachments</label><div class="mail-attachments-content"><div class="mail-attachment-list"><label class="attachment-check"><input id="keepExcel" type="checkbox" checked> 📎 Attach Excel RFQ</label><label class="attachment-check"><input id="keepPdf" type="checkbox" checked> 📎 Attach PDF slip</label></div><div class="additional-document-upload"><label for="additionalDocuments" class="additional-document-title">Browse &amp; Upload Document</label><input id="additionalDocuments" type="file" multiple accept=".pdf,.xls,.xlsx,.doc,.docx,.jpg,.jpeg,.png,.txt,.csv"><small class="additional-document-help">Select one or more documents. Click Remove to cancel a selected attachment.</small><div id="additionalDocumentsList" class="additional-document-list"></div></div></div></div>-->
+                                <div class="mail-row mail-attachments-row">
+
+                                    <label class="mail-attachments-label">
+                                        Attachments
+                                    </label>
+
+                                    <div class="mail-attachments-content">
+
+                                        <!-- Excel and PDF attachments -->
+                                        <div class="mail-attachment-list">
+
+                                            <label class="attachment-check">
+                                                <input id="keepExcel" type="checkbox" checked>
+                                                📎 Attach Excel RFQ
+                                            </label>
+
+                                            <label class="attachment-check">
+                                                <input id="keepPdf" type="checkbox" checked>
+                                                📎 Attach PDF slip
+                                            </label>
+
+                                        </div>
+
+                                        <!-- Browse and upload -->
+                                        <div class="additional-document-upload">
+
+                                            <label for="additionalDocuments"
+                                                   class="additional-document-title">
+                                                Browse &amp; Upload Document
+                                            </label>
+
+                                            <input id="additionalDocuments"
+                                                   type="file"
+                                                   multiple
+                                                   accept=".pdf,.xls,.xlsx,.doc,.docx,.jpg,.jpeg,.png,.txt,.csv">
+
+                                            <small class="additional-document-help">
+                                                Select one or more documents.
+                                                Click Remove to cancel a selected attachment.
+                                            </small>
+
+                                            <div id="additionalDocumentsList"
+                                                 class="additional-document-list">
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
                                 <div id="mailError" class="mail-error" role="alert" hidden></div>
                             </div>
                             <div class="mail-footer"><button type="submit" class="send-mail-button" id="sendMailBtn">Send Mail</button><button type="button" class="cancel-mail-button" id="cancelMail">Cancel</button></div>

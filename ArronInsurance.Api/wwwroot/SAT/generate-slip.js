@@ -22,6 +22,8 @@
 
     // Attachment state for direct Microsoft Graph email sending.
     let attachmentState = { excel: true, pdf: true };
+    // User-selected supporting documents for the SAT email.
+    let uploadedDocuments = [];
 
     document.addEventListener('DOMContentLoaded', initialize);
 
@@ -106,6 +108,7 @@
         });
         $('emailForm').addEventListener('submit', sendEmail);
         $('mailAttachments').addEventListener('click', onAttachmentRemoveClick);
+        ensureDocumentUploadUi();
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && !$('mailOverlay').hidden)
                 closeEmailDialog();
@@ -230,11 +233,86 @@
     // EMAIL DIALOG
     // ═══════════════════════════════════════════════════════════════════
 
+    // Adds a scoped Browse & Upload control without changing the existing HTML.
+    function ensureDocumentUploadUi() {
+        const container = $('mailAttachments');
+        if (!container || $('satUploadDocuments')) return;
+
+        const uploadSection = document.createElement('div');
+        uploadSection.id = 'satUploadDocuments';
+        uploadSection.className = 'sat-upload-documents';
+        uploadSection.innerHTML = `
+            <div class="sat-upload-documents-actions">
+                <button type="button" class="sat-upload-browse-button" id="satBrowseDocuments">＋ Browse &amp; Upload Document</button>
+                <input type="file" id="satDocumentPicker" multiple hidden
+                    accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png" />
+            </div>
+            <div id="satUploadedDocumentList" class="sat-uploaded-document-list" aria-live="polite"></div>
+        `;
+        const emptyPlaceholder = $('mailAttachmentsEmpty');
+        container.insertBefore(uploadSection, emptyPlaceholder || null);
+
+        const style = document.createElement('style');
+        style.id = 'satUploadDocumentsStyles';
+        style.textContent = `
+            .sat-upload-documents{width:100%;margin-top:12px;padding:12px;border:1px dashed #b8c8df;border-radius:10px;background:#f8fbff}
+            .sat-upload-documents-actions{display:flex;justify-content:center;align-items:center}
+            .sat-upload-browse-button{border:1px solid #0b4ca3;border-radius:7px;background:#fff;color:#0b4ca3;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+            .sat-upload-browse-button:hover{background:#edf5ff}
+            .sat-uploaded-document-list{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+            .sat-uploaded-document-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:#fff;border:1px solid #e0e8f2;border-radius:7px;min-width:0}
+            .sat-uploaded-document-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#24364b}
+            .sat-uploaded-document-remove{flex:0 0 auto;border:0;background:transparent;color:#c62828;font-size:19px;line-height:1;cursor:pointer;padding:2px 6px}
+        `;
+        document.head.appendChild(style);
+
+        $('satBrowseDocuments').addEventListener('click', () => $('satDocumentPicker').click());
+        $('satDocumentPicker').addEventListener('change', event => {
+            const selected = Array.from(event.target.files || []);
+            const existingKeys = new Set(uploadedDocuments.map(file => `${file.name}:${file.size}:${file.lastModified}`));
+            selected.forEach(file => {
+                const key = `${file.name}:${file.size}:${file.lastModified}`;
+                if (!existingKeys.has(key)) {
+                    uploadedDocuments.push(file);
+                    existingKeys.add(key);
+                }
+            });
+            event.target.value = '';
+            renderUploadedDocuments();
+            showEmailError('');
+        });
+    }
+
+    function renderUploadedDocuments() {
+        const list = $('satUploadedDocumentList');
+        if (!list) return;
+        list.replaceChildren();
+        uploadedDocuments.forEach((file, index) => {
+            const row = document.createElement('div');
+            row.className = 'sat-uploaded-document-row';
+            const name = document.createElement('span');
+            name.className = 'sat-uploaded-document-name';
+            name.textContent = `📎 ${file.name}`;
+            name.title = file.name;
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'sat-uploaded-document-remove';
+            remove.dataset.uploadedDocumentIndex = String(index);
+            remove.setAttribute('aria-label', `Remove ${file.name}`);
+            remove.title = 'Remove document';
+            remove.textContent = '×';
+            row.append(name, remove);
+            list.appendChild(row);
+        });
+    }
+
     function openEmailDialog() {
         $('mailError').hidden = true;
         $('mailError').textContent = '';
 
         attachmentState = { excel: true, pdf: true };
+        uploadedDocuments = [];
+        renderUploadedDocuments();
         $('attachExcelName').textContent = `SAT_GenerateSlip_${quotationId}.xlsx`;
         $('attachPdfName').textContent = `SAT_GenerateSlip_${quotationId}.pdf`;
         $('attachExcelRow').hidden = false;
@@ -246,6 +324,17 @@
     }
 
     function onAttachmentRemoveClick(event) {
+        const uploadedRemove = event.target.closest('.sat-uploaded-document-remove');
+        if (uploadedRemove) {
+            const index = Number(uploadedRemove.dataset.uploadedDocumentIndex);
+            if (Number.isInteger(index) && index >= 0 && index < uploadedDocuments.length) {
+                uploadedDocuments.splice(index, 1);
+                renderUploadedDocuments();
+            }
+            showEmailError('');
+            return;
+        }
+
         const button = event.target.closest('.sat-mail-attachment-remove');
         if (!button) return;
 
@@ -444,7 +533,7 @@
             $('mailCc').focus(); return;
         }
         if (!subject) { showEmailError('Subject is required.'); $('mailSubject').focus(); return; }
-        if (!attachmentState.excel && !attachmentState.pdf) { showEmailError('Select at least one attachment to send.'); return; }
+        if (!attachmentState.excel && !attachmentState.pdf && !uploadedDocuments.length) { showEmailError('Select at least one attachment to send.'); return; }
 
         const button = $('sendEmail');
         button.disabled = true;
@@ -481,6 +570,11 @@
             const files = [];
             if (attachmentState.excel) files.push(await getSlipFile('xlsx'));
             if (attachmentState.pdf) files.push(await getSlipFile('pdf'));
+            uploadedDocuments.forEach(file => files.push({
+                name: file.name,
+                contentType: file.type || 'application/octet-stream',
+                blob: file
+            }));
             const totalBytes = files.reduce((total, file) => total + file.blob.size, 0);
             if (totalBytes > 2.5 * 1024 * 1024) {
                 throw new Error('Combined attachments exceed 2.5 MB. Select one attachment or reduce the file size.');

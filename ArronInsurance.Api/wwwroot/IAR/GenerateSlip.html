@@ -1007,7 +1007,25 @@
 
 <style>
 #message{margin:10px 0;padding:11px 14px;border-radius:6px;font-weight:700}#message.success{background:#e9f8ef;color:#137333;border:1px solid #9bd6ae}#message.error{background:#fff0f0;color:#b42318;border:1px solid #e7a3a3}
-</style></style></head><body>
+</style></style>
+<style id="iar-mail-attachment-styles">
+/* Attachment-only styles: scoped to the existing mail popup. */
+#mailPopup .mail-row.mail-attachments-row{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;margin-bottom:14px;align-items:start;}
+#mailPopup .mail-attachments-label{font-weight:700;color:#444;padding-top:9px;}
+#mailPopup .mail-attachments-content{display:flex;flex-direction:column;align-items:stretch;min-width:0;width:100%;}
+#mailPopup .mail-attachment-list{display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%;padding:0 0 0 18px;margin:0;}
+#mailPopup .mail-attachment-list .attachment-check{display:inline-flex;align-items:center;gap:7px;margin:0;color:#0638bd;white-space:nowrap;cursor:pointer;}
+#mailPopup .additional-document-upload{box-sizing:border-box;width:100%;max-width:500px;min-width:0;margin:12px auto 0;padding:12px;border:1px dashed #9aaec5;border-radius:8px;background:#f8fbff;text-align:center;}
+#mailPopup .additional-document-title{display:block;font-weight:600;margin-bottom:8px;text-align:center;}
+#mailPopup #additionalDocuments{display:block;width:fit-content;max-width:100%;box-sizing:border-box;margin:0 auto 8px;text-align:center;}
+#mailPopup .additional-document-help{display:block;color:#526579;line-height:1.4;}
+#mailPopup .additional-document-list{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0;margin-top:10px;font-size:13px;}
+#mailPopup .additional-document-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d5def0;border-radius:7px;background:#fff;text-align:left;}
+#mailPopup .additional-document-name{min-width:0;overflow-wrap:anywhere;color:#111742;}
+#mailPopup .additional-document-remove{flex:0 0 auto;border:0;border-radius:5px;padding:7px 10px;background:#fee2e2;color:#b91c1c;cursor:pointer;}
+@media(max-width:640px){#mailPopup .mail-row.mail-attachments-row{grid-template-columns:minmax(0,1fr);row-gap:6px;}#mailPopup .mail-attachments-label{padding-top:0;}#mailPopup .additional-document-upload{max-width:100%;}}
+</style>
+</head><body>
     <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js"></script>
     <!-- Your updated configuration -->
     <script src="/js/msal-config.js"></script>
@@ -1081,7 +1099,7 @@
 
         </footer>
     </div>
-    <div id="mailOverlay" class="mail-overlay" aria-hidden="true" hidden></div><div id="mailPopup" class="mail-popup" role="dialog" aria-modal="true" aria-hidden="true" hidden><form id="emailForm" novalidate><div class="mail-header"><div class="mail-title"><img src="/Adani_Logo.png" alt="Adani Logo"><b>Send Quotation</b></div><button type="button" class="mail-close" onclick="closeMailPopup()">&times;</button></div><div class="mail-body"><input type="hidden" id="mailQuoteId"><input type="hidden" id="mailQuotationId"><input type="hidden" id="mailProductId"><div class="mail-row"><label for="mailTo">To *</label><div class="mail-recipient-wrap"><input id="mailTo" type="text" autocomplete="off"><div id="mailSuggestions" class="mail-suggestions" hidden></div><small>Use comma or semicolon for multiple recipients.</small></div></div><div class="mail-row"><label for="mailCc">CC</label><input id="mailCc" type="text"></div><div class="mail-row"><label for="mailSubject">Subject</label><input id="mailSubject" maxlength="200"></div><div class="mail-row"><label for="mailMessage">Message</label><textarea id="mailMessage" rows="7"></textarea></div><div class="mail-row"><label>Attachment</label><div class="mail-attachment-list"><label><input type="checkbox" id="attachExcel" checked> 📎 IAR_GenerateSlip.xlsx</label><label><input type="checkbox" id="attachPdf" checked> 📎 IAR_GenerateSlip.pdf</label></div></div><div class="mail-error" id="mailError" hidden></div></div><div class="mail-footer"><button type="submit" class="send-mail-button" id="sendEmail">Send Mail</button><button type="button" class="cancel-mail-button" onclick="closeMailPopup()">Cancel</button></div></form></div>
+    <div id="mailOverlay" class="mail-overlay" aria-hidden="true" hidden></div><div id="mailPopup" class="mail-popup" role="dialog" aria-modal="true" aria-hidden="true" hidden><form id="emailForm" novalidate><div class="mail-header"><div class="mail-title"><img src="/Adani_Logo.png" alt="Adani Logo"><b>Send Quotation</b></div><button type="button" class="mail-close" onclick="closeMailPopup()">&times;</button></div><div class="mail-body"><input type="hidden" id="mailQuoteId"><input type="hidden" id="mailQuotationId"><input type="hidden" id="mailProductId"><div class="mail-row"><label for="mailTo">To *</label><div class="mail-recipient-wrap"><input id="mailTo" type="text" autocomplete="off"><div id="mailSuggestions" class="mail-suggestions" hidden></div><small>Use comma or semicolon for multiple recipients.</small></div></div><div class="mail-row"><label for="mailCc">CC</label><input id="mailCc" type="text"></div><div class="mail-row"><label for="mailSubject">Subject</label><input id="mailSubject" maxlength="200"></div><div class="mail-row"><label for="mailMessage">Message</label><textarea id="mailMessage" rows="7"></textarea></div><div class="mail-row mail-attachments-row"><label class="mail-attachments-label">Attachments</label><div class="mail-attachments-content"><div class="mail-attachment-list"><label class="attachment-check"><input type="checkbox" id="attachExcel" checked> 📎 IAR_GenerateSlip.xlsx</label><label class="attachment-check"><input type="checkbox" id="attachPdf" checked> 📎 IAR_GenerateSlip.pdf</label></div><div class="additional-document-upload"><label for="additionalDocuments" class="additional-document-title">Browse &amp; Upload Document</label><input id="additionalDocuments" type="file" multiple accept=".pdf,.xls,.xlsx,.doc,.docx,.jpg,.jpeg,.png,.txt,.csv"><small class="additional-document-help">Select one or more documents. Click Remove to cancel a selected attachment.</small><div id="additionalDocumentsList" class="additional-document-list"></div></div></div></div><div class="mail-error" id="mailError" hidden></div></div><div class="mail-footer"><button type="submit" class="send-mail-button" id="sendEmail">Send Mail</button><button type="button" class="cancel-mail-button" onclick="closeMailPopup()">Cancel</button></div></form></div>
     <script src="/IAR/iar-generate-slip.js?v=20261008-6"></script>
     <script src="/js/dashboard.js?v=5"></script>
 </body></html>
