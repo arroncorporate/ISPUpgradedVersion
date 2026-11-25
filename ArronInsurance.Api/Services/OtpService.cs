@@ -195,6 +195,154 @@ public class OtpService : IOtpService
         };
     }
 
+    private async Task SendOtpAsyncAdani(string email, string otp)
+    {
+        string username = Environment.GetEnvironmentVariable("ARRON_SMTP_USERNAME")
+            ?? _config["Smtp:Username"] ?? "";
+
+        string password = Environment.GetEnvironmentVariable("ARRON_SMTP_PASSWORD")
+            ?? _config["Smtp:Password"] ?? "";
+
+        using var mail = new MailMessage();
+
+        mail.From = new MailAddress(
+            _config["Smtp:FromEmail"] ?? "insuranceportal@adani.com",
+            _config["Smtp:FromName"] ?? "Adani Insurance Portal");
+
+        mail.To.Add(email);
+        mail.Subject = "Your One-Time Password (OTP) - Adani Insurance Portal";
+        mail.IsBodyHtml = true;
+
+        mail.Body = @"
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='UTF-8' />
+    <title>Adani Insurance Portal - OTP</title>
+</head>
+
+<body style='margin:0;padding:0;background-color:#f4f6f9;
+             font-family:Segoe UI,Arial,Helvetica,sans-serif;'>
+
+<table width='100%' cellpadding='0' cellspacing='0' border='0'
+       style='background-color:#f4f6f9;padding:30px 0;'>
+    <tr>
+        <td align='center'>
+            <table width='680' cellpadding='0' cellspacing='0' border='0'
+                   style='background-color:#ffffff;border-collapse:collapse;'>
+
+                <tr>
+                    <td align='center'
+                        style='background-color:#063b70;color:#ffffff;
+                               padding:26px 20px;font-size:30px;font-weight:bold;'>
+                        Adani Insurance Portal
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style='padding:55px 40px 40px 40px;color:#333333;'>
+
+                        <p style='margin:0 0 22px 0;font-size:17px;line-height:28px;'>
+                            Dear User,
+                        </p>
+
+                        <p style='margin:0 0 22px 0;font-size:17px;
+                                  line-height:30px;color:#444444;'>
+                            We received a request to sign in to your
+                            Adani Insurance Portal account. Please use
+                            the following One-Time Password (OTP):
+                        </p>
+
+                        <table width='100%' cellpadding='0' cellspacing='0' border='0'>
+                            <tr>
+                                <td align='center' style='padding:18px 0 30px 0;'>
+                                    <div style='display:inline-block;
+                                                background-color:#eef4ff;
+                                                border:2px dashed #063b70;
+                                                border-radius:8px;
+                                                padding:18px 45px;
+                                                color:#063b70;
+                                                font-size:38px;
+                                                font-weight:bold;
+                                                letter-spacing:10px;'>
+                                        " + WebUtility.HtmlEncode(otp) + @"
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <p style='margin:8px 0 22px 0;font-size:17px;
+                                  line-height:28px;color:#444444;'>
+                            <strong>OTP Validity:</strong> 5 Minutes
+                        </p>
+
+                        <p style='margin:0 0 22px 0;font-size:17px;
+                                  line-height:30px;color:#444444;'>
+                            For your security, please do not share this OTP
+                            with anyone. Adani will never ask for your OTP
+                            via phone, email, or message.
+                        </p>
+
+                        <p style='margin:0 0 35px 0;font-size:17px;
+                                  line-height:30px;color:#444444;'>
+                            If you did not request this OTP, please ignore
+                            this email.
+                        </p>
+
+                        <p style='margin:0;font-size:17px;line-height:28px;color:#333333;'>
+                            Regards,<br />
+                            <strong>Adani Insurance Brokers Private Limited</strong>
+                        </p>
+
+                    </td>
+                </tr>
+
+                <tr>
+                    <td align='center'
+                        style='background-color:#f2f2f2;padding:15px;
+                               color:#777777;font-size:12px;line-height:20px;'>
+                        This is an automatically generated email.
+                        Please do not reply.
+                    </td>
+                </tr>
+
+            </table>
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>";
+
+        string smtpHost = _config["Smtp:Host"] ?? "smtp.adani.com";
+        int smtpPort = _config.GetValue<int>("Smtp:Port", 25);
+        bool enableSsl = _config.GetValue<bool>("Smtp:EnableSsl", false);
+        bool useDefaultCredentials =
+            _config.GetValue<bool>("Smtp:UseDefaultCredentials", true);
+
+        using var smtp = new SmtpClient(smtpHost, smtpPort)
+        {
+            EnableSsl = enableSsl,
+            DeliveryMethod = SmtpDeliveryMethod.Network,
+            UseDefaultCredentials = useDefaultCredentials
+        };
+
+        if (!useDefaultCredentials)
+        {
+            if (string.IsNullOrWhiteSpace(username) ||
+                string.IsNullOrWhiteSpace(password))
+            {
+                throw new InvalidOperationException(
+                    "SMTP username/password are required when default credentials are disabled.");
+            }
+
+            smtp.Credentials = new System.Net.NetworkCredential(username, password);
+        }
+
+        await smtp.SendMailAsync(mail);
+    }
+
+
     private async Task SendOtpAsync(string email, string otp)
     {
         string username = Environment.GetEnvironmentVariable("ARRON_SMTP_USERNAME")

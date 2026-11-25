@@ -1077,11 +1077,19 @@
     <div class="page" id="generateSlipRoot">
         <div id="message" class="mvc-alert" hidden></div>
         <div class="header"><div><b>⚙ GENERATE SLIP</b><span>Create Insurance Slip for the Quotation</span></div><a class="back" id="backLink">←&nbsp; Back to Quotation</a></div>
-        <div class="actions"><a class="export-button excel" id="excelLink">▣&nbsp; Export Excel</a><a class="export-button word" id="wordLink">▣&nbsp; Export Word</a><a class="export-button pdf" id="pdfLink">▣&nbsp; Export PDF</a><button type="button" class="export-button mail" id="openMailButton" data-action="open-mail" onclick="return window.openMailPopup(event);">✉&nbsp; Send Mail</button> 
-        <button type="button"
-        id="connectMicrosoft365Button" class="export-button mail">
-        Connect Microsoft 365</button> 
-        <a class="export-button print" id="printLink">▣&nbsp; Print Slip</a></div>
+        <div class="actions">
+            <a class="export-button excel" id="excelLink">▣&nbsp; Export Excel</a><a class="export-button word" id="wordLink">▣&nbsp; Export Word</a><a class="export-button pdf" id="pdfLink">▣&nbsp; Export PDF</a><button type="button" class="export-button mail" id="openMailButton" data-action="open-mail" onclick="return window.openMailPopup(event);">✉&nbsp; Send Mail</button>
+            <button type="button"
+                    id="connectMicrosoft365Button" class="export-button mail">
+                Connect Microsoft 365
+            </button>
+           <button type="button"
+                    class="export-button mail"
+                    id="openInsuranceCompanyButton">
+                ✉&nbsp; Send to Insurance Company
+            </button>
+            <a class="export-button print" id="printLink">▣&nbsp; Print Slip</a>
+        </div>
         <div class="section collapsed" id="rfq"><div class="section-head" onclick="toggle('rfq')"><span class="section-head-left"><i>1</i><b>RFQ-IAR</b></span><span class="section-head-right"><span class="section-arrow">⌃</span></span></div><div class="content" id="rfqContent"></div></div>
         <div class="section expanded" id="annex"><div class="section-head" onclick="toggle('annex')"><span class="section-head-left"><i>2</i><b>ANNEXURE A</b></span><span class="section-head-right"><span class="section-arrow">⌃</span></span></div><div class="content annex-content"><h3>Location Wise Sum Insured Bifurcation</h3><div class="table-wrap"><table><thead><tr><th>Sr. No.</th><th>Company Name</th><th>Building Amount (₹)</th><th>Plant &amp; Machinery (₹)</th><th>Stock (₹)</th><th>Furniture (₹)</th><th>Others (₹)</th><th>Total Sum Insured (₹)</th></tr></thead><tbody id="locationBody"></tbody><tfoot id="locationFoot"></tfoot></table></div></div></div>
         <div class="section expanded" id="claimSection"><div class="section-head" onclick="toggle('claimSection')"><span class="section-head-left"><i>3</i><b>IAR CLAIM EXPERIENCE</b></span><span class="section-head-right"><span>⌃</span></span></div><div class="content claim-content" id="claimsContent"></div></div>
@@ -1100,6 +1108,178 @@
         </footer>
     </div>
     <div id="mailOverlay" class="mail-overlay" aria-hidden="true" hidden></div><div id="mailPopup" class="mail-popup" role="dialog" aria-modal="true" aria-hidden="true" hidden><form id="emailForm" novalidate><div class="mail-header"><div class="mail-title"><img src="/Adani_Logo.png" alt="Adani Logo"><b>Send Quotation</b></div><button type="button" class="mail-close" onclick="closeMailPopup()">&times;</button></div><div class="mail-body"><input type="hidden" id="mailQuoteId"><input type="hidden" id="mailQuotationId"><input type="hidden" id="mailProductId"><div class="mail-row"><label for="mailTo">To *</label><div class="mail-recipient-wrap"><input id="mailTo" type="text" autocomplete="off"><div id="mailSuggestions" class="mail-suggestions" hidden></div><small>Use comma or semicolon for multiple recipients.</small></div></div><div class="mail-row"><label for="mailCc">CC</label><input id="mailCc" type="text"></div><div class="mail-row"><label for="mailSubject">Subject</label><input id="mailSubject" maxlength="200"></div><div class="mail-row"><label for="mailMessage">Message</label><textarea id="mailMessage" rows="7"></textarea></div><div class="mail-row mail-attachments-row"><label class="mail-attachments-label">Attachments</label><div class="mail-attachments-content"><div class="mail-attachment-list"><label class="attachment-check"><input type="checkbox" id="attachExcel" checked> 📎 IAR_GenerateSlip.xlsx</label><label class="attachment-check"><input type="checkbox" id="attachPdf" checked> 📎 IAR_GenerateSlip.pdf</label></div><div class="additional-document-upload"><label for="additionalDocuments" class="additional-document-title">Browse &amp; Upload Document</label><input id="additionalDocuments" type="file" multiple accept=".pdf,.xls,.xlsx,.doc,.docx,.jpg,.jpeg,.png,.txt,.csv"><small class="additional-document-help">Select one or more documents. Click Remove to cancel a selected attachment.</small><div id="additionalDocumentsList" class="additional-document-list"></div></div></div></div><div class="mail-error" id="mailError" hidden></div></div><div class="mail-footer"><button type="submit" class="send-mail-button" id="sendEmail">Send Mail</button><button type="button" class="cancel-mail-button" onclick="closeMailPopup()">Cancel</button></div></form></div>
+
+
+
+    <!-- Separate Send to Insurance Company Popup -->
+    <!--<div id="insuranceCompanyOverlay" class="mail-overlay" hidden></div>-->
+    <!-- IAR Send to Insurance Company Popup -->
+    <div id="insuranceCompanyOverlay"
+         class="mail-overlay"
+         hidden>
+
+        <div class="cgl-insurance-modal"
+             id="insuranceCompanyPopup"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="insuranceCompanyTitle">
+
+            <header class="cgl-insurance-modal-header">
+                <div class="cgl-insurance-modal-title">
+                    <span class="cgl-insurance-modal-icon">✉</span>
+                    <div>
+                        <h2 id="insuranceCompanyTitle">Send to Insurance Company</h2>
+                        <p>Share quotation details with the selected insurer</p>
+                    </div>
+                </div>
+
+                <button type="button"
+                        id="closeInsuranceCompanyPopup"
+                        class="cgl-insurance-close"
+                        aria-label="Close">
+                    &times;
+                </button>
+            </header>
+
+            <div class="cgl-insurance-modal-body">
+
+                <div class="cgl-insurance-field">
+                    <label for="insuranceCompanySelect">
+                        Insurance Company
+                    </label>
+
+                    <select id="insuranceCompanySelect">
+                        <option value="">Select Insurance Company</option>
+                    </select>
+                </div>
+
+                <div class="cgl-insurance-recipient-heading">
+                    <div>
+                        <label>Select Recipients</label>
+                        <p>Choose who should receive this RFQ</p>
+                    </div>
+
+                    <button type="button"
+                            id="insuranceCompanySelectAll">
+                        Select All
+                    </button>
+                </div>
+
+                <div id="insuranceCompanyRecipients"
+                     class="cgl-insurance-recipients">
+                    Select an insurance company first.
+                </div>
+
+                <div id="insuranceCompanyMessage"
+                     class="cgl-insurance-status"
+                     role="status"></div>
+
+            </div>
+
+            <footer class="cgl-insurance-modal-footer">
+
+                <button type="button"
+                        id="sendToInsuranceCompanyButton"
+                        class="cgl-insurance-send-btn">
+                    <span>Send RFQ</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+
+                <button type="button"
+                        id="cancelInsuranceCompanyPopup"
+                        class="cgl-insurance-cancel-btn">
+                    Cancel
+                </button>
+
+            </footer>
+
+        </div>
+    </div>
+
+
+    <!--<div id="insuranceCompanyPopup"
+         class="mail-popup cgl-insurance-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-hidden="true"
+         hidden>
+
+        <header class="cgl-insurance-modal-header">
+            <div class="cgl-insurance-modal-title">
+                <span class="cgl-insurance-modal-icon">✉</span>
+                <div>
+                    <h2>Send to Insurance Company</h2>
+                    <p>Share quotation details with the selected insurer</p>
+                </div>
+            </div>
+
+            <button type="button"
+                    class="cgl-insurance-close"
+                    id="closeInsuranceCompanyPopup">
+                &times;
+            </button>
+        </header>
+
+        <div class="cgl-insurance-modal-body">
+
+            <div class="cgl-insurance-field">
+                <label for="insuranceCompanySelect">Insurance Company</label>
+                <select id="insuranceCompanySelect">
+                    <option value="">Select Insurance Company</option>
+                </select>
+            </div>
+
+            <div class="cgl-insurance-recipient-heading">
+                <div>
+                    <label>Select Recipients</label>
+                    <p>Choose who should receive this RFQ</p>
+                </div>
+
+                <button type="button" id="insuranceCompanySelectAll">
+                    Select All
+                </button>
+            </div>
+
+            <div id="insuranceCompanyRecipients"
+                 class="cgl-insurance-recipients">
+                Select an insurance company first.
+            </div>
+
+            <div id="insuranceCompanyMessage"
+                 class="cgl-insurance-status"
+                 role="status"></div>
+
+            <div class="cgl-insurance-field">
+                <label for="insuranceCompanySubject">Subject</label>
+                <input type="text"
+                       id="insuranceCompanySubject"
+                       maxlength="200">
+            </div>
+
+            <div class="cgl-insurance-field">
+                <label for="insuranceCompanyBody">Message</label>
+                <textarea id="insuranceCompanyBody" rows="6"></textarea>
+            </div>
+
+        </div>
+
+        <footer class="cgl-insurance-modal-footer">
+            <button type="button"
+                    class="cgl-insurance-send-btn"
+                    id="sendToInsuranceCompanyButton">
+                Send
+            </button>
+
+            <button type="button"
+                    class="cgl-insurance-cancel-btn"
+                    id="cancelInsuranceCompanyPopup">
+                Cancel
+            </button>
+        </footer>
+
+    </div>-->
+
+
     <script src="/IAR/iar-generate-slip.js?v=20261008-6"></script>
     <script src="/js/dashboard.js?v=5"></script>
 </body></html>

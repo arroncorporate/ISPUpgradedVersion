@@ -664,4 +664,184 @@ public class DashboardService : IDashboardService
         await Task.CompletedTask;
     }
 
+
+
+
+    // Dashboard
+
+
+    // =====================================================================
+    // AGEL - ALL PRODUCTS  (IAR, CGL, Marine, EAR, PEEI, SAT)
+    // Rights are applied inside usp_GetAgelRfqPage using @UserId (from JWT):
+    //   Super Admin = all, Admin = same branch, others = own records
+    // entity = insured name card (AEL, APSEZ, ... Others). Empty / AGEL = all.
+    // =====================================================================
+    public async Task<AgelProductsResponse> GetAgelProductsAsync(long userId, string? search, string? product, string? entity, int pageNumber, int pageSize)
+    {
+        var response = new AgelProductsResponse();
+
+        try
+        {
+            if (pageNumber < 1) pageNumber = 1;
+            if (pageSize < 1) pageSize = 10;
+            if (pageSize > 100) pageSize = 100;
+
+            var rows = await ExecuteProcAsync(
+                "C358413_imguru.usp_GetAgelRfqPage",
+                ("@Search", (object?)NullIfEmpty(search)),
+                ("@Product", (object?)NullIfEmpty(product)),
+                ("@PageNumber", (object?)pageNumber),
+                ("@PageSize", (object?)pageSize),
+                ("@UserId", (object?)userId),
+                ("@Entity", (object?)NullIfEmpty(entity)));
+
+            response.Items = rows.Select(r => new RfqItemDto
+            {
+                RfqId = GetLong(r, "RfqId"),
+                RfqNo = GetString(r, "RfqNo"),
+                InsuredName = GetString(r, "InsuredName"),
+                Product = GetString(r, "Product"),
+                CreatedDate = GetDateString(r, "CreatedDate"),
+                CreatedBy = GetString(r, "CreatedBy"),
+                Status = "New"
+            }).ToList();
+
+            response.Total = rows.Count == 0 ? 0 : GetInt(rows[0], "TotalRecords");
+            response.PageNumber = pageNumber;
+            response.PageSize = pageSize;
+            response.Message = "AGEL products loaded successfully.";
+        }
+        catch (Exception ex)
+        {
+            response.Success = false;
+            response.Message = ex.Message;
+        }
+
+        return response;
+    }
+
+    // AGEL summary for the cards (usp_GetAgelProductCounts) - rights wise
+    public async Task<AgelProductsResponse> GetAgelSummaryAsync(long userId)
+    {
+        var response = new AgelProductsResponse();
+
+        try
+        {
+            var c = await GetAgelCountsAsync(userId);
+
+            response.Total = c.Total;
+            response.ProductCounts = new List<ProductCountDto>
+            {
+                new() { Product = "CGL",    Count = c.CGL },
+                new() { Product = "PEEI",   Count = c.PEEI },
+                new() { Product = "IAR",    Count = c.IAR },
+                new() { Product = "Marine", Count = c.Marine },
+                new() { Product = "EAR",    Count = c.EAR },
+                new() { Product = "SAT",    Count = c.SAT }
+            };
+            response.EntityCounts = new List<ProductCountDto>
+            {
+                new() { Product = "AEL",    Count = c.AEL },
+                new() { Product = "APSEZ",  Count = c.APSEZ },
+                new() { Product = "ATGL",   Count = c.ATGL },
+                new() { Product = "AESL",   Count = c.AESL },
+                new() { Product = "APPL",   Count = c.APPL },
+                new() { Product = "Others", Count = c.Others },
+                new() { Product = "APL",    Count = c.APL },
+                new() { Product = "ACC",    Count = c.ACC },
+                new() { Product = "Ambuja", Count = c.Ambuja },
+                new() { Product = "NDTV",   Count = c.NDTV }
+            };
+            response.Message = "AGEL counts loaded successfully.";
+        }
+        catch (Exception ex)
+        {
+            response.Success = false;
+            response.Message = ex.Message;
+        }
+
+        return response;
+    }
+
+    // AGEL counts from usp_GetAgelProductCounts (single row)
+    private async Task<AgelCountsDto> GetAgelCountsAsync(long userId)
+    {
+        var rows = await ExecuteProcAsync(
+            "C358413_imguru.usp_GetAgelProductCounts",
+            ("@UserId", (object?)userId));
+
+        if (rows.Count == 0)
+            return new AgelCountsDto();
+
+        var r = rows[0];
+
+        return new AgelCountsDto
+        {
+            CGL = GetInt(r, "CGL"),
+            PEEI = GetInt(r, "PEEI"),
+            IAR = GetInt(r, "IAR"),
+            Marine = GetInt(r, "Marine"),
+            EAR = GetInt(r, "EAR"),
+            SAT = GetInt(r, "SAT"),
+            Total = GetInt(r, "Total"),
+
+            AEL = GetInt(r, "AEL"),
+            APSEZ = GetInt(r, "APSEZ"),
+            ATGL = GetInt(r, "ATGL"),
+            AESL = GetInt(r, "AESL"),
+            APPL = GetInt(r, "APPL"),
+            APL = GetInt(r, "APL"),
+            ACC = GetInt(r, "ACC"),
+            Ambuja = GetInt(r, "Ambuja"),
+            NDTV = GetInt(r, "NDTV"),
+            Others = GetInt(r, "Others")
+        };
+    }
+
+    private static string? NullIfEmpty(string? value)
+        => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    // Plain SQL helper (parameterised)
+    private async Task<List<Dictionary<string, object?>>> ExecuteSqlAsync(
+        string sql,
+        params (string Name, object? Value)[] parameters)
+    {
+        var connection = _db.Database.GetDbConnection();
+        var wasClosed = connection.State != ConnectionState.Open;
+
+        try
+        {
+            if (wasClosed)
+                await connection.OpenAsync();
+
+            await using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            command.CommandType = CommandType.Text;
+            command.CommandTimeout = 120;
+
+            foreach (var parameter in parameters)
+                command.Parameters.Add(new SqlParameter(parameter.Name, parameter.Value ?? DBNull.Value));
+
+            var rows = new List<Dictionary<string, object?>>();
+            await using var reader = await command.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                var row = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+                for (var i = 0; i < reader.FieldCount; i++)
+                    row[reader.GetName(i)] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                rows.Add(row);
+            }
+
+            return rows;
+        }
+        finally
+        {
+            if (wasClosed && connection.State == ConnectionState.Open)
+                await connection.CloseAsync();
+        }
+    }
+
+
+
 }

@@ -177,6 +177,17 @@ async function btnSubmit_Click() {
         sessionStorage.setItem("TempLoginType", loginType ?? "");
         sessionStorage.setItem("TempLocation", locationId ?? "");
         sessionStorage.setItem("UserID", username);
+
+        sessionStorage.setItem(
+            "login_Firstname",
+            prop(login, "login_Firstname", "Login_Firstname") || ""
+        );
+
+        sessionStorage.setItem(
+            "login_lastname",
+            prop(login, "login_lastname", "Login_lastname") || ""
+        );
+
         const otp = await postJson("/api/auth/request-otp", {
             UserId: Number(userId),
             Email: email
@@ -188,7 +199,7 @@ async function btnSubmit_Click() {
             return;
         }
 
-        window.location.replace("Default.html");
+        // window.location.replace("Default.html");
 
         window.location.replace("VerifyOTP.html");
     } catch (e) {

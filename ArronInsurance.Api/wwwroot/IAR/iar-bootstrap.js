@@ -278,12 +278,42 @@
                 const existing = document.querySelector('script[data-iar-premium-script]');
                 if (existing) { resolve(); return; }
                 const script=document.createElement('script');
-                script.src='/IAR/iar-premium-calc.js?v=20261012-2';
+                // script.src='/IAR/iar-premium-calc.js?v=20261012-2';
+                script.src = '/IAR/iar-premium-calc.js?v=20261123-1155';
                 script.dataset.iarPremiumScript='1';
                 script.onload=resolve;
                 script.onerror=()=>reject(new Error('Unable to load IAR premium calculation JavaScript.'));
                 document.body.appendChild(script);
             });
+
+            window.addToCompare = function () {
+
+                const quoteId = Number(
+                    document.getElementById('QuoteId')?.value || 0
+                );
+
+                const quotationId = Number(
+                    document.getElementById('QuotationId')?.value || 0
+                );
+
+                const productId = Number(
+                    document.getElementById('ProductId')?.value || 0
+                );
+
+                if (quoteId <= 0 || quotationId <= 0) {
+                    alert('Please save the quotation before comparison.');
+                    return;
+                }
+
+                const compareUrl =
+                    '/IAR/AddToCompare.html' +
+                    '?quoteId=' + encodeURIComponent(quoteId) +
+                    '&quotationId=' + encodeURIComponent(quotationId) +
+                    '&productId=' + encodeURIComponent(productId);
+
+                window.location.href = compareUrl;
+            };
+
             if (typeof window.enrichIarLocationDisplayNames === 'function') window.enrichIarLocationDisplayNames();
             const form=document.getElementById('iarQuotationForm');
             if (form) {
@@ -434,5 +464,45 @@
     }
 
     window.serializeIarForApi=()=>{};
-    document.addEventListener('DOMContentLoaded',boot);
+    document.addEventListener('DOMContentLoaded', boot);
+
+
+
+    window.addToCompare = function () {
+
+        const quoteId = Number(
+            document.getElementById('QuoteId')?.value || 0
+        );
+
+        const quotationId = Number(
+            document.getElementById('QuotationId')?.value || 0
+        );
+
+        const productId = Number(
+            document.getElementById('ProductId')?.value || 0
+        );
+
+        if (quoteId <= 0 || quotationId <= 0) {
+
+            if (window.Swal) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Quotation Not Saved',
+                    text: 'Please save the quotation before comparison.'
+                });
+            } else {
+                alert('Please save the quotation before comparison.');
+            }
+
+            return;
+        }
+
+        const compareUrl =
+            `/IAR/AddToCompare.html?quoteId=${encodeURIComponent(quoteId)}` +
+            `&quotationId=${encodeURIComponent(quotationId)}` +
+            `&productId=${encodeURIComponent(productId)}`;
+
+        window.location.href = compareUrl;
+    };
+
 })();

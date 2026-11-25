@@ -43,7 +43,7 @@ public interface ISatService
     /// list/search page. Filtering (by month, insured name, created date) is
     /// applied client-side, matching the CGL list page pattern.
     /// </summary>
-    Task<IReadOnlyList<SatQuoteListItemDto>> GetQuotesAsync();
+    Task<IReadOnlyList<SatQuoteListItemDto>> GetQuotesAsync(long loginId);
 
     /// <summary>
     /// Loads an existing SAT quotation (master + annexure rows).

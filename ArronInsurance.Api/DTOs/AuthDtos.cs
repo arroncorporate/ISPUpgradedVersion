@@ -15,6 +15,9 @@ public class LoginResponse
     public int LoginType { get; set; }
     public int? LocationId { get; set; }
     public bool OtpRequired { get; set; }
+
+    public string login_Firstname { get; set; } = "";
+    public string login_lastname { get; set; } = "";
 }
 
 public class LoginResult
@@ -26,6 +29,9 @@ public class LoginResult
     public bool login_status { get; set; }
     public int? FK_LocationID { get; set; }
     public string login_email { get; set; } = "";
+
+
+
 }
 
 public class OtpRequest

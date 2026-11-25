@@ -1053,18 +1053,36 @@ public class UserMasterService : IUserMasterService
     }
 
 
+    //public async Task<List<InsCompanyDto>> GetInsuranceCompaniesAsync()
+    //{
+    //    using var connection = new SqlConnection(ConnectionString);
+
+    //    const string query = @"
+    //    SELECT
+    //        Ins_companyId_pk AS InsCompanyId,
+    //        Ins_companyName AS InsCompanyName,
+    //        Ins_companySortName AS InsCompanySortName
+    //    FROM C358413_imguru.Insurance_company_master
+    //    WHERE Ins_companyStatus = 1
+    //    ORDER BY Ins_companyName";
+
+    //    var companies = await connection.QueryAsync<InsCompanyDto>(query);
+
+    //    return companies.ToList();
+    //}
+
     public async Task<List<InsCompanyDto>> GetInsuranceCompaniesAsync()
     {
         using var connection = new SqlConnection(ConnectionString);
 
         const string query = @"
         SELECT
-            Ins_companyId_pk AS InsCompanyId,
-            Ins_companyName AS InsCompanyName,
-            Ins_companySortName AS InsCompanySortName
-        FROM C358413_imguru.Insurance_company_master
-        WHERE Ins_companyStatus = 1
-        ORDER BY Ins_companyName";
+            PK_CompanyID AS InsCompanyId,
+            CompanyName AS InsCompanyName,
+            CompanyShortName AS InsCompanySortName
+        FROM C358413_imguru.Insurance_company_master_New
+        WHERE CompanyStatus = 1
+        ORDER BY CompanyName";
 
         var companies = await connection.QueryAsync<InsCompanyDto>(query);
 

@@ -141,6 +141,13 @@ async function verifyOtp(){
         ============================ */
 
         sessionStorage.setItem("loginId", userId);
+        const firstName = sessionStorage.getItem("login_Firstname") || "";
+        const lastName = sessionStorage.getItem("login_lastname") || "";
+
+        const fullName = (firstName + " " + lastName).trim();
+
+        sessionStorage.setItem("name", fullName);
+        sessionStorage.setItem("loginName", fullName);
 
         sessionStorage.setItem(
             "loginType",

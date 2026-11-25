@@ -1,9 +1,10 @@
+using ArronInsurance.Api.Data;
+using ArronInsurance.Api.DTOs;
+using ArronInsurance.Api.DTOs.CGL;
+using Microsoft.Data.SqlClient;
 using System.Data;
 using System.Globalization;
 using System.Security.Cryptography;
-using ArronInsurance.Api.Data;
-using ArronInsurance.Api.DTOs.CGL;
-using Microsoft.Data.SqlClient;
 
 namespace ArronInsurance.Api.Repositories;
 
@@ -68,7 +69,7 @@ public sealed class CglRepository : ICglRepository
         return recipients;
     }
 
-    public async Task<IReadOnlyList<CglQuoteListItemDto>> GetQuotesAsync(
+    public async Task<IReadOnlyList<CglQuoteListItemDto>> GetQuotesAsync(int loginId,
         CancellationToken cancellationToken = default)
     {
         var quotes = new List<CglQuoteListItemDto>();
@@ -79,6 +80,8 @@ public sealed class CglRepository : ICglRepository
             connection,
             null,
             StoredProcedureNamesOld.SP_GETALL_CGL_QUOTATION_FOR_LIST);
+        AddParameter(command, "@LoginId", SqlDbType.BigInt, (long)loginId);
+
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
         while (await reader.ReadAsync(cancellationToken))
@@ -761,4 +764,700 @@ public sealed class CglRepository : ICglRepository
         IReadOnlyList<long> ClauseIds,
         IReadOnlyList<long> SpecialRequirementIds,
         IReadOnlyList<long> SelectedEntityIds);
+
+
+    public async Task<IReadOnlyList<CglQuoteResponse>> GetInsuranceCompanyRfqsAsyncOld(
+    int loginId,
+    CancellationToken cancellationToken = default)
+    {
+        var rfqs = new List<CglQuoteResponse>();
+
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken);
+
+        const string sql = @"
+        SELECT DISTINCT
+            A.QuoteId,
+            A.QuotationId
+        FROM dbo.RFQ_InsuranceCompany_Assignment A
+        INNER JOIN dbo.Insurance_Company_Login_Mapping M
+            ON M.Ins_CompanyId = A.Ins_CompanyId
+        WHERE M.LoginId = @LoginId
+          AND A.ProductCode = 'CGL'
+AND A.Status IN ('Sent', 'Responded')
+        ORDER BY A.QuoteId DESC;";
+
+
+
+        var assignedQuotes = new List<(int QuoteId, int QuotationId)>(); 
+
+
+        await using (var command = new SqlCommand(sql, connection))
+        {
+            command.Parameters.Add("@LoginId", SqlDbType.Int)
+                .Value = loginId;
+
+            await using var reader =
+                await command.ExecuteReaderAsync(cancellationToken);
+
+          
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                assignedQuotes.Add((
+                    Convert.ToInt32(reader["QuoteId"]),
+                    Convert.ToInt32(reader["QuotationId"])
+                ));
+            }
+        }
+
+        foreach (var assignedQuote in assignedQuotes)
+        {
+            var quote = await GetQuoteAsync(
+                assignedQuote.QuoteId,
+                assignedQuote.QuotationId,
+                cancellationToken);
+
+            if (quote != null)
+            {
+                rfqs.Add(quote);
+            }
+        }
+
+
+
+        return rfqs;
+    }
+
+
+
+    public async Task<IReadOnlyList<CglInsuranceCompanyRfqDto>>
+        GetInsuranceCompanyRfqsAsync(
+            int loginId,
+            CancellationToken cancellationToken = default)
+    {
+        var rfqs = new List<CglInsuranceCompanyRfqDto>();
+
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken);
+
+        const string sql = @"
+;WITH LatestAssignment AS
+(
+    SELECT
+        A.AssignmentId,
+        A.QuoteId,
+        A.QuotationId,
+        A.Ins_CompanyId,
+        A.SentDate,
+A.Status,
+        ROW_NUMBER() OVER
+        (
+            PARTITION BY
+                A.QuoteId,
+                A.QuotationId,
+                A.Ins_CompanyId
+            ORDER BY
+                A.SentDate DESC,
+                A.AssignmentId DESC
+        ) AS RowNum
+    FROM dbo.RFQ_InsuranceCompany_Assignment A
+    INNER JOIN dbo.Insurance_Company_Login_Mapping M
+        ON M.Ins_CompanyId = A.Ins_CompanyId
+    WHERE M.LoginId = @LoginId
+      AND A.ProductCode = 'CGL'
+     AND A.Status IN ('Sent', 'Responded')
+)
+SELECT
+AssignmentId,
+    QuoteId,
+    QuotationId,
+    SentDate,
+Status
+FROM LatestAssignment
+WHERE RowNum = 1
+ORDER BY SentDate DESC;";
+
+        var assignedQuotes = new List<(
+             long AssignmentId,
+            int QuoteId,
+            int QuotationId,
+            DateTime? SentDate,
+             string Status
+        )>();
+
+        await using (var command = new SqlCommand(sql, connection))
+        {
+            command.Parameters.Add("@LoginId", SqlDbType.Int)
+                .Value = loginId;
+
+            await using var reader =
+                await command.ExecuteReaderAsync(cancellationToken);
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                assignedQuotes.Add((
+                     Convert.ToInt64(reader["AssignmentId"]),
+                    Convert.ToInt32(reader["QuoteId"]),
+                    Convert.ToInt32(reader["QuotationId"]),
+                    reader["SentDate"] == DBNull.Value
+                        ? null
+                        : Convert.ToDateTime(reader["SentDate"]),
+                        Convert.ToString(reader["Status"], CultureInfo.InvariantCulture) ?? "Sent"
+                ));
+            }
+        }
+
+        foreach (var assignedQuote in assignedQuotes)
+        {
+            var quote = await GetQuoteAsync(
+                assignedQuote.QuoteId,
+                assignedQuote.QuotationId,
+                cancellationToken);
+
+            if (quote != null)
+            {
+                rfqs.Add(new CglInsuranceCompanyRfqDto
+                {
+                    AssignmentId = assignedQuote.AssignmentId,
+                    Quote = quote,
+                    SentDate = assignedQuote.SentDate,
+                    Status = assignedQuote.Status
+                });
+            }
+        }
+
+        return rfqs;
+    }
+
+
+    public async Task<InsuranceCompanyRfqResponseSaveResultDto>
+    SaveInsuranceCompanyRfqResponseAsync(
+        long assignmentId,
+        InsuranceCompanyRfqResponseSaveRequest request,
+        int loginId,
+        CancellationToken cancellationToken = default)
+    {
+        if (assignmentId <= 0)
+            throw new ArgumentException("Invalid AssignmentId.");
+
+        if (loginId <= 0)
+            throw new ArgumentException("Invalid LoginId.");
+
+        if (request == null)
+            throw new ArgumentNullException(nameof(request));
+
+        if (request.Details.Any(d =>
+            string.IsNullOrWhiteSpace(d.SectionCode) ||
+            string.IsNullOrWhiteSpace(d.ItemKey)))
+        {
+            throw new ArgumentException("SectionCode and ItemKey are required.");
+        }
+
+        if (request.Fields.Any(f => string.IsNullOrWhiteSpace(f.FieldCode)))
+            throw new ArgumentException("FieldCode is required.");
+
+        if (request.Fields
+            .GroupBy(f => f.FieldCode.Trim(), StringComparer.OrdinalIgnoreCase)
+            .Any(g => g.Count() > 1))
+        {
+            throw new ArgumentException("Duplicate FieldCode values are not allowed.");
+        }
+
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken);
+
+        await using var transaction =
+            (SqlTransaction)await connection.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            // 1. Validate assignment and get original sender/company details.
+            long quoteId;
+            long quotationId;
+            int insuranceCompanyId;
+            int sentByLoginId;
+            string productCode;
+            string insuranceCompanyName;
+            //const string assignmentSql = """
+            //SELECT
+            //    A.QuoteId,
+            //    A.QuotationId,
+            //    A.Ins_CompanyId,
+            //    A.SentByLoginId,
+            //    A.ProductCode
+            //FROM dbo.RFQ_InsuranceCompany_Assignment A
+            //INNER JOIN dbo.Insurance_Company_Login_Mapping M
+            //    ON M.Ins_CompanyId = A.Ins_CompanyId
+            //WHERE A.AssignmentId = @AssignmentId
+            //  AND M.LoginId = @LoginId
+            //  AND A.Status = 'Sent';
+            //""";
+            const string assignmentSql = """
+    SELECT
+        A.QuoteId,
+        A.QuotationId,
+        A.Ins_CompanyId,
+        A.SentByLoginId,
+        A.ProductCode,
+        COALESCE(
+            NULLIF(LTRIM(RTRIM(ICM.Ins_companyName)), ''),
+            'Insurance Company'
+        ) AS InsuranceCompanyName
+    FROM dbo.RFQ_InsuranceCompany_Assignment A
+    INNER JOIN dbo.Insurance_Company_Login_Mapping M
+        ON M.Ins_CompanyId = A.Ins_CompanyId
+    LEFT JOIN C358413_imguru.Insurance_company_master ICM
+        ON ICM.Ins_companyId_pk = A.Ins_CompanyId
+    WHERE A.AssignmentId = @AssignmentId
+      AND M.LoginId = @LoginId
+      AND A.Status IN ('Sent', 'Responded')
+    """;
+            await using (var command = new SqlCommand(
+                assignmentSql, connection, transaction))
+            {
+                command.Parameters.Add("@AssignmentId", SqlDbType.BigInt)
+                    .Value = assignmentId;
+
+                command.Parameters.Add("@LoginId", SqlDbType.Int)
+                    .Value = loginId;
+
+                await using var reader =
+                    await command.ExecuteReaderAsync(cancellationToken);
+
+                if (!await reader.ReadAsync(cancellationToken))
+                    throw new UnauthorizedAccessException(
+                        "This RFQ assignment does not belong to the logged-in insurance company.");
+
+                quoteId = Convert.ToInt64(reader["QuoteId"], CultureInfo.InvariantCulture);
+                quotationId = Convert.ToInt64(reader["QuotationId"], CultureInfo.InvariantCulture);
+                insuranceCompanyId = Convert.ToInt32(reader["Ins_CompanyId"], CultureInfo.InvariantCulture);
+                sentByLoginId = Convert.ToInt32(reader["SentByLoginId"], CultureInfo.InvariantCulture);
+                productCode = Convert.ToString(reader["ProductCode"], CultureInfo.InvariantCulture)
+                    ?? throw new InvalidOperationException("ProductCode is missing.");
+                insuranceCompanyName =
+    Convert.ToString(reader["InsuranceCompanyName"], CultureInfo.InvariantCulture)
+    ?? "Insurance Company";
+            }
+
+            // 2. Insert new response or update existing response.
+            long responseId;
+            bool isNewResponse;
+
+            const string responseSql = """
+            IF EXISTS
+            (
+                SELECT 1
+                FROM dbo.RFQ_InsuranceCompany_Response WITH (UPDLOCK, HOLDLOCK)
+                WHERE AssignmentId = @AssignmentId
+            )
+            BEGIN
+                UPDATE dbo.RFQ_InsuranceCompany_Response
+                SET
+                    RespondedByLoginId = @LoginId,
+                    ResponseStatus = 'Submitted',
+                    UpdatedDate = SYSUTCDATETIME()
+                WHERE AssignmentId = @AssignmentId;
+
+                SELECT
+                    ResponseId,
+                    CAST(0 AS BIT) AS IsNew
+                FROM dbo.RFQ_InsuranceCompany_Response
+                WHERE AssignmentId = @AssignmentId;
+            END
+            ELSE
+            BEGIN
+                INSERT INTO dbo.RFQ_InsuranceCompany_Response
+                (
+                    AssignmentId,
+                    QuoteId,
+                    QuotationId,
+                    ProductCode,
+                    Ins_CompanyId,
+                    SentByLoginId,
+                    RespondedByLoginId,
+                    ResponseStatus
+                )
+                VALUES
+                (
+                    @AssignmentId,
+                    @QuoteId,
+                    @QuotationId,
+                    @ProductCode,
+                    @InsCompanyId,
+                    @SentByLoginId,
+                    @LoginId,
+                    'Submitted'
+                );
+
+                SELECT
+                    CAST(SCOPE_IDENTITY() AS BIGINT) AS ResponseId,
+                    CAST(1 AS BIT) AS IsNew;
+            END;
+            """;
+
+            await using (var command = new SqlCommand(
+                responseSql, connection, transaction))
+            {
+                command.Parameters.Add("@AssignmentId", SqlDbType.BigInt).Value = assignmentId;
+                command.Parameters.Add("@QuoteId", SqlDbType.BigInt).Value = quoteId;
+                command.Parameters.Add("@QuotationId", SqlDbType.BigInt).Value = quotationId;
+                command.Parameters.Add("@ProductCode", SqlDbType.NVarChar, 20).Value = productCode;
+                command.Parameters.Add("@InsCompanyId", SqlDbType.Int).Value = insuranceCompanyId;
+                command.Parameters.Add("@SentByLoginId", SqlDbType.Int).Value = sentByLoginId;
+                command.Parameters.Add("@LoginId", SqlDbType.Int).Value = loginId;
+
+                await using var reader =
+                    await command.ExecuteReaderAsync(cancellationToken);
+
+                if (!await reader.ReadAsync(cancellationToken))
+                    throw new InvalidOperationException("Unable to save RFQ response.");
+
+                responseId = Convert.ToInt64(reader["ResponseId"], CultureInfo.InvariantCulture);
+                isNewResponse = Convert.ToBoolean(reader["IsNew"], CultureInfo.InvariantCulture);
+            }
+
+            // 3. Replace existing response details.
+            const string deleteDetailsSql = """
+            DELETE FROM dbo.RFQ_InsuranceCompany_Response_Detail
+            WHERE ResponseId = @ResponseId;
+            """;
+
+            await using (var command = new SqlCommand(
+                deleteDetailsSql, connection, transaction))
+            {
+                command.Parameters.Add("@ResponseId", SqlDbType.BigInt).Value = responseId;
+                await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            foreach (var detail in request.Details)
+            {
+                const string insertDetailSql = """
+                INSERT INTO dbo.RFQ_InsuranceCompany_Response_Detail
+                (
+                    ResponseId,
+                    SectionCode,
+                    ItemKey,
+                    ItemDescription,
+                    Agreed,
+                    Remark
+                )
+                VALUES
+                (
+                    @ResponseId,
+                    @SectionCode,
+                    @ItemKey,
+                    @ItemDescription,
+                    @Agreed,
+                    @Remark
+                );
+                """;
+
+                await using var command = new SqlCommand(
+                    insertDetailSql, connection, transaction);
+
+                command.Parameters.Add("@ResponseId", SqlDbType.BigInt).Value = responseId;
+                command.Parameters.Add("@SectionCode", SqlDbType.NVarChar, 50).Value =
+                    detail.SectionCode.Trim();
+                command.Parameters.Add("@ItemKey", SqlDbType.NVarChar, 150).Value =
+                    detail.ItemKey.Trim();
+                command.Parameters.Add("@ItemDescription", SqlDbType.NVarChar, 1000).Value =
+                    (object?)detail.ItemDescription ?? DBNull.Value;
+                command.Parameters.Add("@Agreed", SqlDbType.Bit).Value =
+                    (object?)detail.Agreed ?? DBNull.Value;
+                command.Parameters.Add("@Remark", SqlDbType.NVarChar, 2000).Value =
+                    (object?)detail.Remark ?? DBNull.Value;
+
+                await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            // 4. Replace existing response fields.
+
+            // 4.1 Update RFQ Assignment Status to Responded
+
+            const string updateAssignmentStatusSql = """
+    UPDATE dbo.RFQ_InsuranceCompany_Assignment
+    SET Status = 'Responded'
+    WHERE AssignmentId = @AssignmentId
+      AND Ins_CompanyId = @InsCompanyId;
+    """;
+
+            await using (var command = new SqlCommand(
+                updateAssignmentStatusSql, connection, transaction))
+            {
+                command.Parameters.Add("@AssignmentId", SqlDbType.BigInt)
+                    .Value = assignmentId;
+
+                command.Parameters.Add("@InsCompanyId", SqlDbType.Int)
+                    .Value = insuranceCompanyId;
+
+                var affectedRows = await command.ExecuteNonQueryAsync(cancellationToken);
+
+                Console.WriteLine(
+    $"AssignmentId: {assignmentId}, " +
+    $"InsCompanyId: {insuranceCompanyId}, " +
+    $"AffectedRows: {affectedRows}");
+
+                if (affectedRows != 1)
+                {
+                    throw new InvalidOperationException(
+                        "Unable to update RFQ assignment status.");
+                }
+            }
+
+            const string deleteFieldsSql = """
+            DELETE FROM dbo.RFQ_InsuranceCompany_Response_Field
+            WHERE ResponseId = @ResponseId;
+            """;
+
+            await using (var command = new SqlCommand(
+                deleteFieldsSql, connection, transaction))
+            {
+                command.Parameters.Add("@ResponseId", SqlDbType.BigInt).Value = responseId;
+                await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            foreach (var field in request.Fields)
+            {
+                const string insertFieldSql = """
+                INSERT INTO dbo.RFQ_InsuranceCompany_Response_Field
+                (
+                    ResponseId,
+                    FieldCode,
+                    FieldValue
+                )
+                VALUES
+                (
+                    @ResponseId,
+                    @FieldCode,
+                    @FieldValue
+                );
+                """;
+
+                await using var command = new SqlCommand(
+                    insertFieldSql, connection, transaction);
+
+                command.Parameters.Add("@ResponseId", SqlDbType.BigInt).Value = responseId;
+                command.Parameters.Add("@FieldCode", SqlDbType.NVarChar, 100).Value =
+                    field.FieldCode.Trim();
+                command.Parameters.Add("@FieldValue", SqlDbType.NVarChar, 2000).Value =
+                    (object?)field.FieldValue ?? DBNull.Value;
+
+                await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            // 5. Notify original RFQ sender only on first submission.
+            if (isNewResponse && sentByLoginId > 0)
+            {
+                const string notificationSql = """
+                INSERT INTO dbo.Portal_Notification
+                (
+                    RecipientLoginId,
+                    ResponseId,
+                    NotificationTitle,
+                    NotificationMessage
+                )
+                VALUES
+                (
+                    @RecipientLoginId,
+                    @ResponseId,
+                    @Title,
+                    @Message
+                );
+                """;
+
+                await using var command = new SqlCommand(
+                    notificationSql, connection, transaction);
+
+                command.Parameters.Add("@RecipientLoginId", SqlDbType.Int)
+                    .Value = sentByLoginId;
+
+                command.Parameters.Add("@ResponseId", SqlDbType.BigInt)
+                    .Value = responseId;
+
+                command.Parameters.Add("@Title", SqlDbType.NVarChar, 200)
+                    .Value = "Insurance Company RFQ Response Received";
+
+                command.Parameters.Add("@Message", SqlDbType.NVarChar, 1000)
+                    //.Value = $"Your RFQ response has been submitted by an insurance company for {productCode}.";
+                    .Value = $"Your RFQ response has been submitted by {insuranceCompanyName} for {productCode}.";
+
+                await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            await transaction.CommitAsync(cancellationToken);
+
+            return new InsuranceCompanyRfqResponseSaveResultDto
+            {
+                ResponseId = responseId,
+                Message = "RFQ response saved successfully."
+            };
+        }
+        catch
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            throw;
+        }
+    }
+
+    public async Task<InsuranceCompanyRfqResponseDto?>
+    GetInsuranceCompanyRfqResponseAsync(
+        long assignmentId,
+        int loginId,
+        CancellationToken cancellationToken = default)
+    {
+        if (assignmentId <= 0)
+            throw new ArgumentException("Invalid AssignmentId.");
+
+        if (loginId <= 0)
+            throw new ArgumentException("Invalid LoginId.");
+
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken);
+
+        var response = new InsuranceCompanyRfqResponseDto
+        {
+            AssignmentId = assignmentId
+        };
+
+        // 1. Verify assignment ownership and get saved response.
+        const string responseSql = """
+        SELECT
+            R.ResponseId,
+            R.AssignmentId,
+            R.ResponseStatus
+        FROM dbo.RFQ_InsuranceCompany_Response R
+        INNER JOIN dbo.RFQ_InsuranceCompany_Assignment A
+            ON A.AssignmentId = R.AssignmentId
+        INNER JOIN dbo.Insurance_Company_Login_Mapping M
+            ON M.Ins_CompanyId = A.Ins_CompanyId
+        WHERE R.AssignmentId = @AssignmentId
+          AND M.LoginId = @LoginId
+          AND A.ProductCode = 'CGL';
+        """;
+
+        await using (var command = new SqlCommand(responseSql, connection))
+        {
+            command.Parameters.Add("@AssignmentId", SqlDbType.BigInt)
+                .Value = assignmentId;
+
+            command.Parameters.Add("@LoginId", SqlDbType.Int)
+                .Value = loginId;
+
+            await using var reader =
+                await command.ExecuteReaderAsync(cancellationToken);
+
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                // Check whether assignment exists but belongs to another company.
+                reader.Close();
+
+                const string ownershipSql = """
+                SELECT COUNT(1)
+                FROM dbo.RFQ_InsuranceCompany_Assignment A
+                INNER JOIN dbo.Insurance_Company_Login_Mapping M
+                    ON M.Ins_CompanyId = A.Ins_CompanyId
+                WHERE A.AssignmentId = @AssignmentId
+                  AND M.LoginId = @LoginId
+                  AND A.ProductCode = 'CGL';
+                """;
+
+                await using var ownershipCommand =
+                    new SqlCommand(ownershipSql, connection);
+
+                ownershipCommand.Parameters.Add("@AssignmentId", SqlDbType.BigInt)
+                    .Value = assignmentId;
+
+                ownershipCommand.Parameters.Add("@LoginId", SqlDbType.Int)
+                    .Value = loginId;
+
+                var exists = Convert.ToInt32(
+                    await ownershipCommand.ExecuteScalarAsync(cancellationToken));
+
+                if (exists == 0)
+                    throw new UnauthorizedAccessException(
+                        "You are not authorized to access this RFQ.");
+
+                return null;
+            }
+
+            response = new InsuranceCompanyRfqResponseDto
+            {
+                ResponseId = Convert.ToInt64(reader["ResponseId"]),
+                AssignmentId = Convert.ToInt64(reader["AssignmentId"]),
+                ResponseStatus = Convert.ToString(reader["ResponseStatus"]) ?? ""
+            };
+        }
+
+        // 2. Get individual response details.
+        const string detailsSql = """
+        SELECT
+            D.SectionCode,
+            D.ItemKey,
+            D.ItemDescription,
+            D.Agreed,
+            D.Remark
+        FROM dbo.RFQ_InsuranceCompany_Response_Detail D
+        WHERE D.ResponseId = @ResponseId;
+        """;
+
+        await using (var command = new SqlCommand(detailsSql, connection))
+        {
+            command.Parameters.Add("@ResponseId", SqlDbType.BigInt)
+                .Value = response.ResponseId;
+
+            await using var reader =
+                await command.ExecuteReaderAsync(cancellationToken);
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                response.Details.Add(new InsuranceCompanyRfqResponseDetailDto
+                {
+                    SectionCode = Convert.ToString(reader["SectionCode"]) ?? "",
+                    ItemKey = Convert.ToString(reader["ItemKey"]) ?? "",
+                    ItemDescription = reader["ItemDescription"] == DBNull.Value
+                        ? null
+                        : Convert.ToString(reader["ItemDescription"]),
+                    Agreed = reader["Agreed"] == DBNull.Value
+                        ? null
+                        : Convert.ToBoolean(reader["Agreed"]),
+                    Remark = reader["Remark"] == DBNull.Value
+                        ? null
+                        : Convert.ToString(reader["Remark"])
+                });
+            }
+        }
+
+        // 3. Get response fields.
+        const string fieldsSql = """
+        SELECT
+            F.FieldCode,
+            F.FieldValue
+        FROM dbo.RFQ_InsuranceCompany_Response_Field F
+        WHERE F.ResponseId = @ResponseId;
+        """;
+
+        await using (var command = new SqlCommand(fieldsSql, connection))
+        {
+            command.Parameters.Add("@ResponseId", SqlDbType.BigInt)
+                .Value = response.ResponseId;
+
+            await using var reader =
+                await command.ExecuteReaderAsync(cancellationToken);
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                response.Fields.Add(new InsuranceCompanyRfqResponseFieldDto
+                {
+                    FieldCode = Convert.ToString(reader["FieldCode"]) ?? "",
+                    FieldValue = reader["FieldValue"] == DBNull.Value
+                        ? null
+                        : Convert.ToString(reader["FieldValue"])
+                });
+            }
+        }
+
+        return response;
+    }
+
 }

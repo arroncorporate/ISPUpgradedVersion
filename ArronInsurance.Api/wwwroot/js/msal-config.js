@@ -9,9 +9,9 @@
 
     window.msalConfig = {
         auth: {
-            clientId: "",
+            clientId: "aef45eea-e71a-47b5-9697-c64a7279c742",
             authority:
-                "https://login.microsoftonline.com/",
+                "https://login.microsoftonline.com/f7655f72-686a-4677-beec-fb197f13fd12",
 
             redirectUri: window.location.origin
         },

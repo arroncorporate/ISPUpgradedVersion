@@ -411,3 +411,119 @@ input:focus,select:focus,textarea:focus{outline:2px solid #B9C8F6;outline-offset
 .sidebar.sidebar-collapsed nav{display:none}
 .sidebar.sidebar-collapsed + .main-content{margin-left:0}
 @media(max-width:700px){.sidebar.sidebar-collapsed{height:0;display:none}}
+
+/* Modular portal layout additions */
+.sidebar.sidebar-collapsed{width:64px}
+.sidebar.sidebar-collapsed a{font-size:0;padding-left:20px}
+.sidebar.sidebar-collapsed a span{display:none}
+.sidebar.sidebar-collapsed + .main-content{margin-left:64px}
+#cglAnnexureBlock{margin-bottom:16px}
+#cglAnnexureBlock h3{color:var(--navy);margin:12px 0 8px}
+#cglAnnexureBlock table{min-width:1000px}
+
+
+/* CGL RFQ description lists and annexure response columns */
+.cgl-multiline-cell { white-space: normal; vertical-align: top; min-width: 360px; }
+.cgl-description-list { display: grid; gap: 5px; line-height: 1.35; }
+.cgl-description-list > div { white-space: normal; }
+.cgl-annexure-wrap { overflow-x: auto; }
+.cgl-annexure-table { min-width: 1450px; }
+.cgl-annexure-table td.agreed-cell { min-width: 125px; }
+.cgl-annexure-table td.remark-cell { min-width: 190px; }
+
+
+.cgl-group-heading td {
+    background: #eaf0ff;
+    color: #173b70;
+    font-weight: 700;
+    padding: 12px;
+    text-align: left;
+}
+
+.cgl-merged-cell {
+    vertical-align: middle !important;
+    font-weight: 600;
+    background: #f8faff;
+}
+
+.cgl-full-description {
+    /*background: #f8faff;*/
+    /*color: #163b70;*/
+    font-weight: 500;
+    padding: 12px 14px !important;
+}
+
+.cgl-merged-cell {
+    vertical-align: middle;
+    background: #f8faff;
+}
+
+
+.cgl-commercial-details {
+    margin-top: 22px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #dce4ef;
+    border-radius: 8px;
+}
+
+    .cgl-commercial-details h3 {
+        margin: 0 0 18px;
+        color: #173b70;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+.cgl-manual-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.cgl-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+    .cgl-field label,
+    .cgl-overall-remark label {
+        font-weight: 600;
+        color: #263b59;
+        font-size: 14px;
+    }
+
+.cgl-manual-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+    .cgl-manual-input:focus {
+        outline: none;
+        border-color: #1672bd;
+        box-shadow: 0 0 0 2px rgba(22, 114, 189, 0.1);
+    }
+
+.cgl-overall-remark {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    .cgl-overall-remark textarea {
+        resize: vertical;
+        min-height: 90px;
+    }
+
+@media (max-width: 700px) {
+    .cgl-manual-fields {
+        grid-template-columns: 1fr;
+    }
+}

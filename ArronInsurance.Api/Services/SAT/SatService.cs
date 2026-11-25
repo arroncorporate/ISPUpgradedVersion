@@ -190,7 +190,7 @@ public sealed class SatService : ISatService
     /// Relies on sp_getAll_SAT_New_Header already exposing CreatedByName and
     /// InsuranceCompanyName (per the "v2" SP referenced in the legacy code).
     /// </summary>
-    public async Task<IReadOnlyList<SatQuoteListItemDto>> GetQuotesAsync()
+    public async Task<IReadOnlyList<SatQuoteListItemDto>> GetQuotesAsync(long loginId)
     {
         var quotes = new List<SatQuoteListItemDto>();
 
@@ -208,6 +208,8 @@ public sealed class SatService : ISatService
         cmd.Parameters.AddWithValue("@Month", DBNull.Value);
         cmd.Parameters.AddWithValue("@Year", DBNull.Value);
         cmd.Parameters.AddWithValue("@InsuredName", DBNull.Value);
+        // User-rights filter (applied inside the SP).
+        cmd.Parameters.AddWithValue("@LoginId", loginId);
 
         await using var rdr = await cmd.ExecuteReaderAsync();
         while (await rdr.ReadAsync())
@@ -597,7 +599,7 @@ public sealed class SatService : ISatService
             CommandType = CommandType.StoredProcedure
         })
         {
-            deleteCmd.Parameters.Add("@QuotationId", SqlDbType.BigInt).Value = quotationId;
+            deleteCmd.Parameters.Add("@SAT_Quotation_Id", SqlDbType.BigInt).Value = quotationId;
             await deleteCmd.ExecuteNonQueryAsync();
         }
 

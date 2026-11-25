@@ -44,8 +44,19 @@ public class PEEIGenerateSlip_Controller : ControllerBase
     }
 
     // ---------- View page (quotation list) ----------
+    //[HttpGet("quotations")]
+    //public Task<IActionResult> Quotations() => Run(() => _service.GetQuoteListAsync());
+
+
     [HttpGet("quotations")]
-    public Task<IActionResult> Quotations() => Run(() => _service.GetQuoteListAsync());
+    public Task<IActionResult> Quotations()
+    {
+        // Rights (Super Admin = all, Admin = own branch, others = own records) are applied in the stored procedure.
+        if (!long.TryParse(Request.Headers["X-Login-Id"].FirstOrDefault(), out var loginId) || loginId <= 0)
+            return Task.FromResult<IActionResult>(BadRequest(new { message = "A valid X-Login-Id header is required." }));
+
+        return Run(() => _service.GetQuoteListAsync(loginId));
+    }
 
     [HttpGet("quotation-id")]
     public Task<IActionResult> QuotationId([FromQuery] long quoteId)

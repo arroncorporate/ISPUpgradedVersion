@@ -88,7 +88,12 @@ public class SatController : ControllerBase
     [HttpGet("quotes")]
     public async Task<IActionResult> GetQuotes()
     {
-        var quotes = await _sat.GetQuotesAsync();
+        // User rights (Super Admin = all, Admin = own + users under them, others = own)
+        // are applied in sp_getAll_SAT_New_Header using this login id.
+        if (SessionLoginId is not long loginId || loginId <= 0)
+            return BadRequest(new { success = false, message = "A valid X-Login-Id header is required." });
+
+        var quotes = await _sat.GetQuotesAsync(loginId);
         return Ok(quotes);
     }
 

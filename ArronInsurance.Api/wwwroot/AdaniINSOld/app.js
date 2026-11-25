@@ -164,7 +164,7 @@ function renderSubmittedRfqs() {
   const tbody = document.getElementById("submittedRows");
   if (!tbody) return;
   tbody.innerHTML = filtered.map(r => `<tr>
-    <td><strong>${esc(r.id)}</strong></td><td>${esc(r.received)}</td><td>${esc(r.customer)}</td>
+    <td><strong>${esc(r.quoteNumber || r.id)}</strong></td><td>${esc(r.received)}</td><td>${esc(r.customer)}</td>
     <td>${esc(r.product)}</td><td>${esc(r.period)}</td><td>${esc(r.submitted)}</td>
     <td>${esc(r.agreed)}</td><td>${esc(r.remark)}</td>
     <td><span class="status-pill ${statusClass(r.status)}">${esc(r.status)}</span></td>
@@ -214,36 +214,223 @@ document.getElementById("submittedSearch")?.addEventListener("input", renderSubm
 document.getElementById("submittedStatusFilter")?.addEventListener("change", renderSubmittedRfqs);
 
 
-// Multiple-product RFQ list. Replace these sample records with the approved backend API response.
-const rfqRecords = [
- {id:"RFQ-2026-001",received:"15-Oct-2026",customer:"Adani Electricity Puducherry Limited",product:"IAR",period:"14-Oct-2026 to 13-Oct-2027",sumInsured:"2,38,92,15,218",status:"New",description:"Request for quote for MSPVL, MSEL & ANIL"},
- {id:"RFQ-2026-002",received:"14-Oct-2026",customer:"Adani Power Limited",product:"CGL",period:"01-Jan-2027 to 31-Dec-2027",sumInsured:"50,00,00,000",status:"In Progress",description:"Commercial General Liability quotation"},
- {id:"RFQ-2026-003",received:"13-Oct-2026",customer:"Adani Ports Limited",product:"Marine",period:"01-Jan-2027 to 31-Dec-2027",sumInsured:"75,00,00,000",status:"New",description:"Marine insurance quotation"},
- {id:"RFQ-2026-004",received:"12-Oct-2026",customer:"Adani Infrastructure Limited",product:"EAR",period:"01-Jan-2027 to 31-Dec-2027",sumInsured:"1,20,00,00,000",status:"New",description:"Erection All Risk quotation"},
- {id:"RFQ-2026-005",received:"11-Oct-2026",customer:"Adani Green Energy Limited",product:"SAT",period:"01-Jan-2027 to 31-Dec-2027",sumInsured:"90,00,00,000",status:"Submitted",description:"Site All Risk quotation"},
- {id:"RFQ-2026-006",received:"10-Oct-2026",customer:"Adani Cement Limited",product:"PEEI",period:"01-Jan-2027 to 31-Dec-2027",sumInsured:"35,00,00,000",status:"New",description:"PEEI quotation"}
-];
+// Multiple-product RFQ list loaded from the Insurance Company Portal backend API.
+let rfqRecords = [];
+
+async function loadRfqRecords() {
+  const body = document.getElementById("rfqListRows");
+  if (body) {
+    body.innerHTML = `<tr><td colspan="9">Loading RFQs...</td></tr>`;
+  }
+
+  try {
+    // Portal login stores these values in sessionStorage.
+    const loginId = sessionStorage.getItem("loginId");
+    const token = sessionStorage.getItem("authToken");
+
+    const response = await fetch("/api/cgl/insurance-company/rfqs", {
+      method: "GET",
+      headers: {
+        "Accept": "application/json",
+        ...(token ? { "Authorization": `Bearer ${token}` } : {}),
+        ...(loginId ? { "X-Login-Id": loginId } : {})
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`RFQ API failed: HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    // Supports either a JSON array or { data: [...] } / { items: [...] } response.
+    const records = Array.isArray(data) ? data :
+      (Array.isArray(data.data) ? data.data :
+      (Array.isArray(data.items) ? data.items : []));
+
+    rfqRecords = records.map(r => ({
+      // Keep the internal ID for View/API calls; show Quote Number as RFQ No.
+      id: String(r.id ?? r.rfqId ?? r.quoteId ?? r.quotationId ?? ""),
+      quoteNumber: String(r.quoteNumber ?? r.QuoteNumber ?? r.quoteNo ?? r.QuoteNo ?? r.rfqNo ?? r.RFQNo ?? r.id ?? ""),
+      quoteId: r.quoteId ?? r.QuoteId ?? r.id ?? r.rfqId,
+      quotationId: r.quotationId ?? r.QuotationId ?? null,
+      received: r.received ?? r.receivedDate ?? r.sentDate ?? "",
+      customer: r.customer ?? r.insured ?? r.insuredName ?? "",
+      product: r.product ?? r.productCode ?? "CGL",
+      period: r.period ?? r.policyPeriod ?? "",
+      sumInsured: r.sumInsured ?? r.limit ?? "",
+      status: r.status ?? "New",
+      description: r.description ?? r.coverageDescription ?? "",
+      cglDetails: r.cglDetails ?? r.CglDetails ?? r.details ?? null,
+      annexure: r.annexure ?? r.Annexure ?? r.annexureItems ?? r.AnnexureItems ?? null
+    }));
+
+    renderRfqList();
+  } catch (error) {
+    console.error("Unable to load assigned RFQs:", error);
+    rfqRecords = [];
+    if (body) {
+      body.innerHTML = `<tr><td colspan="9">Unable to load RFQs. Please refresh or contact support.</td></tr>`;
+    }
+  }
+}
 function renderRfqList(){
  const body=document.getElementById("rfqListRows"); if(!body)return;
  const q=(document.getElementById("rfqSearch")?.value||"").toLowerCase();
  const product=document.getElementById("productFilter")?.value||"";
  const status=document.getElementById("rfqStatusFilter")?.value||"";
- const rows=rfqRecords.filter(r=>(!q||[r.id,r.customer,r.product].some(v=>v.toLowerCase().includes(q)))&&(!product||r.product===product)&&(!status||r.status===status));
- body.innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td><strong>${esc(r.id)}</strong></td><td>${esc(r.received)}</td><td>${esc(r.customer)}</td><td>${esc(r.product)}</td><td>${esc(r.period)}</td><td>${esc(r.sumInsured)}</td><td><span class="status-pill ${r.status==="Submitted"?"status-submitted":r.status==="In Progress"?"status-resubmitted":"status-closed"}">${esc(r.status)}</span></td><td><button class="rfq-view-btn" data-view-rfq="${esc(r.id)}" type="button">View</button></td></tr>`).join("")||`<tr><td colspan="9">No RFQs found.</td></tr>`;
+ const rows=rfqRecords.filter(r=>(!q||[r.quoteNumber,r.id,r.customer,r.product].some(v=>String(v||"").toLowerCase().includes(q)))&&(!product||r.product===product)&&(!status||r.status===status));
+ body.innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td><strong>${esc(r.quoteNumber || r.id)}</strong></td><td>${esc(r.received)}</td><td>${esc(r.customer)}</td><td>${esc(r.product)}</td><td>${esc(r.period)}</td><td>${esc(r.sumInsured)}</td><td><span class="status-pill ${r.status==="Submitted"?"status-submitted":r.status==="In Progress"?"status-resubmitted":"status-closed"}">${esc(r.status)}</span></td><td><button class="rfq-view-btn" data-view-rfq="${esc(r.id)}" type="button">View</button></td></tr>`).join("")||`<tr><td colspan="9">No RFQs found.</td></tr>`;
  body.querySelectorAll("[data-view-rfq]").forEach(b=>b.addEventListener("click",()=>openRfq(b.dataset.viewRfq)));
 }
-function openRfq(id){
+function cglValue(obj, ...keys) {
+  for (const key of keys) {
+    const value = obj?.[key];
+    if (value !== undefined && value !== null && value !== "") return value;
+  }
+  return "-";
+}
+function cglLookupItems(lookupResponse, selectedIds) {
+  const records = Array.isArray(lookupResponse) ? lookupResponse :
+    (Array.isArray(lookupResponse?.data) ? lookupResponse.data :
+    (Array.isArray(lookupResponse?.items) ? lookupResponse.items :
+    (Array.isArray(lookupResponse?.results) ? lookupResponse.results : [])));
+  const ids = Array.isArray(selectedIds) ? selectedIds : [];
+  const byId = new Map(records.map(item => [
+    String(item.id ?? item.Id ?? item.clauseId ?? item.ClauseId ?? item.specialRequirementId ?? item.SpecialRequirementId ?? item.value ?? ""), item
+  ]));
+  return ids.map(id => {
+    const item = byId.get(String(id));
+    if (!item) return `ID ${id}`;
+    return String(item.itemText ?? item.ItemText ?? item.description ?? item.Description ?? item.clauseName ?? item.ClauseName ?? item.specialRequirementName ?? item.SpecialRequirementName ?? item.name ?? item.Name ?? item.text ?? item.Text ?? item.value ?? item.Value ?? `ID ${id}`);
+  });
+}
+function cglDisplayList(values) {
+  return Array.isArray(values) && values.length ? values.join("\n") : "-";
+}
+function renderCglAnnexure(detail) {
+  const rows = detail.locations || detail.Locations || detail.annexure || detail.Annexure || detail.annexureItems || detail.AnnexureItems || [];
+  document.getElementById("cglAnnexureBlock")?.remove();
+  if (!Array.isArray(rows) || rows.length === 0) return;
+
+  const host = document.getElementById("productResponseRows")?.closest("table");
+  if (!host) return;
+  const n = value => Number(value ?? 0) || 0;
+  const fmt = value => value === null || value === undefined || value === "" ? "-" : Number(value).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const totalMw = rows.reduce((sum, x) => sum + n(cglValue(x,"mwAc","MWAC","mwAC")) , 0);
+  const totalLimit = rows.reduce((sum, x) => sum + n(cglValue(x,"limitInCr","LimitInCr","limit","Limit","limitRs")), 0);
+  const totalTurnover = rows.reduce((sum, x) => sum + n(cglValue(x,"annualTurnoverInCr","AnnualTurnoverInCr","annualTurnover","AnnualTurnover","turnover")), 0);
+  const block = document.createElement("div");
+  block.id = "cglAnnexureBlock";
+  block.className = "table-wrap";
+  block.style.marginTop = "18px";
+  block.innerHTML = `
+    <h3 style="margin:16px 0 10px">CGL Annexure</h3>
+    <table class="table">
+      <thead><tr>
+        <th>Type of plant</th><th>Ops / Project</th><th>Entity</th><th>SPV Name</th>
+        <th>Location</th><th>Site</th><th>MW-AC</th><th>Limit (Rs.)</th><th>Annual Turnover (Rs.)</th>
+      </tr></thead>
+      <tbody>${rows.map(x => {
+        const entity = cglValue(x,"entityName","EntityName","entity","Entity");
+        const spv = cglValue(x,"spvName","SPVName") !== "-" ? cglValue(x,"spvName","SPVName") : entity;
+        return `<tr>
+        <td>${esc(cglValue(x,"typeOfPlant","TypeOfPlant","plantType"))}</td>
+        <td>${esc(cglValue(x,"opsProject","OpsProject","operationsProject"))}</td>
+        <td>${esc(entity)}</td>
+        <td>${esc(spv)}</td>
+        <td>${esc(cglValue(x,"location","Location"))}</td>
+        <td>${esc(cglValue(x,"site","Site"))}</td>
+        <td class="number">${esc(fmt(cglValue(x,"mwAc","MWAC","mwAC")))}</td>
+        <td class="number">${esc(fmt(cglValue(x,"limitInCr","LimitInCr","limit","Limit","limitRs")))}</td>
+        <td class="number">${esc(fmt(cglValue(x,"annualTurnoverInCr","AnnualTurnoverInCr","annualTurnover","AnnualTurnover","turnover")))}</td>
+      </tr>`;
+      }).join("")}</tbody>
+      <tfoot><tr class="total-row"><td colspan="6"><strong>TOTAL</strong></td>
+        <td class="number"><strong>${esc(fmt(totalMw))}</strong></td>
+        <td class="number"><strong>${esc(fmt(totalLimit))}</strong></td>
+        <td class="number"><strong>${esc(fmt(totalTurnover))}</strong></td>
+      </tr></tfoot>
+    </table>`;
+  host.insertAdjacentElement("afterend", block);
+}
+
+async function openRfq(id){
  const r=rfqRecords.find(x=>x.id===id);if(!r)return;
  if(r.product==="IAR"){
   document.getElementById("rfqNo").textContent=r.id;document.getElementById("customerName").textContent=r.customer;switchView("rfqDetail");return;
  }
  document.getElementById("productFormTitle").textContent=`RFQ Details – ${r.product}`;
- document.getElementById("productRfqNo").textContent=r.id;document.getElementById("productCustomer").textContent=r.customer;document.getElementById("productName").textContent=r.product;document.getElementById("productStatus").textContent=r.status;
+ document.getElementById("productRfqNo").textContent=r.quoteNumber || r.id;document.getElementById("productCustomer").textContent=r.customer;document.getElementById("productName").textContent=r.product;document.getElementById("productStatus").textContent=r.status;
  document.getElementById("productResponseHeading").textContent=`${r.product} – Insurance Company Response`;
- const fields=[["Customer / Insured Name",r.customer],["Product",r.product],["Policy Period",r.period],["Sum Insured",r.sumInsured],["Coverage / Description",r.description]];
- document.getElementById("productResponseRows").innerHTML=fields.map((f,i)=>`<tr><td>${i+1}</td><td><strong>${esc(f[0])}</strong></td><td>${esc(f[1])}</td>${responseCells("product"+r.id.replace(/[^a-zA-Z0-9]/g,""),i)}</tr>`).join("");
+ let detail = r.cglDetails || r.cgl || r.details || r;
+ if (String(r.product).toUpperCase()==="CGL" && !r.cglDetails && !r.cgl && !r.details) {
+   const loginId = sessionStorage.getItem("loginId");
+   const token = sessionStorage.getItem("authToken");
+   const quoteId = r.quoteId || r.id;
+   const detailUrl = r.quotationId
+     ? `/api/cgl/quotes/${encodeURIComponent(quoteId)}?quotationId=${encodeURIComponent(r.quotationId)}`
+     : `/api/cgl/quotes/${encodeURIComponent(quoteId)}`;
+   try {
+     const detailResponse = await fetch(detailUrl, { method:"GET", headers:{
+       "Accept":"application/json",
+       ...(token ? {"Authorization":`Bearer ${token}`} : {}),
+       ...(loginId ? {"X-Login-Id":loginId} : {})
+     }});
+     if (!detailResponse.ok) throw new Error(`CGL detail API HTTP ${detailResponse.status}`);
+     detail = await detailResponse.json();
+   } catch (e) {
+     console.error("CGL quote detail fetch failed:", e);
+     showMessage(`CGL details could not be loaded: ${e.message}`);
+   }
+ }
+ if (String(r.product).toUpperCase()==="CGL") {
+   let clauseValues = [];
+   let specialRequirementValues = [];
+   try {
+     const loginId = sessionStorage.getItem("loginId");
+     const token = sessionStorage.getItem("authToken");
+     const lookupHeaders = {
+       "Accept":"application/json",
+       ...(token ? {"Authorization":`Bearer ${token}`} : {}),
+       ...(loginId ? {"X-Login-Id":loginId} : {})
+     };
+     const [clauseResponse, requirementResponse] = await Promise.all([
+       fetch("/api/cgl/lookups/clauses?type=Clause", { headers: lookupHeaders }),
+       fetch("/api/cgl/lookups/clauses?type=SpecialRequirement", { headers: lookupHeaders })
+     ]);
+     if (!clauseResponse.ok) throw new Error(`Clause lookup API HTTP ${clauseResponse.status}`);
+     if (!requirementResponse.ok) throw new Error(`Special Requirement lookup API HTTP ${requirementResponse.status}`);
+     const [clauseLookup, requirementLookup] = await Promise.all([
+       clauseResponse.json(), requirementResponse.json()
+     ]);
+     clauseValues = cglLookupItems(clauseLookup, detail.clauseIds ?? detail.ClauseIds ?? []);
+     specialRequirementValues = cglLookupItems(requirementLookup, detail.specialRequirementIds ?? detail.SpecialRequirementIds ?? []);
+   } catch (lookupError) {
+     console.error("CGL clause/special requirement lookup failed:", lookupError);
+     clauseValues = (detail.clauseIds ?? detail.ClauseIds ?? []).map(id => `ID ${id}`);
+     specialRequirementValues = (detail.specialRequirementIds ?? detail.SpecialRequirementIds ?? []).map(id => `ID ${id}`);
+   }
+   const fields=[
+     ["Insured",cglValue(detail,"insured","Insured","insuredName")],
+     ["Occupancy",cglValue(detail,"occupancy","Occupancy")],
+     ["Limit",cglValue(detail,"limit","Limit","limitDescription")],
+     ["Turnover (Values in Rs.)",cglValue(detail,"turnover","Turnover","annualTurnover")],
+     ["Paid-up capital (Values in Rs.)",cglValue(detail,"paidUpCapital","PaidUpCapital","paid_up_capital")],
+     ["Territory",cglValue(detail,"territory","Territory")],
+     ["Clauses",cglDisplayList(clauseValues)],
+     ["Special Requirement",cglDisplayList(specialRequirementValues)],
+     ["Notes",cglValue(detail,"notes","Notes")]
+   ];
+   document.getElementById("productResponseRows").innerHTML=fields.map((f,i)=>`<tr><td>${i+1}</td><td><strong>${esc(f[0])}</strong></td><td>${esc(f[1])}</td>${responseCells("product"+r.id.replace(/[^a-zA-Z0-9]/g,""),i)}</tr>`).join("");
+   renderCglAnnexure(detail);
+ } else {
+   document.getElementById("cglAnnexureBlock")?.remove();
+   const fields=[["Customer / Insured Name",r.customer],["Product",r.product],["Policy Period",r.period],["Sum Insured",r.sumInsured],["Coverage / Description",r.description]];
+   document.getElementById("productResponseRows").innerHTML=fields.map((f,i)=>`<tr><td>${i+1}</td><td><strong>${esc(f[0])}</strong></td><td>${esc(f[1])}</td>${responseCells("product"+r.id.replace(/[^a-zA-Z0-9]/g,""),i)}</tr>`).join("");
+ }
  switchView("product");
 }
+
 document.getElementById("rfqSearch")?.addEventListener("input",renderRfqList);
 document.getElementById("productFilter")?.addEventListener("change",renderRfqList);
 document.getElementById("rfqStatusFilter")?.addEventListener("change",renderRfqList);
@@ -260,3 +447,7 @@ document.getElementById("notificationBtn")?.addEventListener("click", () => {
 document.getElementById("menuToggle")?.addEventListener("click", () => {
   document.querySelector(".sidebar")?.classList.toggle("sidebar-collapsed");
 });
+
+
+// Load assigned RFQs when the portal page initializes.
+document.addEventListener("DOMContentLoaded", loadRfqRecords);

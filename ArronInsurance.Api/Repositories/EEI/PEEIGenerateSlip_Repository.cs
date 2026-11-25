@@ -817,7 +817,7 @@ FROM {Tbl.ClaimExp} WHERE QuotationId = @Q ORDER BY Company_Name, [Year]",
     // =====================================================================
     //  VIEW PAGE  (View_PEEI_PremiumCalc_Detail)
     // =====================================================================
-    public Task<List<PeeiQuoteListDto>> GetQuoteListAsync() =>
+    public Task<List<PeeiQuoteListDto>> GetQuoteListAsync(long loginId) =>
         QueryAsync(Sp.QuoteList, r =>
         {
             var gen = GetString(r, "Generate_Slip_Status");   // bit/int from the proc, not a date: any non-zero = generated
@@ -832,7 +832,8 @@ FROM {Tbl.ClaimExp} WHERE QuotationId = @Q ORDER BY Company_Name, [Year]",
                 CreatedByName = GetString(r, "CreatedByName"),
                 SlipGenerated = !(gen == "" || gen == "0" || gen.Equals("false", StringComparison.OrdinalIgnoreCase))
             };
-        });
+            //});
+        }, loginId);   // bound to @LoginId of SP_GetAll_PEEI_Quotation_ForList (user-rights filter)
 
     /// <summary>QuoteId -> latest PEEI_QuotationId (sp_getAll_PEEI_New_Header(quoteId, null) in the old page).</summary>
     public async Task<long> GetQuotationIdByQuoteAsync(long quoteId)

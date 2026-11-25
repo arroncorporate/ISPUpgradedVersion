@@ -91,6 +91,7 @@
     }
 
     function bindActions() {
+        ensureInsuranceCompanyUi();
         $('exportExcel').addEventListener('click', () => exportDocument('xlsx'));
         $('printSlip').addEventListener('click', printSlip);
         $('exportWord').addEventListener('click', () => exportDocument('doc'));
@@ -810,6 +811,364 @@
         } finally {
             button.disabled = false;
             button.textContent = 'Send Mail';
+        }
+    }
+
+
+    // New Send to Insurance Company feature. Existing Send Mail popup remains unchanged.
+    function ensureInsuranceCompanyUi() {
+        // Keep the existing Send Mail UI unchanged; add this separate feature once.
+        if ($('openInsuranceCompany')) return;
+
+        const existingButton = $('openEmail');
+        if (!existingButton) return;
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'openInsuranceCompany';
+        button.className = existingButton.className;
+        button.textContent = 'Send to Insurance Company';
+        button.style.marginLeft = '8px';
+
+        // Hide Send to Insurance Company button
+        button.hidden = false;
+        button.style.display = 'none';
+        existingButton.insertAdjacentElement('afterend', button);
+
+        const overlay = document.createElement('div');
+        overlay.id = 'insuranceCompanyOverlay';
+        overlay.hidden = true;
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;';
+        overlay.innerHTML = `
+            <section role="dialog" aria-modal="true" aria-labelledby="insuranceCompanyTitle"
+                 style="background:#fff;color:#222;width:min(560px,100%);max-height:85vh;overflow:auto;border-radius:8px;padding:22px;box-shadow:0 8px 30px rgba(0,0,0,.25);">
+                <h2 id="insuranceCompanyTitle" style="margin:0 0 16px;">Send to Insurance Company</h2>
+                <label for="insuranceCompanySelect" style="display:block;margin-bottom:6px;">Insurance Company</label>
+                <select id="insuranceCompanySelect" style="width:100%;padding:9px;margin-bottom:16px;">
+                    <option value="">Select Insurance Company</option>
+                </select>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <label for="insuranceCompanyRecipients">Select recipients</label>
+                    <button type="button" id="insuranceCompanySelectAll" style="font-size:12px;">Select all</button>
+                </div>
+                <div id="insuranceCompanyRecipients" style="border:1px solid #ddd;border-radius:4px;padding:10px;min-height:60px;max-height:220px;overflow:auto;">
+                    Select an insurance company first.
+                </div>
+                <div id="insuranceCompanyStatus" role="status" style="margin-top:12px;color:#b42318;"></div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px;">
+                    <button type="button" id="cancelInsuranceCompany">Cancel</button>
+                    <button type="button" id="sendInsuranceCompanyRfq">Send RFQ</button>
+                </div>
+            </section>`;
+        document.body.appendChild(overlay);
+
+        button.addEventListener('click', openInsuranceCompanyPopup);
+        $('cancelInsuranceCompany').addEventListener('click', closeInsuranceCompanyPopup);
+        $('insuranceCompanySelect').addEventListener('change', loadInsuranceCompanyRecipients);
+        $('insuranceCompanySelectAll').addEventListener('click', () => {
+            document.querySelectorAll('.insurance-company-recipient').forEach(cb => cb.checked = true);
+        });
+        $('sendInsuranceCompanyRfq').addEventListener('click', sendRfqToInsuranceCompany);
+        overlay.addEventListener('click', event => {
+            if (event.target === overlay) closeInsuranceCompanyPopup();
+        });
+    }
+
+    async function openInsuranceCompanyPopup() {
+        const overlay = $('insuranceCompanyOverlay');
+        overlay.hidden = false;
+        overlay.style.display = 'flex';
+        $('insuranceCompanyStatus').textContent = '';
+        const select = $('insuranceCompanySelect');
+        select.replaceChildren(new Option('Loading companies...', ''));
+        $('insuranceCompanyRecipients').textContent = 'Select an insurance company first.';
+        try {
+            const result = await request('/api/cgl/insurance-companies');
+            // Support either a plain array or common API wrappers such as { data: [...] }.
+            const companies = Array.isArray(result) ? result
+                : Array.isArray(result?.data) ? result.data
+                : Array.isArray(result?.companies) ? result.companies
+                : Array.isArray(result?.items) ? result.items
+                : [];
+            select.replaceChildren(new Option('Select Insurance Company', ''));
+
+            companies.forEach(company => {
+                const companyId = company.companyId ?? company.CompanyId ??
+                    company.pk_CompanyID ?? company.PK_CompanyID ?? company.id ?? company.Id;
+                const companyName = company.companyName ?? company.CompanyName ??
+                    company.name ?? company.Name;
+                if (companyId == null || !String(companyName ?? '').trim()) return;
+
+                const option = new Option(String(companyName).trim(), String(companyId));
+                select.appendChild(option);
+            });
+
+            if (!companies.length) {
+                $('insuranceCompanyStatus').textContent =
+                    'No insurance companies returned by the API. Check the controller response and active company records.';
+            } else if (select.options.length === 1) {
+                $('insuranceCompanyStatus').textContent =
+                    'The API returned company records, but their ID/name fields were not recognized. Check the API JSON field names.';
+            }
+        } catch (error) {
+            $('insuranceCompanyStatus').textContent =
+                `Unable to load insurance companies: ${error.message || 'API request failed.'}`;
+            console.error('Load insurance companies failed:', error);
+        }
+    }
+
+    function closeInsuranceCompanyPopup() {
+        const overlay = $('insuranceCompanyOverlay');
+        if (!overlay) return;
+        overlay.hidden = true;
+        overlay.style.display = 'none';
+    }
+
+    async function loadInsuranceCompanyRecipients() {
+        const companyId = $('insuranceCompanySelect').value;
+        const container = $('insuranceCompanyRecipients');
+        container.textContent = '';
+
+        if (!companyId) {
+            container.textContent = 'Select an insurance company first.';
+            return;
+        }
+
+        container.textContent = 'Loading recipients...';
+        $('insuranceCompanyStatus').textContent = '';
+        try {
+            const recipientResult = await request(
+                `/api/cgl/insurance-companies/${encodeURIComponent(companyId)}/recipients`);
+            const recipients = Array.isArray(recipientResult) ? recipientResult
+                : Array.isArray(recipientResult?.data) ? recipientResult.data
+                : Array.isArray(recipientResult?.recipients) ? recipientResult.recipients
+                : Array.isArray(recipientResult?.items) ? recipientResult.items
+                : [];
+            container.textContent = '';
+
+            if (!recipients.length) {
+                container.textContent = 'No active recipients found for this company.';
+                return;
+            }
+
+            recipients.forEach(recipient => {
+                const label = document.createElement('label');
+                label.style.cssText = 'display:flex;gap:8px;align-items:center;margin:7px 0;';
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'insurance-company-recipient';
+                checkbox.value = recipient.loginId ?? recipient.LoginId ?? recipient.loginID ?? '';
+                checkbox.dataset.email = recipient.email ?? recipient.Email ?? recipient.loginEmail ?? recipient.LoginEmail ?? '';
+                checkbox.dataset.portalUrl = recipient.portalUrl ?? recipient.PortalUrl ?? '';
+                checkbox.dataset.loginPassword = recipient.loginPassword ?? recipient.LoginPassword ?? '';
+                // Login ID displayed in the email comes from User_Login_master.login_Name.
+                checkbox.dataset.loginName = recipient.loginName ?? recipient.LoginName ??
+                    recipient.login_Name ?? recipient.Login_Name ?? recipient.userName ?? recipient.UserName ?? '';
+                const userName = checkbox.dataset.loginName;
+                const email = checkbox.dataset.email;
+                const text = document.createElement('span');
+                text.textContent = `${userName} (${email})`;
+                label.append(checkbox, text);
+                container.appendChild(label);
+            });
+        } catch (error) {
+            container.textContent = '';
+            $('insuranceCompanyStatus').textContent = error.message || 'Unable to load recipients.';
+        }
+    }
+
+    async function sendRfqToInsuranceCompany() {
+        const companyId = Number($('insuranceCompanySelect').value);
+        const selected = Array.from(
+            document.querySelectorAll('.insurance-company-recipient:checked'));
+        const recipientLoginIds = selected.map(cb => Number(cb.value));
+        const recipientEmails = selected.map(cb => cb.dataset.email).filter(Boolean);
+
+        if (!companyId) {
+            $('insuranceCompanyStatus').textContent = 'Please select an insurance company.';
+            return;
+        }
+        if (!recipientLoginIds.length || !recipientEmails.length) {
+            $('insuranceCompanyStatus').textContent = 'Please select at least one recipient.';
+            return;
+        }
+        if (!quoteId || !quotationId) {
+            $('insuranceCompanyStatus').textContent = 'Quote ID or Quotation ID is missing.';
+            return;
+        }
+
+        const sendButton = $('sendInsuranceCompanyRfq');
+        sendButton.disabled = true;
+        sendButton.textContent = 'Sending...';
+        $('insuranceCompanyStatus').textContent = '';
+
+        try {
+            // Reuse the existing MSAL setup and the CGL Excel/PDF export APIs.
+            const msal = await resolveCglMsalInstance();
+            let account = msal.getActiveAccount();
+            if (!account) {
+                const accounts = msal.getAllAccounts();
+                account = accounts.length ? accounts[0] : null;
+            }
+            if (!account) {
+                const loginResult = await msal.loginPopup({ scopes: ['User.Read', 'Mail.Send'] });
+                account = loginResult.account;
+                if (account) msal.setActiveAccount(account);
+            }
+            if (!account) throw new Error('Microsoft 365 sign-in was not completed.');
+
+            let tokenResult;
+            try {
+                tokenResult = await msal.acquireTokenSilent({
+                    account,
+                    scopes: ['User.Read', 'Mail.Send']
+                });
+            } catch (_) {
+                tokenResult = await msal.acquireTokenPopup({
+                    account,
+                    scopes: ['User.Read', 'Mail.Send']
+                });
+            }
+            if (!tokenResult?.accessToken)
+                throw new Error('Unable to obtain Microsoft Graph access token.');
+
+            const jwt = sessionStorage.getItem('authToken') || '';
+            if (!jwt || !loginId)
+                throw new Error('Your application session has expired. Please log in again.');
+
+            async function getRfqFile(format) {
+                const response = await fetch(
+                    `/api/cgl/slips/${quoteId}/export?quotationId=${encodeURIComponent(quotationId)}&format=${format}`,
+                    {
+                        headers: {
+                            'X-Login-Id': loginId,
+                            'Authorization': `Bearer ${jwt}`
+                        }
+                    });
+                if (!response.ok) {
+                    const body = await response.json().catch(() => null);
+                    throw new Error(body?.message || `${format.toUpperCase()} export failed (${response.status}).`);
+                }
+                const blob = await response.blob();
+                if (!blob.size) throw new Error(`${format.toUpperCase()} file is empty.`);
+                return {
+                    name: getExportFileName(response, format),
+                    contentType: format === 'xlsx'
+                        ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                        : 'application/pdf',
+                    blob
+                };
+            }
+
+            const files = [await getRfqFile('xlsx'), await getRfqFile('pdf')];
+            const totalBytes = files.reduce((sum, file) => sum + file.blob.size, 0);
+            if (totalBytes > 2.5 * 1024 * 1024)
+                throw new Error('Excel and PDF attachments exceed 2.5 MB.');
+
+            function blobToBase64(blob) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const result = reader.result;
+                        resolve(result.substring(result.indexOf(',') + 1));
+                    };
+                    reader.onerror = () => reject(new Error('Unable to read attachment.'));
+                    reader.readAsDataURL(blob);
+                });
+            }
+
+            const attachments = await Promise.all(files.map(async file => ({
+                '@odata.type': '#microsoft.graph.fileAttachment',
+                name: file.name,
+                contentType: file.contentType,
+                contentBytes: await blobToBase64(file.blob)
+            })));
+
+            const quoteNumber =
+                slip?.quote?.quoteNumber ??
+                slip?.quote?.QuoteNumber ??
+                String(quoteId);
+            const subject = `CGL RFQ - ${quoteNumber}`;
+
+            // Recipient login IDs come from the selected recipient checkboxes.
+            // Portal URL is returned by GET /api/cgl/insurance-companies/{companyId}/recipients.
+            const portalUrl = selected[0]?.dataset.portalUrl || '';
+            // Use login_Name values returned by the recipients API, not numeric PK LoginId values.
+            const selectedLoginNames = selected
+                .map(cb => cb.dataset.loginName)
+                .filter(Boolean);
+            const selectedLoginPassword = selected
+                .map(cb => cb.dataset.loginPassword)
+                .filter(Boolean);
+
+            const body =
+                `Dear Insurance Company,\n\n` +
+                `Please find attached the CGL quotation slip for your review.\n\n` +
+                `Quote Number: ${quoteNumber}\n\n` +
+                `Insurance Company Portal: ${portalUrl || 'Please contact Arron Insurance Brokers for the portal link.'}\n` +
+                `Login ID(s): ${selectedLoginNames.length ? selectedLoginNames.join(', ') : 'Please contact Arron Insurance Brokers.'}\n` +
+                `Login Password(s): ${selectedLoginPassword.length ? selectedLoginPassword.join(', ') : 'Please contact Arron Insurance Brokers.'}\n\n` +
+                `Please log in to the portal to review the RFQ.\n\n` +
+                `Regards,\nAdani Insuarance `;
+
+            const graphResponse = await fetch(
+                'https://graph.microsoft.com/v1.0/me/sendMail',
+                {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${tokenResult.accessToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: {
+                            subject,
+                            body: { contentType: 'Text', content: body },
+                            toRecipients: recipientEmails.map(address => ({
+                                emailAddress: { address }
+                            })),
+                            attachments
+                        },
+                        saveToSentItems: true
+                    })
+                });
+
+            if (!graphResponse.ok) {
+                const detail = (await graphResponse.text()).substring(0, 700);
+                throw new Error(`Microsoft Graph sendMail failed (${graphResponse.status}): ${detail}`);
+            }
+
+            // Save assignment only after Graph reports successful send.
+            const assignment = await request('/api/cgl/rfq/assign', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    quoteId,
+                    quotationId,
+                    companyId,
+                    productCode: 'CGL',
+                    recipientLoginIds
+                })
+            });
+
+            closeInsuranceCompanyPopup();
+            const successText = 'RFQ email sent and assignment saved successfully.';
+            if (window.Swal) {
+                await window.Swal.fire({
+                    icon: 'success',
+                    title: 'RFQ Sent Successfully',
+                    text: successText,
+                    confirmButtonColor: '#2a6ab1'
+                });
+            } else {
+                showMessage(successText, true);
+            }
+        } catch (error) {
+            console.error('Send RFQ to insurance company failed:', error);
+            $('insuranceCompanyStatus').textContent =
+                error.message || 'Unable to send RFQ.';
+        } finally {
+            sendButton.disabled = false;
+            sendButton.textContent = 'Send RFQ';
         }
     }
 

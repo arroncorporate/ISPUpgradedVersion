@@ -1,0 +1,413 @@
+*{box-sizing:border-box}
+:root{--navy:#202124;--navy2:#34363A;--blue:#E64B23;--pale:#FCE2D9;--line:#cbd8e5;--text:#152943;--muted:#5d7087;--bg:#f4f7fb}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:var(--bg);font-size:13px}
+.topbar{height:52px;background:linear-gradient(90deg,#202124,#34363A);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px #001b3a33}
+.brand{font-weight:700;font-size:18px}.user-area{display:flex;gap:24px;align-items:center}.link-btn{background:transparent;border:0;color:white;cursor:pointer;font-weight:600}
+.sidebar{position:fixed;top:52px;bottom:0;left:0;width:220px;background:#202124;padding-top:16px}.sidebar nav{display:flex;flex-direction:column}.sidebar a{color:#FFFFFF;text-decoration:none;padding:14px 20px;font-size:14px;border-left:4px solid transparent}.sidebar a span{margin-left:8px}.sidebar a.active,.sidebar a:hover{background:#E64B23;border-left-color:#FFB199}
+.main-content{margin-left:220px;padding:16px 22px 32px;max-width:1800px}.breadcrumb{font-size:12px;color:#71839a;margin-bottom:10px}.page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:12px}h1{font-size:23px;margin:0 0 5px;color:#25262A}.subheading{margin:0;color:var(--muted)}
+.rfq-meta{display:grid;grid-template-columns:1fr 1.7fr;gap:8px 20px;background:#F8F5F3;border:1px solid #E9D8D2;padding:10px 14px;border-radius:5px;min-width:490px}.rfq-meta div{display:flex;gap:12px;align-items:baseline}.rfq-meta span{color:#5a6f89;min-width:88px}.rfq-meta strong{font-size:12px}
+.notice{padding:9px 12px;background:#FCE9E3;border:1px solid #F3C4B6;color:#7F2B19;border-radius:4px;margin-bottom:10px}
+.tabs{display:flex;gap:3px;border-bottom:2px solid #E64B23;margin-top:10px}.tab{border:1px solid #c6d6e8;border-bottom:0;background:#F4F4F4;color:#303238;padding:11px 20px;min-width:170px;border-radius:5px 5px 0 0;font-weight:700;cursor:pointer}.tab.active{background:#E64B23;color:#fff;border-color:#E64B23}
+.tab-panel{display:none;background:#fff;border:1px solid #d2dfed;border-top:0;padding:9px;margin-bottom:14px}.tab-panel.active{display:block}.section-title{background:#FCE2D9;color:#202124;font-weight:700;padding:8px 10px;border:1px solid #F3B6A4;border-radius:4px 4px 0 0}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;background:#fff;font-size:12px}th,td{border:1px solid #cbd7e4;padding:5px 7px;vertical-align:middle}th{background:#F4F4F4;color:#183a63;text-align:left;font-weight:700}td.num,th.num{text-align:center;width:55px}td.particular{font-weight:600;min-width:220px}td.description{min-width:260px}td.agreed-cell{min-width:145px;text-align:center;white-space:nowrap}td.remark-cell{min-width:210px}input[type=text],textarea{font:inherit;border:1px solid #b9c9db;border-radius:3px;padding:6px 7px;width:100%;color:#24364b;background:#fff}td input[type=text]{padding:5px}.radio-label{display:inline-flex;align-items:center;gap:3px;margin:0 7px;cursor:pointer}.radio-label input{accent-color:#E64B23}
+.group-row td{background:#FCE2D9;font-weight:700;color:#202124}.total-row td{font-weight:700;background:#F7F5F4}.claims-block{margin-bottom:15px}.claims-heading{padding:8px 10px;background:#FCE2D9;border:1px solid #F3B6A4;font-weight:700;color:#202124}.claims-company{padding:6px 10px;background:#F8F5F3;font-weight:700;border:1px solid #d2dfed;border-top:0}.claims-table th,.claims-table td{text-align:right}.claims-table th:first-child,.claims-table td:first-child{text-align:left;min-width:150px}.claims-table .agreed-cell,.claims-table .remark-cell{text-align:left;min-width:145px}.claims-table .remark-cell{min-width:190px}
+.response-footer{display:grid;grid-template-columns:2fr 1.2fr;gap:14px;background:#fff;border:1px solid #d2dfed;padding:12px;border-radius:5px}.response-footer label{display:block;font-weight:700;color:#173c70;margin-bottom:7px}.required{color:#d92d20}.overall-remark textarea{min-height:75px;resize:vertical}.upload-box input{width:100%;background:#f9fbfe;border:1px solid #cbd7e4;padding:8px;border-radius:4px}.upload-box small{display:block;color:#6b7b8d;margin-top:6px}.action-row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;padding-top:2px}.btn{padding:10px 17px;border-radius:4px;font-weight:700;cursor:pointer;border:1px solid #E64B23}.btn.primary{background:#E64B23;color:#fff}.btn.secondary{background:#fff;color:#C83B1A}.btn:hover{filter:brightness(.97)}
+.below-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}.mini-panel{background:white;border:1px solid #d2dfed;padding:14px;border-radius:5px}.mini-panel h2{font-size:15px;margin:0 0 8px;color:#25262A}.mini-panel p{color:#65758a;margin:0 0 10px}.toast{display:none;position:fixed;right:24px;bottom:24px;background:#202124;color:white;padding:13px 18px;border-radius:5px;box-shadow:0 5px 18px #0002;z-index:50;max-width:440px}.toast.show{display:block}
+@media(max-width:1100px){.sidebar{width:180px}.main-content{margin-left:180px;padding:12px}.page-heading{display:block}.rfq-meta{margin-top:12px;min-width:0}.response-footer{grid-template-columns:1fr}.action-row{grid-column:auto}}
+@media(max-width:700px){.sidebar{position:static;width:100%;top:auto}.sidebar nav{flex-direction:row;overflow:auto}.sidebar a{white-space:nowrap;padding:10px}.main-content{margin-left:0}.topbar{padding:0 12px}.user-area span{display:none}.rfq-meta{grid-template-columns:1fr}.tabs{overflow:auto}.tab{min-width:140px;padding:10px}.below-panels{grid-template-columns:1fr}h1{font-size:19px}}
+
+
+/* Submitted RFQ page */
+.page-view{display:none}
+.page-view.active{display:block}
+.list-toolbar{display:flex;gap:10px;justify-content:flex-end;margin:12px 0}
+.list-toolbar input{max-width:360px}
+.list-toolbar select{border:1px solid #b9c9db;border-radius:4px;padding:8px;background:#fff;color:#24364b}
+.panel-card{background:#fff;border:1px solid #d2dfed;border-radius:5px;margin-bottom:14px;overflow:hidden}
+.submitted-table{min-width:1120px}
+.submitted-table td{vertical-align:middle}
+.status-pill{display:inline-block;padding:4px 8px;border-radius:12px;font-size:11px;font-weight:700;white-space:nowrap}
+.status-submitted{background:#FDE8E1;color:#B93619}
+.status-resubmitted{background:#FDE8E1;color:#B93619}
+.status-closed{background:#e8edf3;color:#536273}
+.action-buttons{display:flex;gap:5px;white-space:nowrap}
+.small-btn{border:1px solid #E64B23;border-radius:4px;padding:5px 8px;background:#fff;color:#C83B1A;cursor:pointer;font-size:11px;font-weight:700}
+.small-btn.primary{background:#E64B23;color:#fff}
+.small-btn:disabled{opacity:.45;cursor:not-allowed}
+.history-card .section-title{border-radius:0}
+.history-empty{padding:14px;color:#6b7b8d}
+.history-table{min-width:650px}
+.submitted-note{font-size:12px;color:#68798d;margin:8px 0 12px}
+@media(max-width:700px){.list-toolbar{display:block}.list-toolbar input,.list-toolbar select{width:100%;max-width:none;margin-bottom:8px}}
+
+
+/* Dashboard landing cards */
+.dashboard-cards{display:grid;grid-template-columns:repeat(2,minmax(260px,1fr));gap:20px;margin:24px 0}
+.dashboard-card{appearance:none;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:220px;padding:24px;border:1px solid #cbdced;border-radius:10px;background:#fff;cursor:pointer;box-shadow:0 4px 14px #143b6510;transition:transform .15s ease,box-shadow .15s ease}
+.dashboard-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px #143b6520}
+.rfq-card{border-top:5px solid #E64B23}.submitted-card{border-top:5px solid #26965b}
+.dashboard-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;background:#FDE8E1;color:#C83B1A;font-size:27px}
+.submitted-card .dashboard-icon{background:#FDE8E1;color:#B93619}
+.dashboard-card-title{font-size:22px;font-weight:700;color:#25262A}
+.dashboard-card-desc{font-size:14px;line-height:1.6;color:#5d7087;max-width:430px}
+.dashboard-card-action{margin-top:auto;font-size:13px;font-weight:700;color:#E64B23}
+.submitted-card .dashboard-card-action{color:#B93619}
+.dashboard-help{padding:18px 20px;background:#F8F5F3;border:1px solid #E9D8D2;border-radius:7px;color:#45464B;max-width:900px}
+.dashboard-help p{margin:7px 0 0;line-height:1.6}
+@media(max-width:700px){.dashboard-cards{grid-template-columns:1fr}.dashboard-card{min-height:180px;padding:18px}}
+
+/* Multiple product RFQ list */
+.rfq-filters{display:flex;gap:9px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:14px 0}.rfq-filters input{width:270px}.rfq-filters select{padding:9px;border:1px solid #b9c9db;border-radius:4px;background:#fff;color:#24364b}.rfq-list-table{min-width:1050px}.rfq-view-btn{background:#E64B23;border:1px solid #E64B23;color:#fff;border-radius:4px;padding:7px 15px;font-weight:700;cursor:pointer}.rfq-view-btn:hover{background:#C83B1A}.product-response-table{min-width:750px}.product-response-table td:nth-child(2){min-width:230px}.product-response-table td:nth-child(3){min-width:280px}@media(max-width:700px){.rfq-filters{display:grid;grid-template-columns:1fr}.rfq-filters input{width:100%}}
+
+
+/* Adani-inspired corporate theme overrides */
+:root{
+  --navy:#202124;
+  --navy2:#34363A;
+  --blue:#E64B23;
+  --pale:#FCE2D9;
+  --line:#D8D8D8;
+  --text:#25262A;
+  --muted:#66686D;
+  --bg:#F7F7F6;
+}
+.topbar{background:linear-gradient(90deg,#202124,#34363A)}
+.sidebar{background:#202124}
+.sidebar a.active,.sidebar a:hover{background:#E64B23;border-left-color:#FFB199}
+.tab.active{background:#E64B23;border-color:#E64B23}
+.section-title,.group-row td,.claims-heading{background:#FCE2D9;color:#25262A;border-color:#F3B6A4}
+.btn.primary,.rfq-view-btn,.small-btn.primary{background:#E64B23;border-color:#E64B23;color:#fff}
+.btn.primary,.rfq-view-btn{box-shadow:none}
+.btn.secondary,.small-btn{border-color:#E64B23;color:#C83B1A}
+.dashboard-card{border-top-color:#E64B23}
+.rfq-card{border-top-color:#E64B23}
+.submitted-card{border-top-color:#34363A}
+.dashboard-card-action,.submitted-card .dashboard-card-action{color:#C83B1A}
+.dashboard-icon,.submitted-card .dashboard-icon{background:#FDE8E1;color:#C83B1A}
+.notice,.dashboard-help{background:#F8F5F3;border-color:#E9D8D2;color:#45464B}
+.status-pill.status-submitted,.status-pill.status-resubmitted{background:#FDE8E1;color:#B93619}
+.status-pill.status-closed{background:#E8E8E8;color:#53555A}
+
+/* Adani logo-inspired theme: deep blue, orange accent, white and cool grey */
+:root{--navy:#003B70;--navy2:#075A9C;--blue:#006BB6;--accent:#F36F21;--accent-dark:#D95713;--pale:#EAF4FB;--line:#C9D9E6;--text:#18334A;--muted:#617487;--bg:#F4F8FB}
+body{background:var(--bg);color:var(--text)}
+.topbar{background:linear-gradient(105deg,#003B70 0%,#075A9C 72%,#0879B9 100%);border-bottom:3px solid #F36F21}
+.sidebar{background:linear-gradient(180deg,#003B70 0%,#002B52 100%)}
+.sidebar a.active,.sidebar a:hover{background:linear-gradient(90deg,#F36F21,#F58B43);border-left-color:#FFD0AE;color:#fff}
+.btn.primary,.rfq-view-btn,.small-btn.primary{background:#F36F21;border-color:#F36F21;color:#fff}
+.btn.primary:hover,.rfq-view-btn:hover,.small-btn.primary:hover{background:#D95713;border-color:#D95713}
+.btn.secondary,.small-btn{border-color:#006BB6;color:#005B9A;background:#fff}
+.tab.active{background:#006BB6;border-color:#006BB6;color:#fff}
+.section-title,.group-row td,.claims-heading{background:#E5F1F9;color:#003B70;border-color:#C5DDED}
+.dashboard-card{border-top-color:#F36F21}
+.rfq-card{border-top-color:#006BB6}
+.submitted-card{border-top-color:#F36F21}
+.dashboard-card-action,.submitted-card .dashboard-card-action{color:#D95713}
+.dashboard-icon{background:#E3F1FA;color:#005B9A}
+.submitted-card .dashboard-icon{background:#FFF0E5;color:#D95713}
+.notice,.dashboard-help{background:#EAF4FB;border-color:#C9DDEA;color:#244D6D}
+.status-pill.status-submitted{background:#E0F3E7;color:#176B3A}
+.status-pill.status-resubmitted{background:#FFF0E5;color:#B84A12}
+.status-pill.status-closed{background:#E7EDF2;color:#526575}
+input:focus,select:focus,textarea:focus{outline:2px solid #7ABDE5;outline-offset:1px;border-color:#006BB6}
+.table-wrap th{background:#E5F1F9;color:#003B70}
+.required{color:#F36F21}
+
+
+/* Updated Adani logo-inspired blue-purple-pink gradient theme */
+:root{
+  --navy:#102C78;
+  --navy2:#1C56B5;
+  --blue:#0878E8;
+  --accent:#C52D9E;
+  --accent-dark:#A61D87;
+  --pale:#F0F5FF;
+  --line:#D8E3F5;
+  --text:#09245D;
+  --muted:#63769F;
+  --bg:#F7F9FE;
+}
+body{
+  background:
+    radial-gradient(ellipse at 78% 0%, rgba(225,199,255,.55), transparent 27%),
+    radial-gradient(ellipse at 100% 15%, rgba(255,205,235,.48), transparent 24%),
+    radial-gradient(ellipse at 0% 100%, rgba(160,205,255,.50), transparent 30%),
+    #F7F9FE;
+  color:var(--text);
+}
+.topbar{
+  background:
+    radial-gradient(ellipse at 78% -20%,rgba(201,170,255,.55),transparent 34%),
+    radial-gradient(ellipse at 100% 10%,rgba(255,177,222,.50),transparent 30%),
+    linear-gradient(105deg,#FFFFFF 0%,#F4F8FF 55%,#FFF7FC 100%);
+  color:#09245D;
+  border-bottom:1px solid #DDE7F7;
+}
+.topbar .brand,.topbar .brand-title,.topbar .header-title{color:#09245D}
+.sidebar{
+  background:
+    radial-gradient(ellipse at 0% 100%,rgba(112,177,255,.28),transparent 35%),
+    linear-gradient(180deg,#F8FBFF 0%,#EEF4FF 100%);
+  border-right:1px solid #DCE6F6;
+}
+.sidebar a{color:#102C78}
+.sidebar a.active,.sidebar a:hover{
+  background:linear-gradient(105deg,#0878E8 0%,#6754D9 58%,#C52D9E 100%);
+  border-left-color:#8CBFFF;
+  color:#fff;
+}
+.btn.primary,.rfq-view-btn,.small-btn.primary{
+  background:linear-gradient(105deg,#0878E8 0%,#6754D9 58%,#C52D9E 100%);
+  border-color:transparent;color:#fff;
+}
+.btn.primary:hover,.rfq-view-btn:hover,.small-btn.primary:hover{
+  background:linear-gradient(105deg,#0667CF 0%,#5845C7 58%,#A91F88 100%);
+}
+.btn.secondary,.small-btn{border-color:#A8C6F4;color:#164AAB;background:#fff}
+.tab.active{
+  background:linear-gradient(105deg,#0878E8 0%,#6754D9 58%,#C52D9E 100%);
+  border-color:transparent;color:#fff;
+}
+.section-title,.group-row td,.claims-heading{
+  background:linear-gradient(105deg,#E5F0FF 0%,#F0E8FF 65%,#FCE8F6 100%);
+  color:#102C78;border-color:#D8E3F5;
+}
+.dashboard-card{
+  background:
+    radial-gradient(ellipse at 100% 100%,rgba(190,217,255,.32),transparent 40%),
+    linear-gradient(120deg,#FFFFFF 0%,#F5F8FF 100%);
+  border:1px solid #E1EAF8;
+  border-top:4px solid #0878E8;
+  box-shadow:0 7px 22px rgba(37,78,145,.10);
+}
+.rfq-card{border-top-color:#0878E8}
+.submitted-card{
+  background:
+    radial-gradient(ellipse at 100% 100%,rgba(255,192,231,.36),transparent 42%),
+    linear-gradient(120deg,#FFFFFF 0%,#FFF7FC 100%);
+  border-top-color:#C52D9E;
+}
+.dashboard-card-action,.submitted-card .dashboard-card-action{color:#A61D87}
+.dashboard-icon{background:#E5F0FF;color:#0878E8}
+.submitted-card .dashboard-icon{background:#FCE6F5;color:#C52D9E}
+.notice,.dashboard-help{background:#EEF5FF;border-color:#D7E5F8;color:#244477}
+.status-pill.status-submitted{background:#E0F3E7;color:#176B3A}
+.status-pill.status-resubmitted{background:#FCE6F5;color:#A61D87}
+.status-pill.status-closed{background:#E8EDF6;color:#526575}
+.table-wrap th{
+  background:linear-gradient(105deg,#E5F0FF 0%,#F0E8FF 65%,#FCE8F6 100%);
+  color:#102C78;
+}
+input:focus,select:focus,textarea:focus{
+  outline:2px solid #A9C9FF;outline-offset:1px;border-color:#6754D9;
+}
+.required{color:#C52D9E}
+.page-heading h1{color:#102C78}
+.rfq-meta,.panel-card,.submitted-panel,.response-footer{
+  border-color:#E0E9F7;
+  box-shadow:0 4px 16px rgba(37,78,145,.06);
+}
+
+
+/* COLOR THEME ONLY — inspired by the Adani logo supplied by the user */
+:root{
+  --navy:#263B9B;
+  --navy2:#4B48B8;
+  --blue:#087DB6;
+  --accent:#B82D86;
+  --accent-dark:#96236D;
+  --pale:#EEF4FF;
+  --line:#DCE3F4;
+  --text:#172D70;
+  --muted:#65739D;
+  --bg:#F8F9FD;
+}
+
+/* Existing header: retain its content and layout; update only its colors */
+.topbar{
+  background:linear-gradient(105deg,#087DB6 0%,#4052B5 48%,#792F91 76%,#B82D86 100%);
+  color:#fff;
+}
+.link-btn{color:#fff}
+
+/* Existing navigation: same items and positions */
+.sidebar{
+  background:linear-gradient(180deg,#174D9C 0%,#303E9A 55%,#63338F 100%);
+}
+.sidebar a{color:#fff}
+.sidebar a.active,.sidebar a:hover{
+  background:linear-gradient(100deg,#087DB6 0%,#5550B9 55%,#B82D86 100%);
+  border-left-color:#E9B5D7;
+  color:#fff;
+}
+
+/* Existing controls */
+.btn.primary,.rfq-view-btn,.small-btn.primary{
+  background:linear-gradient(100deg,#087DB6 0%,#5550B9 55%,#B82D86 100%);
+  border-color:transparent;
+  color:#fff;
+}
+.btn.primary:hover,.rfq-view-btn:hover,.small-btn.primary:hover{
+  background:linear-gradient(100deg,#066A9C 0%,#4843A8 55%,#9D2674 100%);
+}
+.btn.secondary,.small-btn{
+  border-color:#AEBCEB;
+  color:#3446A5;
+  background:#fff;
+}
+.tab.active{
+  background:linear-gradient(100deg,#087DB6 0%,#5550B9 55%,#B82D86 100%);
+  border-color:transparent;
+  color:#fff;
+}
+
+/* Existing section/table styles */
+.section-title,.group-row td,.claims-heading{
+  background:linear-gradient(100deg,#E3F2FC 0%,#ECEBFF 58%,#F8E8F3 100%);
+  color:#263B9B;
+  border-color:#D8DFF2;
+}
+.table-wrap th{
+  background:linear-gradient(100deg,#E3F2FC 0%,#ECEBFF 58%,#F8E8F3 100%);
+  color:#263B9B;
+}
+.radio-label input{accent-color:#8B3299}
+.required{color:#B82D86}
+
+/* Existing cards and background: color treatment only */
+body{
+  background:
+    radial-gradient(ellipse at 78% 0%,rgba(220,205,255,.24),transparent 27%),
+    radial-gradient(ellipse at 100% 15%,rgba(255,205,235,.20),transparent 24%),
+    radial-gradient(ellipse at 0% 100%,rgba(160,205,255,.22),transparent 30%),
+    #F8F9FD;
+  color:#172D70;
+}
+.dashboard-card{border-top-color:#087DB6}
+.rfq-card{border-top-color:#087DB6}
+.submitted-card{border-top-color:#B82D86}
+.dashboard-card-action,.submitted-card .dashboard-card-action{color:#96236D}
+.dashboard-icon{background:#E3F2FC;color:#087DB6}
+.submitted-card .dashboard-icon{background:#F8E8F3;color:#B82D86}
+.notice,.dashboard-help{background:#EEF4FF;border-color:#DCE3F4;color:#344A88}
+.status-pill.status-resubmitted{background:#F8E8F3;color:#96236D}
+input:focus,select:focus,textarea:focus{
+  outline:2px solid #B9C8F6;
+  outline-offset:1px;
+  border-color:#5550B9;
+}
+
+
+/* Adani logo inspired portal skin — header branding, controls and palette */
+:root{
+ --adani-blue:#087DB6;
+ --adani-indigo:#4052B5;
+ --adani-purple:#792F91;
+ --adani-pink:#B82D86;
+ --adani-ink:#102B78;
+ --adani-line:#DCE5F5;
+ --adani-bg:#F7F9FE;
+}
+body{
+ color:var(--adani-ink);
+ background:
+   radial-gradient(ellipse at 76% 0%,rgba(214,196,255,.30),transparent 30%),
+   radial-gradient(ellipse at 100% 16%,rgba(255,190,226,.24),transparent 28%),
+   radial-gradient(ellipse at 0% 100%,rgba(150,205,255,.27),transparent 31%),
+   var(--adani-bg);
+}
+.topbar{
+ height:54px;
+ padding:0 22px;
+ color:#102B78;
+ background:
+   radial-gradient(ellipse at 78% -15%,rgba(196,176,255,.58),transparent 34%),
+   radial-gradient(ellipse at 100% 10%,rgba(255,185,226,.48),transparent 30%),
+   linear-gradient(105deg,#fff 0%,#F4F8FF 55%,#FFF7FC 100%);
+ border-bottom:1px solid #DDE7F7;
+ box-shadow:0 2px 10px rgba(36,67,132,.09);
+}
+.header-left{display:flex;align-items:center;gap:18px;min-width:0}
+.menu-toggle,.header-icon-btn,.logout-btn{
+ display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;cursor:pointer;color:#172F85;
+}
+.menu-toggle{width:24px;height:34px;padding:3px}
+.menu-toggle svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
+.adani-logo{width:76px;display:flex;align-items:center;justify-content:center}
+.adani-logo span{
+ font-size:29px;line-height:1;font-weight:700;letter-spacing:-2px;
+ background:linear-gradient(100deg,#087DB6 0%,#4052B5 48%,#792F91 76%,#B82D86 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.brand-divider{height:29px;width:1px;background:#D9E2F2}
+.brand{font-size:16px;font-weight:700;color:#102B78;white-space:nowrap}
+.user-area{display:flex;gap:16px;align-items:center;color:#102B78}
+.header-icon-btn{position:relative;width:28px;height:32px;padding:3px}
+.header-icon-btn svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.header-icon-btn .notification-dot{fill:#C52D9E;stroke:#fff;stroke-width:1}
+.welcome-text{font-size:11px;white-space:nowrap}
+.user-avatar{display:flex;align-items:center;justify-content:center;width:25px;height:28px;color:#102B78}
+.user-avatar svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round}
+.logout-btn{gap:7px;font-size:11px;font-weight:600;padding:6px 2px;white-space:nowrap}
+.logout-btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sidebar{
+ background:
+  radial-gradient(ellipse at 0% 100%,rgba(112,177,255,.22),transparent 35%),
+  linear-gradient(180deg,#F8FBFF 0%,#EEF4FF 100%);
+ border-right:1px solid #DCE6F6;
+}
+.sidebar a{color:#17327F}
+.sidebar a.active,.sidebar a:hover{
+ background:linear-gradient(100deg,#087DB6 0%,#4052B5 48%,#B82D86 100%);
+ border-left-color:#A7BDFB;color:#fff;
+}
+.btn.primary,.rfq-view-btn,.small-btn.primary,.tab.active{
+ background:linear-gradient(100deg,#087DB6 0%,#4052B5 48%,#B82D86 100%);
+ border-color:transparent;color:#fff;
+}
+.btn.primary:hover,.rfq-view-btn:hover,.small-btn.primary:hover{
+ background:linear-gradient(100deg,#066A9C 0%,#35449E 48%,#96236D 100%);
+}
+.btn.secondary,.small-btn{border-color:#AEBCEB;color:#3446A5;background:#fff}
+.section-title,.group-row td,.claims-heading,.table-wrap th{
+ background:linear-gradient(100deg,#E3F2FC 0%,#ECEBFF 58%,#F8E8F3 100%);
+ color:#263B9B;border-color:#D8DFF2;
+}
+.tab.active{border-color:transparent}
+.dashboard-card{
+ border:1px solid #E1EAF8;
+ border-top:4px solid #087DB6;
+ background:
+  radial-gradient(ellipse at 100% 100%,rgba(190,217,255,.30),transparent 40%),
+  linear-gradient(120deg,#fff 0%,#F5F8FF 100%);
+ box-shadow:0 7px 22px rgba(37,78,145,.09);
+}
+.submitted-card{
+ border-top-color:#B82D86;
+ background:
+  radial-gradient(ellipse at 100% 100%,rgba(255,192,231,.30),transparent 42%),
+  linear-gradient(120deg,#fff 0%,#FFF7FC 100%);
+}
+.dashboard-icon{background:#E5F0FF;color:#087DB6}
+.submitted-card .dashboard-icon{background:#FCE6F5;color:#B82D86}
+.dashboard-card-action,.submitted-card .dashboard-card-action{color:#96236D}
+.rfq-meta,.panel-card,.response-footer{border-color:#E0E9F7;box-shadow:0 4px 16px rgba(37,78,145,.05)}
+.status-pill.status-submitted{background:#E0F3E7;color:#176B3A}
+.status-pill.status-resubmitted{background:#F8E8F3;color:#96236D}
+input:focus,select:focus,textarea:focus{outline:2px solid #B9C8F6;outline-offset:1px;border-color:#5550B9}
+.required{color:#B82D86}
+@media(max-width:700px){
+ .topbar{padding:0 10px}
+ .header-left{gap:8px}
+ .adani-logo{width:54px}
+ .adani-logo span{font-size:24px}
+ .brand-divider{display:none}
+ .brand{font-size:12px}
+ .user-area{gap:7px}
+ .welcome-text,.user-avatar{display:none}
+}
+
+.sidebar.sidebar-collapsed{width:0;overflow:hidden;padding:0;border:0}
+.sidebar.sidebar-collapsed nav{display:none}
+.sidebar.sidebar-collapsed + .main-content{margin-left:0}
+@media(max-width:700px){.sidebar.sidebar-collapsed{height:0;display:none}}

@@ -92,6 +92,8 @@ public class AuthService : IAuthService
             Email = user.login_email,
             LoginType = user.login_userType,
             LocationId = user.FK_LocationID,
+            login_Firstname = user.login_Firstname,
+            login_lastname= user.login_lastname,
             OtpRequired = true
         };
     }

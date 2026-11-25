@@ -791,7 +791,36 @@
             `?quoteId=${quoteId}&quotationId=${quotationId}&productId=${n($("#ProductId").val())}`;
     }
 
-    function addToCompare() { window.location.href = url("compareUrl", "/IAR/AddToCompare"); }
+
+    function addToCompare() {
+
+        const quoteId = Number(
+            document.getElementById("QuoteId")?.value || 0
+        );
+
+        const quotationId = Number(
+            document.getElementById("QuotationId")?.value || 0
+        );
+
+        const productId = Number(
+            document.getElementById("ProductId")?.value || 0
+        );
+
+        if (quoteId <= 0 || quotationId <= 0) {
+            alert("Please save the quotation before comparison.");
+            return;
+        }
+
+        const compareUrl =
+            `/IAR/AddToCompare.html` +
+            `?quoteId=${encodeURIComponent(quoteId)}` +
+            `&quotationId=${encodeURIComponent(quotationId)}` +
+            `&productId=${encodeURIComponent(productId)}`;
+
+        window.location.href = compareUrl;
+    }
+
+    // function addToCompare() { window.location.href = url("compareUrl", "/IAR/AddToCompare"); }
     function placementSlip() { window.location.href = url("placementUrl", "/IAR/PlacementSlip"); }
 
     function escapeHtml(s) {

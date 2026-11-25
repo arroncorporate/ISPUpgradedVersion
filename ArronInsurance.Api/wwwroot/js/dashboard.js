@@ -81,6 +81,362 @@
         }
     }
 
+
+    // =========================================================
+    // PORTAL NOTIFICATIONS
+    // =========================================================
+
+    async function loadNotifications() {
+
+        const notificationList = $('notificationList');
+        const notificationCount = $('notificationCount');
+
+        if (!notificationList || !notificationCount) {
+            return;
+        }
+
+        try {
+
+            notificationList.textContent = 'Loading notifications...';
+
+            const response = await fetch('/api/portal/notifications', {
+                method: 'GET',
+                headers: getAuthHeaders(),
+                cache: 'no-store'
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || result.success === false) {
+                throw new Error(result.message || 'Unable to load notifications.');
+            }
+
+            // const notifications = Array.isArray(result.data)
+            //     ? result.data
+            //     : [];
+
+            const notifications = Array.isArray(result.data)
+                ? result.data.filter(x => !(x.isRead ?? x.IsRead ?? false))
+                : [];
+
+            const unreadCount = notifications.length;
+
+            // const notifications = Array.isArray(result.data)
+            //     ? result.data.filter(x => !(x.isRead ?? x.IsRead ?? false))
+            //     : [];
+
+            // const unreadCount = notifications.filter(
+            //     x => !(x.isRead ?? x.IsRead ?? false)
+            // ).length;
+
+            // notificationCount.textContent = unreadCount;
+            notificationCount.textContent =
+                unreadCount > 99 ? '99+' : unreadCount;
+
+            notificationCount.style.display =
+                unreadCount > 0 ? 'flex' : 'none';
+            // notificationCount.style.display =
+            //     unreadCount > 0 ? 'inline-block' : 'none';
+
+            if (notifications.length === 0) {
+
+                notificationList.innerHTML =
+                    '<div class="notification-empty">No notifications available.</div>';
+
+                return;
+            }
+
+
+            notificationList.innerHTML = notifications.map(item => {
+
+                const responseId = Number(item.responseId || item.ResponseId || 0);
+                const notificationId = Number(
+                    item.notificationId || item.NotificationId || 0
+                );
+
+                const title =
+                    item.notificationTitle || item.NotificationTitle || 'Notification';
+
+                const message =
+                    item.notificationMessage || item.NotificationMessage || '';
+
+                const isRead = item.isRead ?? item.IsRead ?? false;
+
+                const isIarResponse =
+                    responseId > 0 && message.toLowerCase().includes('iar');
+
+                return `
+        <div class="notification-item ${isRead ? 'read' : 'unread'}"
+             data-notification-id="${notificationId}">
+
+<button type="button"
+    class="remove-notification"
+    data-notification-id="${notificationId}"
+    title="Remove from this view">
+    &times;
+</button>
+
+            <div class="notification-item-title">
+                ${esc(title)}
+            </div>
+
+            <div class="notification-item-message">
+                ${esc(message)}
+            </div>
+
+            ${isIarResponse ? `
+              <button type="button"
+    class="small-btn download-iar-response"
+    data-response-id="${responseId}"
+    data-notification-id="${notificationId}">
+    Download Consolidated Excel
+</button>
+            ` : ''}
+
+        </div>
+    `;
+
+            }).join('');
+
+
+    //         notificationList.innerHTML = notifications.map(item => {
+
+    //             const responseId = Number(item.responseId || item.ResponseId || 0);
+    //             const notificationId = Number(
+    //                 item.notificationId || item.NotificationId || 0
+    //             );
+
+    //             const isIarResponse =
+    //                 responseId > 0 &&
+    //                 (item.notificationMessage || item.NotificationMessage || '')
+    //                     .toLowerCase()
+    //                     .includes('iar');
+
+    //             const title =
+    //                 item.notificationTitle || item.NotificationTitle || 'Notification';
+
+    //             const message =
+    //                 item.notificationMessage || item.NotificationMessage || '';
+
+    //             const isRead = item.isRead ?? item.IsRead ?? false;
+
+    //             return `
+    //     <div class="notification-item ${isRead ? '' : 'unread'}"
+    //          data-notification-id="${notificationId}">
+
+    //         <div class="notification-item-title">
+    //             ${esc(title)}
+    //         </div>
+
+    //         <div class="notification-item-message">
+    //             ${esc(message)}
+    //         </div>
+
+    //         ${isIarResponse ? `
+    //             <button type="button"
+    //                 class="small-btn download-iar-response"
+    //                 data-response-id="${responseId}"
+    //                 data-notification-id="${notificationId}">
+    //                 Download Consolidated Excel
+    //             </button>
+    //         ` : ''}
+
+    //     </div>
+    // `;
+
+    //         }).join('');
+
+        }
+        catch (error) {
+
+            console.error('Notification Error:', error);
+
+            notificationList.innerHTML =
+                '<div class="notification-empty">Unable to load notifications.</div>';
+        }
+    }
+
+    // $('notificationList')?.addEventListener('click', function (event) {
+
+    //     const button = event.target.closest('.download-iar-response');
+
+    //     if (!button) return;
+
+    //     const responseId = Number(button.dataset.responseId);
+
+    //     if (responseId > 0) {
+    //         downloadIarConsolidatedExcel(responseId);
+    //     }
+
+    // });
+
+
+
+
+    $('notificationList')?.addEventListener('click', async function (event) {
+
+        // X BUTTON - REMOVE FROM UI ONLY
+        const removeButton = event.target.closest('.remove-notification');
+
+        if (removeButton) {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const notificationItem =
+                removeButton.closest('.notification-item');
+
+            if (notificationItem) {
+                notificationItem.remove();
+            }
+
+            // Update unread count
+            const remainingUnread = document.querySelectorAll(
+                '#notificationList .notification-item.unread'
+            ).length;
+
+            const count = $('notificationCount');
+
+            if (count) {
+                // count.textContent = remainingUnread;
+                // count.style.display =
+                //     remainingUnread > 0 ? 'inline-block' : 'none';
+                count.textContent =
+                    remainingUnread > 99 ? '99+' : remainingUnread;
+
+                count.style.display =
+                    remainingUnread > 0 ? 'flex' : 'none';
+            }
+
+            // Empty notification message
+            if (!$('notificationList').querySelector('.notification-item')) {
+                $('notificationList').innerHTML =
+                    '<div class="notification-empty">No notifications available.</div>';
+            }
+
+            console.log('Notification removed from UI only.');
+
+            return;
+        }
+
+        // DOWNLOAD EXCEL
+        const downloadButton =
+            event.target.closest('.download-iar-response');
+
+        if (downloadButton) {
+
+            const responseId =
+                Number(downloadButton.dataset.responseId);
+
+            const notificationId =
+                Number(downloadButton.dataset.notificationId);
+
+            if (responseId > 0) {
+
+                const downloaded =
+                    await downloadIarConsolidatedExcel(responseId);
+
+                if (downloaded && notificationId > 0) {
+                    await markNotificationAsRead(notificationId);
+                }
+            }
+
+            return;
+        }
+
+        // NORMAL NOTIFICATION CLICK
+        const notificationItem =
+            event.target.closest('.notification-item');
+
+        if (!notificationItem) return;
+
+        const notificationId =
+            Number(notificationItem.dataset.notificationId);
+
+        if (notificationId > 0) {
+            await markNotificationAsRead(notificationId);
+        }
+
+    });
+
+
+
+    async function downloadIarConsolidatedExcel(responseId) {
+
+        try {
+
+            const response = await fetch(
+                `/api/insurance-company-rfq/notifications/${responseId}/download`,
+                {
+                    method: 'GET',
+                    headers: getAuthHeaders({
+                        'X-Login-Id': String(state.userId)
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('Unable to download consolidated Excel.');
+            }
+
+            const blob = await response.blob();
+
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+
+            link.href = url;
+            link.download = `IAR_Consolidated_Response_${responseId}.xlsx`;
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            window.URL.revokeObjectURL(url);
+            return true;
+        }
+        catch (error) {
+            console.error(error);
+            alert(error.message);
+            return false;
+        }
+    }
+
+
+
+
+    async function markNotificationAsRead(notificationId) {
+
+        try {
+
+            const response = await fetch(
+                `/api/portal/notifications/${notificationId}/read`,
+                {
+                    method: 'PUT',
+                    headers: getAuthHeaders()
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || result.success === false) {
+                throw new Error(
+                    result.message || 'Unable to mark notification as read.'
+                );
+            }
+
+            // Reload notification list.
+            // Read notification remains visible with X button.
+            await loadNotifications();
+
+        }
+        catch (error) {
+            console.error('Mark notification as read error:', error);
+            alert(error.message);
+        }
+    }
+
+
+
     /* =========================================================
        PAGE INITIALIZATION
     ========================================================= */
@@ -115,6 +471,42 @@
     loadMenu();
 
     loadDashboard();
+
+    // Load notifications when dashboard opens
+    loadNotifications();
+
+
+    // Notification Bell Click
+    const notificationBtn = $('notificationBtn');
+    const notificationDropdown = $('notificationDropdown');
+
+    if (notificationBtn && notificationDropdown) {
+
+        notificationBtn.addEventListener('click', function (event) {
+
+            event.stopPropagation();
+
+            const isHidden =
+                notificationDropdown.style.display === 'none' ||
+                notificationDropdown.style.display === '';
+
+            notificationDropdown.style.display =
+                isHidden ? 'block' : 'none';
+
+            if (isHidden) {
+                loadNotifications();
+            }
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (event) {
+
+            if (!event.target.closest('.notification-wrapper')) {
+                notificationDropdown.style.display = 'none';
+            }
+
+        });
+    }
 
 
     /* =========================================================

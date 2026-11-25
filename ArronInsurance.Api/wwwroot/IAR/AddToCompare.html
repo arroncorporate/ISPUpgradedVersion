@@ -1,0 +1,802 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IAR Insurance Company Comparison</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+
+    <style>
+        .compare-page {
+            padding: 24px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .compare-card {
+            background: #fff;
+            border: 1px solid #e1e5eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .compare-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+            .compare-heading h2 {
+                margin: 0;
+                color: #24344d;
+                font-size: 22px;
+            }
+
+        .compare-meta {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .compare-scroll {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .compare-table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13px;
+        }
+
+            .compare-table th,
+            .compare-table td {
+                box-sizing: border-box;
+                border-right: 1px solid #e5e7eb;
+                border-bottom: 1px solid #e5e7eb;
+                padding: 12px 14px;
+                text-align: left;
+                vertical-align: top;
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+
+                .compare-table th:first-child,
+                .compare-table td:first-child {
+                    width: 30%;
+                    min-width: 260px;
+                    position: sticky;
+                    left: 0;
+                    background: #f8fafc;
+                    z-index: 1;
+                }
+
+            .compare-table th:not(:first-child),
+            .compare-table td:not(:first-child) {
+                width: auto;
+                min-width: 220px;
+            }
+
+            .compare-table thead th {
+                background: #17365d;
+                color: white;
+                font-weight: 600;
+                position: sticky;
+                top: 0;
+                z-index: 2;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                word-break: normal;
+                line-height: 1.4;
+                min-height: 48px;
+            }
+
+                .compare-table thead th:first-child {
+                    background: #17365d;
+                    z-index: 3;
+                }
+
+            .compare-table tr:first-child th {
+                border-top: 1px solid #e5e7eb;
+            }
+
+            .compare-table th:first-child,
+            .compare-table td:first-child {
+                border-left: 1px solid #e5e7eb;
+            }
+
+        .section-title {
+            background: #eaf0f7;
+            color: #17365d;
+            font-weight: 700;
+            padding: 13px;
+            margin-top: 22px;
+            border-left: 4px solid #17365d;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #26364a;
+        }
+
+        .item-key {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .status-agreed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-not-agreed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-pending {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .status-remark {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .response-cell {
+            transition: background .2s ease;
+        }
+
+            .response-cell.new-response {
+                background: #fff7cc;
+            }
+
+            .response-cell.agreed-cell {
+                background: #f0fdf4;
+            }
+
+            .response-cell.not-agreed-cell {
+                background: #fff1f2;
+            }
+
+        .remark-text {
+            color: #475569;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            text-align: left;
+        }
+
+        /* Keep insurer decision and remark on the same line */
+        .response-inline {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .response-inline .status {
+            margin: 0;
+            flex: 0 0 auto;
+        }
+
+        .response-inline .remark-text {
+            flex: 1 1 150px;
+            min-width: 0;
+        }
+
+        .compare-table .response-cell {
+            min-width: 220px;
+        }
+
+        .summary-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: #17365d;
+        }
+
+        .overall-remark {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            color: #475569;
+        }
+
+        .compare-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 18px;
+        }
+
+        .compare-btn {
+            border: 0;
+            border-radius: 6px;
+            padding: 10px 17px;
+            cursor: pointer;
+            background: #17365d;
+            color: white;
+        }
+
+            .compare-btn.secondary {
+                background: #64748b;
+            }
+
+        .loading,
+        .empty-message {
+            padding: 30px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        @media(max-width: 768px) {
+            .compare-page {
+                padding: 12px;
+            }
+
+            .compare-card {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <img src="/Adani_Logo.png"
+                 height="100"
+                 alt="Adani Logo">
+        </div>
+
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <div id="dynamicMenu">
+            <a href="/Default.html" class="menu-item">Home</a>
+            <a href="/IAR/IAR.html" class="menu-item">IAR Quotation</a>
+        </div>
+    </nav>
+
+    <div class="compare-page">
+
+        <div class="compare-card">
+            <div class="compare-heading">
+                <div>
+                    <h2>IAR – Insurance Company Comparison</h2>
+                    <div class="compare-meta" id="quoteInfo">
+                        Loading quotation details...
+                    </div>
+                </div>
+
+                <span id="responseSummary"></span>
+            </div>
+
+            <div id="comparisonContent" class="loading">
+                Loading insurance company responses...
+            </div>
+
+            <div class="compare-actions">
+                <button type="button"
+                        class="compare-btn secondary"
+                        onclick="window.history.back()">
+                    Back
+                </button>
+
+                <button type="button"
+                        class="compare-btn"
+                        onclick="loadComparison()">
+                    Refresh
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+(function () {
+            "use strict";
+
+            const params = new URLSearchParams(window.location.search);
+
+            const quoteId = Number(params.get("quoteId") || 0);
+            const quotationId = Number(params.get("quotationId") || 0);
+
+            const content = document.getElementById("comparisonContent");
+
+            let previousResponseIds = new Set();
+            let firstLoad = true;
+
+            function getLoginId() {
+                return Number(
+                    sessionStorage.getItem("loginId") ||
+                    sessionStorage.getItem("OTPUserID") ||
+                    0
+                );
+            }
+
+            function getAuthHeaders() {
+                const token = sessionStorage.getItem("authToken") || "";
+
+                return {
+                    "Content-Type": "application/json",
+                    "X-Login-Id": String(getLoginId()),
+                    ...(token ? { "Authorization": "Bearer " + token } : {})
+                };
+            }
+
+            function escapeHtml(value) {
+                return String(value ?? "").replace(/[&<>"']/g, function (char) {
+                    return {
+                        "&": "&amp;",
+                        "<": "&lt;",
+                        ">": "&gt;",
+                        '"': "&quot;",
+                        "'": "&#39;"
+                    }[char];
+                });
+            }
+
+            function getStatus(detail) {
+                if (detail.agreed === true) return "Agreed";
+                if (detail.agreed === false) return "Not Agreed";
+                return "Pending";
+            }
+
+            function getStatusClass(detail) {
+                if (detail.agreed === true) return "status-agreed";
+                if (detail.agreed === false) return "status-not-agreed";
+                return "status-pending";
+            }
+
+            function getCellClass(detail, isNew) {
+                if (isNew) return "response-cell new-response";
+                if (detail.agreed === true) return "response-cell agreed-cell";
+                if (detail.agreed === false) return "response-cell not-agreed-cell";
+                return "response-cell";
+            }
+
+            function getDetail(company, sectionCode, itemKey) {
+                return (company.details || []).find(x =>
+                    String(x.sectionCode).toUpperCase() === sectionCode &&
+                    String(x.itemKey).toUpperCase() === itemKey
+                );
+            }
+
+            function renderResponseCell(company, sectionCode, itemKey, isNew) {
+                if (!company || !company.responseId) {
+                    return `
+                        <td>
+                            <span class="status status-pending">Awaiting Response</span>
+                        </td>`;
+                }
+
+                const detail = getDetail(company, sectionCode, itemKey);
+
+                if (!detail) {
+                    return `
+                        <td class="response-cell">
+                            <span class="status status-pending">Not Responded</span>
+                            <div class="remark-text">No item-wise response submitted.</div>
+                        </td>`;
+                }
+
+                const status = getStatus(detail);
+                const remark = detail.remark || "—";
+
+                return `
+                    <td class="${getCellClass(detail, isNew)}">
+                        <div class="response-inline">
+                            <span class="status ${getStatusClass(detail)}">
+                                ${status}
+                            </span>
+                            <div class="remark-text">
+                                <strong>Remark:</strong> ${escapeHtml(remark)}
+                            </div>
+                        </div>
+                    </td>`;
+            }
+
+
+
+            function renderSection(title, sectionCode, companies, allItems, newIds) {
+
+                const quotation = window.iarComparisonQuotation || {};
+
+                // API response uses lower-case "addons" and each item has
+                // addonId, addonName, amount and selected properties.
+                const addons = Array.isArray(quotation.addons)
+                    ? quotation.addons
+                    : (Array.isArray(quotation.Addons) ? quotation.Addons : []);
+
+                function getAddonValue(itemKey) {
+                    // ItemKey is ordinal (ADDON_1, ADDON_2...), not AddonId.
+                    const match = String(itemKey || "").match(/^ADDON_(\d+)$/i);
+                    if (!match) return "—";
+
+                    const addonIndex = Number(match[1]) - 1;
+                    if (addonIndex < 0 || addonIndex >= addons.length) {
+                        console.warn("IAR Add-on index not found:", itemKey);
+                        return "—";
+                    }
+
+                    const addon = addons[addonIndex];
+                    const amount = addon.amount ?? addon.Amount;
+
+                    return amount !== null && amount !== undefined &&
+                        String(amount).trim() !== ""
+                        ? String(amount)
+                        : "—";
+                }
+
+                const rows = allItems
+                    .filter(x => x.sectionCode === sectionCode)
+                    .map(item => {
+
+                        const cells = companies.map(company => {
+                            const isNew = newIds.has(Number(company.responseId));
+
+                            return renderResponseCell(
+                                company,
+                                sectionCode,
+                                item.itemKey,
+                                isNew
+                            );
+                        }).join("");
+
+                        const isAddonSection = sectionCode === "IAR_ADDON";
+                        const displayValue = isAddonSection
+                            ? getAddonValue(item.itemKey)
+                            : "";
+
+                        return `
+                        <tr>
+                            <td>
+                                <div class="item-name">
+                                    ${escapeHtml(item.itemDescription || item.itemKey)}
+                                </div>
+                                ${isAddonSection ? `
+                                    <div class="item-key">
+                                        ${escapeHtml(displayValue)}
+                                    </div>` : ""}
+                            </td>
+                            ${cells}
+                        </tr>`;
+                    }).join("");
+
+                if (!rows) return "";
+
+                return `
+                <div class="section-title">${escapeHtml(title)}</div>
+                <div class="compare-scroll">
+                    <table class="compare-table" style="min-width:${260 + companies.length * 240}px">
+                        <colgroup>
+                            <col style="width:30%">
+                            ${companies.map(() => `<col style="width:${70 / Math.max(companies.length, 1)}%">`).join("")}
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Cover / Clause / Condition</th>
+                                ${companies.map(x => `
+                                    <th>${escapeHtml(x.companyName)}</th>
+                                `).join("")}
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>`;
+            }
+
+
+            // function renderSection(title, sectionCode, companies, allItems, newIds) {
+            //     const rows = allItems
+            //         .filter(x => x.sectionCode === sectionCode)
+            //         .map(item => {
+            //             const cells = companies.map(company => {
+            //                 const isNew = newIds.has(Number(company.responseId));
+            //                 return renderResponseCell(
+            //                     company,
+            //                     sectionCode,
+            //                     item.itemKey,
+            //                     isNew
+            //                 );
+            //             }).join("");
+
+            //             return `
+            //                 <tr>
+            //                     <td>
+            //                         <div class="item-name">
+            //                             ${escapeHtml(item.itemDescription || item.itemKey)}
+            //                         </div>
+            //                         <div class="item-key">
+            //                             ${escapeHtml(item.itemKey)}
+            //                         </div>
+            //                     </td>
+            //                     ${cells}
+            //                 </tr>`;
+            //         }).join("");
+
+            //     if (!rows) return "";
+
+            //     return `
+            //         <div class="section-title">${escapeHtml(title)}</div>
+            //         <div class="compare-scroll">
+            //             <table class="compare-table">
+            //                 <thead>
+            //                     <tr>
+            //                         <th>Cover / Clause / Condition</th>
+            //                         ${companies.map(x => `
+            //                             <th>${escapeHtml(x.companyName)}</th>
+            //                         `).join("")}
+            //                     </tr>
+            //                 </thead>
+            //                 <tbody>${rows}</tbody>
+            //             </table>
+            //         </div>`;
+            // }
+
+            function renderSummary(companies) {
+                return `
+                    <div class="section-title">Premium & Capacity Comparison</div>
+                    <div class="compare-scroll">
+                        <table class="compare-table" style="min-width:${260 + companies.length * 240}px">
+                            <colgroup>
+                                <col style="width:30%">
+                                ${companies.map(() => `<col style="width:${70 / Math.max(companies.length, 1)}%">`).join("")}
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>Particulars</th>
+                                    ${companies.map(x => `
+                                        <th>${escapeHtml(x.companyName)}</th>
+                                    `).join("")}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Premium incl. GST</strong></td>
+                                    ${companies.map(x => `
+                                        <td class="response-cell">
+                                            <div class="summary-value">
+                                                ${x.responseId
+                                                    ? escapeHtml(x.premiumInclGst || "—")
+                                                    : "Awaiting Response"}
+                                            </div>
+                                        </td>
+                                    `).join("")}
+                                </tr>
+                                <tr>
+                                    <td><strong>Capacity</strong></td>
+                                    ${companies.map(x => `
+                                        <td class="response-cell">
+                                            <div class="summary-value">
+                                                ${x.responseId
+                                                    ? escapeHtml(x.capacity || "—")
+                                                    : "Awaiting Response"}
+                                            </div>
+                                        </td>
+                                    `).join("")}
+                                </tr>
+                                <tr>
+                                    <td><strong>Overall Remark</strong></td>
+                                    ${companies.map(x => `
+                                        <td class="response-cell">
+                                            ${x.responseId
+                                                ? `<div class="overall-remark">${escapeHtml(x.overallRemark || "—")}</div>`
+                                                : "Awaiting Response"}
+                                        </td>
+                                    `).join("")}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>`;
+            }
+
+            function renderComparison(companies) {
+                const newIds = new Set();
+
+                companies.forEach(company => {
+                    const id = Number(company.responseId || 0);
+
+                    if (id > 0 && !previousResponseIds.has(id)) {
+                        if (!firstLoad) newIds.add(id);
+                    }
+                });
+
+                const allItemsMap = new Map();
+
+                companies.forEach(company => {
+                    (company.details || []).forEach(detail => {
+                        const sectionCode = String(detail.sectionCode || "").toUpperCase();
+                        const itemKey = String(detail.itemKey || "").trim();
+
+                        if (!itemKey) return;
+
+                        const key = sectionCode + "|" + itemKey;
+
+                        if (!allItemsMap.has(key)) {
+                            allItemsMap.set(key, {
+                                sectionCode,
+                                itemKey,
+                                itemDescription: detail.itemDescription || itemKey
+                            });
+                        }
+                    });
+                });
+
+                const allItems = Array.from(allItemsMap.values());
+
+                const addonCodes = ["IAR_ADDON"];
+                const clauseCodes = ["IAR_CLAUSE"];
+                const specialCodes = ["IAR_SPECIAL_CONDITION"];
+
+                let html = renderSummary(companies);
+
+                addonCodes.forEach(code => {
+                    html += renderSection(
+                        "Add-on Covers",
+                        code,
+                        companies,
+                        allItems,
+                        newIds
+                    );
+                });
+
+                clauseCodes.forEach(code => {
+                    html += renderSection(
+                        "Clauses",
+                        code,
+                        companies,
+                        allItems,
+                        newIds
+                    );
+                });
+
+                specialCodes.forEach(code => {
+                    html += renderSection(
+                        "Special Conditions",
+                        code,
+                        companies,
+                        allItems,
+                        newIds
+                    );
+                });
+
+                if (!allItems.length) {
+                    html += `
+                        <div class="empty-message">
+                            No item-wise insurer response details available.
+                        </div>`;
+                }
+
+                content.innerHTML = html;
+
+                const received = companies.filter(x => Number(x.responseId || 0) > 0).length;
+                const pending = companies.length - received;
+
+                document.getElementById("responseSummary").textContent =
+                    `${received} Responses Received | ${pending} Pending`;
+
+                previousResponseIds = new Set(
+                    companies
+                        .filter(x => Number(x.responseId || 0) > 0)
+                        .map(x => Number(x.responseId))
+                );
+
+                firstLoad = false;
+            }
+
+
+            window.loadComparison = async function () {
+
+                if (quoteId <= 0 || quotationId <= 0) {
+                    content.textContent = "Invalid QuoteId or QuotationId.";
+                    return;
+                }
+
+                try {
+                    content.textContent = "Loading comparison...";
+
+                    // 1. Load insurer comparison
+                    const response = await fetch(
+                        `/api/insurance-company-rfq/iar-comparison?quoteId=${encodeURIComponent(quoteId)}&quotationId=${encodeURIComponent(quotationId)}`,
+                        {
+                            method: "GET",
+                            headers: getAuthHeaders()
+                        }
+                    );
+
+                    const result = await response.json();
+
+                    if (!response.ok || result.success !== true) {
+                        throw new Error(
+                            result.message || "Unable to load comparison."
+                        );
+                    }
+
+                    // 2. Load original IAR quotation details
+                    const quotationResponse = await fetch(
+                        `/api/iar/premium-calc?quotationId=${encodeURIComponent(quotationId)}&quoteId=${encodeURIComponent(quoteId)}`,
+                        {
+                            method: "GET",
+                            headers: getAuthHeaders()
+                        }
+                    );
+
+                    if (!quotationResponse.ok) {
+                        throw new Error("Unable to load quotation details.");
+                    }
+
+                    const quotation = await quotationResponse.json();
+
+                    window.iarComparisonQuotation = quotation;
+
+                    // 3. Display RFQ Number
+                    const rfqNumber =
+                        quotation.uniqueNumber ||
+                        quotation.UniqueNumber ||
+                        "Not Available";
+
+                    document.getElementById("quoteInfo").textContent =
+                        `RFQ Number: ${rfqNumber}`;
+
+                    // 4. Render comparison after quotation data is loaded
+                    renderComparison(result.data || []);
+
+                }
+                catch (error) {
+                    console.error("IAR comparison error:", error);
+
+                    content.innerHTML = `
+                    <div class="empty-message">
+                        ${escapeHtml(error.message)}
+                    </div>`;
+                }
+            };
+
+
+            if (!getLoginId() || !sessionStorage.getItem("authToken")) {
+                window.location.replace("/AdminLogin.html");
+                return;
+            }
+
+            document.getElementById("logoutBtn")?.addEventListener("click", function () {
+                sessionStorage.clear();
+                window.location.replace("/AdminLogin.html");
+            });
+
+            loadComparison();
+
+            // Check for new insurer responses while comparison page is open.
+            window.setInterval(loadComparison, 30000);
+
+})();</script>
+    <script src="/js/dashboard.js?v=5"></script>
+</body>
+</html>

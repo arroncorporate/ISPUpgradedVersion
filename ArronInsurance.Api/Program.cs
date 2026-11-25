@@ -303,6 +303,20 @@ builder.Services.AddScoped<ArronInsurance.Api.Peei.Services.IPEEIGenerateSlip_Se
 builder.Services.AddScoped<ArronInsurance.Api.Peei.Repositories.IPEEI_Risk_Calc_Repository, ArronInsurance.Api.Peei.Repositories.PEEI_Risk_Calc_Repository>();
 builder.Services.AddScoped<ArronInsurance.Api.Peei.Services.IPEEI_Risk_Calc_Service, ArronInsurance.Api.Peei.Services.PEEI_Risk_Calc_Service>();
 
+
+// =====================================================
+// Notofocation
+// =====================================================
+
+builder.Services.AddScoped<IPortalNotificationRepository,PortalNotificationRepository>();
+builder.Services.AddScoped<IPortalNotificationService,PortalNotificationService>();
+
+// =====================================================
+// Insurance Portal
+// =====================================================
+builder.Services.AddScoped<IInsuranceCompanyRfqRepository,InsuranceCompanyRfqRepository>();
+//builder.Services.AddScoped<IInsuranceCompanyRfqRepository,InsuranceCompanyRfqRepositoryOld>();
+
 //=====================================================
 // =====================================================
 // ENCODING

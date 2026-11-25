@@ -3,6 +3,10 @@
 
     const p = new URLSearchParams(location.search);
 
+    const loginId = sessionStorage.getItem('loginId')
+        || sessionStorage.getItem('OTPUserID')
+        || '';
+
     function readStoredToken() {
         let token =
             localStorage.getItem('Arron-Token') ||
@@ -40,6 +44,8 @@
 
         const headers = new Headers(options.headers || {});
         headers.set('Authorization', `Bearer ${token}`);
+        headers.set('X-Login-Id', loginId);
+
 
         const response = await fetch(url, {
             ...options,
@@ -633,7 +639,13 @@
         const box = document.getElementById('mailSuggestions');
         if (!box || !targetInput) return;
 
-        const term = (value || '').trim();
+        // const term = (value || '').trim(); hz
+
+        const rawValue = (value || '').trim();
+
+        // Search only the text typed after the last semicolon.
+        // Previously selected email addresses remain in the input.
+        const term = rawValue.split(';').pop().trim();
 
         if (term.length < 2) {
             box.replaceChildren();
@@ -651,7 +663,7 @@
             // or switched between To and CC.
             if (
                 !response.ok ||
-                targetInput.value.trim() !== term ||
+                /* targetInput.value.trim() !== term hz */  targetInput.value.trim().split(';').pop().trim() !== term ||
                 document.activeElement !== targetInput
             ) {
                 return;
@@ -768,7 +780,11 @@
                         }
                     });
 
-                    input.value = existing.join('; ');
+                    // input.value = existing.join('; '); hz
+
+                    input.value = existing.length
+                        ? existing.join('; ') + '; '
+                        : '';
 
                     // Remember the group identity for each selected address.
                     // Manually typed addresses are treated as individual recipients.
@@ -2381,7 +2397,7 @@
 //             });
 //         }
 
-        
+
 // if (form) {
 //     form.addEventListener('submit', async function (e) {
 //         e.preventDefault();
@@ -2754,7 +2770,888 @@
 // }
 
 
-//     }
+    //     }
+
+
+
+
+    // Separate Send to Insurance Company popup
+    function initInsuranceCompanyPopup() {
+        const openBtn = document.getElementById('openInsuranceCompanyButton');
+        const overlay = document.getElementById('insuranceCompanyOverlay');
+        const popup = document.getElementById('insuranceCompanyPopup');
+
+        const closeBtn = document.getElementById('closeInsuranceCompanyPopup');
+        const cancelBtn = document.getElementById('cancelInsuranceCompanyPopup');
+
+        if (!openBtn || !overlay || !popup) return;
+
+
+        let insuranceCompaniesLoaded = false;
+
+
+        async function loadInsuranceCompanies() {
+            const select = document.getElementById('insuranceCompanySelect');
+
+            // New dropdown HTML validation
+            if (!select) {
+                console.error('insuranceCompanySelect dropdown not found in HTML.');
+                return;
+            }
+
+            if (insuranceCompaniesLoaded) return;
+
+            select.innerHTML = '<option value="">Loading insurance companies...</option>';
+
+            try {
+                // const response = await apiFetch('/api/cgl/insurance-companies');
+
+                const response = await apiFetch(
+                    '/api/insurance-company-rfq/companies'
+                );
+
+                if (!response.ok) {
+                    throw new Error('Unable to load insurance companies.');
+                }
+
+                const result = await response.json();
+
+                const companies = Array.isArray(result)
+                    ? result
+                    : result.data || result.items || result.companies || [];
+
+                select.innerHTML = '';
+
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = 'Select Insurance Company';
+                select.appendChild(defaultOption);
+
+                companies.forEach(company => {
+                    const id = pick(company, 'companyId', 'CompanyId');
+                    const name = pick(company, 'companyName', 'CompanyName');
+
+                    if (id == null || !name) return;
+
+                    const option = document.createElement('option');
+                    option.value = String(id);
+                    option.textContent = String(name);
+
+                    select.appendChild(option);
+                });
+
+                if (select.options.length === 1) {
+                    select.options[0].textContent = 'No insurance companies found.';
+                }
+
+                insuranceCompaniesLoaded = true;
+
+            } catch (error) {
+                console.error('IAR insurance company loading error:', error);
+
+                select.innerHTML = '<option value="">Unable to load insurance companies</option>';
+            }
+        }
+
+
+        async function loadInsuranceCompanyRecipients() {
+            const select = document.getElementById('insuranceCompanySelect');
+            const container = document.getElementById('insuranceCompanyRecipients');
+            const status = document.getElementById('insuranceCompanyMessage');
+
+            const companyId = select.value;
+            container.textContent = '';
+
+            if (!companyId) {
+                container.textContent = 'Select an insurance company first.';
+                return;
+            }
+
+            container.textContent = 'Loading recipients...';
+            if (status) status.textContent = '';
+
+            try {
+                // const response = await apiFetch(
+                //     `/api/cgl/insurance-companies/${encodeURIComponent(companyId)}/recipients`,
+                //     { cache: 'no-store' }
+                // );
+
+                const response = await apiFetch(
+                    `/api/insurance-company-rfq/companies/${encodeURIComponent(companyId)}/recipients`,
+                    { cache: 'no-store' }
+                );
+
+                if (!response.ok) {
+                    throw new Error(`Unable to load recipients (${response.status}).`);
+                }
+
+                const result = await response.json();
+
+                const recipients = Array.isArray(result) ? result
+                    : Array.isArray(result?.data) ? result.data
+                        : Array.isArray(result?.recipients) ? result.recipients
+                            : Array.isArray(result?.items) ? result.items
+                                : [];
+
+                container.replaceChildren();
+
+                if (!recipients.length) {
+                    container.textContent = 'No active recipients found for this company.';
+                    return;
+                }
+
+                recipients.forEach(recipient => {
+                    const loginId = pick(recipient, 'loginId', 'LoginId', 'loginID');
+                    const email = pick(recipient, 'email', 'Email', 'loginEmail', 'LoginEmail');
+                    const userName = pick(recipient, 'userName', 'UserName', 'loginName', 'LoginName');
+                    const portalUrl = pick(recipient, 'portalUrl', 'PortalUrl');
+
+                    if (loginId === '' || loginId == null) return;
+
+                    const label = document.createElement('label');
+                    label.style.cssText =
+                        'display:flex;gap:8px;align-items:center;margin:7px 0;';
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.className = 'insurance-company-recipient';
+                    checkbox.value = String(loginId);
+                    checkbox.dataset.email = String(email || '');
+                    checkbox.dataset.loginPassword = String(
+                        pick(recipient, 'loginPassword', 'LoginPassword') || ''
+                    );
+                    checkbox.dataset.portalUrl = String(portalUrl || '');
+                    checkbox.dataset.loginName = String(userName || '');
+                    const text = document.createElement('span');
+                    text.textContent = `${userName || loginId} (${email || 'No email'})`;
+
+                    label.append(checkbox, text);
+                    container.appendChild(label);
+                });
+
+                if (!container.children.length) {
+                    container.textContent = 'No valid recipient records found.';
+                }
+
+            } catch (error) {
+                console.error('IAR recipient loading error:', error);
+                container.textContent = 'Unable to load recipients.';
+                if (status) status.textContent = error.message;
+            }
+        }
+
+
+        function openPopup() {
+            loadInsuranceCompanies();
+            overlay.hidden = false;
+            popup.hidden = false;
+            overlay.style.display = 'block';
+            popup.style.display = 'block';
+            popup.setAttribute('aria-hidden', 'false');
+        }
+
+        function closePopup() {
+            overlay.hidden = true;
+            popup.hidden = true;
+            overlay.style.display = 'none';
+            popup.style.display = 'none';
+            popup.setAttribute('aria-hidden', 'true');
+        }
+
+        document.getElementById('insuranceCompanySelect')
+            ?.addEventListener('change', loadInsuranceCompanyRecipients);
+
+        // sendRfqBtn?.addEventListener('click', async function () {
+        //     const companyId = document.getElementById('insuranceCompanySelect')?.value;
+
+        //     const selectedRecipients = document.querySelectorAll(
+        //         '#insuranceCompanyRecipients .insurance-company-recipient:checked'
+        //     );
+
+        //     if (!companyId) {
+        //         alert('Please select an insurance company.');
+        //         return;
+        //     }
+
+        //     if (!selectedRecipients.length) {
+        //         alert('Please select at least one recipient.');
+        //         return;
+        //     }
+
+        //     console.log('Selected Company ID:', companyId);
+        //     console.log(
+        //         'Selected Recipient Login IDs:',
+        //         Array.from(selectedRecipients).map(cb => cb.value)
+        //     );
+        // });
+
+
+        const selectAllBtn = document.getElementById('insuranceCompanySelectAll');
+        const sendRfqBtn = document.getElementById('sendToInsuranceCompanyButton');
+
+        // sendRfqBtn?.addEventListener('click', async function () {
+        //     const companyId = document.getElementById('insuranceCompanySelect')?.value;
+
+        //     const selectedRecipients = document.querySelectorAll(
+        //         '#insuranceCompanyRecipients .insurance-company-recipient:checked'
+        //     );
+
+        //     if (!companyId) {
+        //         alert('Please select an insurance company.');
+        //         return;
+        //     }
+
+        //     if (!selectedRecipients.length) {
+        //         alert('Please select at least one recipient.');
+        //         return;
+        //     }
+
+        //     console.log('Selected Company ID:', companyId);
+        //     console.log(
+        //         'Selected Recipient Login IDs:',
+        //         Array.from(selectedRecipients).map(cb => cb.value)
+        //     );
+        // });
+
+
+        async function sendRfqToInsuranceCompany() {
+            const companyId = Number(
+                document.getElementById('insuranceCompanySelect')?.value || 0
+            );
+
+            const selected = Array.from(
+                document.querySelectorAll(
+                    '#insuranceCompanyRecipients .insurance-company-recipient:checked'
+                )
+            );
+
+            const recipientLoginIds = selected.map(cb => Number(cb.value));
+            const recipientEmails = selected.map(cb =>
+                String(cb.dataset.email || '').trim()
+            );
+
+            const status = document.getElementById('insuranceCompanyMessage');
+
+            const sendButton = document.getElementById(
+                'sendToInsuranceCompanyButton'
+            );
+
+            const setStatus = message => {
+                if (status) status.textContent = message;
+            };
+
+            if (!companyId) {
+                setStatus('Please select an insurance company.');
+                return;
+            }
+
+            if (!selected.length || recipientEmails.some(email => !email)) {
+                setStatus('Please select valid recipients with email addresses.');
+                return;
+            }
+
+            if (!quoteId || !quotationId) {
+                setStatus('Quote ID or Quotation ID is missing.');
+                return;
+            }
+
+            if (!loginId || Number(loginId) <= 0) {
+                setStatus('Application session expired. Please login again.');
+                return;
+            }
+
+            sendButton.disabled = true;
+            sendButton.textContent = 'Sending...';
+
+            try {
+                if (!window.msalReady || !window.msalInstance) {
+                    throw new Error('Microsoft authentication is not initialized.');
+                }
+
+                const msal = await window.msalReady;
+
+                let account = msal.getActiveAccount();
+
+                if (!account) {
+                    const accounts = msal.getAllAccounts();
+                    account = accounts.length ? accounts[0] : null;
+                }
+
+                if (!account) {
+                    const result = await msal.loginPopup({
+                        scopes: ['User.Read', 'Mail.Send']
+                    });
+
+                    account = result.account;
+
+                    if (account) msal.setActiveAccount(account);
+                }
+
+                if (!account) {
+                    throw new Error('Microsoft 365 sign-in was not completed.');
+                }
+
+                let tokenResult;
+
+                try {
+                    tokenResult = await msal.acquireTokenSilent({
+                        account,
+                        scopes: ['User.Read', 'Mail.Send']
+                    });
+                } catch (_) {
+                    tokenResult = await msal.acquireTokenPopup({
+                        account,
+                        scopes: ['User.Read', 'Mail.Send']
+                    });
+                }
+
+                if (!tokenResult?.accessToken) {
+                    throw new Error('Unable to obtain Microsoft Graph access token.');
+                }
+
+                async function getIarFile(format) {
+                    const isExcel = format === 'xlsx';
+
+                    const link = document.getElementById(
+                        isExcel ? 'excelLink' : 'pdfLink'
+                    );
+
+                    if (!link?.href) {
+                        throw new Error(`${format.toUpperCase()} export link not found.`);
+                    }
+
+                    const response = await apiFetch(link.href, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    });
+
+                    if (!response.ok) {
+                        const details = await response.text().catch(() => '');
+                        throw new Error(
+                            `${format.toUpperCase()} export failed (${response.status}): ${details.substring(0, 300)}`
+                        );
+                    }
+
+                    const blob = await response.blob();
+
+                    if (!blob.size) {
+                        throw new Error(`${format.toUpperCase()} file is empty.`);
+                    }
+
+                    return {
+                        name: isExcel
+                            ? `IAR_GenerateSlip_${quoteId}.xlsx`
+                            : `IAR_GenerateSlip_${quoteId}_${quotationId}.pdf`,
+                        contentType: isExcel
+                            ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                            : 'application/pdf',
+                        blob
+                    };
+                }
+
+                const files = [
+                    await getIarFile('xlsx'),
+                    await getIarFile('pdf')
+                ];
+
+                const totalBytes = files.reduce(
+                    (sum, file) => sum + file.blob.size, 0
+                );
+
+                if (totalBytes > 2.5 * 1024 * 1024) {
+                    throw new Error('Excel and PDF attachments exceed 2.5 MB.');
+                }
+
+                function blobToBase64(blob) {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+
+                        reader.onload = () => {
+                            const result = reader.result;
+                            resolve(result.substring(result.indexOf(',') + 1));
+                        };
+
+                        reader.onerror = () =>
+                            reject(new Error('Unable to read attachment.'));
+
+                        reader.readAsDataURL(blob);
+                    });
+                }
+
+                const attachments = await Promise.all(
+                    files.map(async file => ({
+                        '@odata.type': '#microsoft.graph.fileAttachment',
+                        name: file.name,
+                        contentType: file.contentType,
+                        contentBytes: await blobToBase64(file.blob)
+                    }))
+                );
+
+                const uniqueNumber =
+                    document.querySelector('#rfqContent .rfq span')
+                        ?.textContent?.trim() || String(quoteId);
+
+                const subject = `IAR RFQ - ${uniqueNumber}`;
+
+                // const body =
+                //     `Dear Insurance Company,\n\n` +
+                //     `Please find attached the IAR quotation slip in PDF and Excel format.\n\n` +
+                //     `Quote Number: ${uniqueNumber}\n\n` +
+                //     `Kindly review the details and share your quotation.\n\n` +
+                //     `Regards,\nArron Insurance Brokers Private Limited`;
+                const portalUrl = selected[0]?.dataset.portalUrl || '';
+                const selectedLoginNames = selected
+                    .map(cb => cb.dataset.loginName)
+                    .filter(Boolean);
+                const selectedLoginPassword = selected
+                    .map(cb => cb.dataset.loginPassword)
+                    .filter(Boolean);
+                const body =
+                    `Dear Insurance Company,\n\n` +
+                    `Please find attached the IAR quotation slip for your review.\n\n` +
+                    `Quote Number: ${uniqueNumber}\n\n` +
+                    `Insurance Company Portal: ${portalUrl || 'Please contact Arron Insurance Brokers for the portal link.'}\n` +
+                    `Login ID(s): ${selectedLoginNames.length ? selectedLoginNames.join(', ') : 'Please contact Arron Insurance Brokers.'}\n` +
+                    `Login Password(s): ${selectedLoginPassword.length ? selectedLoginPassword.join(', ') : 'Please contact Arron Insurance Brokers.'}\n\n` +
+
+                    `Please log in to the portal to review the RFQ.\n\n` +
+                    `Regards,\nAdani Insurance `;
+
+                const graphResponse = await fetch(
+                    'https://graph.microsoft.com/v1.0/me/sendMail',
+                    {
+                        method: 'POST',
+                        headers: {
+                            Authorization: `Bearer ${tokenResult.accessToken}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            message: {
+                                subject,
+                                body: {
+                                    contentType: 'Text',
+                                    content: body
+                                },
+                                toRecipients: recipientEmails.map(address => ({
+                                    emailAddress: { address }
+                                })),
+                                attachments
+                            },
+                            saveToSentItems: true
+                        })
+                    }
+                );
+
+                if (!graphResponse.ok) {
+                    const detail = await graphResponse.text();
+                    throw new Error(
+                        `Microsoft Graph sendMail failed (${graphResponse.status}): ${detail.substring(0, 700)}`
+                    );
+                }
+
+                const assignmentResponse = await apiFetch(
+                    '/api/insurance-company-rfq/assign',
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            quoteId,
+                            quotationId,
+                            companyId,
+                            productCode: 'IAR',
+                            recipientLoginIds
+                        })
+                    }
+                );
+
+                const assignmentResult = await assignmentResponse.json().catch(() => ({}));
+
+                if (!assignmentResponse.ok) {
+                    throw new Error(
+                        'Email sent, but assignment saving failed: ' +
+                        (assignmentResult.message || assignmentResponse.status)
+                    );
+                }
+
+                const successText =
+                    'IAR RFQ email sent and assignment saved successfully.';
+
+                setStatus(successText);
+
+                if (window.Swal) {
+                    await window.Swal.fire({
+                        icon: 'success',
+                        title: 'RFQ Sent Successfully',
+                        text: successText,
+                        confirmButtonColor: '#2a6ab1'
+                    });
+                } else {
+                    alert(successText);
+                }
+
+                closePopup();
+
+            } catch (error) {
+                console.error('IAR Send RFQ error:', error);
+                setStatus(error.message || 'Unable to send IAR RFQ.');
+                alert(error.message || 'Unable to send IAR RFQ.');
+
+            } finally {
+                sendButton.disabled = false;
+                sendButton.textContent = 'Send RFQ →';
+            }
+        }
+
+        sendRfqBtn?.addEventListener('click', sendRfqToInsuranceCompany);
+
+        // sendRfqBtn?.addEventListener('click', async function () {
+        //     const companyId = Number(
+        //         document.getElementById('insuranceCompanySelect')?.value || 0
+        //     );
+
+        //     const selectedRecipients = Array.from(
+        //         document.querySelectorAll(
+        //             '#insuranceCompanyRecipients .insurance-company-recipient:checked'
+        //         )
+        //     );
+
+        //     const status = document.getElementById('insuranceCompanyMessage');
+
+        //     const setStatus = (message) => {
+        //         if (status) status.textContent = message;
+        //     };
+
+        //     if (!companyId) {
+        //         alert('Please select an insurance company.');
+        //         return;
+        //     }
+
+        //     if (!selectedRecipients.length) {
+        //         alert('Please select at least one recipient.');
+        //         return;
+        //     }
+
+        //     if (!quoteId || !quotationId) {
+        //         alert('Quote ID or Quotation ID is missing.');
+        //         return;
+        //     }
+
+        //     if (!loginId || Number(loginId) <= 0) {
+        //         alert('Login session is invalid. Please login again.');
+        //         return;
+        //     }
+
+        //     const recipientLoginIds = selectedRecipients.map(cb =>
+        //         Number(cb.value)
+        //     );
+
+        //     const recipientEmails = selectedRecipients.map(cb =>
+        //         String(cb.dataset.email || '').trim()
+        //     );
+
+        //     if (
+        //         recipientLoginIds.some(id => !Number.isInteger(id) || id <= 0) ||
+        //         recipientEmails.some(email =>
+        //             !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        //         )
+        //     ) {
+        //         alert('One or more selected recipients have an invalid email or Login ID.');
+        //         return;
+        //     }
+
+        //     sendRfqBtn.disabled = true;
+        //     sendRfqBtn.textContent = 'Sending RFQ...';
+
+        //     try {
+        //         // 1. Get existing Microsoft 365 session.
+        //         if (!window.msalReady || !window.msalInstance) {
+        //             throw new Error(
+        //                 'Microsoft 365 authentication is not initialized. Please connect Microsoft 365 first.'
+        //             );
+        //         }
+
+        //         const msal = await window.msalReady;
+
+        //         let account = msal.getActiveAccount();
+
+        //         if (!account) {
+        //             const accounts = msal.getAllAccounts();
+        //             account = accounts.length ? accounts[0] : null;
+        //         }
+
+        //         if (!account) {
+        //             throw new Error(
+        //                 'Microsoft 365 account not found. Please connect Microsoft 365 first.'
+        //             );
+        //         }
+
+        //         let tokenResult;
+
+        //         try {
+        //             tokenResult = await msal.acquireTokenSilent({
+        //                 account,
+        //                 scopes: ['User.Read', 'Mail.Send']
+        //             });
+        //         } catch (tokenError) {
+        //             console.error('IAR RFQ token error:', tokenError);
+
+        //             const result = await msal.acquireTokenPopup({
+        //                 account,
+        //                 scopes: ['User.Read', 'Mail.Send']
+        //             });
+
+        //             tokenResult = result;
+        //         }
+
+        //         if (!tokenResult?.accessToken) {
+        //             throw new Error('Unable to obtain Microsoft Graph access token.');
+        //         }
+
+        //         const graphHeaders = {
+        //             Authorization: `Bearer ${tokenResult.accessToken}`,
+        //             'Content-Type': 'application/json'
+        //         };
+
+        //         // 2. Download IAR Excel and PDF using existing JWT APIs.
+        //         async function getAttachment(elementId, fileName, contentType) {
+        //             const link = document.getElementById(elementId);
+
+        //             if (!link?.href) {
+        //                 throw new Error(`${fileName} export link not found.`);
+        //             }
+
+        //             const response = await apiFetch(link.href, {
+        //                 method: 'GET',
+        //                 credentials: 'same-origin',
+        //                 cache: 'no-store'
+        //             });
+
+        //             if (!response.ok) {
+        //                 throw new Error(
+        //                     `${fileName} download failed (${response.status}).`
+        //                 );
+        //             }
+
+        //             const blob = await response.blob();
+
+        //             if (!blob.size) {
+        //                 throw new Error(`${fileName} is empty.`);
+        //             }
+
+        //             return {
+        //                 name: fileName,
+        //                 contentType,
+        //                 blob
+        //             };
+        //         }
+
+        //         const files = [];
+
+        //         files.push(
+        //             await getAttachment(
+        //                 'excelLink',
+        //                 `IAR_GenerateSlip_${quoteId}.xlsx`,
+        //                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        //             )
+        //         );
+
+        //         files.push(
+        //             await getAttachment(
+        //                 'pdfLink',
+        //                 `IAR_GenerateSlip_${quoteId}_${quotationId}.pdf`,
+        //                 'application/pdf'
+        //             )
+        //         );
+
+        //         const totalBytes = files.reduce(
+        //             (total, file) => total + file.blob.size,
+        //             0
+        //         );
+
+        //         if (totalBytes > 2.5 * 1024 * 1024) {
+        //             throw new Error(
+        //                 'PDF and Excel attachments exceed 2.5 MB. Please reduce the file size.'
+        //             );
+        //         }
+
+        //         // 3. Convert attachments to Base64.
+        //         function blobToBase64(blob) {
+        //             return new Promise((resolve, reject) => {
+        //                 const reader = new FileReader();
+
+        //                 reader.onload = () => {
+        //                     const result = reader.result;
+        //                     resolve(result.substring(result.indexOf(',') + 1));
+        //                 };
+
+        //                 reader.onerror = () => {
+        //                     reject(new Error('Unable to read attachment.'));
+        //                 };
+
+        //                 reader.readAsDataURL(blob);
+        //             });
+        //         }
+
+        //         const attachments = [];
+
+        //         for (const file of files) {
+        //             attachments.push({
+        //                 '@odata.type': '#microsoft.graph.fileAttachment',
+        //                 name: file.name,
+        //                 contentType: file.contentType,
+        //                 contentBytes: await blobToBase64(file.blob)
+        //             });
+        //         }
+
+        //         // 4. Prepare RFQ email.
+        //         const uniqueNumber =
+        //             document.querySelector('.rfq span')?.textContent?.trim() || quoteId;
+
+        //         const subject = `Industrial All Risk (IAR) - RFQ - ${uniqueNumber}`;
+
+        //         const body =
+        //             'Dear Sir/Madam,\n\n' +
+        //             'Please find attached the IAR quotation details in PDF and Excel format.\n\n' +
+        //             'Kindly review the details and share your quotation.\n\n' +
+        //             'Regards,\n' +
+        //             'Arron Insurance Brokers Private Limited';
+
+        //         // 5. Send separate email to each selected recipient.
+        //         // This keeps recipient email addresses private.
+        //         for (const email of recipientEmails) {
+        //             const graphResponse = await fetch(
+        //                 'https://graph.microsoft.com/v1.0/me/sendMail',
+        //                 {
+        //                     method: 'POST',
+        //                     headers: graphHeaders,
+        //                     body: JSON.stringify({
+        //                         message: {
+        //                             subject,
+        //                             body: {
+        //                                 contentType: 'Text',
+        //                                 content: body
+        //                             },
+        //                             toRecipients: [
+        //                                 {
+        //                                     emailAddress: {
+        //                                         address: email
+        //                                     }
+        //                                 }
+        //                             ],
+        //                             attachments
+        //                         },
+        //                         saveToSentItems: true
+        //                     })
+        //                 }
+        //             );
+
+        //             if (!graphResponse.ok) {
+        //                 const details = (
+        //                     await graphResponse.text().catch(() => '')
+        //                 ).substring(0, 500);
+
+        //                 throw new Error(
+        //                     `Email sending failed for ${email} (${graphResponse.status}): ${details}`
+        //                 );
+        //             }
+        //         }
+
+        //         // 6. Save RFQ assignment after successful email sending.
+        //         const assignmentPayload = {
+        //             quoteId: quoteId,
+        //             quotationId: quotationId,
+        //             companyId: companyId,
+        //             productCode: 'IAR',
+        //             recipientLoginIds: recipientLoginIds
+        //         };
+
+        //         const assignmentResponse = await apiFetch(
+        //             '/api/insurance-company-rfq/assign',
+        //             {
+        //                 method: 'POST',
+        //                 headers: {
+        //                     'Content-Type': 'application/json'
+        //                 },
+        //                 body: JSON.stringify(assignmentPayload)
+        //             }
+        //         );
+
+        //         const assignmentResult = await assignmentResponse.json().catch(() => ({}));
+
+        //         if (!assignmentResponse.ok) {
+        //             throw new Error(
+        //                 assignmentResult.message ||
+        //                 `Email sent, but RFQ assignment failed (${assignmentResponse.status}).`
+        //             );
+        //         }
+
+        //         // 7. Success.
+        //         setStatus('RFQ email sent and assignment saved successfully.');
+
+        //         if (window.Swal && typeof window.Swal.fire === 'function') {
+        //             await window.Swal.fire({
+        //                 icon: 'success',
+        //                 title: 'RFQ Sent Successfully',
+        //                 text: `IAR RFQ email sent to ${recipientEmails.length} recipient(s).`,
+        //                 confirmButtonColor: '#2a6ab1'
+        //             });
+        //         } else {
+        //             alert(
+        //                 `IAR RFQ email sent successfully to ${recipientEmails.length} recipient(s).`
+        //             );
+        //         }
+
+        //         // Close popup after successful completion.
+        //         closePopup();
+
+        //     } catch (error) {
+        //         console.error('IAR Send RFQ error:', error);
+
+        //         setStatus(error.message || 'Unable to send IAR RFQ.');
+
+        //         alert(error.message || 'Unable to send IAR RFQ.');
+
+        //     } finally {
+        //         sendRfqBtn.disabled = false;
+        //         sendRfqBtn.textContent = 'Send RFQ →';
+        //     }
+        // });
+
+
+        selectAllBtn?.addEventListener('click', function () {
+            const checkboxes = document.querySelectorAll(
+                '#insuranceCompanyRecipients .insurance-company-recipient'
+            );
+
+            if (!checkboxes.length) {
+                return;
+            }
+
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+
+            checkboxes.forEach(cb => {
+                cb.checked = !allChecked;
+            });
+
+            selectAllBtn.textContent = allChecked ? 'Select All' : 'Deselect All';
+        });
+
+        openBtn.addEventListener('click', openPopup);
+        closeBtn?.addEventListener('click', closePopup);
+        cancelBtn?.addEventListener('click', closePopup);
+    //     overlay.addEventListener('click', closePopup);
+        overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) {
+                closePopup();
+            }
+        });
+    }
+
+    initInsuranceCompanyPopup();
+
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initMail, { once: true });

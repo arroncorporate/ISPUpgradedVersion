@@ -30,7 +30,9 @@ public interface IPEEIGenerateSlip_Repository
     Task<List<PeeiClaimDto>> GetClaimsAsync(int quotationId);
 
     // view page (quotation list)
-    Task<List<PeeiQuoteListDto>> GetQuoteListAsync();
+    //Task<List<PeeiQuoteListDto>> GetQuoteListAsync();
+    Task<List<PeeiQuoteListDto>> GetQuoteListAsync(long loginId);
+
     Task<Dictionary<long, string>> GetQuoteNumbersAsync();       // QuoteId -> QuoteNumber
     Task<string> GetQuoteNumberAsync(long quoteId);
     Task<long> GetQuotationIdByQuoteAsync(long quoteId);

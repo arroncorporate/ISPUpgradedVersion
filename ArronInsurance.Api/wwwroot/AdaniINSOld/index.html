@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insurance Company Portal - IAR RFQ Response</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="header-left">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="adani-logo" aria-label="Adani"><span>adani</span></div>
+      <div class="brand-divider"></div>
+      <div class="brand">Insurance Company Portal</div>
+    </div>
+    <div class="user-area">
+      <button id="notificationBtn" class="header-icon-btn" type="button" aria-label="Notifications" title="Notifications">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/><circle cx="18" cy="4" r="2.5" class="notification-dot"/></svg>
+      </button>
+      <span class="welcome-text">Welcome, Insurance Company</span>
+      <span class="user-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+      <button id="logoutBtn" class="logout-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>Logout</span></button>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <nav>
+      <a href="#rfq" data-view="rfq">▤ <span>RFQ</span></a>
+      <a href="#submitted" data-view="submitted">▣ <span>Submitted RFQ</span></a>
+      <a href="#business">▦ <span>Business Details</span></a>
+      <a href="#appointment">▣ <span>Request for Appointment</span></a>
+      <a href="#communication">▰ <span>Other Communication</span></a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <section id="dashboardView" class="page-view active">
+      <div class="breadcrumb">Dashboard</div>
+      <div class="page-heading">
+        <div>
+          <h1>Insurance Company Dashboard</h1>
+          <p class="subheading">Select a section to continue.</p>
+        </div>
+      </div>
+      <div class="dashboard-cards">
+        <button class="dashboard-card rfq-card" type="button" data-open-view="rfq">
+          <span class="dashboard-icon">▤</span>
+          <span class="dashboard-card-title">RFQ</span>
+          <span class="dashboard-card-desc">View RFQs received from Adani and enter Agreed / Remark.</span>
+          <span class="dashboard-card-action">Open RFQ →</span>
+        </button>
+        <button class="dashboard-card submitted-card" type="button" data-open-view="submitted">
+          <span class="dashboard-icon">▣</span>
+          <span class="dashboard-card-title">Submitted RFQ</span>
+          <span class="dashboard-card-desc">View submitted responses, statuses and submission history.</span>
+          <span class="dashboard-card-action">View Submitted RFQs →</span>
+        </button>
+      </div>
+      <div class="dashboard-help">
+        <strong>How it works</strong>
+        <p>Open <b>RFQ</b> to review and respond to a quotation. After submission, the record appears under <b>Submitted RFQ</b>.</p>
+      </div>
+    </section>
+
+    <section id="submittedView" class="page-view">
+      <div class="breadcrumb">Dashboard &nbsp;›&nbsp; Submitted RFQ</div>
+      <div class="page-heading">
+        <div>
+          <h1>Submitted RFQ</h1>
+          <p class="subheading">View submitted responses, current status, and available actions.</p>
+        </div>
+      </div>
+      <div class="list-toolbar">
+        <input id="submittedSearch" type="search" placeholder="Search RFQ No., customer, product..." aria-label="Search submitted RFQs">
+        <select id="submittedStatusFilter" aria-label="Filter by status">
+          <option value="">All Statuses</option>
+          <option value="Submitted">Submitted</option>
+          <option value="Resubmitted">Resubmitted</option>
+          <option value="Closed">Closed</option>
+        </select>
+      </div>
+      <div class="panel-card">
+        <div class="section-title">Submitted RFQ List</div>
+        <div class="table-wrap">
+          <table class="submitted-table">
+            <thead><tr><th>RFQ No.</th><th>Received Date</th><th>Customer Name</th><th>Product</th><th>Policy Period</th><th>Submitted Date</th><th>Agreed</th><th>Remark</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="submittedRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel-card history-card">
+        <div class="section-title">Selected RFQ – Submission History</div>
+        <div id="submissionHistory" class="history-empty">Select “View History” on a row to see its submission versions.</div>
+      </div>
+      <div class="submitted-note">Note: The sample rows are for UI preview. Connect the submitted RFQ API to load actual records and enable secure reopen/resubmit actions.</div>
+      <button class="btn secondary" id="backToRfqBtn" type="button">Back to RFQ Details</button>
+    </section>
+
+    <section id="rfqListView" class="page-view">
+      <div class="breadcrumb">Dashboard &nbsp;›&nbsp; RFQ</div>
+      <div class="page-heading"><div><h1>RFQ</h1><p class="subheading">List of RFQs received from Adani Portal</p></div></div>
+      <div class="rfq-filters"><input id="rfqSearch" type="search" placeholder="Search RFQ No., customer..." aria-label="Search RFQs"><select id="productFilter" aria-label="Filter by product"><option value="">All Products</option><option>IAR</option><option>CGL</option><option>EAR</option><option>Marine</option><option>SAT</option><option>PEEI</option><option>Others</option></select><select id="rfqStatusFilter" aria-label="Filter by status"><option value="">All Statuses</option><option>New</option><option>In Progress</option><option>Submitted</option><option>Closed</option></select><button id="clearRfqFilters" class="btn secondary" type="button">Clear</button></div>
+      <div class="panel-card"><div class="table-wrap"><table class="rfq-list-table"><thead><tr><th>#</th><th>RFQ No.</th><th>Received Date</th><th>Customer Name</th><th>Product</th><th>Policy Period</th><th>Sum Insured (INR)</th><th>Status</th><th>Action</th></tr></thead><tbody id="rfqListRows"></tbody></table></div></div>
+      <p class="submitted-note">Sample records are shown for preview. Connect your RFQ API to load live Adani RFQs.</p>
+    </section>
+
+    <section id="productView" class="page-view">
+      <div class="breadcrumb">Dashboard &nbsp;›&nbsp; RFQ &nbsp;›&nbsp; Product Details</div>
+      <div class="page-heading"><div><h1 id="productFormTitle">RFQ Details</h1><p class="subheading">Product-specific response</p></div><button id="backToRfqListBtn" class="btn secondary" type="button">← Back to RFQ List</button></div>
+      <div class="rfq-meta product-meta"><div><span>RFQ No.</span><strong id="productRfqNo"></strong></div><div><span>Customer Name</span><strong id="productCustomer"></strong></div><div><span>Product</span><strong id="productName"></strong></div><div><span>Status</span><strong id="productStatus"></strong></div></div>
+      <div class="notice">This is a starter form for non-IAR products. Replace the generic fields with the approved product-specific quote fields.</div>
+      <div class="panel-card"><div class="section-title" id="productResponseHeading">Insurance Company Response</div><div class="table-wrap"><table class="product-response-table"><thead><tr><th>#</th><th>Particulars</th><th>Description (as per RFQ)</th><th>Agreed</th><th>Remark</th></tr></thead><tbody id="productResponseRows"></tbody></table></div></div>
+      <div class="response-footer"><div class="overall-remark"><label for="productOverallRemark">Overall Remark <span class="required">*</span></label><textarea id="productOverallRemark" rows="3" placeholder="Enter overall remark..."></textarea></div><div class="upload-box"><label for="productQuotationFile">Upload Quotation File (Optional)</label><input id="productQuotationFile" type="file" accept=".pdf,.xls,.xlsx,.doc,.docx"><small>File upload requires backend integration.</small></div><div class="action-row"><button id="productDraftBtn" class="btn secondary" type="button">Save as Draft</button><button id="productSubmitBtn" class="btn primary" type="button">Submit Response</button></div></div>
+    </section>
+
+    <section id="rfqView" class="page-view">
+    <div class="breadcrumb">Dashboard &nbsp;›&nbsp; RFQ &nbsp;›&nbsp; RFQ Details</div>
+    <div class="page-heading">
+      <div>
+        <h1>RFQ Details – Industrial All Risk (IAR)</h1>
+        <p class="subheading">Review the original slip and enter your response.</p>
+      </div>
+      <div class="rfq-meta">
+        <div><span>RFQ No.</span><strong id="rfqNo">RFQ-2026-001</strong></div>
+        <div><span>Customer Name</span><strong id="customerName">Adani Electricity Puducherry Limited</strong></div>
+        <div><span>Received Date</span><strong>15-Oct-2026</strong></div>
+        <div><span>Policy Period</span><strong>14-Oct-2026 to 13-Oct-2027 (Both Days Inclusive)</strong></div>
+      </div>
+    </div>
+
+    <div class="notice">Existing Excel fields and order are represented below. Replace the sample values with the RFQ data returned by your API.</div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="iar" role="tab">1. RFQ-IAR</button>
+      <button class="tab" data-tab="annexure" role="tab">2. IAR Annexure 1</button>
+      <button class="tab" data-tab="claims" role="tab">3. IAR Claim exp.</button>
+    </div>
+
+    <section id="iar" class="tab-panel active">
+      <div class="section-title">REQUEST FOR QUOTE FOR MSPVL, MSEL &amp; ANIL</div>
+      <div class="table-wrap">
+        <table id="iarTable">
+          <thead><tr><th class="num">S.No.</th><th>Particulars</th><th>Description (as per RFQ)</th><th class="agreed-col">Agreed</th><th class="remark-col">Remark</th></tr></thead>
+          <tbody id="iarRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="annexure" class="tab-panel">
+      <div class="section-title">IAR ANNEXURE 1 - Location Wise Sum Insured</div>
+      <div class="table-wrap">
+        <table id="annexureTable">
+          <thead><tr><th>Company Name</th><th>MD</th><th>MBD (already considered in MD SI)</th><th>Stocks</th><th>BI</th><th>Total</th><th class="agreed-col">Agreed</th><th class="remark-col">Remark</th></tr></thead>
+          <tbody id="annexureRows"></tbody>
+          <tfoot id="annexureFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section id="claims" class="tab-panel">
+      <div class="section-title">CLAIMS EXPERIENCE</div>
+      <div id="claimsSections"></div>
+    </section>
+
+    <section class="response-footer">
+      <div class="overall-remark">
+        <label for="overallRemark">Overall Remark by Insurance Company <span class="required">*</span></label>
+        <textarea id="overallRemark" rows="3" placeholder="Enter overall remark..."></textarea>
+      </div>
+      <div class="upload-box">
+        <label for="quotationFile">Upload Quotation File (Optional)</label>
+        <input id="quotationFile" type="file" accept=".pdf,.xls,.xlsx,.doc,.docx" />
+        <small>Allowed: PDF, Excel, Word. File upload needs backend integration to persist.</small>
+      </div>
+      <div class="action-row">
+        <button id="saveDraftBtn" class="btn secondary" type="button">Save as Draft</button>
+        <button id="submitBtn" class="btn primary" type="button">Submit Response</button>
+      </div>
+    </section>
+
+    <section class="below-panels">
+      <div class="mini-panel" id="submitted"><h2>Submitted RFQ</h2><p>Submitted responses will be listed here after backend integration.</p></div>
+      <div class="mini-panel" id="business"><h2>Business Details</h2><p>Business details are provided by the RFQ payload/API.</p></div>
+      <div class="mini-panel" id="appointment"><h2>Request for Appointment</h2><p>Appointment request form can be connected to the approved workflow/API.</p><button class="btn secondary" id="appointmentBtn" type="button">Create Appointment Request</button></div>
+      <div class="mini-panel" id="communication"><h2>Other Communication</h2><p>Record queries and follow-ups after connecting the communication API.</p><button class="btn secondary" id="communicationBtn" type="button">Add Communication</button></div>
+    </section>
+    </section>
+  </main>
+
+  <div id="messageBox" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

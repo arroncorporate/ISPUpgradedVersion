@@ -1,3 +1,4 @@
+using ArronInsurance.Api.DTOs;
 using ArronInsurance.Api.DTOs.CGL;
 using ArronInsurance.Api.Repositories;
 
@@ -35,9 +36,15 @@ public sealed class CglService : ICglService
             : _cglRepository.SearchEmailRecipientsAsync(term, cancellationToken);
     }
 
-    public Task<IReadOnlyList<CglQuoteListItemDto>> GetQuotesAsync(
+    public Task<IReadOnlyList<CglQuoteListItemDto>> GetQuotesAsync(int loginId,
         CancellationToken cancellationToken = default)
-        => _cglRepository.GetQuotesAsync(cancellationToken);
+    {
+        if (loginId <= 0)
+            throw new ArgumentException("Invalid LoginId.");
+
+        return _cglRepository.GetQuotesAsync(loginId, cancellationToken);
+    }
+    //=> _cglRepository.GetQuotesAsync(cancellationToken);
 
     public Task<CglQuoteResponse?> GetQuoteAsync(
         int quoteId,
@@ -159,4 +166,55 @@ public sealed class CglService : ICglService
             locationIds.Distinct().Count() != locationIds.Length)
             throw new ArgumentException("Location IDs must be positive and unique.");
     }
+
+    //public async Task<IReadOnlyList<CglQuoteResponse>>GetInsuranceCompanyRfqsAsyncOld(
+    //    int loginId,
+    //    CancellationToken cancellationToken = default)
+    //{
+    //    return await _cglRepository.GetInsuranceCompanyRfqsAsync(
+    //        loginId,
+    //        cancellationToken);
+    //}
+
+    public async Task<IReadOnlyList<CglInsuranceCompanyRfqDto>>GetInsuranceCompanyRfqsAsync(
+        int loginId,
+        CancellationToken cancellationToken = default){
+        return await _cglRepository.GetInsuranceCompanyRfqsAsync(
+            loginId,
+            cancellationToken);
+    }
+
+
+    public async Task<InsuranceCompanyRfqResponseSaveResultDto>
+    SaveInsuranceCompanyRfqResponseAsync(
+        long assignmentId,
+        InsuranceCompanyRfqResponseSaveRequest request,
+        int loginId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _cglRepository.SaveInsuranceCompanyRfqResponseAsync(
+            assignmentId,
+            request,
+            loginId,
+            cancellationToken);
+    }
+
+    public async Task<InsuranceCompanyRfqResponseDto?>
+    GetInsuranceCompanyRfqResponseAsync(
+        long assignmentId,
+        int loginId,
+        CancellationToken cancellationToken = default)
+    {
+        if (assignmentId <= 0)
+            throw new ArgumentException("Invalid AssignmentId.");
+
+        if (loginId <= 0)
+            throw new ArgumentException("Invalid LoginId.");
+
+        return await _cglRepository.GetInsuranceCompanyRfqResponseAsync(
+            assignmentId,
+            loginId,
+            cancellationToken);
+    }
+
 }

@@ -8,407 +8,692 @@
 
     <link rel="stylesheet" href="/css/dashboard.css" />
 
-</head>
+    <style>
+            /* =========================================
+        AGEL RFQ PANEL - ADANI THEME ONLY
+        Scoped styles: No impact on other sections
+        ========================================= */
 
-<body>
+            #sectionAgelProducts {
+                border: 1px solid #dce5ef;
+                border-radius: 8px;
+                overflow: hidden;
+                background: #ffffff;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            }
 
-    <!-- =========================
-         TOP HEADER
-    ========================== -->
-    <header class="topbar">
+                #sectionAgelProducts .panel-title {
+                    background: #eaf1f8;
+                    color: #1765a9;
+                    font-size: 16px;
+                    font-weight: 700;
+                    padding: 14px 16px;
+                    border-bottom: 1px solid #dce5ef;
+                }
 
-        <div class="brand">
-            <img id="Img"
-                 src="/Adani_Logo.png"
-                 height="140"
-                 style="mix-blend-mode:multiply;"
-                 alt="Adani Logo">
-        </div>
+                #sectionAgelProducts .filter-row {
+                    padding: 14px 12px;
+                    gap: 10px;
+                    align-items: center;
+                }
 
-        <div class="top-actions">
-            <span id="welcomeUser">
-                Welcome
+                    #sectionAgelProducts .filter-row input,
+                    #sectionAgelProducts .filter-row select {
+                        min-height: 38px;
+                        padding: 8px 12px;
+                        border: 1px solid #cbd5e1;
+                        border-radius: 5px;
+                        background: #ffffff;
+                        color: #333333;
+                        outline: none;
+                    }
+
+                        #sectionAgelProducts .filter-row input:focus,
+                        #sectionAgelProducts .filter-row select:focus {
+                            border-color: #1765a9;
+                            box-shadow: 0 0 0 2px rgba(23,101,169,0.12);
+                        }
+
+                    #sectionAgelProducts .filter-row button,
+                    #sectionAgelProducts .agel-view-btn {
+                        min-height: 34px;
+                        padding: 7px 15px;
+                        border: 1px solid #1765a9;
+                        border-radius: 5px;
+                        background: #1765a9;
+                        color: #ffffff;
+                        font-size: 13px;
+                        font-weight: 600;
+                        cursor: pointer;
+                    }
+
+                        #sectionAgelProducts .filter-row button:hover,
+                        #sectionAgelProducts .agel-view-btn:hover {
+                            background: #124d83;
+                            border-color: #124d83;
+                        }
+
+                #sectionAgelProducts table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                    #sectionAgelProducts table th {
+                        background: #edf3f9;
+                        color: #334155;
+                        font-weight: 600;
+                        padding: 11px 12px;
+                        border-bottom: 1px solid #dce5ef;
+                    }
+
+                    #sectionAgelProducts table td {
+                        padding: 11px 12px;
+                        color: #333333;
+                        border-bottom: 1px solid #e8edf3;
+                    }
+
+                    #sectionAgelProducts table tbody tr:nth-child(even) {
+                        background: #f8fafc;
+                    }
+
+                    #sectionAgelProducts table tbody tr:hover {
+                        background: #eef5fc;
+                    }
+
+                #sectionAgelProducts .agel-pager {
+                    padding: 12px 16px;
+                    border-top: 1px solid #e1e8f0;
+                    background: #ffffff;
+                }
+
+                #sectionAgelProducts .pg-btn {
+                    border: 1px solid #cbd5e1;
+                    border-radius: 4px;
+                    background: #ffffff;
+                    color: #334155;
+                    padding: 6px 11px;
+                    cursor: pointer;
+                }
+
+                    #sectionAgelProducts .pg-btn.active {
+                        background: #1765a9;
+                        border-color: #1765a9;
+                        color: #ffffff;
+                    }
+
+                    #sectionAgelProducts .pg-btn:hover:not([disabled]) {
+                        background: #eaf1f8;
+                        color: #1765a9;
+                    }
+
+                    #sectionAgelProducts .pg-btn[disabled] {
+                        opacity: 0.5;
+                        cursor: not-allowed;
+                    }
+
+            @media (max-width: 700px) {
+                #sectionAgelProducts .filter-row {
+                    flex-direction: column;
+                    align-items: stretch;
+                }
+
+                    #sectionAgelProducts .filter-row input,
+                    #sectionAgelProducts .filter-row select,
+                    #sectionAgelProducts .filter-row button {
+                        width: 100%;
+                    }
+            }
+
+        /* Hide Notification Bell only */
+      /*  .notification-wrapper {
+            display: none !important;
+        }*/
+        </style >
+
+        </head >
+
+        <body >
+        <!-- =========================
+        TOP HEADER
+        ========================== -->
+        <header class="topbar" >
+
+        <div class="brand" >
+        <img id="Img"
+        src="/Adani_Logo.png"
+        height="140"
+        style="mix-blend-mode:multiply;"
+        alt="Adani Logo" >
+        </div >
+
+        <div class="top-actions" >
+        <span id="welcomeUser" >
+        Welcome
+        </span >
+        <!-- Notification Bell -->
+        <div class="notification-wrapper" > 
+
+        <button type="button"
+        id="notificationBtn"
+        class="notification-btn"
+        aria-label="Notifications" >
+
+            <span class="notification-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" />
+                    <path d="M10 21h4" />
+                </svg>
             </span>
 
-            <button id="logoutBtn"
-                    class="logout-btn">
-                Logout
-            </button>
-        </div>
+        <span id="notificationCount"
+        class="notification-count"
+        style="display:none;" >
+        0
+        </span >
 
-    </header>
+        </button >
 
+        <div id="notificationDropdown"
+        class="notification-dropdown"
+        style="display:none;" >
 
-    <!-- =========================
-         DYNAMIC MENU
-    ========================== -->
-    <nav class="nav">
+        <div class="notification-header" >
+        Notifications
+        </div >
 
-        <div id="dynamicMenu">
+        <div id="notificationList"
+        class="notification-list" >
+        Loading notifications...
+        </div >
 
-            <!-- Home -->
-            <a href="/Default.html"
-               class="menu-item active">
-                Home
-            </a>
+        </div >
 
-        </div>
+        </div >
 
-    </nav>
+        <button id="logoutBtn"
+        class="logout-btn" >
+        Logout
+        </button >
+        </div >
 
+        </header >
+        <!-- =========================
+        DYNAMIC MENU
+        ========================== -->
+        <nav class="nav" >
 
-    <!-- =========================
-         MAIN CONTENT
-    ========================== -->
-    <main class="container">
+        <div id="dynamicMenu" >
+        <!-- Home -->
+        <a href="/Default.html"
+        class="menu-item active" >
+        Home
+        </a >
+
+        </div >
+
+        </nav >
+        <!-- =========================
+        MAIN CONTENT
+        ========================== -->
+        <main class="container" >
 
         <div id="pageMessage"
-             class="message hidden">
-        </div>
-
-
+        class="message hidden" >
+        </div >
         <!-- =========================
-             WELCOME
+        WELCOME
         ========================== -->
-        <!--<section class="welcome-row">-->
-        <!--<div>
+        <!-- <section class="welcome-row" >-->
+        <!-- <div >
 
-            <h1>
-                Dashboard
-            </h1>
+        <h1 >
+        Dashboard
+        </h1 >
 
-            <p>
-                Insurance Corporate Portal
-            </p>
+        <p >
+        Insurance Corporate Portal
+        </p >
 
-        </div>-->
-        <!--<div class="user-info"
-                 id="userInfo">
-            </div>
+        </div >-->
+        <!-- <div class="user-info"
+        id="userInfo" >
+        </div >
 
-        </section>-->
+        </section >-->
         <!-- =========================
-             DASHBOARD CARDS
+        DASHBOARD CARDS
         ========================== -->
-        <section class="cards">
+        <section class="cards" >
+        <!-- <div class="card" >
+        <span > Renewal</span >
+        <strong id="countRenewal" > 0</strong >
+        </div >-->
+        <!-- <div class="card" >
+        <span > Prospective</span >
+        <strong id="countProspective" > 0</strong >
+        </div >
 
-            <div class="card">
-                <span>Renewal</span>
-                <strong id="countRenewal">0</strong>
-            </div>
+        <div class="card" >
+        <span > Lost Policy</span >
+        <strong id="countLost" > 0</strong >
+        </div >
 
-            <!--<div class="card">
-                <span>Prospective</span>
-                <strong id="countProspective">0</strong>
-            </div>
+        <div class="card" >
+        <span > Marketing Renewal</span >
+        <strong id="countMarketingRenewal" > 0</strong >
+        </div >-->
+        <!-- <div class="card" >
+        <span > Renewed</span >
+        <strong id="countRenewed" > 0</strong >
+        </div >-->
+        <!-- <div class="card" >
+        <span > Follow-up</span >
+        <strong id="countFollowUp" > 0</strong >
+        </div >
 
-            <div class="card">
-                <span>Lost Policy</span>
-                <strong id="countLost">0</strong>
-            </div>
+        <div class="card" >
+        <span > New Request</span >
+        <strong id="countNewRequest" > 0</strong >
+        </div >-->
+        <div class="card clickable" id="cardAGEL" title="Click to view all records" >
+        <span > AGEL</span >
+        <strong id="countAGEL" > 0</strong >
+        </div >
 
-            <div class="card">
-                <span>Marketing Renewal</span>
-                <strong id="countMarketingRenewal">0</strong>
-            </div>-->
+        <div class="card clickable" id="cardAEL" title="Click to view AEL records" >
+        <span > AEL</span >
+        <strong id="countAEL" > 0</strong >
+        </div >
 
-            <div class="card">
-                <span>Renewed</span>
-                <strong id="countRenewed">0</strong>
-            </div>
+        <div class="card clickable" id="cardAPSEZ" title="Click to view APSEZ records" >
+        <span > APSEZ</span >
+        <strong id="countAPSEZ" > 0</strong >
+        </div >
 
-            <!--<div class="card">
-                <span>Follow-up</span>
-                <strong id="countFollowUp">0</strong>
-            </div>
+        <div class="card clickable" id="cardATGL" title="Click to view ATGL records" >
+        <span > ATGL</span >
+        <strong id="countATGL" > 0</strong >
+        </div >
 
-            <div class="card">
-                <span>New Request</span>
-                <strong id="countNewRequest">0</strong>
-            </div>-->
+        <div class="card clickable" id="cardAESL" title="Click to view AESL records" >
+        <span > AESL</span >
+        <strong id="countAESL" > 0</strong >
+        </div >
 
-        </section>
+        <div class="card clickable" id="cardAPPL" title="Click to view APPL records" >
+        <span > APPL</span >
+        <strong id="countAPPL" > 0</strong >
+        </div >
 
+        <div class="card clickable" id="cardOthers" title="Click to view Others records" >
+        <span > Others</span >
+        <strong id="countOthers" > 0</strong >
+        </div >
 
+        <div class="card clickable" id="cardAPL" title="Click to view APL records" >
+        <span > APL</span >
+        <strong id="countAPL" > 0</strong >
+        </div >
+
+        <div class="card clickable" id="cardACC" title="Click to view ACC records" >
+        <span > ACC</span >
+        <strong id="countACC" > 0</strong >
+        </div >
+
+        <div class="card clickable" id="cardAmbuja" title="Click to view Ambuja records" >
+        <span > Ambuja</span >
+        <strong id="countAmbuja" > 0</strong >
+        </div >
+
+        <div class="card clickable" id="cardNDTV" title="Click to view NDTV records" >
+        <span > NDTV</span >
+        <strong id="countNDTV" > 0</strong >
+        </div >
+
+        </section >
         <!-- =========================
-             MARKETING FOLLOW-UP
+        fo dashaboard
         ========================== -->
-        <!--<section id="sectionFollowUp"
-                 class="panel">
-
-            <div class="panel-title">
-                Marketing Follow-up
-            </div>
-
-            <div class="table-wrap">
-
-                <table>
-
-                    <thead>
-
-                        <tr>
-                            <th>Client</th>
-                            <th>Tentative Date</th>
-                            <th>Premium</th>
-                            <th>Follow-up Date</th>
-                            <th>Created By</th>
-                        </tr>
-
-                    </thead>
-
-                    <tbody id="followUpBody">
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>-->
         <!-- =========================
-             NEW MARKETING REQUEST
+        AGEL ENTITY RFQ RECORDS
         ========================== -->
-        <!--<section id="sectionNewRequest"
-                 class="panel">
+        <section id="sectionAgelProducts" class="panel" style="display:none; margin-top:25px;" >
 
-            <div class="panel-title">
-                New Marketing Requests
-            </div>
+        <div class="panel-title" id="agelTitle" >
+        AGEL - All Products
+        </div >
 
-            <div class="table-wrap">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin:15px 0;" >
 
-                <table>
+        <input type="text"
+        id="agelSearch"
+        placeholder="Search RFQ / Insured Name"
+        style="padding:10px; min-width:220px;" / >
 
-                    <thead>
+        <select id="agelProduct"
+        style="padding:10px; min-width:150px;" >
+        <option value="" > All Products</option >
+        <option value="SAT" > SAT</option >
+        <option value="CGL" > CGL</option >
+        <option value="IAR" > IAR</option >
+        <option value="Marine" > Marine</option >
+        <option value="PEEI" > PEEI</option >
+        <option value="EAR" > EAR</option >
+        </select >
 
-                        <tr>
-                            <th>Date</th>
-                            <th>Client</th>
-                            <th>Group</th>
-                            <th>Policy</th>
-                            <th>Assigned To</th>
-                            <th>Status</th>
-                            <th>Documents</th>
-                            <th>Action</th>
-                        </tr>
+        <button type="button" id="agelSearchBtn" >
+        Search
+        </button >
 
-                    </thead>
+        </div >
 
-                    <tbody id="newRequestBody">
-                    </tbody>
+        <div class="table-wrap" >
 
-                </table>
+        <table >
+        <thead >
+        <tr >
+        <th > RFQ Number</th >
+        <th > Insured Name</th >
+        <th > Product</th >
+        <th > Created Date</th >
+        <th > Created By</th >
+        <th > Status</th >
+        <th > Action</th >
+        </tr >
+        </thead >
 
-            </div>
+        <tbody id="agelProductBody" >
+        <tr >
+        <td colspan="7" class="empty" >
+        Select an entity card to view records.
+        </td >
+        </tr >
+        </tbody >
+        </table >
 
-        </section>-->
+        </div >
+
+        <div id="agelPager"
+        style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:15px;" >
+        </div >
+
+        </section >
         <!-- =========================
-             RENEWAL
+        MARKETING FOLLOW-UP
         ========================== -->
-        <!--<section id="sectionRenewal"
-                 class="panel">
+        <!-- <section id="sectionFollowUp"
+        class="panel" >
 
-            <div class="panel-title">
-                Renewal Policies
-            </div>
+        <div class="panel-title" >
+        Marketing Follow-up
+        </div >
 
-            <div class="table-wrap">
+        <div class="table-wrap" >
 
-                <table>
+        <table >
 
-                    <thead>
+        <thead >
 
-                        <tr>
-                            <th>Insured</th>
-                            <th>Product</th>
-                            <th>Premium</th>
-                            <th>Policy End Date</th>
-                        </tr>
+        <tr >
+        <th > Client</th >
+        <th > Tentative Date</th >
+        <th > Premium</th >
+        <th > Follow-up Date</th >
+        <th > Created By</th >
+        </tr >
 
-                    </thead>
+        </thead >
 
-                    <tbody id="renewalBody">
-                    </tbody>
+        <tbody id="followUpBody" >
+        </tbody >
 
-                </table>
+        </table >
 
-            </div>
+        </div >
 
-        </section>-->
+        </section >-->
         <!-- =========================
-             PROSPECTIVE CLIENTS
+        NEW MARKETING REQUEST
         ========================== -->
-        <!--<section id="sectionProspective"
-                 class="panel">
+        <!-- <section id="sectionNewRequest"
+        class="panel" >
 
-            <div class="panel-title">
-                Prospective Clients
-            </div>
+        <div class="panel-title" >
+        New Marketing Requests
+        </div >
 
-            <div class="table-wrap">
+        <div class="table-wrap" >
 
-                <table>
+        <table >
 
-                    <thead>
+        <thead >
 
-                        <tr>
-                            <th>Product</th>
-                            <th>Date</th>
-                            <th>Insured</th>
-                            <th>Amount</th>
-                            <th>Intermediary</th>
-                            <th>Quotation</th>
-                        </tr>
+        <tr >
+        <th > Date</th >
+        <th > Client</th >
+        <th > Group</th >
+        <th > Policy</th >
+        <th > Assigned To</th >
+        <th > Status</th >
+        <th > Documents</th >
+        <th > Action</th >
+        </tr >
 
-                    </thead>
+        </thead >
 
-                    <tbody id="prospectiveBody">
-                    </tbody>
+        <tbody id="newRequestBody" >
+        </tbody >
 
-                </table>
+        </table >
 
-            </div>
+        </div >
 
-        </section>-->
+        </section >-->
         <!-- =========================
-             LOST POLICIES
+        RENEWAL
         ========================== -->
-        <!--<section id="sectionLost"
-                 class="panel">
+        <!-- <section id="sectionRenewal"
+        class="panel" >
 
-            <div class="panel-title">
-                Lost Policies
-            </div>
+        <div class="panel-title" >
+        Renewal Policies
+        </div >
 
-            <div class="table-wrap">
+        <div class="table-wrap" >
 
-                <table>
+        <table >
 
-                    <thead>
+        <thead >
 
-                        <tr>
-                            <th>Insurer</th>
-                            <th>Product</th>
-                            <th>Premium</th>
-                            <th>Policy End Date</th>
-                            <th>Created</th>
-                        </tr>
+        <tr >
+        <th > Insured</th >
+        <th > Product</th >
+        <th > Premium</th >
+        <th > Policy End Date</th >
+        </tr >
 
-                    </thead>
+        </thead >
 
-                    <tbody id="lostBody">
-                    </tbody>
+        <tbody id="renewalBody" >
+        </tbody >
 
-                </table>
+        </table >
 
-            </div>
+        </div >
 
-        </section>-->
+        </section >-->
         <!-- =========================
-             MARKETING RENEWAL
+        PROSPECTIVE CLIENTS
         ========================== -->
-        <!--<section id="sectionMarketingRenewal"
-                 class="panel">
+        <!-- <section id="sectionProspective"
+        class="panel" >
 
-            <div class="panel-title">
-                Marketing Renewal Policies
-            </div>
+        <div class="panel-title" >
+        Prospective Clients
+        </div >
 
-            <div class="table-wrap">
+        <div class="table-wrap" >
 
-                <table>
+        <table >
 
-                    <thead>
+        <thead >
 
-                        <tr>
-                            <th>Insured</th>
-                            <th>Product</th>
-                            <th>Premium</th>
-                            <th>End Date</th>
-                            <th>User</th>
-                            <th>Days Left</th>
-                        </tr>
+        <tr >
+        <th > Product</th >
+        <th > Date</th >
+        <th > Insured</th >
+        <th > Amount</th >
+        <th > Intermediary</th >
+        <th > Quotation</th >
+        </tr >
 
-                    </thead>
+        </thead >
 
-                    <tbody id="marketingRenewalBody">
-                    </tbody>
+        <tbody id="prospectiveBody" >
+        </tbody >
 
-                </table>
+        </table >
 
-            </div>
+        </div >
 
-        </section>-->
+        </section >-->
         <!-- =========================
-             RENEWED
+        LOST POLICIES
         ========================== -->
-        <!--<section id="sectionRenewed"
-                 class="panel">
+        <!-- <section id="sectionLost"
+        class="panel" >
 
-            <div class="panel-title">
-                Renewed Policies
-            </div>
+        <div class="panel-title" >
+        Lost Policies
+        </div >
 
-            <div class="table-wrap">
+        <div class="table-wrap" >
 
-                <table>
+        <table >
 
-                    <thead>
+        <thead >
 
-                        <tr>
-                            <th>Product</th>
-                            <th>Insurer</th>
-                            <th>Renew Date</th>
-                            <th>Start</th>
-                            <th>End</th>
-                            <th>Premium</th>
-                        </tr>
+        <tr >
+        <th > Insurer</th >
+        <th > Product</th >
+        <th > Premium</th >
+        <th > Policy End Date</th >
+        <th > Created</th >
+        </tr >
 
-                    </thead>
+        </thead >
 
-                    <tbody id="renewedBody">
-                    </tbody>
+        <tbody id="lostBody" >
+        </tbody >
 
-                </table>
+        </table >
 
-            </div>
+        </div >
 
-        </section>-->
+        </section >-->
         <!-- =========================
-             USERS / CLIENTS
+        MARKETING RENEWAL
         ========================== -->
-        <!--<section class="panel">
+        <!-- <section id="sectionMarketingRenewal"
+        class="panel" >
 
-            <div class="panel-title">
-                Users / Clients
-            </div>
+        <div class="panel-title" >
+        Marketing Renewal Policies
+        </div >
 
-            <div class="client-list"
-                 id="clientList">
-            </div>
+        <div class="table-wrap" >
 
-        </section>-->
+        <table >
 
-    </main>
+        <thead >
 
+        <tr >
+        <th > Insured</th >
+        <th > Product</th >
+        <th > Premium</th >
+        <th > End Date</th >
+        <th > User</th >
+        <th > Days Left</th >
+        </tr >
 
-    <!-- =========================
-         FOOTER
-    ========================== -->
-    <footer>
+        </thead >
 
-        Developed &amp; Maintained by  Technical |
+        <tbody id="marketingRenewalBody" >
+        </tbody >
+
+        </table >
+
+        </div >
+
+        </section >-->
+        <!-- =========================
+        RENEWED
+        ========================== -->
+        <!-- <section id="sectionRenewed"
+        class="panel" >
+
+        <div class="panel-title" >
+        Renewed Policies
+        </div >
+
+        <div class="table-wrap" >
+
+        <table >
+
+        <thead >
+
+        <tr >
+        <th > Product</th >
+        <th > Insurer</th >
+        <th > Renew Date</th >
+        <th > Start</th >
+        <th > End</th >
+        <th > Premium</th >
+        </tr >
+
+        </thead >
+
+        <tbody id="renewedBody" >
+        </tbody >
+
+        </table >
+
+        </div >
+
+        </section >-->
+        <!-- =========================
+        USERS / CLIENTS
+        ========================== -->
+        <!-- <section class="panel" >
+
+        <div class="panel-title" >
+        Users / Clients
+        </div >
+
+        <div class="client-list"
+        id="clientList" >
+        </div >
+
+        </section >-->
+        </main >
+        <!-- =========================
+        FOOTER
+        ========================== -->
+        <footer >
+
+        Developed &amp; Maintained by Technical |
         Copyright &copy;
 
-        <span id="year"></span>
+        <span id="year" > </span >
 
-    </footer>
+        </footer >
+        <!-- =========================
+        JAVASCRIPT
+        ========================== -->
+        <!-- <script src="/js/dashboard.js?v=2" > </script >-->
+        <script src="/js/dashboard.js?v=5" > </script >
+        <!-- AGEL dashboard (all new AGEL code lives here) -->
+        <script src="/js/dashboardV1.js?v=1" > </script >
 
-
-    <!-- =========================
-         JAVASCRIPT
-    ========================== -->
-    <!--<script src="/js/dashboard.js?v=2"></script>-->
-    <script src="/js/dashboard.js?v=5"></script>
-
-</body>
-</html>
+        </body >
+        </html >

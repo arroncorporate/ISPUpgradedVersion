@@ -26,7 +26,7 @@ public interface IPEEIGenerateSlip_Service
     Task<List<PeeiClaimDto>> GetClaimsAsync(int quotationId);
 
     // view page (quotation list)
-    Task<List<PeeiQuoteListDto>> GetQuoteListAsync();
+    Task<List<PeeiQuoteListDto>> GetQuoteListAsync(long loginId);
     Task<long> GetQuotationIdAsync(long quoteId);
     Task<PeeiResponse> DeleteQuoteAsync(long quoteId);
 

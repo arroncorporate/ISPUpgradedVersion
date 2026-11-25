@@ -324,9 +324,9 @@ public class PEEIGenerateSlip_Service : IPEEIGenerateSlip_Service
     // =====================================================================
     //  VIEW PAGE
     // =====================================================================
-    public async Task<List<PeeiQuoteListDto>> GetQuoteListAsync()
+    public async Task<List<PeeiQuoteListDto>> GetQuoteListAsync(long loginId)
     {
-        var list = await _repo.GetQuoteListAsync();
+        var list = await _repo.GetQuoteListAsync(loginId);
         var numbers = await _repo.GetQuoteNumbersAsync();
         foreach (var x in list)
             x.QuoteNumber = numbers.TryGetValue(x.QuoteId, out var n) ? n : "";
