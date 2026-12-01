@@ -155,6 +155,7 @@
 
 using System;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace ArronInsurance.Api.Common
 {
@@ -227,6 +228,7 @@ namespace ArronInsurance.Api.Common
             // Remove query string before matching the path
             var queryIndex = cleanUrl.IndexOf('?');
 
+            var queryString = queryIndex >= 0 ? cleanUrl[queryIndex..] : "";
             if (queryIndex >= 0)
                 cleanUrl = cleanUrl.Substring(0, queryIndex);
 
@@ -235,6 +237,29 @@ namespace ArronInsurance.Api.Common
 
             if (!cleanUrl.StartsWith("/"))
                 cleanUrl = "/" + cleanUrl;
+
+            if (cleanUrl.Equals("/Money/All_Risk_Calc_Master.aspx", StringComparison.OrdinalIgnoreCase) ||
+                cleanUrl.Equals("/Money/View_All_Risk_Calc.aspx", StringComparison.OrdinalIgnoreCase))
+            {
+                var query = QueryHelpers.ParseQuery(queryString);
+                if (query.TryGetValue("Info", out var productValues) &&
+                    int.TryParse(productValues.ToString(), out var productId))
+                {
+                    if (productId == 44)
+                    {
+                        return cleanUrl.Equals("/Money/All_Risk_Calc_Master.aspx", StringComparison.OrdinalIgnoreCase)
+                            ? "/CGL/premium-calc.html"
+                            : "/CGL/view-cgl-quotation.html";
+                    }
+
+                    if (productId is 40 or 41 or 42 or 50)
+                    {
+                        return cleanUrl.Equals("/Money/All_Risk_Calc_Master.aspx", StringComparison.OrdinalIgnoreCase)
+                            ? "/AllRisk/all-risk-calc.html"
+                            : "/AllRisk/view-quotation.html";
+                    }
+                }
+            }
 
             return UrlMappings.TryGetValue(cleanUrl, out var newUrl)
                 ? newUrl
@@ -262,5 +287,4 @@ namespace ArronInsurance.Api.Common
         }
     }
 }
-
 

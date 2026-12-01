@@ -51,7 +51,9 @@ using ArronInsurance.Api.Master.UserPermission.Repositories;
 using ArronInsurance.Api.Master.UserPermission.Services;
 using ArronInsurance.Api.Peei.Repositories;
 using ArronInsurance.Api.Repositories;
+using ArronInsurance.Api.Repositories.AllRisk;
 using ArronInsurance.Api.Services;
+using ArronInsurance.Api.Services.AllRisk;
 using IAR.MVC10.Data;
 using IAR.MVC10.Services.IAR;
 using IAR.MVC10.Services.Engineering;
@@ -193,6 +195,7 @@ builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
 {
+    options.CustomSchemaIds(type => type.FullName?.Replace('+', '.') ?? type.Name);
     options.AddSecurityDefinition("Bearer",
         new OpenApiSecurityScheme
         {
@@ -232,6 +235,14 @@ builder.Services.AddScoped<ICglRepository, CglRepository>();
 builder.Services.AddScoped<ICglService, CglService>();
 builder.Services.AddScoped<CglDocumentService>();
 builder.Services.AddScoped<ICglEmailService, lEmailService>();
+
+// =====================================================
+// ALL RISK LOOKUPS
+// =====================================================
+builder.Services.AddScoped<IAllRiskLookupService, AllRiskLookupService>();
+builder.Services.AddScoped<IAllRiskQuoteRepository, AllRiskQuoteRepository>();
+builder.Services.AddScoped<IAllRiskQuoteService, AllRiskQuoteService>();
+builder.Services.AddScoped<AllRiskDocumentService>();
 
 // =====================================================
 // ENGINEERING ABOVE RISK
