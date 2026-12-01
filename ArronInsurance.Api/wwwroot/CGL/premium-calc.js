@@ -28,6 +28,13 @@
 
     document.addEventListener('DOMContentLoaded', initialize);
 
+    // CLONE MODE (?clone=1): the existing quotation is loaded into the form but kept as a NEW record
+    // (no quoteId / quotationId / location ids), so "Save Quotation" inserts a new quotation.
+    function isCloneMode() {
+        const c = String(new URLSearchParams(window.location.search).get('clone') ?? '').toLowerCase();
+        return c === '1' || c === 'true';
+    }
+
     async function initialize() {
         if (!state.loginId) {
             window.location.replace('/AdminLogin.html');
@@ -64,6 +71,13 @@
             state.slipGenerated = params.get('slipGenerated') === 'true';
             if (quoteId > 0) {
                 await loadQuote(quoteId, quotationId > 0 ? quotationId : null);
+                if (isCloneMode()) {                      // CLONE = INSERT mode
+                    state.quoteId = null;
+                    state.quotationId = null;
+                    state.quoteNumber = null;
+                    state.slipGenerated = false;
+                    $('saveQuote').textContent = 'Save Quotation';
+                }
             }
         } catch (error) {
             showMessage(error.message, false);
@@ -680,7 +694,7 @@
             checkItems('specialRequirements', quote.specialRequirementIds ?? quote.SpecialRequirementIds ?? []);
 
             state.locations = (quote.locations ?? quote.Locations ?? []).map(location => ({
-                id: location.id ?? location.Id,
+                id: isCloneMode() ? null : (location.id ?? location.Id),
                 locationNo: Number(location.locationNo ?? location.LocationNo),
                 entityMigrationMasterId: Number(location.entityMigrationMasterId ?? location.EntityMigrationMasterId),
                 entityName: location.entityName ?? location.EntityName ?? '',
@@ -696,6 +710,17 @@
             renderLocationNumbers();
             resetLocationForm();
             calculatePremium();
+            if (isCloneMode()) {
+                // CLONE: keep every value, but detach from the source record so Save inserts a NEW quotation
+                state.quoteId = null;
+                state.quotationId = null;
+                state.quoteNumber = null;
+                state.slipGenerated = false;
+                $('saveQuote').textContent = 'Save Quotation';
+                state.hasUnsavedChanges = false;
+                showMessage('Clone mode: values are copied from the existing quotation. Click Save Quotation to create a NEW quotation; the original will not be changed.', true, true);   // green line only, no popup
+                return;
+            }
             $('saveQuote').textContent = 'Update Quotation';
             state.hasUnsavedChanges = false;
         } finally {
@@ -781,6 +806,7 @@
 
         setSaving(true);
         const isUpdate = state.quoteId !== null;
+        const savedFromClone = isCloneMode();            // clone save: show only the green line, no popup box
         const quoteWasModified = state.hasUnsavedChanges;
         const previousQuotationId = state.quotationId;
         const endpoint = isUpdate
@@ -813,6 +839,7 @@
             url.searchParams.set('quoteId', state.quoteId);
             url.searchParams.set('quotationId', state.quotationId);
             url.searchParams.set('slipGenerated', String(state.slipGenerated));
+            url.searchParams.delete('clone');                 // saved clone is now a normal quotation
             window.history.replaceState(null, '', url);
 
             const quoteNumberMessage = state.quoteNumber
@@ -823,7 +850,8 @@
             } else {
                 showMessage(
                     `${isUpdate ? 'Quotation updated' : 'Quotation saved'} successfully...!!${quoteNumberMessage}`,
-                    true);
+                    true,
+                    savedFromClone);
             }
         } catch (error) {
             showMessage(error.message, false);
@@ -845,12 +873,14 @@
             : state.quoteId ? 'Update Quotation' : 'Save Quotation';
     }
 
-    function showMessage(text, success) {
+    function showMessage(text, success, inlineOnly = false) {
         const message = $('message');
         message.textContent = text;
         message.className = `cgl-message ${success ? 'success' : 'error'}`;
         message.hidden = false;
         message.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        if (inlineOnly) return;                           // green/red line only, no popup box
 
         const title = success ? 'Success' : 'Cannot Save';
         if (window.Swal) {

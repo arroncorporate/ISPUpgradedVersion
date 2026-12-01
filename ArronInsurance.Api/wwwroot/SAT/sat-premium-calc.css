@@ -760,8 +760,13 @@
 
     .sat-list-page table.sat-grid-table th:last-child,
     .sat-list-page table.sat-grid-table td:last-child {
-        width: 100px;
-        min-width: 100px;
+        width: 120px;
+        min-width: 120px;
+    }
+
+    /* 4 action icons now (edit, slip, clone, delete): widen Options (overrides the inline <col> width) */
+    .sat-list-page table.sat-grid-table col:last-child {
+        width: 120px !important;
     }
 
     .sat-list-page table.sat-grid-table th,
@@ -924,6 +929,12 @@
         color: #5b19b8;
     }
 
+    .sat-list-page .sat-icon-btn.clone:hover {
+        border-color: #b7e4c7;
+        background: #e6f6ee;
+        color: #15803d;
+    }
+
     .sat-list-page .sat-icon-btn.delete:hover {
         border-color: #f6c6c1;
         background: #fdecec;
@@ -982,4 +993,3 @@
                 flex: 1;
             }
 }
-

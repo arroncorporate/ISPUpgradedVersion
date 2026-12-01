@@ -150,6 +150,9 @@
             const editHref = qid > 0 && quotationId > 0
                 ? `/IAR/PremiumCalc.html?quoteId=${encodeURIComponent(qid)}&quotationId=${encodeURIComponent(quotationId)}&productId=${encodeURIComponent(state.productId)}`
                 : `#`;
+            const cloneHref = qid > 0 && quotationId > 0
+                ? `/IAR/PremiumCalc.html?quoteId=${encodeURIComponent(qid)}&quotationId=${encodeURIComponent(quotationId)}&productId=${encodeURIComponent(state.productId)}&clone=1`
+                : `#`;
             const slipHref = qid > 0 && quotationId > 0
                 ? `/IAR/GenerateSlip.html?quoteId=${encodeURIComponent(qid)}&quotationId=${encodeURIComponent(quotationId)}&productId=${encodeURIComponent(state.productId)}`
                 : `#`;
@@ -169,6 +172,7 @@
                     <div class="cgl-actions">
                         <a class="cgl-icon-btn edit" href="${editHref}" data-edit-quote="${esc(qid)}" data-edit-quotation="${esc(quotationId)}" title="Edit quotation" aria-label="Edit quotation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></a>
                         <a class="cgl-icon-btn slip" href="${slipHref}" data-slip-quote="${esc(qid)}" data-slip-quotation="${esc(quotationId)}" title="Generate Slip" aria-label="Generate slip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/></svg></a>
+                        <a class="cgl-icon-btn clone" href="${cloneHref}" data-clone-quote="${esc(qid)}" data-clone-quotation="${esc(quotationId)}" title="Clone quotation" aria-label="Clone quotation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></a>
                         <button type="button" class="cgl-icon-btn delete" data-delete="${esc(qid)}" title="Delete quotation" aria-label="Delete quotation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 10v6M14 10v6"/></svg></button>
                     </div>
                 </td>
@@ -343,8 +347,8 @@
     }
 
     document.getElementById('btnSearch').onclick = () => search().catch(e => setMessage(e.message));
-    ['ByMonth','ByName','ByDate'].forEach((id, i) => { const el = document.getElementById(id); const box = document.getElementById(['monthFilterBox','nameFilterBox','dateFilterBox'][i]); const sync = () => box && box.classList.toggle('selected', el.checked); el.addEventListener('change', sync); sync(); });
-    document.getElementById('CombineFilters').addEventListener('change', () => { ['monthFilterBox','nameFilterBox','dateFilterBox'].forEach(id => document.getElementById(id)?.classList.toggle('selected', document.getElementById('CombineFilters').checked)); });
+    ['ByMonth', 'ByName', 'ByDate'].forEach((id, i) => { const el = document.getElementById(id); const box = document.getElementById(['monthFilterBox', 'nameFilterBox', 'dateFilterBox'][i]); const sync = () => box && box.classList.toggle('selected', el.checked); el.addEventListener('change', sync); sync(); });
+    document.getElementById('CombineFilters').addEventListener('change', () => { ['monthFilterBox', 'nameFilterBox', 'dateFilterBox'].forEach(id => document.getElementById(id)?.classList.toggle('selected', document.getElementById('CombineFilters').checked)); });
     document.getElementById('btnAll').onclick = () => {
         state.startRow = 1;
         state.endRow = 50;
@@ -395,11 +399,12 @@
     document.getElementById('quotationBody').onclick = async e => {
         const edit = e.target.closest('[data-edit-quote]');
         const slip = e.target.closest('[data-slip-quote]');
-        const action = edit || slip;
+        const clone = e.target.closest('[data-clone-quote]');
+        const action = edit || slip || clone;
         if (action) {
             e.preventDefault();
-            const quoteId = Number(action.dataset.editQuote || action.dataset.slipQuote || 0);
-            let quotationId = Number(action.dataset.editQuotation || action.dataset.slipQuotation || 0);
+            const quoteId = Number(action.dataset.editQuote || action.dataset.slipQuote || action.dataset.cloneQuote || 0);
+            let quotationId = Number(action.dataset.editQuotation || action.dataset.slipQuotation || action.dataset.cloneQuotation || 0);
             if (!quoteId) {
                 setMessage('Invalid quotation ID.');
                 return;
@@ -410,9 +415,11 @@
                     quotationId = Number(prop(resolved, 'quotationId', 'QuotationId') || 0);
                 }
                 if (!quotationId) throw new Error('Quotation detail ID was not found for this quotation.');
-                const target = edit
-                    ? `/IAR/PremiumCalc.html?quoteId=${encodeURIComponent(quoteId)}&quotationId=${encodeURIComponent(quotationId)}&productId=${encodeURIComponent(state.productId)}`
-                    : `/IAR/GenerateSlip.html?quoteId=${encodeURIComponent(quoteId)}&quotationId=${encodeURIComponent(quotationId)}&productId=${encodeURIComponent(state.productId)}`;
+                const target = clone
+                    ? `/IAR/PremiumCalc.html?quoteId=${encodeURIComponent(quoteId)}&quotationId=${encodeURIComponent(quotationId)}&productId=${encodeURIComponent(state.productId)}&clone=1`
+                    : edit
+                        ? `/IAR/PremiumCalc.html?quoteId=${encodeURIComponent(quoteId)}&quotationId=${encodeURIComponent(quotationId)}&productId=${encodeURIComponent(state.productId)}`
+                        : `/IAR/GenerateSlip.html?quoteId=${encodeURIComponent(quoteId)}&quotationId=${encodeURIComponent(quotationId)}&productId=${encodeURIComponent(state.productId)}`;
                 location.href = target;
             } catch (err) {
                 setMessage(err.message || 'Unable to open quotation.');

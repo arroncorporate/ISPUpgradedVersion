@@ -1,7 +1,7 @@
 // @ts-nocheck
 // ===== PEEI safety net v3 (independent of the main script below): default dates, Expiry = Inception + 1 year,
 // clear Company/Address after Save Location, and show any script error on the page =====
-(function() {
+(function () {
     function $(i) { return document.getElementById(i); }
     function pad(n) { return String(n).padStart(2, "0"); }
     function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -15,8 +15,8 @@
         var a = $("inceptionDate"), b = $("expiryDate"); if (a) a.value = ""; if (b) b.value = "";
     }
     blankDates(); window.addEventListener("pageshow", blankDates);
-    ["change", "input"].forEach(function(ev) {
-        document.addEventListener(ev, function(e) {
+    ["change", "input"].forEach(function (ev) {
+        document.addEventListener(ev, function (e) {
             if (e.target && e.target.id === "inceptionDate") {
                 var s = e.target.value, b = $("expiryDate");
                 if (s && Number(s.slice(0, 4)) >= 1900 && b) b.value = plusYear(s);
@@ -25,16 +25,16 @@
     });
     function clearLoc() {
         var c = $("locCompany"), a = $("locAddress");
-        if (c) { var i = Array.prototype.findIndex.call(c.options, function(o) { return o.value === ""; }); if (i >= 0) c.selectedIndex = i; }
+        if (c) { var i = Array.prototype.findIndex.call(c.options, function (o) { return o.value === ""; }); if (i >= 0) c.selectedIndex = i; }
         if (a) { a.value = ""; a.defaultValue = ""; }
     }
-    document.addEventListener("click", function(e) {
+    document.addEventListener("click", function (e) {
         if (!(e.target.closest && e.target.closest("#btnSaveLoc"))) return;
-        [0, 60, 300].forEach(function(ms) {
-            setTimeout(function() { var m = $("message"); if (m && /Location added/i.test(m.textContent)) clearLoc(); }, ms);
+        [0, 60, 300].forEach(function (ms) {
+            setTimeout(function () { var m = $("message"); if (m && /Location added/i.test(m.textContent)) clearLoc(); }, ms);
         });
     });
-    window.addEventListener("error", function(e) {
+    window.addEventListener("error", function (e) {
         var m = $("message"); if (!m) return;
         m.textContent = "Script error: " + (e.message || "unknown") + (e.lineno ? " (line " + e.lineno + ")" : "");
         m.className = "message error";
@@ -42,7 +42,7 @@
     console.log("PEEI safety net v3 loaded");
 })();
 
-(function() {
+(function () {
     // =====================================================
     // PEEI Risk Calc - all client-side logic
     // Locations and claims are kept in this page (like ViewState in the old .aspx)
@@ -59,6 +59,7 @@
 
     let locations = [];
     let claims = [];
+    let cloneSourceId = 0;                                 // CLONE MODE: id of the quotation being copied (0 = normal new/edit mode)
     let tempId = 0;                                        // negative ids for rows not saved in the DB yet
     const nextTempId = () => --tempId;
     let rates = { eq: 0, stfi: 0, terror: 0, gst: 18 };   // per-mille rates; overwritten from API
@@ -86,13 +87,33 @@
         for (const [k, v] of new URLSearchParams(window.location.search)) if (k.toLowerCase() === name.toLowerCase()) return v;
         return "";
     }
+    // CLONE MODE (?clone=1): the existing quotation is loaded into the form but kept as a NEW record
+    // (quotationId = 0, temp location / claim ids), so "Save Quotation" inserts a new quotation.
+    function isCloneMode() {
+        const c = String(urlParam("clone") || "").toLowerCase();
+        return c === "1" || c === "true";
+    }
+    // after a cloned quotation is saved, point the address bar to the NEW quotation (a refresh must not clone again)
+    function setUrlToSavedQuotation(id, quoteId) {
+        const u = new URL(window.location.href);
+        [...u.searchParams.keys()].forEach(k => { if (["clone", "quotationid", "quoteid"].includes(k.toLowerCase())) u.searchParams.delete(k); });
+        u.searchParams.set("QuotationID", id);
+        if (quoteId) u.searchParams.set("QuoteID", quoteId);
+        window.history.replaceState(null, "", u);
+    }
     async function loadQuotation() {
         const qid = parseInt(urlParam("QuotationID"), 10) || 0;
         if (!qid) return;                                   // new quotation: nothing to load
         try {
             const q = await getJson(`/quotation?quotationId=${qid}`, true);
-            byId("quotationId").value = q.id;
-            byId("btnSave").textContent = "Update Quotation";
+            if (isCloneMode()) {                            // CLONE = INSERT mode
+                cloneSourceId = qid;
+                byId("quotationId").value = 0;
+                byId("btnSave").textContent = "Save Quotation";
+            } else {
+                byId("quotationId").value = q.id;
+                byId("btnSave").textContent = "Update Quotation";
+            }
 
             // 1. client information
             byId("listedEntity").value = String(q.listedEntityId || "");
@@ -137,6 +158,10 @@
             byId("specialConditionsList").innerHTML = "";
             (q.specialConditions && q.specialConditions.length ? q.specialConditions : [""]).forEach(t => addSpecialRow(t));
             byId("specialNote").value = q.specialNote || "";
+            if (isCloneMode()) {
+                showMessage("Clone mode: values are copied from the existing quotation. Click Save Quotation to create a NEW quotation; the original will not be changed.", true);
+                clearTimeout(window._msgTimer);             // keep the green line visible until the next action
+            }
         } catch (e) { showMessage("Quotation could not be loaded: " + e.message, false); }
     }
 
@@ -541,10 +566,15 @@
         if (!requireField("coverage", "Coverage is mandatory.")) return;
         if (!validateAddons()) return;
         if (!locations.length) return showMessage("Add at least one location before saving.", false);
+        const wasClone = cloneSourceId > 0 && !p.id;          // this save creates the cloned quotation
         try {
             const r = await postJson("/quotation/save", p);
             byId("quotationId").value = r.id ?? p.id;
             byId("btnSave").textContent = "Update Quotation";
+            if (wasClone) {                                  // the clone is now a normal quotation
+                cloneSourceId = 0;
+                setUrlToSavedQuotation(byId("quotationId").value, r.quoteId);
+            }
             showMessage((r.message || "Quotation saved successfully.") + (r.quoteNumber ? " Quote Number: " + r.quoteNumber + "." : ""), true);
             await Promise.all([loadLocations(), loadClaims()]);     // show what is really stored (DB ids)
             calculate();
@@ -578,8 +608,17 @@
 
     async function loadLocations() {
         const qid = Number(byId("quotationId").value);
-        if (qid > 0) {
-            try { locations = await getJson(`/locations?quotationId=${qid}`); }
+        const srcId = qid > 0 ? qid : cloneSourceId;        // clone: read the SOURCE quotation's locations
+        if (srcId > 0) {
+            try {
+                locations = await getJson(`/locations?quotationId=${srcId}`);
+                if (qid <= 0) {                              // clone: detach every row from the source record (new temp ids)
+                    locations = locations.map(l => {
+                        const { quotationId, ...rest } = l;
+                        return { ...rest, id: nextTempId(), annexure: (l.annexure || []).map(a => { const { id, locationId, quotationId, ...r } = a; return r; }) };
+                    });
+                }
+            }
             catch (e) { showMessage(e.message, false); }
         }
         renderLocations();
@@ -713,8 +752,12 @@
     }
     async function loadClaims() {
         const qid = Number(byId("quotationId").value);
-        if (qid > 0) {
-            try { claims = await getJson(`/claims?quotationId=${qid}`); }
+        const srcId = qid > 0 ? qid : cloneSourceId;        // clone: read the SOURCE quotation's claims
+        if (srcId > 0) {
+            try {
+                claims = await getJson(`/claims?quotationId=${srcId}`);
+                if (qid <= 0) claims = claims.map(c => { const { quotationId, ...rest } = c; return { ...rest, id: nextTempId() }; });   // clone: new temp ids
+            }
             catch (e) { showMessage(e.message, false); }
         }
         renderClaims();
@@ -769,7 +812,7 @@
 
     // ---------- Reset ----------
     function resetAll() {
-        byId("quotationId").value = 0;
+        byId("quotationId").value = 0; cloneSourceId = 0;
         document.querySelectorAll(".peei-left input:not([type=checkbox]):not([type=number]):not(.sc-in):not(.ad-amt), .peei-left textarea, .peei-left select")
             .forEach(el => { if (el.multiple) [...el.options].forEach(o => o.selected = false); else el.value = ""; });
         ["chkEq", "chkStfi", "chkTerror"].forEach(id => byId(id).checked = true);

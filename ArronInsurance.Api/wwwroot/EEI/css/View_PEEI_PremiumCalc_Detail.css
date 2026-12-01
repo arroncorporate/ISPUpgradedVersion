@@ -459,6 +459,12 @@
             border-color: #c7d4ff;
         }
 
+        .cgl-page .cgl-icon-btn.clone:hover {
+            background: #e6f6ee;
+            color: #15803d;
+            border-color: #b7e4c7;
+        }
+
         .cgl-page .cgl-icon-btn.slip:hover {
             background: #f2e9ff;
             color: #5b19b8;
@@ -470,6 +476,15 @@
             color: #c0392b;
             border-color: #f6c6c1;
         }
+
+    /* 4 action icons now: widen Options, take the width from Insured Name */
+    .cgl-page table.cgl-grid-table th:nth-child(6) {
+        width: 13% !important;
+    }
+
+    .cgl-page table.cgl-grid-table th:last-child {
+        width: 13% !important;
+    }
 
 @media (max-width: 1100px) {
     .cgl-page {

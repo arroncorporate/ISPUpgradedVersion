@@ -697,6 +697,7 @@
             $('saveQuote').textContent = 'Update Quotation';
 
             const url = new URL(window.location.href);
+            url.searchParams.delete('clone');                 // the saved clone is now a normal quotation
             if (state.productId) url.searchParams.set('info', state.productId);
             url.searchParams.set('quoteId', state.quoteId);
             url.searchParams.set('quotationId', state.quotationId);
@@ -723,8 +724,16 @@
             : state.quoteId ? 'Update Quotation' : 'Save Quotation';
     }
 
+    // CLONE MODE (?clone=1): the existing quotation is loaded into the form but kept as a NEW record
+    // (quotation id and annexure row ids cleared), so "Save Quotation" inserts a new quotation.
+    function isCloneMode() {
+        const c = String(new URLSearchParams(window.location.search).get('clone') ?? '').toLowerCase();
+        return c === '1' || c === 'true';
+    }
+
     async function loadQuote(quotationId) {
         state.isLoadingQuote = true;
+        const cloning = isCloneMode();
         try {
             const quote = await api(`/api/sat/quotes/${encodeURIComponent(quotationId)}`);
 
@@ -822,7 +831,7 @@
             checkClauses(clauseCsv);
 
             state.annexureRows = (quote.annexureRows ?? quote.AnnexureRows ?? []).map(r => ({
-                id: r.annexureId ?? r.AnnexureId ?? state.nextTempId--,
+                id: cloning ? state.nextTempId-- : (r.annexureId ?? r.AnnexureId ?? state.nextTempId--),   // clone: new rows (temp ids)
                 serialNo: r.serialNo ?? r.SerialNo ?? 0,
                 insuredName: r.insuredName ?? r.InsuredName ?? '',
                 locationAddress: r.locationAddress ?? r.LocationAddress ?? '',
@@ -833,14 +842,25 @@
             }));
             renderAnnexureGrid();
             recalculatePremiumPreview();
-            $('saveQuote').textContent = 'Update Quotation';
             state.hasUnsavedChanges = false;
 
-            const url = new URL(window.location.href);
-            if (state.productId) url.searchParams.set('info', state.productId);
-            url.searchParams.set('quoteId', state.quoteId);
-            url.searchParams.set('quotationId', state.quotationId);
-            window.history.replaceState(null, '', url);
+            if (cloning) {
+                // CLONE = INSERT mode: keep every value, but detach from the source record
+                state.quoteId = null;
+                state.quotationId = null;
+                state.slipGenerated = false;
+                state.placementGenerated = false;
+                $('saveQuote').textContent = 'Save Quotation';
+                showMessage('Clone mode: values are copied from the existing quotation. Click Save Quotation to create a NEW quotation; the original will not be changed.', true);
+            } else {
+                $('saveQuote').textContent = 'Update Quotation';
+
+                const url = new URL(window.location.href);
+                if (state.productId) url.searchParams.set('info', state.productId);
+                url.searchParams.set('quoteId', state.quoteId);
+                url.searchParams.set('quotationId', state.quotationId);
+                window.history.replaceState(null, '', url);
+            }
 
         } finally {
             state.isLoadingQuote = false;
