@@ -253,6 +253,15 @@
         document.addEventListener('change', markQuotationChanged);
     }
 
+    // CLONE MODE (?clone=1): the existing quotation is loaded into the form but kept as a NEW record
+    // (quoteId / quotationId / quote number cleared), so "Save Quotation" inserts a new quotation.
+    function isCloneMode() {
+        const params = new URLSearchParams(window.location.search.replace(/^\?+/, ''));
+        const key = [...params.keys()].find(name => name.toLowerCase() === 'clone');
+        const value = String(key ? params.get(key) : '').toLowerCase();
+        return value === '1' || value === 'true';
+    }
+
     async function loadQuotation() {
         state.isLoadingQuote = true;
         state.quotationLoaded = false;
@@ -290,11 +299,22 @@
                 );
             }
 
+            const cloning = isCloneMode();
             await populateQuotation(header, details, locations, claims, conditions);
             state.quotationLoaded = true;
             state.hasUnsavedChanges = false;
-            updateSaveActions();
-            updateQuotationUrl();
+            if (cloning) {
+                // CLONE = INSERT mode: keep every value, but detach from the source record
+                state.quoteId = null;
+                state.quotationId = null;
+                state.quoteNumber = '';
+                state.generateSlipStatus = '';
+                updateSaveActions();
+                showMessage('Clone mode: values are copied from the existing quotation. Click Save Quotation to create a NEW quotation; the original will not be changed.', true);
+            } else {
+                updateSaveActions();
+                updateQuotationUrl();
+            }
         } catch (error) {
             state.quotationLoaded = false;
             updateSaveActions();
@@ -476,56 +496,56 @@
     }
 
 
-function getJwtToken() {
-    return sessionStorage.getItem('authToken') ||
-        localStorage.getItem('authToken') ||
-        '';
-}
-
-async function api(url, options = {}) {
-    const token = getJwtToken();
-
-    if (!token) {
-        sessionStorage.clear();
-        localStorage.removeItem('authToken');
-        window.location.replace('/AdminLogin.html');
-        throw new Error('Login token is missing. Please log in again.');
+    function getJwtToken() {
+        return sessionStorage.getItem('authToken') ||
+            localStorage.getItem('authToken') ||
+            '';
     }
 
-    const headers = {
-        'Authorization': `Bearer ${ token }`,
-        'X-Login-Id': state.loginId,
-        'X-Login-Type': sessionStorage.getItem('loginType') ||
-            sessionStorage.getItem('TempLoginType') || '',
-        'X-Location-Id': sessionStorage.getItem('LocationID') ||
-            sessionStorage.getItem('TempLocation') || '',
-        ...(options.headers || {})
-    };
+    async function api(url, options = {}) {
+        const token = getJwtToken();
 
-    const response = await fetch(url, {
-        ...options,
-        headers
-    });
+        if (!token) {
+            sessionStorage.clear();
+            localStorage.removeItem('authToken');
+            window.location.replace('/AdminLogin.html');
+            throw new Error('Login token is missing. Please log in again.');
+        }
 
-    if (response.status === 401) {
-        sessionStorage.clear();
-        localStorage.removeItem('authToken');
-        window.location.replace('/AdminLogin.html');
-        throw new Error('Your session has expired. Please log in again.');
+        const headers = {
+            'Authorization': `Bearer ${token}`,
+            'X-Login-Id': state.loginId,
+            'X-Login-Type': sessionStorage.getItem('loginType') ||
+                sessionStorage.getItem('TempLoginType') || '',
+            'X-Location-Id': sessionStorage.getItem('LocationID') ||
+                sessionStorage.getItem('TempLocation') || '',
+            ...(options.headers || {})
+        };
+
+        const response = await fetch(url, {
+            ...options,
+            headers
+        });
+
+        if (response.status === 401) {
+            sessionStorage.clear();
+            localStorage.removeItem('authToken');
+            window.location.replace('/AdminLogin.html');
+            throw new Error('Your session has expired. Please log in again.');
+        }
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+            throw new Error(
+                data?.message ||
+                data?.title ||
+                `Request failed(${response.status}).`
+            );
+        }
+
+        return data;
     }
-
-    const data = await response.json().catch(() => null);
-
-    if (!response.ok) {
-        throw new Error(
-            data?.message ||
-            data?.title ||
-            `Request failed(${ response.status }).`
-        );
-    }
-
-    return data;
-}
 
 
     // async function api(url, options = {}) {
@@ -1603,6 +1623,9 @@ async function api(url, options = {}) {
     function updateQuotationUrl() {
         const url = new URL(window.location.href);
         url.searchParams.set('Info', String(state.productId));
+        [...url.searchParams.keys()].forEach(key => {      // a saved clone is now a normal quotation
+            if (key.toLowerCase() === 'clone') url.searchParams.delete(key);
+        });
         if (state.quoteId !== null)
             url.searchParams.set('quoteid', String(state.quoteId));
         if (state.quotationId !== null)
