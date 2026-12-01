@@ -14,5 +14,8 @@
         public bool IsRead { get; set; }
 
         public DateTime CreatedDate { get; set; }
+
+        public long QuoteId { get; set; }
+        public long QuotationId { get; set; }
     }
 }

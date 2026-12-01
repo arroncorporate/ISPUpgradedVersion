@@ -165,6 +165,32 @@
                 const isIarResponse =
                     responseId > 0 && message.toLowerCase().includes('iar');
 
+
+                const quoteId = Number(item.quoteId || item.QuoteId || 0);
+                const quotationId = Number(item.quotationId || item.QuotationId || 0);
+
+                // const rfqMatch = message.match(
+                //     /RFQ\s*(?:Number|No\.?)\s*:\s*([A-Za-z0-9\-\/]+)/i
+                // );
+
+                // const rfqNumber = rfqMatch ? rfqMatch[1] : "View Comparison";
+
+                const rfqMatch = message.match(
+                    /RFQ\s*Number\s*:\s*([^\s]+)/i
+                );
+
+                const rfqNumber = rfqMatch
+                    ? rfqMatch[1].trim()
+                    : "View Comparison";
+
+                console.log("Notification RFQ Number:", rfqNumber);
+                console.log("Notification Message:", message);
+
+                const comparisonUrl =
+                    quoteId > 0 && quotationId > 0
+                        ? `/IAR/AddToCompare.html?quoteId=${encodeURIComponent(quoteId)}&quotationId=${encodeURIComponent(quotationId)}`
+                        : "";
+
                 return `
         <div class="notification-item ${isRead ? 'read' : 'unread'}"
              data-notification-id="${notificationId}">
@@ -181,8 +207,18 @@
             </div>
 
             <div class="notification-item-message">
-                ${esc(message)}
-            </div>
+    ${esc(message)}
+</div>
+
+${isIarResponse && comparisonUrl ? `
+    <div style="margin-top:8px;">
+        <a href="${comparisonUrl}"
+           class="rfq-comparison-link"
+           style="color:#2563eb;font-weight:600;text-decoration:underline;">
+            RFQ Number: ${esc(rfqNumber)}
+        </a>
+    </div>
+` : ''}
 
             ${isIarResponse ? `
               <button type="button"

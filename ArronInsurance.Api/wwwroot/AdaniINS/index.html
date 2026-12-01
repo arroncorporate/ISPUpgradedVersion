@@ -5,6 +5,101 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Insurance Company Portal - IAR RFQ Response</title>
   <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    /* Premium Summary follows the existing IAR Annexure / portal theme */
+    #iarPremiumSummary {
+      margin-top: 12px;
+      padding: 9px;
+      border: 1px solid #d3def0;
+      border-radius: 4px;
+      background: linear-gradient(110deg, #f7f5ff 0%, #fff5fa 100%);
+      box-shadow: none;
+    }
+
+    #iarPremiumSummary .section-title {
+      margin: 0 0 8px;
+      padding: 8px 10px;
+      color: #123b9b;
+      font-size: 13px;
+      font-weight: 700;
+      background: linear-gradient(110deg, #eeeaff 0%, #f8eaf2 100%);
+      border: 1px solid #d4dff2;
+      border-radius: 4px 4px 0 0;
+    }
+
+    #iarPremiumSummary .table-wrap {
+      margin: 0;
+      overflow-x: auto;
+      border: 1px solid #cbd8ec;
+      border-radius: 0 0 4px 4px;
+      background: #fff;
+    }
+
+    .iar-premium-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      color: #123b91;
+      background: #fff;
+    }
+
+    .iar-premium-table thead th {
+      padding: 8px 9px;
+      color: #123b91;
+      text-align: left;
+      font-weight: 700;
+      background: linear-gradient(110deg, #eeeafa 0%, #f8eaf1 100%);
+      border: 1px solid #d0dcef;
+    }
+
+    .iar-premium-table td {
+      padding: 7px 9px;
+      border: 1px solid #d0dcef;
+      background: rgba(255,255,255,.88);
+    }
+
+    .iar-premium-table .text-end {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .iar-discount-input {
+      width: 80px;
+      max-width: 100%;
+      padding: 5px 7px;
+      text-align: right;
+      color: #123b91;
+      background: #fff;
+      border: 1px solid #c7d5e9;
+      border-radius: 4px;
+      outline-color: #6b79d8;
+    }
+
+    .iar-premium-table input[type="checkbox"] {
+      accent-color: #3158b8;
+      vertical-align: middle;
+    }
+
+    .iar-total-row td {
+      background: #f0effb;
+      color: #123b91;
+      font-weight: 700;
+    }
+
+    .iar-grand-total td {
+      background: linear-gradient(110deg, #e8eaff 0%, #f6e7f1 100%);
+      color: #123b91;
+      font-weight: 700;
+      border-top: 1px solid #c5d1ea;
+    }
+
+    #iarPremiumSummary .notice {
+      color: #123b91;
+      background: linear-gradient(110deg, #eeeaff 0%, #f8eaf2 100%);
+      border: 1px solid #d4dff2;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -159,14 +254,14 @@
               <div class="table-wrap">
                   <table id="iarTable">
                       <!--<thead>
-                <tr>
-                    <th class="num">S.No.</th>
-                    <th>Particulars</th>
-                    <th>Description (as per RFQ)</th>
-                    <th class="agreed-col">Agreed</th>
-                    <th class="remark-col">Remark</th>
-                </tr>
-            </thead>-->
+            <tr>
+                <th class="num">S.No.</th>
+                <th>Particulars</th>
+                <th>Description (as per RFQ)</th>
+                <th class="agreed-col">Agreed</th>
+                <th class="remark-col">Remark</th>
+            </tr>
+        </thead>-->
                       <thead>
                           <tr>
                               <th class="num">S.No.</th>
@@ -253,6 +348,7 @@
                       <tfoot id="annexureFoot"></tfoot>
                   </table>
               </div>
+              <div id="iarPremiumSummary" class="panel-card"></div>
           </section>
 
           <section id="claims" class="tab-panel">

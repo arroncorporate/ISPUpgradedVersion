@@ -844,6 +844,36 @@ ORDER BY SentDate DESC;";
                     await command.ExecuteNonQueryAsync(cancellationToken);
                 }
 
+
+                string rfqNumber = "";
+
+                if (string.Equals(productCode, "IAR", StringComparison.OrdinalIgnoreCase))
+                {
+                    await using var rfqCommand = new SqlCommand(
+                        "[C358413_imguru].[sp_get_IAR_Quotation_byQuotationId]",
+                        connection,
+                        transaction);
+
+                    rfqCommand.CommandType = CommandType.StoredProcedure;
+
+                    rfqCommand.Parameters.Add("@quoteId", SqlDbType.BigInt).Value = quoteId;
+                    rfqCommand.Parameters.Add("@quotationId", SqlDbType.BigInt).Value = quotationId;
+
+                    await using var rfqReader =
+                        await rfqCommand.ExecuteReaderAsync(cancellationToken);
+
+                    if (await rfqReader.ReadAsync(cancellationToken))
+                    {
+                        int ordinal = rfqReader.GetOrdinal("UniqueNumber");
+
+                        if (!await rfqReader.IsDBNullAsync(ordinal))
+                        {
+                            rfqNumber = Convert.ToString(rfqReader.GetValue(ordinal)) ?? "";
+                        }
+                    }
+                }
+
+
                 // 6. Notify original sender only on first submission.
                 if (isNewResponse && sentByLoginId > 0)
                 {
@@ -875,8 +905,16 @@ ORDER BY SentDate DESC;";
                     command.Parameters.Add("@Title", SqlDbType.NVarChar, 200)
                         .Value = "Insurance Company RFQ Response Received";
 
+                    //command.Parameters.Add("@Message", SqlDbType.NVarChar, 1000)
+                    //    .Value = $"Your RFQ response has been submitted by {insuranceCompanyName} for {productCode}.";
+
+                    string notificationMessage =
+    string.Equals(productCode, "IAR", StringComparison.OrdinalIgnoreCase)
+        ? $"{insuranceCompanyName} has submitted a response for IAR. RFQ Number: {rfqNumber}"
+        : $"Your RFQ response has been submitted by {insuranceCompanyName} for {productCode}.";
+
                     command.Parameters.Add("@Message", SqlDbType.NVarChar, 1000)
-                        .Value = $"Your RFQ response has been submitted by {insuranceCompanyName} for {productCode}.";
+                        .Value = notificationMessage;
 
                     await command.ExecuteNonQueryAsync(cancellationToken);
                 }

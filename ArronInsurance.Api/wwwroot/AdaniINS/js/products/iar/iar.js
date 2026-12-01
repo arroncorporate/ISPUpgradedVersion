@@ -160,7 +160,26 @@ window.ProductIAR = {
             `).join("") ||
             `<tr><td colspan="7">No Annexure details available.</td></tr>`;
 
-      
+
+      // 6A. Load the original IAR quotation model for actual SI amounts and rates.
+      // RFQ detail.locations is a display/annexure summary and does not contain
+      // the original premium-calculation fields required by Premium Summary.
+      let originalPremiumModel = null;
+      try {
+          const quoteId = Number(record.quoteId ?? record.QuoteId ?? 0);
+          const quotationId = Number(record.quotationId ?? record.QuotationId ?? 0);
+          if (quoteId > 0 && quotationId > 0) {
+              const premiumResult = await PortalApi.get(
+                  `/api/iar/premium-calc?quotationId=${encodeURIComponent(quotationId)}&quoteId=${encodeURIComponent(quoteId)}`
+              );
+              originalPremiumModel = premiumResult?.data ?? premiumResult;
+          }
+      } catch (premiumLoadError) {
+          console.error("Unable to load original IAR premium model:", premiumLoadError);
+      }
+      this.renderPremiumSummary(originalPremiumModel || detail);
+
+
 
         // 7. Claims Experience
         const companies = detail.claimCompanies || [];
@@ -346,7 +365,169 @@ window.ProductIAR = {
 
     },
 
-    
+    renderPremiumSummary(original) {
+        const host = document.getElementById("iarPremiumSummary");
+        if (!host) return;
+
+        const model = original || {};
+        const locations = model.locations || model.Locations || [];
+        const n = value => {
+            if (value === null || value === undefined || value === "") return 0;
+            const parsed = Number(String(value).replace(/,/g, ""));
+            return Number.isFinite(parsed) ? parsed : 0;
+        };
+        const get = (obj, pascal, camel) => obj?.[pascal] ?? obj?.[camel] ?? 0;
+        const sumLocation = (pascal, camel) => locations.reduce(
+            (sum, x) => sum + n(get(x, pascal, camel)), 0
+        );
+        const money = value => n(value).toLocaleString("en-IN", {
+            maximumFractionDigits: 2
+        });
+
+        // Use the original IAR model's actual location fields.
+        // Main Total SI excludes MBD/FLOP/MLOP, matching the original IAR formula.
+        const building = sumLocation("BuildingAmount", "buildingAmount");
+        const pnm = sumLocation("PnMAmount", "pnMAmount");
+        const fff = sumLocation("FFFAmount", "fffAmount");
+        const stock = sumLocation("StockAmount", "stockAmount");
+        const other = sumLocation("OtherAmount", "otherAmount");
+        const totalSI = building + pnm + fff + stock + other;
+        const mbdSI = sumLocation("MBDAmount", "mbdAmount");
+        const flopSI = sumLocation("FLOPAmount", "flopAmount");
+        const mlopSI = sumLocation("MLOPAmount", "mlopAmount");
+
+        // Rates are stored at quotation level in IarPremiumCalcViewModel.
+        const rates = {
+            fire: n(get(model, "FireRate", "fireRate")),
+            eq: n(get(model, "EqRate", "eqRate")),
+            stfi: n(get(model, "StfiRate", "stfiRate")),
+            mbd: n(get(model, "MbdRate", "mbdRate")),
+            flop: n(get(model, "FlopRate", "flopRate")),
+            mlop: n(get(model, "MlopRate", "mlopRate"))
+        };
+
+        // Preserve the cover selections made by the original quotation creator.
+        // The premium-calc API may expose them at quotation level or per location.
+        const anyLocationChecked = (pascal, camel) => locations.some(x =>
+            Boolean(x?.[pascal] ?? x?.[camel])
+        );
+        const readOriginalFlag = (names, locationPascal, locationCamel) => {
+            for (const name of names) {
+                if (model[name] !== undefined && model[name] !== null) {
+                    return Boolean(model[name]);
+                }
+            }
+            return anyLocationChecked(locationPascal, locationCamel);
+        };
+        const covers = {
+            eq: readOriginalFlag(["Earthquake", "EqChecked", "earthquake", "eqChecked"], "EqChecked", "eqChecked"),
+            stfi: readOriginalFlag(["Stfi", "StfiChecked", "stfi", "stfiChecked"], "StfiChecked", "stfiChecked"),
+            mbd: readOriginalFlag(["Mbd", "MbdChecked", "mbd", "mbdChecked"], "MbdChecked", "mbdChecked"),
+            mlop: readOriginalFlag(["Mlop", "MlopChecked", "mlop", "mlopChecked"], "MlopChecked", "mlopChecked"),
+            kc: readOriginalFlag(["KCLoadPremium", "KachchaConstructionLoading", "kcLoadPremium", "kachchaConstructionLoading"], "KCLoadPremium", "kcLoadPremium")
+        };
+
+        const hasOriginalData = locations.length > 0 && totalSI > 0;
+        if (!hasOriginalData) {
+            host.innerHTML = `<div class="notice">Original quotation Sum Insured details could not be loaded. Please verify the IAR PremiumCalc API response and quotation IDs.</div>`;
+            this.premiumOriginal = null;
+            this.premiumResponseFields = [];
+            return;
+        }
+
+        host.innerHTML = `
+          <div class="section-title">PREMIUM SUMMARY</div>
+          <div class="table-wrap">
+            <table class="iar-premium-table">
+              <thead><tr>
+                <th>Particulars</th><th>Sum Insured</th><th>Discount</th><th>Rate / Per Mille</th><th>Premium</th>
+              </tr></thead>
+              <tbody>
+                <tr><td><b>Total Sum Insured</b></td><td id="iarTotalSI" class="text-end">${money(totalSI)}</td><td></td><td class="text-end">${rates.fire.toFixed(6)}</td><td id="iarFirePremium" class="text-end">0</td></tr>
+                <tr><td>Discount (%)</td><td></td><td><input id="iarFireDiscount" class="iar-discount-input" type="number" min="0" max="100" step="0.01" value="0"></td><td></td><td id="iarFireAfterDiscount" class="text-end">0</td></tr>
+                <tr><td><b>Premium after Discount</b></td><td></td><td></td><td></td><td id="iarFireNet" class="text-end">0</td></tr>
+                <tr><td><label><input id="iarEqChecked" type="checkbox" disabled ${covers.eq ? "checked" : ""}> Earthquake</label></td><td class="text-end">${money(totalSI)}</td><td><input id="iarEqDiscount" class="iar-discount-input" type="number" min="0" max="100" step="0.01" value="0"></td><td class="text-end">${rates.eq.toFixed(6)}</td><td id="iarEqPremium" class="text-end">0</td></tr>
+                <tr><td><label><input id="iarStfiChecked" type="checkbox" disabled ${covers.stfi ? "checked" : ""}> Storm Tempest Flood and Inundation</label></td><td class="text-end">${money(totalSI)}</td><td><input id="iarStfiDiscount" class="iar-discount-input" type="number" min="0" max="100" step="0.01" value="0"></td><td class="text-end">${rates.stfi.toFixed(6)}</td><td id="iarStfiPremium" class="text-end">0</td></tr>
+                <tr><td><label><input id="iarMbdChecked" type="checkbox" disabled ${covers.mbd ? "checked" : ""}> MBD</label></td><td class="text-end">${money(mbdSI)}</td><td><input id="iarMbdDiscount" class="iar-discount-input" type="number" min="0" max="100" step="0.01" value="0"></td><td class="text-end">${rates.mbd.toFixed(6)}</td><td id="iarMbdPremium" class="text-end">0</td></tr>
+                <tr><td>FLOP</td><td class="text-end">${money(flopSI)}</td><td></td><td class="text-end">${rates.flop.toFixed(6)}</td><td id="iarFlopPremium" class="text-end">0</td></tr>
+                <tr><td><label><input id="iarMlopChecked" type="checkbox" disabled ${covers.mlop ? "checked" : ""}> MLOP</label></td><td class="text-end">${money(mlopSI)}</td><td><input id="iarMlopDiscount" class="iar-discount-input" type="number" min="0" max="100" step="0.01" value="0"></td><td class="text-end">${rates.mlop.toFixed(6)}</td><td id="iarMlopPremium" class="text-end">0</td></tr>
+              </tbody>
+              <tfoot>
+                <tr class="iar-total-row"><td colspan="4"><b>Net Premium</b></td><td id="iarNetPremium" class="text-end">0</td></tr>
+                <tr><td colspan="4"><label><input id="iarKCLoading" type="checkbox" disabled ${covers.kc ? "checked" : ""}> Kachcha Construction Loading (4%)</label></td><td id="iarKCAmount" class="text-end">0</td></tr>
+                <tr><td colspan="4"><b>+ GST ${n(get(model, "ServiceTaxRate", "serviceTaxRate") || 18).toFixed(2)}%</b></td><td id="iarGST" class="text-end">0</td></tr>
+                <tr class="iar-grand-total"><td colspan="4"><b>Premium Payable</b></td><td id="iarPayable" class="text-end">0</td></tr>
+              </tfoot>
+            </table>
+          </div>`;
+
+        this.premiumOriginal = {
+            totalSI, mbdSI, flopSI, mlopSI, rates,
+            gstRate: n(get(model, "ServiceTaxRate", "serviceTaxRate") || 18),
+            originalModel: model
+        };
+
+        this.calculatePremiumSummary();
+        ["iarFireDiscount", "iarEqDiscount", "iarStfiDiscount", "iarMbdDiscount", "iarMlopDiscount"]
+            .forEach(id => document.getElementById(id)?.addEventListener("input", () => this.calculatePremiumSummary()));
+    },
+
+    calculatePremiumSummary() {
+        const p = this.premiumOriginal;
+        if (!p) return;
+
+        const n = id => {
+            const value = Number(document.getElementById(id)?.value || 0);
+            return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
+        };
+        const checked = id => Boolean(document.getElementById(id)?.checked);
+        const put = (id, value) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = Number(value).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+        };
+        const calc = (si, rate, discount) => si * rate / 1000 * (1 - discount / 100);
+
+        const fireBase = calc(p.totalSI, p.rates.fire, 0);
+        const fire = calc(p.totalSI, p.rates.fire, n("iarFireDiscount"));
+        const eq = checked("iarEqChecked") ? calc(p.totalSI, p.rates.eq, n("iarEqDiscount")) : 0;
+        const stfi = checked("iarStfiChecked") ? calc(p.totalSI, p.rates.stfi, n("iarStfiDiscount")) : 0;
+        const mbd = checked("iarMbdChecked") ? calc(p.mbdSI, p.rates.mbd, n("iarMbdDiscount")) : 0;
+        // Original IAR calculation currently does not charge FLOP premium.
+        const flop = 0;
+        const mlop = checked("iarMlopChecked") ? calc(p.mlopSI, p.rates.mlop, n("iarMlopDiscount")) : 0;
+
+        const net = fire + eq + stfi + mbd + flop + mlop;
+        const kc = checked("iarKCLoading") ? net * 0.04 : 0;
+        const gst = (net + kc) * p.gstRate / 100;
+        const payable = net + kc + gst;
+
+        put("iarFirePremium", fireBase);
+        //put("iarFireAfterDiscount", fire - fireBase);
+        put("iarFireAfterDiscount", fireBase - fire);
+        put("iarFireNet", fire);
+        put("iarEqPremium", eq);
+        put("iarStfiPremium", stfi);
+        put("iarMbdPremium", mbd);
+        put("iarFlopPremium", flop);
+        put("iarMlopPremium", mlop);
+        put("iarNetPremium", net);
+        put("iarKCAmount", kc);
+        put("iarGST", gst);
+        put("iarPayable", payable);
+
+        this.premiumResponseFields = [
+            ["OD_DISCOUNT", n("iarFireDiscount")],
+            ["EQ_DISCOUNT", n("iarEqDiscount")],
+            ["STFI_DISCOUNT", n("iarStfiDiscount")],
+            ["MBD_DISCOUNT", n("iarMbdDiscount")],
+            ["MLOP_DISCOUNT", n("iarMlopDiscount")],
+            ["NET_PREMIUM", net],
+            ["KC_AMOUNT", kc],
+            ["GST_AMOUNT", gst],
+            ["PREMIUM_PAYABLE", payable]
+        ].map(([fieldCode, fieldValue]) => ({ fieldCode, fieldValue: String(fieldValue) }));
+    },
+
     async submitResponse() {
         const record = this.currentRecord;
 
@@ -400,6 +581,7 @@ window.ProductIAR = {
             details: details,
 
             fields: [
+                ...(this.premiumResponseFields || []),
                 {
                     fieldCode: "PREMIUM_INCL_GST",
                     fieldValue: document.getElementById("premiumInclGst")?.value?.trim() || ""
@@ -489,19 +671,34 @@ window.ProductIAR = {
             // Restore Premium incl. GST and BAGIC Capacity
             const savedFields = Array.isArray(saved.fields) ? saved.fields : [];
 
-            const premiumField = savedFields.find(
-                x => x.fieldCode === "PREMIUM_INCL_GST"
+            const findField = code => savedFields.find(
+                x => String(x.fieldCode || "").toUpperCase() === code
             );
 
-            const capacityField = savedFields.find(
-                x => x.fieldCode === "BAGIC_CAPACITY"
-            );
+            const premiumField = findField("PREMIUM_INCL_GST");
+            const capacityField = findField("BAGIC_CAPACITY");
 
-            document.getElementById("premiumInclGst").value =
-                premiumField?.fieldValue || "";
+            const premiumInclGst = document.getElementById("premiumInclGst");
+            const bagicCapacity = document.getElementById("bagicCapacity");
+            if (premiumInclGst) premiumInclGst.value = premiumField?.fieldValue || "";
+            if (bagicCapacity) bagicCapacity.value = capacityField?.fieldValue || "";
 
-            document.getElementById("bagicCapacity").value =
-                capacityField?.fieldValue || "";
+            // Restore insurer-entered discounts after the summary has rendered.
+            const discountMappings = [
+                ["iarFireDiscount", "OD_DISCOUNT"],
+                ["iarEqDiscount", "EQ_DISCOUNT"],
+                ["iarStfiDiscount", "STFI_DISCOUNT"],
+                ["iarMbdDiscount", "MBD_DISCOUNT"],
+                ["iarMlopDiscount", "MLOP_DISCOUNT"]
+            ];
+            discountMappings.forEach(([elementId, fieldCode]) => {
+                const element = document.getElementById(elementId);
+                const savedField = findField(fieldCode);
+                if (element && savedField?.fieldValue !== undefined) {
+                    element.value = savedField.fieldValue;
+                }
+            });
+            this.calculatePremiumSummary();
         } catch (error) {
             console.error("Unable to load saved IAR response:", error);
             PortalUtils.showMessage("Unable to load previously saved IAR response.");
