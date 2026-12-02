@@ -22,6 +22,7 @@
     const loginId = sessionStorage.getItem('loginId') || sessionStorage.getItem('OTPUserID') || '';
     const recipientCache = new Map();
     const recipientSearch = new Map();
+    const selectedRecipientGroups = new Map();
     let quote = null;
     let msalInitialization = null;
 
@@ -420,7 +421,7 @@
         });
         groups.forEach(group => addSuggestion(
             input, `Group: ${group.name}`, `${group.addresses.size} email recipient(s)`,
-            () => addRecipients(input, [...group.addresses.values()])));
+            () => addRecipients(input, [...group.addresses.values()], group.name)));
 
         const unique = new Map();
         normalized.forEach(recipient => {
@@ -431,7 +432,7 @@
             input,
             recipient.name ? `${recipient.name} <${recipient.email}>` : recipient.email,
             recipient.group,
-            () => addRecipients(input, [recipient.email])));
+            () => addRecipients(input, [recipient.email], null)));
         if (!list.childElementCount) renderSuggestionMessage(input, 'No matching email recipients found.');
         else showSuggestions(input, list);
     }
@@ -469,7 +470,7 @@
         input.setAttribute('aria-expanded', 'true');
     }
 
-    function addRecipients(input, addresses) {
+    function addRecipients(input, addresses, groupName = null) {
         const values = input.value;
         const splitAt = Math.max(values.lastIndexOf(';'), values.lastIndexOf(','));
         const previous = splitAt < 0 ? [] :
@@ -480,6 +481,21 @@
             if (trimmed) unique.set(trimmed.toLocaleLowerCase(), trimmed);
         });
         input.value = unique.size ? `${[...unique.values()].join('; ')}; ` : '';
+        if (input.id === 'mailTo') {
+            const currentAddresses = new Set(unique.keys());
+            for (const address of selectedRecipientGroups.keys()) {
+                if (!currentAddresses.has(address))
+                    selectedRecipientGroups.delete(address);
+            }
+            addresses.forEach(address => {
+                const normalized = address.trim().toLocaleLowerCase();
+                if (!normalized) return;
+                if (groupName)
+                    selectedRecipientGroups.set(normalized, groupName);
+                else
+                    selectedRecipientGroups.delete(normalized);
+            });
+        }
         closeSuggestions();
         input.focus();
     }
@@ -498,6 +514,27 @@
         const duplicateCc = cc.filter(email => toAddresses.has(email.toLocaleLowerCase()));
         if (duplicateCc.length)
             return showEmailError(`${[...new Set(duplicateCc)].join(', ')} already present in To. Please remove them from CC.`);
+
+        for (const address of selectedRecipientGroups.keys()) {
+            if (!toAddresses.has(address))
+                selectedRecipientGroups.delete(address);
+        }
+        const groupedRecipients = new Map();
+        const individualRecipients = [];
+        to.forEach(address => {
+            const groupName = selectedRecipientGroups.get(address.toLocaleLowerCase());
+            if (groupName) {
+                if (!groupedRecipients.has(groupName))
+                    groupedRecipients.set(groupName, []);
+                groupedRecipients.get(groupName).push(address);
+            } else {
+                individualRecipients.push(address);
+            }
+        });
+        const deliveries = [
+            ...[...groupedRecipients.entries()].map(([label, addresses]) => ({ label, addresses })),
+            ...individualRecipients.map(address => ({ label: address, addresses: [address] }))
+        ];
 
         const button = $('sendEmail');
         button.disabled = true;
@@ -519,15 +556,16 @@
                     : 'application/pdf'),
                 contentBytes: await blobToBase64(file.blob)
             })));
-            const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+            async function sendGraphMessage(toAddresses, ccAddresses, messageSubject, messageBody) {
+                const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
                 method: 'POST',
                 headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     message: {
-                        subject,
-                        body: { contentType: 'Text', content: $('mailMessage').value },
-                        toRecipients: to.map(address => ({ emailAddress: { address } })),
-                        ccRecipients: cc.map(address => ({ emailAddress: { address } })),
+                        subject: messageSubject,
+                        body: { contentType: 'Text', content: messageBody },
+                        toRecipients: toAddresses.map(address => ({ emailAddress: { address } })),
+                        ccRecipients: ccAddresses.map(address => ({ emailAddress: { address } })),
                         attachments
                     },
                     saveToSentItems: true
@@ -537,16 +575,30 @@
                 const detail = (await response.text()).slice(0, 700);
                 throw new Error(`Microsoft Graph sendMail failed (${response.status}): ${detail}`);
             }
+            }
+            for (const delivery of deliveries)
+                await sendGraphMessage(delivery.addresses, cc, subject, $('mailMessage').value);
+            if (cc.length) {
+                const summaryBody =
+                    `${$('mailMessage').value.trim()}\n\nTo Recipients Summary:\n${to.join('\n')}`;
+                await sendGraphMessage(cc, [], `${subject} — To Recipients Summary`, summaryBody);
+            }
+
             closeEmailDialog();
             if (window.Swal) {
                 await window.Swal.fire({
                     icon: 'success',
                     title: 'Mail Sent Successfully',
-                    text: 'The quotation email was sent from your Microsoft 365 mailbox with Excel and PDF attached.',
+                    text: `The quotation email was sent in ${deliveries.length} group/individual message(s)` +
+                        (cc.length ? ', with a separate To-recipient summary sent to CC.' : '.') +
+                        ' Excel and PDF were attached.',
                     confirmButtonColor: '#2a6ab1'
                 });
             } else {
-                showMessage('Quotation email sent successfully.', true);
+                showMessage(
+                    `Quotation email sent in ${deliveries.length} group/individual message(s)` +
+                    (cc.length ? ', with a separate To-recipient summary sent to CC.' : '.'),
+                    true);
             }
         } catch (error) {
             console.error('AllRisk Microsoft 365 email error:', error);

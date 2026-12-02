@@ -39,7 +39,7 @@ public sealed class AllRiskDocumentService
         var sortedLocations = quote.Locations.OrderBy(location => location.LocationNo).ToArray();
         var premiumTitleRow = detailRows.Count + 5;
         var premiumHeaderRow = premiumTitleRow + 1;
-        rfq.Cell(premiumTitleRow, 1).Value = 12;
+        rfq.Cell(premiumTitleRow, 1).Value = detailRows.Count + 1;
         rfq.Cell(premiumTitleRow, 2).Value = "Premium calculation";
         rfq.Range(premiumTitleRow, 1, premiumTitleRow, 3).Style.Font.Bold = true;
         rfq.Range(premiumTitleRow, 1, premiumTitleRow, 3).Style.Fill.BackgroundColor = HeaderColor;

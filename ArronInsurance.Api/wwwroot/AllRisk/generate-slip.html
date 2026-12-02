@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/CGL/cgl.css?v=20261019-3">
     <link rel="stylesheet" href="/AllRisk/all-risk.css?v=20261028-4">
     <script async src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="/AllRisk/generate-slip.js?v=20261028-9"></script>
+    <script src="/AllRisk/generate-slip.js?v=20261202-1"></script>
 </head>
 
 <body>
@@ -93,7 +93,8 @@
                                 aria-expanded="false" aria-controls="mailToSuggestions">
                             <div class="cgl-mail-suggestions" id="mailToSuggestions" role="listbox" hidden></div>
                             <small>Search a group name to add its email addresses, or enter recipients separated by
-                                commas or semicolons.</small>
+                                commas or semicolons. Each group and individual recipient is emailed separately for
+                                privacy.</small>
                         </div>
 
                         <label for="mailCc">CC</label>
@@ -102,6 +103,7 @@
                                 placeholder="Optional CC email address(es)" aria-autocomplete="list"
                                 aria-expanded="false" aria-controls="mailCcSuggestions">
                             <div class="cgl-mail-suggestions" id="mailCcSuggestions" role="listbox" hidden></div>
+                            <small>CC recipients receive a separate summary listing the To recipients.</small>
                         </div>
 
                         <label for="mailSubject">Subject</label>
