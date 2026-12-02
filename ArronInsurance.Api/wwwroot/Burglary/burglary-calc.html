@@ -49,12 +49,12 @@
                                     <div id="companyControl" class="company-control">
                                         <div id="companyChips" class="company-chips" aria-live="polite"></div>
                                         <input id="companySearch" class="company-search" type="search"
-                                            placeholder="Select or search Company Code / Name" autocomplete="off"
-                                            aria-label="Search company code or name" aria-expanded="false"
-                                            aria-controls="companyOptions">
+                                               placeholder="Select or search Company Code / Name" autocomplete="off"
+                                               aria-label="Search company code or name" aria-expanded="false"
+                                               aria-controls="companyOptions">
                                     </div>
                                     <div id="companyOptions" class="company-options" role="listbox"
-                                        aria-label="Company options" hidden></div>
+                                         aria-label="Company options" hidden></div>
                                 </div>
                             </div>
                             <label class="field field-wide">
@@ -68,7 +68,7 @@
                             <label class="field">
                                 <span>Mobile Number <b class="required">*</b></span>
                                 <input id="mobile" name="mobile" type="tel" inputmode="numeric" maxlength="10"
-                                    pattern="[0-9]{10}" required>
+                                       pattern="[0-9]{10}" required>
                             </label>
                             <label class="field field-wide">
                                 <span>Other Details</span>
@@ -122,7 +122,7 @@
                             <div class="section-heading-row">
                                 <h3>Hypothecation</h3>
                                 <button id="addHypothecation" class="condition-add" type="button"
-                                    aria-label="Add hypothecation" title="Add hypothecation"></button>
+                                        aria-label="Add hypothecation" title="Add hypothecation"></button>
                             </div>
                             <div id="hypothecationRows" class="repeat-list compact-list"></div>
                             <div id="hypothecationEmpty" class="empty-state">No hypothecation details added.</div>
@@ -256,10 +256,14 @@
                                                     <span>P&amp;M</span>
                                                 </label>
                                             </th>
-                                            <td><textarea class="component-description" rows="2"
-                                                aria-label="P and M description">Plant &amp; Machinery including solar panels, electrical installations, pipes and cables, and machinery within the premises.</textarea></td>
-                                            <td><input class="component-amount amount-input" type="number" min="0"
-                                                step="0.01" value="0" aria-label="P and M sum insured"></td>
+                                            <td>
+                                                <textarea class="component-description" rows="2"
+                                                          aria-label="P and M description">Plant &amp; Machinery including solar panels, electrical installations, pipes and cables, and machinery within the premises.</textarea>
+                                            </td>
+                                            <td>
+                                                <input class="component-amount amount-input" type="number" min="0"
+                                                       step="0.01" value="0" aria-label="P and M sum insured">
+                                            </td>
                                         </tr>
                                         <tr data-component="stock">
                                             <th scope="row">
@@ -268,10 +272,14 @@
                                                     <span>Stock</span>
                                                 </label>
                                             </th>
-                                            <td><textarea class="component-description" rows="2"
-                                                aria-label="Stock description">Stock of every description, including stock in process, finished goods, work in progress, raw materials, stores and consumables.</textarea></td>
-                                            <td><input class="component-amount amount-input" type="number" min="0"
-                                                step="0.01" value="0" aria-label="Stock sum insured"></td>
+                                            <td>
+                                                <textarea class="component-description" rows="2"
+                                                          aria-label="Stock description">Stock of every description, including stock in process, finished goods, work in progress, raw materials, stores and consumables.</textarea>
+                                            </td>
+                                            <td>
+                                                <input class="component-amount amount-input" type="number" min="0"
+                                                       step="0.01" value="0" aria-label="Stock sum insured">
+                                            </td>
                                         </tr>
                                         <tr data-component="contents">
                                             <th scope="row">
@@ -280,10 +288,14 @@
                                                     <span>Contents</span>
                                                 </label>
                                             </th>
-                                            <td><textarea class="component-description" rows="2"
-                                                aria-label="Contents description">Other contents and property to be insured.</textarea></td>
-                                            <td><input class="component-amount amount-input" type="number" min="0"
-                                                step="0.01" value="0" aria-label="Contents sum insured"></td>
+                                            <td>
+                                                <textarea class="component-description" rows="2"
+                                                          aria-label="Contents description">Other contents and property to be insured.</textarea>
+                                            </td>
+                                            <td>
+                                                <input class="component-amount amount-input" type="number" min="0"
+                                                       step="0.01" value="0" aria-label="Contents sum insured">
+                                            </td>
                                         </tr>
                                         <tr data-component="other">
                                             <th scope="row">
@@ -292,10 +304,14 @@
                                                     <input class="component-name" value="Other" aria-label="Other component name">
                                                 </label>
                                             </th>
-                                            <td><textarea class="component-description" rows="2"
-                                                aria-label="Other component description"></textarea></td>
-                                            <td><input class="component-amount amount-input" type="number" min="0"
-                                                step="0.01" value="0" aria-label="Other component sum insured"></td>
+                                            <td>
+                                                <textarea class="component-description" rows="2"
+                                                          aria-label="Other component description"></textarea>
+                                            </td>
+                                            <td>
+                                                <input class="component-amount amount-input" type="number" min="0"
+                                                       step="0.01" value="0" aria-label="Other component sum insured">
+                                            </td>
                                         </tr>
                                     </tbody>
                                     <tfoot>
@@ -419,9 +435,13 @@
                     <button id="saveQuotation" class="all-risk-button btn-save" type="button">Save Quotation</button>
                     <button id="generateSlip" class="all-risk-button btn-blue" type="button">Generate Slip</button>
                     <button class="all-risk-button btn-purple" type="button" disabled
-                        title="Available after Burglary comparison migration">Add To Compare</button>
+                            title="Available after Burglary comparison migration">
+                        Add To Compare
+                    </button>
                     <button class="all-risk-button btn-orange" type="button" disabled
-                        title="Available after Burglary placement migration">Placement Slip</button>
+                            title="Available after Burglary placement migration">
+                        Placement Slip
+                    </button>
                     <button id="cancelQuotation" class="all-risk-button btn-red" type="button">Cancel</button>
                 </div>
             </section>
@@ -429,6 +449,7 @@
     </main>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="burglary-calc.js?v=20261117-34"></script>
+    <script src="/js/dashboard.js?v=5"></script>
 </body>
 
 </html>
