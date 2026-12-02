@@ -444,6 +444,7 @@
         actions.append(
             createAction('edit', 'View or edit quotation', quoteId, quotationId, rowProductId),
             createAction('slip', 'Generate placement slip', quoteId, quotationId, rowProductId),
+            createAction('clone', 'Clone quotation', quoteId, quotationId, rowProductId),
             createAction('delete', 'Delete quotation', quoteId)
         );
         return actions;
@@ -485,6 +486,52 @@
             });
             if (Number.isInteger(quotationId) && quotationId > 0)
                 query.set('quotationId', String(quotationId));
+            window.location.assign(`/Marine/premium-calc.html?${query}`);
+            return;
+        }
+        if (button.dataset.action === 'clone') {
+            // CLONE: open the same premium-calc page with clone=1 so it loads the values as a NEW quotation
+            let resolvedQuotationId = quotationId;
+            if (!Number.isInteger(resolvedQuotationId) || resolvedQuotationId <= 0) {
+                try {
+                    setPageProgress(true, 'Loading quotation...');
+                    const loginType = sessionStorage.getItem('loginType') ||
+                        sessionStorage.getItem('TempLoginType') || '';
+                    const response = await fetch(
+                        `/api/marine/view-marine-quotation/${encodeURIComponent(quoteId)}`,
+                        {
+                            headers: {
+                                ...getJwtHeaders(),
+                                'X-Login-Type': loginType
+                            }
+                        });
+                    if (response.status === 401) {
+                        sessionStorage.clear();
+                        localStorage.removeItem('authToken');
+                        window.location.replace('/AdminLogin.html');
+                        return;
+                    }
+                    if (!response.ok)
+                        throw await createResponseError(response);
+                    const quotation = await response.json();
+                    resolvedQuotationId = Number(quotation.quotationId);
+                } catch (error) {
+                    setMessage(error.message, false);
+                    return;
+                } finally {
+                    setPageProgress(false);
+                }
+            }
+            if (!Number.isInteger(resolvedQuotationId) || resolvedQuotationId <= 0) {
+                setMessage('This quotation has no detail record available to clone.', false);
+                return;
+            }
+            const query = new URLSearchParams({
+                Info: String(productId),
+                quoteid: String(quoteId),
+                quotationId: String(resolvedQuotationId),
+                clone: '1'
+            });
             window.location.assign(`/Marine/premium-calc.html?${query}`);
             return;
         }
@@ -579,6 +626,7 @@
         const icons = {
             edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>',
             slip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>',
+            clone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
             delete: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>'
         };
         return icons[type];

@@ -13,9 +13,9 @@
     cursor: progress;
 }
 
-.page-progress[hidden] {
-    display: none !important;
-}
+    .page-progress[hidden] {
+        display: none !important;
+    }
 
 .page-progress-card {
     display: flex;
@@ -133,10 +133,10 @@
     font-weight: 700;
 }
 
-.marine-section-title svg {
-    width: 17px;
-    height: 17px;
-}
+    .marine-section-title svg {
+        width: 17px;
+        height: 17px;
+    }
 
 .marine-switch {
     position: relative;
@@ -150,12 +150,12 @@
     user-select: none;
 }
 
-.marine-switch input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-}
+    .marine-switch input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+    }
 
 .marine-switch-track {
     position: relative;
@@ -179,15 +179,15 @@
     transition: left .15s ease;
 }
 
-.marine-switch input:checked+.marine-switch-track {
+.marine-switch input:checked + .marine-switch-track {
     background: #0739b8;
 }
 
-.marine-switch input:checked+.marine-switch-track .marine-switch-thumb {
-    left: 17px;
-}
+    .marine-switch input:checked + .marine-switch-track .marine-switch-thumb {
+        left: 17px;
+    }
 
-.marine-switch input:focus-visible+.marine-switch-track {
+.marine-switch input:focus-visible + .marine-switch-track {
     outline: 2px solid #0739b8;
     outline-offset: 2px;
 }
@@ -208,10 +208,10 @@
     transition: border-color .15s ease, background .15s ease;
 }
 
-.marine-filter-option.selected {
-    border-color: #0739b8;
-    background: #eef3ff;
-}
+    .marine-filter-option.selected {
+        border-color: #0739b8;
+        background: #eef3ff;
+    }
 
 .marine-filter-option-head {
     display: flex;
@@ -220,28 +220,28 @@
     margin-bottom: 8px;
 }
 
-.marine-filter-option-head input[type="radio"] {
-    width: 15px;
-    height: 15px;
-    flex: none;
-    accent-color: #0739b8;
-}
+    .marine-filter-option-head input[type="radio"] {
+        width: 15px;
+        height: 15px;
+        flex: none;
+        accent-color: #0739b8;
+    }
 
-.marine-filter-option-head label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #202b40;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-}
+    .marine-filter-option-head label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #202b40;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+    }
 
-.marine-filter-option-head label svg {
-    width: 15px;
-    height: 15px;
-    color: #0739b8;
-}
+        .marine-filter-option-head label svg {
+            width: 15px;
+            height: 15px;
+            color: #0739b8;
+        }
 
 .marine-filter-option-body {
     display: flex;
@@ -265,11 +265,11 @@
     font-size: 13px;
 }
 
-.marine-input:focus {
-    outline: none;
-    border-color: #0739b8;
-    box-shadow: 0 0 0 2px rgba(7, 57, 184, .12);
-}
+    .marine-input:focus {
+        outline: none;
+        border-color: #0739b8;
+        box-shadow: 0 0 0 2px rgba(7, 57, 184, .12);
+    }
 
 .marine-location-filter {
     display: flex;
@@ -278,20 +278,20 @@
     margin-bottom: 14px;
 }
 
-.marine-location-filter[hidden],
-.marine-list-page [hidden] {
-    display: none !important;
-}
+    .marine-location-filter[hidden],
+    .marine-list-page [hidden] {
+        display: none !important;
+    }
 
-.marine-location-filter label {
-    color: #263247;
-    font-size: 13px;
-    font-weight: 700;
-}
+    .marine-location-filter label {
+        color: #263247;
+        font-size: 13px;
+        font-weight: 700;
+    }
 
-.marine-location-filter select {
-    width: min(280px, 100%);
-}
+    .marine-location-filter select {
+        width: min(280px, 100%);
+    }
 
 .marine-filter-actions {
     display: flex;
@@ -318,31 +318,31 @@
     transition: background .15s ease, border-color .15s ease;
 }
 
-.marine-button:hover {
-    border-color: #06319c;
-    background: #06319c;
-}
+    .marine-button:hover {
+        border-color: #06319c;
+        background: #06319c;
+    }
 
-.marine-button.secondary {
-    border-color: #cbd5e1;
-    background: #fff;
-    color: #374151;
-}
+    .marine-button.secondary {
+        border-color: #cbd5e1;
+        background: #fff;
+        color: #374151;
+    }
 
-.marine-button.secondary:hover {
-    background: #f3f5f8;
-}
+        .marine-button.secondary:hover {
+            background: #f3f5f8;
+        }
 
-.marine-button:disabled {
-    opacity: .55;
-    cursor: disabled;
-}
+    .marine-button:disabled {
+        opacity: .55;
+        cursor: disabled;
+    }
 
-.marine-button:focus-visible,
-.marine-icon-btn:focus-visible {
-    outline: 2px solid #0739b8;
-    outline-offset: 2px;
-}
+    .marine-button:focus-visible,
+    .marine-icon-btn:focus-visible {
+        outline: 2px solid #0739b8;
+        outline-offset: 2px;
+    }
 
 .marine-alert {
     display: flex;
@@ -423,40 +423,45 @@
     border-collapse: collapse;
 }
 
-.marine-grid-table td:first-child {
-    text-align: center;
-}
+    .marine-grid-table td:first-child {
+        text-align: center;
+    }
 
-.marine-grid-table td:nth-child(2) {
-    text-align: center;
-}
+    .marine-grid-table td:nth-child(2) {
+        text-align: center;
+    }
 
-.marine-grid-table td:nth-child(3),
-.marine-grid-table td:nth-child(4),
-.marine-grid-table td:nth-child(5) {
-    text-align: center;
-}
+    .marine-grid-table td:nth-child(3),
+    .marine-grid-table td:nth-child(4),
+    .marine-grid-table td:nth-child(5) {
+        text-align: center;
+    }
 
-.marine-grid-table th:last-child,
-.marine-grid-table td:last-child {
-    width: 100px;
-    min-width: 100px;
-}
+    .marine-grid-table th:last-child,
+    .marine-grid-table td:last-child {
+        width: 130px;
+        min-width: 130px;
+    }
 
-.marine-grid-table td:last-child {
-    text-align: center;
-}
+    /* 4 action icons now (edit, slip, clone, delete): widen the Options column (overrides the inline <col> width) */
+    .marine-grid-table col:last-child {
+        width: 130px !important;
+    }
 
-.marine-grid-table th,
-.marine-grid-table td {
-    padding: 7px 8px;
-    border: 1px solid #eef0f4;
-    text-align: left;
-    white-space: normal;
-    overflow-wrap: break-word;
-    word-break: break-word;
-    font-size: 12.5px;
-}
+    .marine-grid-table td:last-child {
+        text-align: center;
+    }
+
+    .marine-grid-table th,
+    .marine-grid-table td {
+        padding: 7px 8px;
+        border: 1px solid #eef0f4;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: break-word;
+        word-break: break-word;
+        font-size: 12.5px;
+    }
 
 .marine-cell-center {
     text-align: center !important;
@@ -471,10 +476,10 @@
     text-transform: uppercase;
 }
 
-.marine-grid-table thead th:nth-child(10) {
-    overflow-wrap: normal;
-    word-break: normal;
-}
+    .marine-grid-table thead th:nth-child(10) {
+        overflow-wrap: normal;
+        word-break: normal;
+    }
 
 .marine-grid-table tbody tr:hover {
     background: #f5f8ff;
@@ -496,16 +501,16 @@
     line-height: 1.4;
 }
 
-.marine-insured-item::before {
-    position: absolute;
-    top: 6px;
-    left: 0;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #94a3b8;
-    content: "";
-}
+    .marine-insured-item::before {
+        position: absolute;
+        top: 6px;
+        left: 0;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #94a3b8;
+        content: "";
+    }
 
 .marine-empty {
     display: flex;
@@ -518,11 +523,11 @@
     font-size: 13px;
 }
 
-.marine-empty svg {
-    width: 34px;
-    height: 34px;
-    color: #cbd5e1;
-}
+    .marine-empty svg {
+        width: 34px;
+        height: 34px;
+        color: #cbd5e1;
+    }
 
 .marine-badge {
     display: inline-flex;
@@ -535,13 +540,13 @@
     white-space: nowrap;
 }
 
-.marine-badge::before {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-    content: "";
-}
+    .marine-badge::before {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+    }
 
 .marine-status-ok {
     background: #f0fdf4;
@@ -595,28 +600,34 @@
     cursor: pointer;
 }
 
-.marine-icon-btn svg {
-    width: 15px;
-    height: 15px;
-}
+    .marine-icon-btn svg {
+        width: 15px;
+        height: 15px;
+    }
 
-.marine-icon-btn.edit:hover {
-    border-color: #c7d4ff;
-    background: #e8edff;
-    color: #0033a0;
-}
+    .marine-icon-btn.edit:hover {
+        border-color: #c7d4ff;
+        background: #e8edff;
+        color: #0033a0;
+    }
 
-.marine-icon-btn.slip:hover {
-    border-color: #ddc6ff;
-    background: #f2e9ff;
-    color: #5b19b8;
-}
+    .marine-icon-btn.slip:hover {
+        border-color: #ddc6ff;
+        background: #f2e9ff;
+        color: #5b19b8;
+    }
 
-.marine-icon-btn.delete:hover {
-    border-color: #f6c6c1;
-    background: #fdecec;
-    color: #c0392b;
-}
+    .marine-icon-btn.clone:hover {
+        border-color: #b7e4c7;
+        background: #e6f6ee;
+        color: #15803d;
+    }
+
+    .marine-icon-btn.delete:hover {
+        border-color: #f6c6c1;
+        background: #fdecec;
+        color: #c0392b;
+    }
 
 .marine-list-loading {
     padding: 30px 20px;
@@ -637,18 +648,18 @@
     font-size: 14px;
 }
 
-.marine-pagination>div {
-    display: flex;
-    gap: 8px;
-}
+    .marine-pagination > div {
+        display: flex;
+        gap: 8px;
+    }
 
-.marine-pagination .marine-button {
-    min-width: 75;
-    min-height: 30px;
-    padding: 8px 18px;
-    border-radius: 5px;
-    font-size: 14px;
-}
+    .marine-pagination .marine-button {
+        min-width: 75;
+        min-height: 30px;
+        padding: 8px 18px;
+        border-radius: 5px;
+        font-size: 14px;
+    }
 
 @media (max-width: 900px) {
     .marine-filter-grid {

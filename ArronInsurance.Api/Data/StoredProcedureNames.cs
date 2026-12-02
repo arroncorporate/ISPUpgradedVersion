@@ -37,4 +37,14 @@ internal static class StoredProcedureNames
     public const string SP_INSERT_MARINE_QUOTATION_DETAIL = "C358413_imguru.sp_InsertAll_Marine_Quotation_master";
     public const string SP_UPDATE_MARINE_QUOTATION_DETAIL = "C358413_imguru.sp_updateAll_Marine_Quotation_master";
     public const string SP_DELETE_MARINE_QUOTATION_HEADER_MASTER = "C358413_imguru.SP_Delete_Marine_QuoteHeader_Master";
+    public const string SP_SURETY_BOND_QUOTE_SAVE = "C358413_imguru.SP_SuretyBond_Quote_Save";
+    public const string SP_SURETY_BOND_QUOTE_UPDATE = "C358413_imguru.SP_SuretyBond_Quote_Update";
+    public const string SP_SURETY_BOND_QUOTE_GET_BY_ID = "C358413_imguru.SP_SuretyBond_Quote_GetById";
+    public const string SP_SURETY_BOND_QUOTE_LIST = "C358413_imguru.SP_SuretyBond_Quote_List";
+    public const string SP_SURETY_BOND_QUOTE_ARCHIVE = "C358413_imguru.SP_SuretyBond_Quote_Archive";
+    public const string SP_SURETY_BOND_QUOTE_MARK_GENERATED = "C358413_imguru.SP_SuretyBond_Quote_MarkGenerated";
+    public const string SP_SURETY_BOND_DOCUMENT_ADD = "C358413_imguru.SP_SuretyBond_Document_Add";
+    public const string SP_SURETY_BOND_DOCUMENT_LIST_BY_QUOTE_ID = "C358413_imguru.SP_SuretyBond_Document_ListByQuoteId";
+    public const string SP_SURETY_BOND_DOCUMENT_GET_BY_ID = "C358413_imguru.SP_SuretyBond_Document_GetById";
+    public const string SP_SURETY_BOND_DOCUMENT_REMOVE = "C358413_imguru.SP_SuretyBond_Document_Remove";
 }

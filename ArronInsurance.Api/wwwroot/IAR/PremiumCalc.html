@@ -1,6 +1,13 @@
-<!DOCTYPE html><html><head>
-<!-- STATIC HTML PAGE: IAR Premium Calculation; data is loaded from the existing API/service layer. --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IAR</title></head><body>
-    <link rel="stylesheet" href="/IAR/iar-premium-calc.css?v=20261012-2" />
+<!DOCTYPE html>
+<html>
+<head>
+    <!-- STATIC HTML PAGE: IAR Premium Calculation; data is loaded from the existing API/service layer. -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IAR</title>
+</head>
+<body>
+    <link rel="stylesheet" href="/IAR/iar-premium-calc.css?v=20261127-2" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
     <link rel="stylesheet" href="/css/dashboard.css" />
     <!-- =========================
@@ -141,12 +148,12 @@
 
                             <div class="iar-field">
                                 <label>Inception Date</label>
-                                <input id="txtInceptionDate" class="iar-input"  type="date" />
+                                <input id="txtInceptionDate" class="iar-input" type="date" />
                             </div>
 
                             <div class="iar-field">
                                 <label>Expiry Date</label>
-                                <input id="txtExpiryDate" class="iar-input"  type="date" />
+                                <input id="txtExpiryDate" class="iar-input" type="date" />
                             </div>
                         </div>
                     </div>
@@ -157,12 +164,12 @@
                         <div class="iar-grid iar-grid-2">
                             <div class="iar-field">
                                 <label>Inception Date</label>
-                                <input id="txtProposalInception" class="iar-input"  type="date" />
+                                <input id="txtProposalInception" class="iar-input" type="date" />
                             </div>
 
                             <div class="iar-field">
                                 <label>Expiry Date</label>
-                                <input id="txtProposalExpiry" class="iar-input"  type="date" />
+                                <input id="txtProposalExpiry" class="iar-input" type="date" />
                             </div>
 
                             <div class="iar-field">
@@ -180,14 +187,14 @@
                                             INSURED DETAILS &amp; SUM INSURED
                                         </span>
                                         <button type="button" class="coverage-plus"
-                                                onclick="openLocation()">
+                                                data-iar-click="openLocation">
                                             +
                                         </button>
                                     </div>
                                     <div class="coverage-action-item">
                                         <span class="coverage-action-label">CLAIM DETAILS</span>
                                         <button type="button" class="coverage-plus"
-                                                onclick="openClaimDetails()">
+                                                data-iar-click="openClaimDetails">
                                             +
                                         </button>
                                     </div>
@@ -316,17 +323,58 @@
                         </div>
                     </div>
 
+                    <!--<div class="accordion">
+        <div class="accordion-head" data-iar-click="toggleIARSection:addonBody">
+            <span>ADD ON COVERS</span>
+            <span class="addon-head-actions">
+                <button type="button" class="addon-head-btn" id="btnAddonSelectAll" data-iar-click="iarSetAllAddons:true">+</button>
+                <button type="button" class="addon-head-btn" id="btnAddonDeselectAll" data-iar-click="iarSetAllAddons:false">-</button>
+                <span id="addonToggleIcon">+</span>
+            </span>
+        </div>
+        <div id="addonBody" class="accordion-body" style="display:none">
+            <div class="addon-grid" id="addonGrid"></div>
+        </div>
+    </div>-->
+
+
                     <div class="accordion">
-                        <div class="accordion-head" onclick="toggleIARSection('addonBody')">
-                            <span>ADD ON COVERS</span><span id="addonToggleIcon">+</span>
+                        <div class="accordion-head" data-iar-click="toggleIARSection:addonBody">
+                            <span>ADD ON COVERS</span>
+
+                            <span class="addon-head-actions">
+                                <button type="button"
+                                        class="addon-head-btn select-all"
+                                        id="btnAddonSelectAll"
+                                        title="Select All"
+                                        aria-label="Select All"
+                                        data-iar-click="iarSetAllAddons:true">
+                                    <span>✓</span>
+                                </button>
+
+                                <button type="button"
+                                        class="addon-head-btn deselect-all"
+                                        id="btnAddonDeselectAll"
+                                        title="Deselect All"
+                                        aria-label="Deselect All"
+                                        data-iar-click="iarSetAllAddons:false">
+                                    <span>✕</span>
+                                </button>
+
+                                <span id="addonToggleIcon"
+                                      class="addon-toggle-icon"
+                                      title="Expand / Collapse">+</span>
+                            </span>
                         </div>
+
                         <div id="addonBody" class="accordion-body" style="display:none">
                             <div class="addon-grid" id="addonGrid"></div>
                         </div>
                     </div>
 
+
                     <div class="accordion">
-                        <div class="accordion-head" onclick="toggleIARSection('clauseBody')">
+                        <div class="accordion-head" data-iar-click="toggleIARSection:clauseBody">
                             <span>CLAUSES</span><span id="clauseToggleIcon">+</span>
                         </div>
                         <div id="clauseBody" class="accordion-body" style="display:none">
@@ -338,7 +386,7 @@
                     </div>
 
                     <div class="accordion">
-                        <div class="accordion-head" onclick="toggleIARSection('specialBody')">
+                        <div class="accordion-head" data-iar-click="toggleIARSection:specialBody">
                             <span>SPECIAL CONDITIONS</span><span>+</span>
                         </div>
                         <div id="specialBody" class="accordion-body">
@@ -347,7 +395,7 @@
                     </div>
 
                     <div class="accordion">
-                        <div class="accordion-head" onclick="toggleIARSection('NotesBody')">
+                        <div class="accordion-head" data-iar-click="toggleIARSection:NotesBody">
                             <span>Notes</span><span>+</span>
                         </div>
                         <div id="NotesBody" class="accordion-body" style="display:none">
@@ -366,23 +414,23 @@
                     <div class="iar-actions">
                         <button type="submit" class="iar-btn btn-save" id="btnSaveQuotation">Save Quotation</button>
                         <button type="button" class="iar-btn btn-blue"
-                                onclick="generateSlip()">
+                                data-iar-click="generateSlip">
                             Generate Slip
                         </button>
                         <!--<button type="button" class="iar-btn btn-purple"
-                                onclick="addToCompare()" disabled>
-                            Add To Compare
-                        </button>-->
+                data-iar-click="addToCompare" disabled>
+            Add To Compare
+        </button>-->
                         <button type="button" class="iar-btn btn-purple"
-            onclick="addToCompare()" id="btnAddToCompare">
-        Add To Compare 
-    </button>
+                                data-iar-click="addToCompare" id="btnAddToCompare">
+                            Add To Compare
+                        </button>
                         <button type="button" class="iar-btn btn-orange"
-                                onclick="placementSlip()" disabled>
+                                data-iar-click="placementSlip" disabled>
                             Placement Slip
                         </button>
                         <button type="button" class="iar-btn btn-red"
-                                onclick="window.history.back()">
+                                data-iar-click="goBack">
                             Cancel
                         </button>
                     </div>
@@ -392,7 +440,7 @@
                 <div id="locationCard" class="iar-card location-card" style="display:none">
                     <div class="location-header">
                         <span>INSURED DETAILS &amp; SUM INSURED</span>
-                        <span class="close-icon" onclick="closeLocation()" title="Close"></span>
+                        <span class="close-icon" data-iar-click="closeLocation" title="Close"></span>
                     </div>
 
                     <div class="location-body">
@@ -400,8 +448,8 @@
                             <span class="location-count" id="lblLocationCountTop">
                                 .Count of 25
                             </span>
-                            <button type="button" class="nav-btn" onclick="previousLocation()">&#8249;</button>
-                            <button type="button" class="nav-btn" onclick="nextLocation()">&#8250;</button>
+                            <button type="button" class="nav-btn" data-iar-click="previousLocation">&#8249;</button>
+                            <button type="button" class="nav-btn" data-iar-click="nextLocation">&#8250;</button>
                         </div>
 
                         <div class="location-top">
@@ -552,8 +600,8 @@
                         </div>
 
                         <div class="iar-location-actions">
-                            <button type="button" class="iar-btn btn-save" onclick="saveLocation()">Save Location</button>
-                            <button type="button" class="iar-btn btn-red" onclick="clearLocationForm()">Clear</button>
+                            <button type="button" class="iar-btn btn-save" data-iar-click="saveLocation">Save Location</button>
+                            <button type="button" class="iar-btn btn-red" data-iar-click="clearLocationForm">Clear</button>
                         </div>
                     </div>
                 </div>
@@ -585,7 +633,7 @@
             <div id="claimDetailsCard" class="iar-card location-card claim-details-card" style="display:none">
                 <div class="location-header">
                     <span>CLAIM DETAILS</span>
-                    <span class="close-icon" onclick="closeClaimDetails()" title="Close"></span>
+                    <span class="close-icon" data-iar-click="closeClaimDetails" title="Close"></span>
                 </div>
 
                 <div class="location-body">
@@ -624,8 +672,8 @@
                     <div id="claimMessage" class="validation claim-message"></div>
 
                     <div class="iar-location-actions">
-                        <button type="button" class="iar-btn btn-save" onclick="saveClaimDetails()">Save Claim</button>
-                        <button type="button" class="iar-btn btn-red" onclick="closeClaimDetails()">Cancel</button>
+                        <button type="button" class="iar-btn btn-save" data-iar-click="saveClaimDetails">Save Claim</button>
+                        <button type="button" class="iar-btn btn-red" data-iar-click="closeClaimDetails">Cancel</button>
                     </div>
                 </div>
             </div>
@@ -678,8 +726,9 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="/IAR/iar-bootstrap.js?v=20261012-2"></script>
+    <script src="/IAR/iar-bootstrap.js?v=20261127-2"></script>
     <script src="/js/dashboard.js?v=5"></script>
 
 
-</body></html>
+</body>
+</html>

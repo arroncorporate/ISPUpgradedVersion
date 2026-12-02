@@ -1,0 +1,33 @@
+.burglary-quotation-page .all-risk-quotes-table {
+    min-width: 1050px;
+}
+
+.burglary-quotation-page .all-risk-quotes-table th:last-child,
+.burglary-quotation-page .all-risk-quotes-table td:last-child {
+    width: 10%;
+    min-width: 0;
+}
+
+.burglary-quotation-page .all-risk-quotes-table td:nth-child(6) {
+    text-align: left;
+}
+
+.burglary-quotation-page .all-risk-quotes-table td:nth-child(7) {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.burglary-quotation-page .all-risk-quotes-table td:last-child .cgl-actions {
+    justify-content: center;
+    gap: 5px;
+}
+
+.burglary-quotation-page .all-risk-quotes-table td:last-child .cgl-icon-btn {
+    flex-basis: 26px;
+    width: 26px;
+    min-width: 26px;
+}
+
+.burglary-quotation-page .all-risk-quotes-table-wrap {
+    overflow-x: auto;
+}

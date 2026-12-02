@@ -202,6 +202,12 @@ namespace ArronInsurance.Api.Common
                 ["/EEI/View_PEEI_PremiumCalc_Detail.aspx"] =
                     "/EEI/View_PEEI_PremiumCalc_Detail.html",
 
+                ["/Money/Burglary_Risk_Calc_Master.aspx"] =
+                    "/Burglary/burglary-calc.html",
+
+                ["/Money/View_Burglary_Risk_Calc.aspx"] =
+                    "/Burglary/view-quotation.html",
+
                 ["/Engineering Risk/Engineering_Above_Risk_Calc_Master.aspx"] = "Engineering/premium-calc.html",
                 ["/Engineering Risk/View_Engineering_Above_Risk_Calc.aspx"] = "Engineering/engineering-above-quotation.html",
 
@@ -287,4 +293,3 @@ namespace ArronInsurance.Api.Common
         }
     }
 }
-

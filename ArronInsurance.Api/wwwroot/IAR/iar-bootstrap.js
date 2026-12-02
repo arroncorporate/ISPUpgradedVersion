@@ -45,9 +45,9 @@
     // };
 
     function esc(v) {
-        return String(v ?? '').replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+        return String(v ?? '').replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
     }
-    function val(id, v) { const e=document.getElementById(id); if(e && v!==undefined && v!==null) e.value=v; }
+    function val(id, v) { const e = document.getElementById(id); if (e && v !== undefined && v !== null) e.value = v; }
     function dateInputValue(value) {
         if (value === undefined || value === null || value === '') return '';
         const s = String(value).trim();
@@ -55,13 +55,44 @@
         const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
         if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
         const dmy = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-        if (dmy) return `${dmy[3]}-${String(dmy[2]).padStart(2,'0')}-${String(dmy[1]).padStart(2,'0')}`;
+        if (dmy) return `${dmy[3]}-${String(dmy[2]).padStart(2, '0')}-${String(dmy[1]).padStart(2, '0')}`;
         const parsed = new Date(s);
         if (!Number.isNaN(parsed.getTime())) {
-            return `${parsed.getFullYear()}-${String(parsed.getMonth()+1).padStart(2,'0')}-${String(parsed.getDate()).padStart(2,'0')}`;
+            return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
         }
         return '';
     }
+    // ===== CLONE MODE (?clone=1) =====
+    // The existing quotation is loaded and filled exactly like Edit, but all record ids are removed,
+    // so the form behaves as a NEW quotation: the button says "Save Quotation" and Save sends POST
+    // (insert) instead of PUT (update). The original quotation is never changed.
+    function isCloneMode() { return /^(1|true)$/i.test(String(q.get('clone') || '')); }
+    const CLONE_ID_KEYS = ['quoteid', 'quotationid', 'iar_quoteid', 'iar_quotationid', 'uniquenumber', 'iar_uniquenumber'];
+    function stripCloneRow(o) {
+        if (!o || typeof o !== 'object') return;
+        Object.keys(o).forEach(function (k) {
+            if (CLONE_ID_KEYS.indexOf(k.toLowerCase()) >= 0) o[k] = /unique/i.test(k) ? '' : 0;
+        });
+    }
+    function stripCloneIds(m) {
+        if (!m || typeof m !== 'object') return;
+        stripCloneRow(m);
+        ['Locations', 'locations', 'Claims', 'claims', 'Addons', 'addons'].forEach(function (k) {
+            if (Array.isArray(m[k])) m[k].forEach(stripCloneRow);
+        });
+    }
+    function showCloneNotice() {
+        if (document.getElementById('cloneNotice')) return;
+        const title = document.querySelector('.iar-title');
+        if (!title) return;
+        const d = document.createElement('div');
+        d.id = 'cloneNotice';
+        d.setAttribute('role', 'status');
+        d.style.cssText = 'margin:0 0 12px;padding:10px 14px;border:1px solid #bbf7d0;border-radius:4px;background:#f0fdf4;color:#15803d;font-size:13px;font-weight:600;';
+        d.textContent = 'Clone mode: values are copied from the existing quotation. Click Save Quotation to create a NEW quotation; the original will not be changed.';
+        title.insertAdjacentElement('afterend', d);
+    }
+
     function updateSaveButton() {
         const button = document.getElementById('btnSaveQuotation');
         if (!button) return;
@@ -71,13 +102,13 @@
         button.textContent = editing ? 'Update Quotation' : 'Save Quotation';
         button.dataset.mode = editing ? 'update' : 'save';
     }
-    function txt(id, v) { const e=document.getElementById(id); if(e && v!==undefined && v!==null) e.textContent=v; }
+    function txt(id, v) { const e = document.getElementById(id); if (e && v !== undefined && v !== null) e.textContent = v; }
     function options(id, rows, selected) {
-        const e=document.getElementById(id); if(!e) return;
+        const e = document.getElementById(id); if (!e) return;
         const keep = e.querySelector('option[value=""]') ? '<option value="">Select</option>' : '';
-        e.innerHTML = keep + (Array.isArray(rows)?rows:[]).map(x=>`<option value="${esc(x.Value ?? x.value)}">${esc(x.Text ?? x.text)}</option>`).join('');
-        if(Array.isArray(selected)) Array.from(e.options).forEach(o=>o.selected=selected.map(String).includes(String(o.value)));
-        else if(selected!==undefined && selected!==null) e.value=String(selected);
+        e.innerHTML = keep + (Array.isArray(rows) ? rows : []).map(x => `<option value="${esc(x.Value ?? x.value)}">${esc(x.Text ?? x.text)}</option>`).join('');
+        if (Array.isArray(selected)) Array.from(e.options).forEach(o => o.selected = selected.map(String).includes(String(o.value)));
+        else if (selected !== undefined && selected !== null) e.value = String(selected);
     }
 
     function normalizeKeys(value) {
@@ -109,16 +140,20 @@
         val('EntityName', m.EntityName); val('txtClientName', m.InsuredName); val('InsuredAddress', m.InsuredAddress);
         val('Email', m.Email); val('Mobile', m.Mobile); val('PolicyNumber', m.PolicyNumber); val('PolicyType', m.PolicyType);
         val('txtInceptionDate', dateInputValue(m.InceptionDate)); val('txtExpiryDate', dateInputValue(m.ExpiryDate)); val('txtProposalInception', dateInputValue(m.ProposalInception)); val('txtProposalExpiry', dateInputValue(m.ProposalExpiry));
+        if (isCloneMode()) {                       // CLONE: detach from the source record
+            stripCloneIds(m);
+            val('QuotationId', ''); val('QuoteId', ''); val('UniqueNumber', '');
+        }
         updateSaveButton();
         val('SubjectMatter', m.SubjectMatter); val('Coverage', m.Coverage); val('SpecialConditions', m.SpecialConditions); val('Notes', m.Notes);
         val('txtOdDiscount', m.OdDiscount); val('Slab1', m.Slab1); val('Slab2', m.Slab2); val('Slab3', m.Slab3); val('Slab4', m.Slab4); val('txtEqDiscount', m.EqDiscount); val('txtStfiDiscount', m.StfiDiscount); val('txtMbdDiscount', m.MbdDiscount); val('TxtMlopDiscount', m.MlopDiscount);
-        if(document.getElementById('chkEarthquake')) document.getElementById('chkEarthquake').checked=!!m.Earthquake;
-        if(document.getElementById('chkStfi')) document.getElementById('chkStfi').checked=!!m.Stfi;
-        if(document.getElementById('chkMbd')) document.getElementById('chkMbd').checked=!!m.Mbd;
-        if(document.getElementById('chkMlop')) document.getElementById('chkMlop').checked=!!m.Mlop;
-        if(document.getElementById('chkKCLoadPremium')) document.getElementById('chkKCLoadPremium').checked=!!m.KCLoadPremium;; ['Slab1','Slab2','Slab3','Slab4'].forEach(id=>{const e=document.getElementById(id); if(e)e.checked=!!m[id];});
+        if (document.getElementById('chkEarthquake')) document.getElementById('chkEarthquake').checked = !!m.Earthquake;
+        if (document.getElementById('chkStfi')) document.getElementById('chkStfi').checked = !!m.Stfi;
+        if (document.getElementById('chkMbd')) document.getElementById('chkMbd').checked = !!m.Mbd;
+        if (document.getElementById('chkMlop')) document.getElementById('chkMlop').checked = !!m.Mlop;
+        if (document.getElementById('chkKCLoadPremium')) document.getElementById('chkKCLoadPremium').checked = !!m.KCLoadPremium;;['Slab1', 'Slab2', 'Slab3', 'Slab4'].forEach(id => { const e = document.getElementById(id); if (e) e.checked = !!m[id]; });
         options('ddlListedEntityMaster', getRows(m, 'Entities', 'entities'), m.EntityId);
-        ['lblFireRate','lblEarthquakeRate','lblStfiRate','lblMbdRate','lblMlopRate','LblServiceTaxPer'].forEach((id,i)=>{}); txt('lblFireRate', Number(m.FireRate||0).toFixed(6)); txt('lblEarthquakeRate', Number(m.EqRate||0).toFixed(6)); txt('lblStfiRate', Number(m.StfiRate||0).toFixed(6)); txt('lblMbdRate', Number(m.MbdRate||0).toFixed(6)); txt('lblMlopRate', Number(m.MlopRate||0).toFixed(6)); txt('LblServiceTaxPer', Number(m.ServiceTaxRate||18).toFixed(2));
+        ['lblFireRate', 'lblEarthquakeRate', 'lblStfiRate', 'lblMbdRate', 'lblMlopRate', 'LblServiceTaxPer'].forEach((id, i) => { }); txt('lblFireRate', Number(m.FireRate || 0).toFixed(6)); txt('lblEarthquakeRate', Number(m.EqRate || 0).toFixed(6)); txt('lblStfiRate', Number(m.StfiRate || 0).toFixed(6)); txt('lblMbdRate', Number(m.MbdRate || 0).toFixed(6)); txt('lblMlopRate', Number(m.MlopRate || 0).toFixed(6)); txt('LblServiceTaxPer', Number(m.ServiceTaxRate || 18).toFixed(2));
         options('ddlInsuranceCompany', getRows(m, 'InsuranceCompanies', 'insuranceCompanies'), m.InsuranceCompanyId);
         options('locOccupancy', getRows(m, 'Occupancies', 'occupancies'), null); options('locState', getRows(m, 'States', 'states'), null);
         options('ddlListedCompanyCode', getRows(m, 'CompanyCodesOptions', 'companyCodesOptions').length ? getRows(m, 'CompanyCodesOptions', 'companyCodesOptions') : getRows(m, 'CompanyCodes', 'companyCodes'), m.CompanyCodes || []);
@@ -146,8 +181,8 @@
 
     }
     function renderAddons(rows) {
-        const e=document.getElementById('addonGrid'); if(!e)return;
-        e.innerHTML=rows.map(x=>`<div class="addon-row"><label class="addon-checkbox"><input type="checkbox" class="addon-check" data-id="${esc(x.AddonId)}" data-type="${esc(x.AddonType||'')}" ${x.Selected?'checked':''}/> ${esc(x.AddonName)}</label><input class="addon-amount" data-id="${esc(x.AddonId)}" value="${esc(x.Amount||'')}" /></div>`).join('');
+        const e = document.getElementById('addonGrid'); if (!e) return;
+        e.innerHTML = rows.map(x => `<div class="addon-row"><label class="addon-checkbox"><input type="checkbox" class="addon-check" data-id="${esc(x.AddonId)}" data-type="${esc(x.AddonType || '')}" ${x.Selected ? 'checked' : ''}/> ${esc(x.AddonName)}</label><input class="addon-amount" data-id="${esc(x.AddonId)}" value="${esc(x.Amount || '')}" /></div>`).join('');
     }
 
     function renderClauses(std, add, selectedIds) {
@@ -215,9 +250,9 @@
         // Saved quotations can return selected IDs separately from the lookup rows.
         // Apply both sources so edit mode restores checked clauses reliably.
         const selected = new Set((Array.isArray(selectedIds) ? selectedIds : []).map(v => String(v).trim()));
-        const a=document.getElementById('standardClauses'), b=document.getElementById('additionalClauses');
-        if(a)a.innerHTML=(std||[]).map(x=>`<label class="addon-checkbox"><input type="checkbox" class="clause-check" value="${esc(x.ClauseId)}" data-addon="${esc(x.AddonId||'')}" ${(x.Selected || x.selected || selected.has(String(x.ClauseId ?? x.clauseId ?? '').trim()))?'checked':''}/> ${esc(x.ClauseName ?? x.clauseName ?? '')}</label>`).join('');
-        if(b)b.innerHTML=(add||[]).map(x=>`<label class="addon-checkbox"><input type="checkbox" class="clause-check" value="${esc(x.ClauseId)}" data-addon="${esc(x.AddonId||'')}" ${(x.Selected || x.selected || selected.has(String(x.ClauseId ?? x.clauseId ?? '').trim()))?'checked':''}/> ${esc(x.ClauseName ?? x.clauseName ?? '')}</label>`).join('');
+        const a = document.getElementById('standardClauses'), b = document.getElementById('additionalClauses');
+        if (a) a.innerHTML = (std || []).map(x => `<label class="addon-checkbox"><input type="checkbox" class="clause-check" value="${esc(x.ClauseId)}" data-addon="${esc(x.AddonId || '')}" ${(x.Selected || x.selected || selected.has(String(x.ClauseId ?? x.clauseId ?? '').trim())) ? 'checked' : ''}/> ${esc(x.ClauseName ?? x.clauseName ?? '')}</label>`).join('');
+        if (b) b.innerHTML = (add || []).map(x => `<label class="addon-checkbox"><input type="checkbox" class="clause-check" value="${esc(x.ClauseId)}" data-addon="${esc(x.AddonId || '')}" ${(x.Selected || x.selected || selected.has(String(x.ClauseId ?? x.clauseId ?? '').trim())) ? 'checked' : ''}/> ${esc(x.ClauseName ?? x.clauseName ?? '')}</label>`).join('');
     }
     function setValidation(id, message) {
         const input = document.getElementById(id);
@@ -243,7 +278,7 @@
         setValidation('Mobile', mobile ? (mobileOk ? '' : 'Please enter a valid 10-digit Mobile Number starting with 6-9.') : 'Mobile Number is required.');
         const ok = emailOk && mobileOk;
         if (!ok && showAlert && window.Swal) {
-            Swal.fire({icon:'warning', title:'Validation', text: !emailOk ? 'Please enter a valid Email Address.' : 'Please enter a valid 10-digit Mobile Number starting with 6-9.'});
+            Swal.fire({ icon: 'warning', title: 'Validation', text: !emailOk ? 'Please enter a valid Email Address.' : 'Please enter a valid 10-digit Mobile Number starting with 6-9.' });
         }
         return ok;
     }
@@ -254,22 +289,23 @@
         if (email) {
             email.type = 'email';
             email.autocomplete = 'email';
-            email.addEventListener('input', function(){ setValidation('Email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value.trim()) ? '' : 'Please enter a valid Email Address.'); });
-            email.addEventListener('blur', function(){ validateContactFields(false); });
+            email.addEventListener('input', function () { setValidation('Email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value.trim()) ? '' : 'Please enter a valid Email Address.'); });
+            email.addEventListener('blur', function () { validateContactFields(false); });
         }
         if (mobile) {
             mobile.inputMode = 'numeric';
             mobile.autocomplete = 'tel';
-            mobile.addEventListener('input', function(){ this.value = this.value.replace(/\D/g,'').slice(0,10); setValidation('Mobile', /^[6-9]\d{9}$/.test(this.value) ? '' : 'Please enter a valid 10-digit Mobile Number starting with 6-9.'); });
-            mobile.addEventListener('blur', function(){ validateContactFields(false); });
+            mobile.addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 10); setValidation('Mobile', /^[6-9]\d{9}$/.test(this.value) ? '' : 'Please enter a valid 10-digit Mobile Number starting with 6-9.'); });
+            mobile.addEventListener('blur', function () { validateContactFields(false); });
         }
     }
 
     async function boot() {
         try {
-            const url=`/api/iar/premium-calc?quotationId=${id('quotationId')}&quoteId=${id('quoteId')}`;
-            const r = await fetch(url, { headers: getIarAuthHeaders(),cache:'no-store'}); if(!r.ok) throw new Error('Unable to load IAR quotation.');
-            const m=await r.json(); hydrate(m);
+            const url = `/api/iar/premium-calc?quotationId=${id('quotationId')}&quoteId=${id('quoteId')}`;
+            const r = await fetch(url, { headers: getIarAuthHeaders(), cache: 'no-store' }); if (!r.ok) throw new Error('Unable to load IAR quotation.');
+            const m = await r.json(); hydrate(m);
+            if (isCloneMode()) showCloneNotice();
             bindContactValidation();
             // Load the IAR interaction script only after the API model has been
             // hydrated. Waiting for onload is important: the page uses inline
@@ -277,12 +313,12 @@
             await new Promise((resolve, reject) => {
                 const existing = document.querySelector('script[data-iar-premium-script]');
                 if (existing) { resolve(); return; }
-                const script=document.createElement('script');
+                const script = document.createElement('script');
                 // script.src='/IAR/iar-premium-calc.js?v=20261012-2';
-                script.src = '/IAR/iar-premium-calc.js?v=20261123-1155';
-                script.dataset.iarPremiumScript='1';
-                script.onload=resolve;
-                script.onerror=()=>reject(new Error('Unable to load IAR premium calculation JavaScript.'));
+                script.src = '/IAR/iar-premium-calc.js?v=20261127-2';
+                script.dataset.iarPremiumScript = '1';
+                script.onload = resolve;
+                script.onerror = () => reject(new Error('Unable to load IAR premium calculation JavaScript.'));
                 document.body.appendChild(script);
             });
 
@@ -315,9 +351,9 @@
             };
 
             if (typeof window.enrichIarLocationDisplayNames === 'function') window.enrichIarLocationDisplayNames();
-            const form=document.getElementById('iarQuotationForm');
+            const form = document.getElementById('iarQuotationForm');
             if (form) {
-                form.addEventListener('submit', async function(e){
+                form.addEventListener('submit', async function (e) {
                     e.preventDefault();
                     const button = document.getElementById('btnSaveQuotation');
                     if (button?.dataset.saving === '1') return;
@@ -347,12 +383,12 @@
                         });
                         const raw = await response.text();
                         let data = {};
-                        try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = {message:raw}; }
+                        try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = { message: raw }; }
                         if (!response.ok) {
                             const msg = data.message || data.Message || data.title ||
                                 (data.errors ? Object.values(data.errors).flat().join(' ') : '') ||
                                 `Unable to ${edit ? 'update' : 'save'} quotation.`;
-                            if (window.Swal) await Swal.fire({icon:'error',title:edit?'Update Quotation':'Save Quotation',text:msg});
+                            if (window.Swal) await Swal.fire({ icon: 'error', title: edit ? 'Update Quotation' : 'Save Quotation', text: msg });
                             else alert(msg);
                             return;
                         }
@@ -364,7 +400,7 @@
                         const unique = String(result.uniqueNumber ?? result.UniqueNumber ?? payload.UniqueNumber ?? '');
                         if (savedQuotationId <= 0 || savedQuoteId <= 0) {
                             const msg = 'The API reported success but did not return valid QuoteId and QuotationId values.';
-                            if (window.Swal) await Swal.fire({icon:'error',title:'Quotation IDs missing',text:msg});
+                            if (window.Swal) await Swal.fire({ icon: 'error', title: 'Quotation IDs missing', text: msg });
                             else alert(msg);
                             return;
                         }
@@ -376,17 +412,19 @@
                         const successText = (result.message || result.Message) ||
                             (edit ? 'Quotation updated successfully.' : 'Quotation saved successfully.');
                         if (window.Swal) {
-                            await Swal.fire({icon:'success',title:edit?'Quotation Updated':'Quotation Saved',
+                            await Swal.fire({
+                                icon: 'success', title: edit ? 'Quotation Updated' : 'Quotation Saved',
                                 text: unique ? `${successText} Unique Number: ${unique}` : successText,
-                                timer:2200,showConfirmButton:false});
+                                timer: 2200, showConfirmButton: false
+                            });
                         } else {
                             alert(unique ? `${successText} Unique Number: ${unique}` : successText);
                         }
-                        location.href = `/IAR/PremiumCalc.html?quotationId=${savedQuotationId}&quoteId=${savedQuoteId}&productId=${payload.ProductId||0}&uniqueNumber=${encodeURIComponent(unique)}&success=1`;
+                        location.href = `/IAR/PremiumCalc.html?quotationId=${savedQuotationId}&quoteId=${savedQuoteId}&productId=${payload.ProductId || 0}&uniqueNumber=${encodeURIComponent(unique)}&success=1`;
                     } catch (saveError) {
                         console.error('IAR Save/Update error', saveError);
                         const msg = saveError?.message || 'Unable to save quotation.';
-                        if (window.Swal) await Swal.fire({icon:'error',title:'Save/Update Quotation',text:msg});
+                        if (window.Swal) await Swal.fire({ icon: 'error', title: 'Save/Update Quotation', text: msg });
                         else alert(msg);
                     } finally {
                         if (button) {
@@ -399,12 +437,12 @@
             }
 
             updateSaveButton();
-        } catch(e) { console.error(e); alert(e.message || 'Unable to load IAR page.'); }
+        } catch (e) { console.error(e); alert(e.message || 'Unable to load IAR page.'); }
     }
-    function collectModel(){
-        const get=id=>document.getElementById(id)?.value||'';
-        const checked=id=>!!document.getElementById(id)?.checked;
-        const parse=v=>Number(String(v||0).replace(/,/g,''))||0;
+    function collectModel() {
+        const get = id => document.getElementById(id)?.value || '';
+        const checked = id => !!document.getElementById(id)?.checked;
+        const parse = v => Number(String(v || 0).replace(/,/g, '')) || 0;
         const state = window.iarInitialModel || {};
         const clientState = typeof window.getIarClientState === 'function'
             ? window.getIarClientState()
@@ -421,7 +459,7 @@
             ProductId: parse(get('ProductId')),
             EntityId: get('ddlListedEntityMaster'),
             EntityName: get('EntityName'),
-            CompanyCodes: Array.from(document.getElementById('ddlListedCompanyCode')?.selectedOptions||[]).map(x=>String(x.value)),
+            CompanyCodes: Array.from(document.getElementById('ddlListedCompanyCode')?.selectedOptions || []).map(x => String(x.value)),
             InsuredName: get('txtClientName'),
             InsuredAddress: get('InsuredAddress'),
             Email: get('Email'),
@@ -463,7 +501,36 @@
         };
     }
 
-    window.serializeIarForApi=()=>{};
+    // ===== Button clicks (replaces inline onclick="" attributes) =====
+    // PremiumCalc.html buttons carry data-iar-click="functionName[:argument]". The functions themselves
+    // (openLocation, saveLocation, toggleIARSection ...) are defined on window by iar-premium-calc.js.
+    window.iarSetAllAddons = function (checked) {
+        const boxes = document.querySelectorAll('#addonGrid input[type="checkbox"]');
+        boxes.forEach(function (cb) {
+            if (cb.checked !== checked) {
+                cb.checked = checked;
+                cb.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+        if (typeof window.recalculateQuotation === 'function') window.recalculateQuotation();
+        if (!boxes.length && window.Swal) {
+            Swal.fire({ icon: 'info', title: 'Add On Covers', text: 'Add-on covers are not loaded yet.' });
+        }
+    };
+    document.addEventListener('click', function (e) {
+        const el = e.target && e.target.closest ? e.target.closest('[data-iar-click]') : null;
+        if (!el) return;
+        const parts = String(el.getAttribute('data-iar-click')).split(':');
+        const name = parts[0];
+        let arg = parts.length > 1 ? parts[1] : undefined;
+        if (arg === 'true') arg = true;
+        if (arg === 'false') arg = false;
+        if (name === 'goBack') { window.history.back(); return; }
+        const fn = window[name];
+        if (typeof fn === 'function') fn(arg);
+    });
+
+    window.serializeIarForApi = () => { };
     document.addEventListener('DOMContentLoaded', boot);
 
 
