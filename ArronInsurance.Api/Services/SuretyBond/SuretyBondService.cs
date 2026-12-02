@@ -306,7 +306,8 @@ public sealed class SuretyBondService : ISuretyBondService
             ("Project Tenor", request.ProjectTenor, 100),
             ("Tender ID", request.TenderId, 100),
             ("Bond Type", request.BondType, 100),
-            ("Bond Tenor", request.BondTenor, 100)
+            ("BondTenor", request.BondTenor, 100),
+            ("Notes", request.Notes, 4000)
         };
         foreach (var field in fields)
         {

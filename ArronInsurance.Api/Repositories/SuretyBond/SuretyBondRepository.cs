@@ -109,6 +109,7 @@ public sealed class SuretyBondRepository : ISuretyBondRepository
             row.BondType,
             row.BondValue,
             row.BondTenor,
+            row.Notes ?? string.Empty,
             row.SubmissionDate,
             row.StartDate,
             row.EndDate,
@@ -330,6 +331,7 @@ public sealed class SuretyBondRepository : ISuretyBondRepository
         parameters.Add("@BondType", request.BondType?.Trim(), DbType.String, size: 100);
         parameters.Add("@BondValue", request.BondValue, DbType.Decimal, precision: 19, scale: 4);
         parameters.Add("@BondTenor", request.BondTenor?.Trim(), DbType.String, size: 100);
+        parameters.Add("@Notes", request.Notes?.Trim(), DbType.String);
         parameters.Add("@SubmissionDate", request.SubmissionDate?.Date, DbType.Date);
         parameters.Add("@StartDate", request.StartDate?.Date, DbType.Date);
         parameters.Add("@EndDate", request.EndDate?.Date, DbType.Date);
@@ -362,6 +364,7 @@ public sealed class SuretyBondRepository : ISuretyBondRepository
         string BondType,
         decimal? BondValue,
         string BondTenor,
+        string? Notes,
         DateTime? SubmissionDate,
         DateTime? StartDate,
         DateTime? EndDate,
