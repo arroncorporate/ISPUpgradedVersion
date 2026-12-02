@@ -293,6 +293,17 @@ builder.Services.AddScoped<
     IGenerateSlipExportService,
     GenerateSlipExportService>();
 
+
+// =====================================================
+// Crime
+// =====================================================
+
+builder.Services.AddScoped<ArronInsurance.Api.Crime.Repositories.ICrime_Risk_Calc_Repository, ArronInsurance.Api.Crime.Repositories.Crime_Risk_Calc_Repository>();
+builder.Services.AddScoped<ArronInsurance.Api.Services.Crime.ICrime_Risk_Calc_Service, ArronInsurance.Api.Services.Crime.Crime_Risk_Calc_Service>();
+builder.Services.AddScoped<ArronInsurance.Api.Crime.Repositories.ICrime_GenerateSlip_Repository, ArronInsurance.Api.Crime.Repositories.Crime_GenerateSlip_Repository>();
+builder.Services.AddScoped<ArronInsurance.Api.Services.Crime.ICrime_GenerateSlip_Service, ArronInsurance.Api.Services.Crime.Crime_GenerateSlip_Service>();
+
+
 // =====================================================
 // PEEI
 // =====================================================
