@@ -1,0 +1,103 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>View Crime Quotations</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="css/View_Crime_PremiumCalc_Detail.css?v=2" rel="stylesheet" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand"><img id="Img" src="/Adani_Logo.png" height="140" style="mix-blend-mode:multiply;" alt="Adani Logo"></div>
+        <div class="top-actions"><span id="welcomeUser">Welcome</span><button id="logoutBtn" class="logout-btn">Logout</button></div>
+    </header>
+    <nav class="nav"><div id="dynamicMenu"><a href="/Default.html" class="menu-item active">Home</a></div></nav>
+
+    <div class="crime-page">
+        <div class="crime-title-row">
+            <div class="crime-title-group">
+                <h1 class="crime-title">View Crime Quotations</h1>
+                <span class="crime-subtitle">Search, review and manage saved Crime quotations</span>
+            </div>
+            <input type="button" id="btnNewQuote" value="+ New Crime Quotation" class="crime-btn" />
+        </div>
+
+        <div id="lblError" class="crime-alert crime-alert-error"></div>
+        <div id="lblMsg" class="crime-alert crime-alert-success"></div>
+
+        <div class="crime-card">
+            <div class="crime-filter-head">
+                <div class="crime-section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg> Search Filters</div>
+                <label class="crime-switch" for="chkCombine">
+                    <input type="checkbox" id="chkCombine" />
+                    <span class="crime-switch-track"><span class="crime-switch-thumb"></span></span>
+                    Combine all filters together
+                </label>
+            </div>
+            <div class="crime-filter-grid">
+                <div class="crime-filter-option">
+                    <div class="crime-filter-option-head">
+                        <input type="radio" id="rbMonth" name="crimeSearchMode" />
+                        <label for="rbMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><line x1="16" y1="3" x2="16" y2="7"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> By Month</label>
+                    </div>
+                    <div class="crime-filter-option-body"><select id="ddlMonth" class="crime-input"></select><select id="ddlYear" class="crime-input"></select></div>
+                </div>
+                <div class="crime-filter-option">
+                    <div class="crime-filter-option-head">
+                        <input type="radio" id="rbName" name="crimeSearchMode" />
+                        <label for="rbName"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> By Insured Name</label>
+                    </div>
+                    <div class="crime-filter-option-body"><div class="crime-field"><input type="text" id="txtName" class="crime-input" placeholder="Enter insured name" /></div></div>
+                </div>
+                <div class="crime-filter-option">
+                    <div class="crime-filter-option-head">
+                        <input type="radio" id="rbDate" name="crimeSearchMode" />
+                        <label for="rbDate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><line x1="16" y1="3" x2="16" y2="7"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> By Generate Date</label>
+                    </div>
+                    <div class="crime-filter-option-body"><div class="crime-field"><input type="text" id="txtDate" class="crime-input" placeholder="dd/mm/yyyy" maxlength="10" /></div></div>
+                </div>
+            </div>
+            <div class="crime-filter-actions">
+                <input type="button" id="btnAll" value="Reset" class="crime-btn secondary" />
+                <input type="button" id="btnSearch" value="Search" class="crime-btn" />
+            </div>
+        </div>
+
+        <div class="crime-card crime-list-card">
+            <div class="crime-list-header">
+                <span>CRIME QUOTATIONS</span>
+                <span class="crime-count-badge"><span id="lblCount">0 Quotations</span></span>
+            </div>
+            <div class="crime-list-body">
+                <div id="pnlEmpty" class="crime-empty" style="display:none">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    No Crime quotations found.
+                </div>
+                <div class="crime-table-wrap">
+                    <table id="grdQuotes" class="crime-grid-table" style="display:none">
+                        <thead>
+                            <tr class="crime-grid-header-row">
+                                <th style="width:5%">Sr. No.</th>
+                                <th style="width:15%">Quote No.</th>
+                                <th style="width:12%">Generate Date</th>
+                                <th style="width:8%">Generate Time</th>
+                                <th style="width:17%">Policy Period</th>
+                                <th style="width:19%">Insured Name</th>
+                                <th style="width:11%">Created By</th>
+                                <th style="width:9%">Generate Status</th>
+                                <th style="width:10%">Options</th>
+                            </tr>
+                        </thead>
+                        <tbody id="grdBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="Common/Crime_Common.js?v=1"></script>
+    <script src="js/View_Crime_PremiumCalc_Detail.js?v=2"></script>
+    <script src="/js/dashboard.js?v=5"></script>
+</body>
+</html>

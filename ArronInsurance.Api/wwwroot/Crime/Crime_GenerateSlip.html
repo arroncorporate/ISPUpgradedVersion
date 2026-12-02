@@ -1,0 +1,212 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Generate Slip - Crime</title>
+    <link href="css/Crime_GenerateSlip.css?v=2" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand"><img id="Img" src="/Adani_Logo.png" height="140" style="mix-blend-mode:multiply;" alt="Adani Logo"></div>
+        <div class="top-actions"><span id="welcomeUser">Welcome</span><button id="logoutBtn" class="logout-btn">Logout</button></div>
+    </header>
+    <nav class="nav"><div id="dynamicMenu"><a href="/Default.html" class="menu-item active">Home</a></div></nav>
+
+    <!-- ══ MAIL POPUP ══ -->
+    <div id="mailOverlay"></div>
+    <div id="mailPopup">
+        <div class="mail-header">
+            <div class="mail-header-left">
+                <div class="mail-logo"><img alt="Arron Logo" src="/Adani_Logo.png" /></div>
+                <b>Send Crime Quotation</b>
+            </div>
+            <span data-click="closeMailPopup()" class="mail-close">&times;</span>
+        </div>
+        <div class="mail-body">
+            <div class="mail-grid">
+                <div class="mail-row">
+                    <div class="mail-label">To *</div>
+                    <div class="mail-field"><input type="text" id="txtMailTo" class="mail-input" placeholder="Search group name or enter email addresses" autocomplete="off" /></div>
+                </div>
+                <div class="mail-row">
+                    <div class="mail-label">CC</div>
+                    <div class="mail-field"><input type="text" id="txtMailCC" class="mail-input" placeholder="Optional CC - search group or enter email" autocomplete="off" /></div>
+                </div>
+                <div class="mail-row">
+                    <div class="mail-label">Subject</div>
+                    <div class="mail-field"><input type="text" id="txtMailSubject" class="mail-input" value="Crime Insurance &mdash; Quotation" /></div>
+                </div>
+                <div class="mail-row">
+                    <div class="mail-label" style="vertical-align: top; padding-top: 12px;">Message</div>
+                    <div class="mail-field">
+                        <textarea id="txtMailBody" rows="5" class="mail-textarea">Dear Sir/Madam,
+
+We request you to kindly provide your quotation for the captioned Crime insurance based on the enclosed information and documents.
+
+Kindly review the attached information and share your most competitive terms and conditions.
+
+Should you require any additional information or clarification, please let us know.
+
+We appreciate receiving your quotation at your earliest.</textarea>
+                    </div>
+                </div>
+                <div class="mail-row">
+                    <div class="mail-label">Attachment</div>
+                    <div class="mail-field">
+                        <div class="mail-attachment" id="attachRowExcel">
+                            <span>&#x1F4CE;&nbsp; Crime_GenerateSlip.xlsx</span>
+                            <span class="mail-attachment-remove" data-click="removeAttachment('Excel')" title="Remove attachment">&times;</span>
+                        </div>
+                        <div class="mail-attachment" id="attachRowPdf" style="margin-top:6px;">
+                            <span>&#x1F4CE;&nbsp; Crime_GenerateSlip.pdf</span>
+                            <span class="mail-attachment-remove" data-click="removeAttachment('Pdf')" title="Remove attachment">&times;</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <span id="lblMailError" class="mail-error"></span>
+        </div>
+        <div class="mail-footer">
+            <input type="button" id="btnSendMail" value="Send Mail" data-click="sendMail()" class="mail-btn-send" />
+            <input type="button" value="Cancel" data-click="closeMailPopup();" class="mail-btn-cancel" />
+        </div>
+    </div>
+
+    <!-- ══ LOADING OVERLAY ══ -->
+    <div id="mailLoadingOverlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 1001; align-items: center; justify-content: center;">
+        <div class="loader-box">
+            <div class="loader-spinner"></div>
+            <div class="loader-title">Sending Mail...</div>
+            <div class="loader-sub">Please wait while your email is being sent.</div>
+        </div>
+    </div>
+
+    <div class="page" id="pnlSlipRoot">
+        <!-- HEADER -->
+        <div class="header">
+            <div><b>&#9817; GENERATE SLIP</b><span>Create Insurance Slip for the Crime Quotation</span></div>
+            <input type="button" id="btnBack" value="&#x2190;  Back to Quotation" class="back" data-click="goBack()" />
+        </div>
+
+        <div id="lblError" style="display: block; padding: 10px; font-weight: bold; color: Red;"></div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="actions">
+            <input type="button" id="btnExcel" value="&#x25A3;  Export Excel" class="excel" data-click="exportFile('excel')" />
+            <input type="button" id="btnWord" value="&#x25A3;  Export Word" class="word" data-click="exportFile('word')" />
+            <input type="button" id="btnPdf" value="&#x25A3;  Export PDF" class="pdf" data-click="exportFile('pdf')" />
+            <input type="button" id="btnSendToInsured" value="&#x1F465;  Send to Insured" class="qi-insured-btn" data-click="openSendToInsured()" />
+            <input type="button" id="btnMail" value="&#x2709;  Send Mail" class="mail" data-click="openMailPopup()" />
+            <button type="button" id="connectMicrosoft365Button" class="export-button mail">Connect Microsoft 365</button>
+            <input type="button" id="btnPrint" value="&#x25A3;  Print Slip" class="print" data-click="printSlip()" />
+        </div>
+
+        <!-- 1 RFQ-CRIME -->
+        <div class="section expanded" id="rfq">
+            <div class="section-head" data-click="toggle('rfq')">
+                <span><i>1</i><b>RFQ-CRIME</b></span>
+                <span class="section-head-right"><span id="rfqArrow" class="section-arrow">&#x2303;</span></span>
+            </div>
+            <div class="content">
+                <div class="rfq"><b>1</b><strong>Quote Number</strong><span><span id="lblQuoteNumber"></span></span></div>
+                <div class="rfq"><b>2</b><strong>Insured Name</strong><span><span id="lblInsuredName"></span></span></div>
+                <div class="rfq"><b>3</b><strong>Policy Type</strong><span><span id="lblPolicyType"></span></span></div>
+                <div class="rfq"><b>4</b><strong>Policy Period</strong><span><span id="lblPolicyPeriod"></span></span></div>
+            </div>
+        </div>
+
+        <!-- 2 ANNEXURE A : location wise RFQ details -->
+        <div class="section expanded" id="annex">
+            <div class="section-head" data-click="toggle('annex')">
+                <span><i>2</i><b>ANNEXURE A</b></span>
+                <span class="section-head-right"><span id="annexArrow" class="section-arrow">&#x2303;</span></span>
+            </div>
+            <div class="content annex-content">
+                <h3>Location Wise Details</h3>
+                <p></p>
+                <div class="table-wrap">
+                    <table class="annexure-table">
+                        <colgroup>
+                            <col style="width:6%">
+                            <col style="width:18%">
+                            <col style="width:28%">
+                            <col style="width:26%">
+                            <col style="width:10%">
+                            <col style="width:12%">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Sr. No.</th>
+                                <th>Insured Name</th>
+                                <th>Business Description</th>
+                                <th>Address</th>
+                                <th>Territory</th>
+                                <th>Limit of Indemnity</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rptLocations"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 ANNEXURE B : location wise annexure rows -->
+        <div id="pnlAnnexureB">
+            <div class="section collapsed" id="annexB">
+                <div class="section-head" data-click="toggle('annexB')">
+                    <span class="section-head-left"><i>3</i><b>ANNEXURE B</b></span>
+                    <span class="section-head-right"><span id="annexBArrow" class="section-arrow">&#x2304;</span></span>
+                </div>
+                <div class="content annex-content"><div id="rptAnnexureB"></div></div>
+            </div>
+        </div>
+
+        <!-- 4 COVERAGE (same look as the PEEI CLAUSES section) -->
+        <div id="pnlCoverage">
+            <div class="section collapsed" id="coverageSection">
+                <div class="section-head" data-click="toggle('coverageSection')">
+                    <span class="section-head-left"><i>4</i><b>COVERAGE</b></span>
+                    <span class="section-head-right"><span id="coverageSectionArrow" class="section-arrow">&#x2304;</span></span>
+                </div>
+                <div class="content clauses-content"><div class="clause-grid" id="rptCoverage"></div></div>
+            </div>
+        </div>
+
+        <!-- 5 NOTES -->
+        <div id="pnlNotes" style="display:none">
+            <div class="section collapsed" id="noteSection">
+                <div class="section-head" data-click="toggle('noteSection')">
+                    <span class="section-head-left"><i>5</i><b>NOTES</b></span>
+                    <span class="section-head-right"><span id="noteSectionArrow" class="section-arrow">&#x2304;</span></span>
+                </div>
+                <div class="content"><div id="rptNotes"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="Common/Crime_Common.js?v=1"></script>
+    <script src="https://alcdn.msauth.net/browser/4.25.0/js/msal-browser.min.js"></script>
+    <script src="/js/msal-config.js"></script>
+    <script src="js/Crime_GenerateSlip.js?v=2"></script>
+    <script src="/js/dashboard.js?v=5"></script>
+    <script>
+                    /* data-click handler: replaces inline onclick so the page needs no inline handlers */
+                    (function () {
+                        document.addEventListener('click', function (ev) {
+                            var t = ev.target;
+                            if (!(t instanceof Element)) { return; }
+                            var el = t.closest('[data-click]');
+                            if (!el) { return; }
+                            var m = /^\s*(\w+)\s*\((.*)\)\s*;?\s*$/.exec(el.getAttribute('data-click') || '');
+                            if (!m) { return; }
+                            var fn = Reflect.get(window, m[1]);
+                            if (typeof fn !== 'function') { return; }
+                            var args = m[2].trim() === '' ? [] : m[2].split(',').map(function (a) { return a.trim().replace(/^['"]|['"]$/g, ''); });
+                            if (fn.apply(window, args) === false) { ev.preventDefault(); }
+                        });
+                    })();
+    </script>
+</body>
+</html>

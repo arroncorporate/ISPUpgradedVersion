@@ -1,0 +1,173 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crime Insurance</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="css/Crime_Risk_Calc_Master.css?v=3">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand"><img id="Img" src="/Adani_Logo.png" height="140" style="mix-blend-mode:multiply;" alt="Adani Logo"></div>
+        <div class="top-actions"><span id="welcomeUser">Welcome</span><button id="logoutBtn" class="logout-btn">Logout</button></div>
+    </header>
+    <nav class="nav"><div id="dynamicMenu"><a href="/Default.html" class="menu-item active">Home</a></div></nav>
+
+    <div class="page crime-page">
+        <h1 class="crime-title">Crime Insurance</h1>
+        <div id="message" class="message hidden"></div>
+        <input type="hidden" id="quotationId" value="0">
+        <input type="hidden" id="quoteId" value="0">
+
+        <div class="crime-layout">
+            <!-- ====================== LEFT ====================== -->
+            <div class="crime-left">
+                <div class="left-card">
+                    <div class="sec">
+                        <div class="sec-title">1. Client Information</div>
+                        <div class="g2">
+                            <div class="field">
+                                <label>Entity <span class="req">*</span></label>
+                                <select id="listedEntity"><option value="">Select</option></select>
+                            </div>
+                            <div class="field">
+                                <label>Company code / Company Name <span class="req">*</span></label>
+                                <div class="ms"><div class="ms-box" id="companyMsBox">Select</div><div class="ms-list hidden" id="companyMsList"></div></div>
+                                <select id="companyCode" multiple class="crime-hidden"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sec">
+                        <div class="sec-title">2. Policy Details</div>
+                        <div class="g2">
+                            <div class="field"><label>Insured Name <span class="req">*</span></label><input id="insuredName" type="text" autocomplete="off" placeholder="Enter Insured Name"></div>
+                            <div class="field"><label>Policy Type <span class="req">*</span></label><input id="policyType" type="text" value="Crime Insurance"></div>
+                            <div class="field"><label>Policy Period - From <span class="req">*</span></label><input id="policyFrom" type="date" autocomplete="off"></div>
+                            <div class="field"><label>Policy Period - To <span class="req">*</span></label><input id="policyTo" type="date" autocomplete="off"></div>
+                        </div>
+                        <div class="toggle-row">
+                            <span>INSURED DETAILS &amp; LIMIT OF INDEMNITY</span><button type="button" class="plus lg" id="toggleLoc">+</button>
+                        </div>
+                    </div>
+
+                    <div class="accordion">
+                        <div class="acc-head"><span>COVERAGE</span><span class="plus">+</span></div>
+                        <div class="acc-body hidden">
+                            <div class="sub-title">Standard Coverage</div>
+                            <table class="mini">
+                                <thead><tr><th>Select</th><th>Coverage</th></tr></thead>
+                                <tbody id="coverageRows"><tr><td colspan="2" class="empty">No coverage available.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="accordion">
+                        <div class="acc-head"><span>NOTES</span><span class="plus">+</span></div>
+                        <div class="acc-body hidden">
+                            <div id="notesList"></div>
+                            <button type="button" class="btn blue small" id="btnAddNote" title="Add note">+</button>
+                        </div>
+                    </div>
+
+                    <div class="note-box">
+                        <strong>Note:</strong>
+                        <ul>
+                            <li>Maximum 25 locations can be added using the + button.</li>
+                            <li>Fields marked with * are mandatory.</li>
+                        </ul>
+                    </div>
+
+                    <div class="btn-row">
+                        <button id="btnSave" class="btn green">Save Quotation</button>
+                        <button id="btnGenerateSlip" class="btn blue">Generate Slip</button>
+                        <button id="btnReset" class="btn red">Cancel</button>
+                    </div>
+
+                    <div class="bar bar-split"><span>SAVED LOCATIONS</span><span id="locGridCount" class="bar-sub">0 Locations</span></div>
+                    <div class="boxed">
+                        <div class="table-wrap grid-scroll">
+                            <table class="wide">
+                                <thead>
+                                    <tr>
+                                        <th>Loc. No.</th>
+                                        <th>Company Name</th>
+                                        <th>Insured Name</th>
+                                        <th>Business Description</th>
+                                        <th>Address</th>
+                                        <th>Territory</th>
+                                        <th>Limit of Indemnity</th>
+                                        <th>Annexure Rows</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="locationBody"><tr><td colspan="9" class="empty">No locations added yet.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====================== RIGHT ====================== -->
+            <div class="crime-right">
+                <div class="right-card" id="locPanel">
+                    <div class="bar big">INSURED DETAILS &amp; LIMIT OF INDEMNITY</div>
+                    <div class="loc-body">
+                        <div class="loc-nav">
+                            <span id="locCount">0 of 25</span>
+                            <button type="button" class="nav-btn" id="btnPrevLoc">&#8249;</button><button type="button" class="nav-btn" id="btnNextLoc">&#8250;</button>
+                        </div>
+                        <input type="hidden" id="locationId" value="0">
+                        <div class="field"><label>Location No. <span class="req">*</span></label><select id="locationNo"></select></div>
+                        <div class="field"><label>Company Name <span class="req">*</span></label><select id="locCompany" autocomplete="off"><option value="">Select</option></select></div>
+                        <div class="g2">
+                            <div class="field"><label>Insured Name <span class="req">*</span></label><input id="locInsured" type="text" autocomplete="off" placeholder="Enter Insured Name"></div>
+                            <div class="field"><label>Territory <span class="req">*</span></label><input id="locTerritory" type="text" value="Worldwide" autocomplete="off"></div>
+                            <div class="field"><label>Business Description <span class="req">*</span></label><textarea id="locBusiness" rows="4" autocomplete="off" placeholder="Enter Business Description"></textarea></div>
+                            <div class="field"><label>Address <span class="req">*</span></label><textarea id="locAddress" rows="4" autocomplete="off" placeholder="Enter Address"></textarea></div>
+                            <div class="field"><label>Limit of Indemnity (INR) <span class="req">*</span></label><input id="locLoi" class="dec-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>
+                            <div class="field"><label>Limit Basis</label><input id="locBasis" type="text" value="per claims &amp; in aggregate" autocomplete="off"></div>
+                        </div>
+                        <div class="field"><label>Limit of Indemnity (as shown on RFQ)</label><div class="loi-preview" id="loiPreview"></div></div>
+
+                        <div class="annex-box">
+                            <div class="bar big">ANNEXURE DETAILS</div>
+                            <div class="annex-pad">
+                                <div class="table-wrap">
+                                    <table class="annex">
+                                        <thead><tr><th>Sr.</th><th>Description</th><th>Remarks</th><th></th></tr></thead>
+                                        <tbody id="annexureRows"></tbody>
+                                    </table>
+                                </div>
+                                <button id="btnAddRow" class="btn blue small" type="button">+ Add Row</button>
+                            </div>
+                        </div>
+
+                        <div class="field"><label>Location Note</label><textarea id="locNote" rows="3" placeholder="Note for this location"></textarea></div>
+
+                        <div class="btn-row center">
+                            <button id="btnSaveLoc" class="btn blue">Save Location</button>
+                            <button id="btnCancelLoc" class="btn grey">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>Developed &amp; Maintained by Arron Technical | Copyright &copy; <span id="year"></span></footer>
+
+    <div id="messageModal" class="modal-overlay hidden">
+        <div class="modal-box small">
+            <div class="modal-header" id="messageModalTitle">Notice</div>
+            <div class="modal-body" id="messageModalBody"></div>
+            <div class="modal-footer"><button id="btnMessageOk" class="btn blue">OK</button></div>
+        </div>
+    </div>
+
+    <script src="Common/Crime_Common.js?v=1"></script>
+    <script src="/js/dashboard.js?v=5"></script>
+    <script src="js/Crime_Risk_Calc_Master.js?v=4"></script>
+</body>
+</html>
