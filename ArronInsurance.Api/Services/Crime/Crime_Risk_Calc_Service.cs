@@ -136,6 +136,7 @@ public class Crime_Risk_Calc_Service : ICrime_Risk_Calc_Service
             EntityName = entityName,
             CompanyCodeNames = codeNames,
             CompanyNames = companyNames,
+            FirstCompanyCode = codes[0],
             Client = client,
             InsuredName = insured,
             Address = locations[0].Address,

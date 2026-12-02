@@ -20,8 +20,8 @@ function toggle(id) {
 }
 
 function byId(id) { return document.getElementById(id); }
-function setText(id, v) { byId(id).textContent = v || ''; }
-function setHtml(id, v) { byId(id).innerHTML = v || ''; }
+function setText(id, v) { var el = byId(id); if (el) { el.textContent = v || ''; } }
+function setHtml(id, v) { var el = byId(id); if (el) { el.innerHTML = v || ''; } }
 function multiline(v) { return CRIME.esc(v).replace(/\r?\n/g, '<br />'); }
 function showError(msg) { byId('lblError').textContent = msg || ''; }
 
@@ -49,11 +49,31 @@ async function loadSlip() {
 function renderSlip(s) {
     var e = CRIME.esc;
 
-    // 1. RFQ - Crime
-    setText('lblQuoteNumber', s.quoteNumber);
-    setHtml('lblInsuredName', multiline(s.insuredName));
-    setText('lblPolicyType', s.policyType);
-    setText('lblPolicyPeriod', s.policyPeriod);
+    // 1. RFQ - Crime : rows are written exactly like the Excel sheet "RFQ-CRIME"
+    //    (Insured Name / Business Description / Address / Territory are location wise rows)
+    var locs = s.locations || [];
+    function perLocation(pick) {
+        var items = [];
+        locs.forEach(function (l, i) {
+            var t = String(pick(l) || '').replace(/\r\n?/g, '\n').trim();
+            if (t) { items.push({ no: l.srNo > 0 ? l.srNo : i + 1, text: t }); }
+        });
+        if (!items.length) { return ''; }
+        return locs.length === 1 ? items[0].text
+            : items.map(function (x) { return 'Location ' + x.no + ': ' + x.text; }).join('\n');
+    }
+    var rfqRows = [
+        ['Quote Number', s.quoteNumber],
+        ['Insured Name', perLocation(function (l) { return l.insuredName; }) || s.insuredName],
+        ['Policy Type', s.policyType],
+        ['Business Description', perLocation(function (l) { return l.businessDescription; })],
+        ['Address', perLocation(function (l) { return l.address; })],
+        ['Policy Period', s.policyPeriod],
+        ['Territory', perLocation(function (l) { return l.territory; })]
+    ];
+    byId('rptRfq').innerHTML = rfqRows.map(function (r, i) {
+        return '<div class="rfq"><b>' + (i + 1) + '</b><strong>' + e(r[0]) + '</strong><span>' + multiline(r[1]) + '</span></div>';
+    }).join('');
 
     // 4. Coverage - shown like the PEEI "Clauses" section (2 column grid)
     var coverage = (s.coverage || []).filter(function (c) { return c && c.text; });
@@ -61,17 +81,13 @@ function renderSlip(s) {
     byId('rptCoverage').innerHTML = coverage.map(function (c) { return '<div class="clause-item">' + e(c.text) + '</div>'; }).join('');
 
     // 2. Annexure A - location wise RFQ details
-    var locs = s.locations || [];
     byId('rptLocations').innerHTML = locs.map(function (l, i) {
         return '<tr><td class="center">' + (l.srNo || i + 1) + '</td>' +
             '<td class="company-name">' + e(l.insuredName) + '</td>' +
-            '<td class="address-cell">' + multiline(l.businessDescription) + '</td>' +
-            '<td class="address-cell">' + multiline(l.address) + '</td>' +
-            '<td class="center">' + e(l.territory) + '</td>' +
             '<td class="center">' + e(l.limitOfIndemnity) + '</td></tr>';
     }).join('');
 
-    // 3. Annexure B - annexure rows + note of every location
+    // 2. Annexure A (continued) - annexure rows + note of every location, shown inside the same section
     var withExtra = locs.filter(function (l) { return (l.annexure && l.annexure.length) || l.note; });
     byId('pnlAnnexureB').style.display = withExtra.length ? '' : 'none';
     byId('rptAnnexureB').innerHTML = withExtra.map(function (l) {

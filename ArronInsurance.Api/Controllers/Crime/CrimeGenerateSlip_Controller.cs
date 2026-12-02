@@ -227,6 +227,16 @@ internal static class CrimeSlipFmt
         return key.Length > 0 ? key : quoteId.ToString(CultureInfo.InvariantCulture);
     }
 
+    /// <summary>One value per location: plain text for a single location, "Location N: text" lines for several (same rule as the Excel RFQ sheet).</summary>
+    public static string PerLocation(CrimeSlipDto s, Func<CrimeSlipLocationDto, string?> pick)
+    {
+        var locs = s.Locations ?? new List<CrimeSlipLocationDto>();
+        var items = locs.Select((l, i) => (No: l.SrNo > 0 ? l.SrNo : i + 1, Text: Clean(pick(l)).Trim()))
+                        .Where(x => x.Text.Length > 0).ToList();
+        if (items.Count == 0) return "";
+        return locs.Count == 1 ? items[0].Text : string.Join("\n", items.Select(x => $"Location {x.No}: {x.Text}"));
+    }
+
     public static string Clean(string? t) => (t ?? "").Replace("\r\n", "\n").Replace("\r", "\n");
 
     /// <summary>Coverage as plain lines: "• text" / "    – sub text".</summary>
@@ -236,7 +246,7 @@ internal static class CrimeSlipFmt
             .Select(c => (c.IsSub ? "      \u2013 " : "\u2022 ") + c.Text.Trim()));
 }
 
-/// <summary>.xlsx - sheets "RFQ-CRIME", "Annexure A" and (only when there is data) "Annexure B" (NuGet: ClosedXML).</summary>
+/// <summary>.xlsx - sheet "RFQ-CRIME" (main RFQ rows, Coverage, Notes) and sheet "Annexure A" (Limit of Indemnity, annexure rows and note of each location) (NuGet: ClosedXML).</summary>
 internal static class CrimeSlipExcel
 {
     private static readonly XLColor HeadBg = XLColor.FromHtml("#C9D8F0");   // light blue title / section bar
@@ -245,10 +255,8 @@ internal static class CrimeSlipExcel
     public static byte[] Build(CrimeSlipDto s)
     {
         using var wb = new XLWorkbook();
-        BuildRfq(wb, s);
-        BuildAnnexureA(wb, s);
-        BuildAnnexureB(wb, s);
-        BuildCoverage(wb, s);
+        BuildRfq(wb, s);          // main RFQ rows (location wise) + Coverage + Notes
+        BuildAnnexure(wb, s);     // "Annexure A": Limit of Indemnity + annexure rows + note of each location
         using var ms = new MemoryStream();
         wb.SaveAs(ms);
         return ms.ToArray();
@@ -301,33 +309,52 @@ internal static class CrimeSlipExcel
         rg.Style.Alignment.WrapText = wrap;
     }
 
-    // ---------- SHEET 1 : RFQ-CRIME ----------
+    // ---------- SHEET 1 : RFQ-CRIME (main RFQ rows + Coverage + Notes) ----------
     private static void BuildRfq(XLWorkbook wb, CrimeSlipDto s)
     {
-        var ws = NewSheet(wb, "RFQ-CRIME", false, 8, 38, 60);
+        const int Last = 3;                                           // columns A..C
+        var ws = NewSheet(wb, "RFQ-CRIME", false, 8, 28, 100);
         int r = 1;
 
+        // title
         var title = CrimeSlipFmt.Title(s);
-        var tr = ws.Range(r, 1, r, 3);
+        var tr = ws.Range(r, 1, r, Last);
         tr.Merge();
         ws.Cell(r, 1).Value = title;
         Look(tr, bold: true, fill: HeadBg, h: XLAlignmentHorizontalValues.Center, v: XLAlignmentVerticalValues.Center, wrap: true, size: 11);
-        ws.Row(r).Height = H(Lines(title, 85), 20);
+        Box(tr);
+        ws.Row(r).Height = H(Lines(title, 110), 20);
         r++;
 
+        // header row
         string[] hdr = { "S.No.", "Particulars", "Description" };
         for (int i = 0; i < 3; i++) ws.Cell(r, i + 1).Value = hdr[i];
-        Look(ws.Range(r, 1, r, 3), bold: true, v: XLAlignmentVerticalValues.Center);
-        Box(ws, r, 1, 3);
+        Look(ws.Range(r, 1, r, Last), bold: true, v: XLAlignmentVerticalValues.Center);
+        Box(ws, r, 1, Last);
         ws.Row(r).Height = 16;
         r++;
 
+        // one value per location: plain text for a single location, "Location N: text" lines for several
+        var locs = s.Locations ?? new List<CrimeSlipLocationDto>();
+        string PerLocation(Func<CrimeSlipLocationDto, string?> pick)
+        {
+            var items = locs.Select((l, i) => (No: l.SrNo > 0 ? l.SrNo : i + 1, Text: CrimeSlipFmt.Clean(pick(l)).Trim()))
+                            .Where(x => x.Text.Length > 0).ToList();
+            if (items.Count == 0) return "";
+            return locs.Count == 1 ? items[0].Text : string.Join("\n", items.Select(x => $"Location {x.No}: {x.Text}"));
+        }
+
+        // same order as the RFQ document; Limit of Indemnity is written location wise in "Annexure A"
         var rows = new (int No, string Label, string Value)[]
         {
-            (1, "Quote Number",  s.QuoteNumber ?? ""),
-            (2, "Insured Name",  s.InsuredName ?? ""),
-            (3, "Policy Type",   s.PolicyType ?? ""),
-            (4, "Policy Period", s.PolicyPeriod ?? ""),
+            (1, "Quote Number",         s.QuoteNumber ?? ""),
+            (2, "Insured Name",         PerLocation(l => l.InsuredName)),
+            (3, "Policy Type",          s.PolicyType ?? ""),
+            (4, "Business Description", PerLocation(l => l.BusinessDescription)),
+            (5, "Address",              PerLocation(l => l.Address)),
+            (6, "Policy Period",        s.PolicyPeriod ?? ""),
+            (7, "Territory",            PerLocation(l => l.Territory)),
+            (8, "Coverage",             CrimeSlipFmt.CoverageText(s)),
         };
         foreach (var x in rows)
         {
@@ -337,121 +364,48 @@ internal static class CrimeSlipExcel
             Look(ws.Range(r, 1, r, 1), bold: true, h: XLAlignmentHorizontalValues.Center);
             Look(ws.Range(r, 2, r, 2), bold: true, wrap: true);
             Look(ws.Range(r, 3, r, 3), wrap: true);
-            Box(ws, r, 1, 3);
-            ws.Row(r).Height = H(Math.Max(Lines(x.Value, 62), Lines(x.Label, 36)));
-            r++;
-        }
-    }
-
-    // ---------- SHEET 4 : Coverage (2 per row, same as the page) + Notes ----------
-    private static void BuildCoverage(XLWorkbook wb, CrimeSlipDto s)
-    {
-        var items = (s.Coverage ?? new List<CrimeSlipCoverageDto>())
-            .Where(c => !string.IsNullOrWhiteSpace(c.Text)).Select(c => c.Text.Trim()).ToList();
-        var notes = (s.Notes ?? new List<string>()).Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n.Trim()).ToList();
-        if (items.Count == 0 && notes.Count == 0) return;
-
-        var ws = NewSheet(wb, "Coverage", false, 62, 62);
-        int r = 1;
-
-        void Bar(string text)
-        {
-            var rg = ws.Range(r, 1, r, 2);
-            rg.Merge();
-            ws.Cell(r, 1).Value = text;
-            Look(rg, bold: true, fill: HeadBg, v: XLAlignmentVerticalValues.Center, size: 11);
-            Box(rg);
-            ws.Row(r).Height = 20;
+            Box(ws, r, 1, Last);
+            ws.Row(r).Height = H(Math.Max(Lines(x.Value, 105), Lines(x.Label, 26)));
             r++;
         }
 
-        if (items.Count > 0)
-        {
-            Bar("4   COVERAGE");
-            for (int i = 0; i < items.Count; i += 2)
-            {
-                string a = "\u2022 " + items[i], b = i + 1 < items.Count ? "\u2022 " + items[i + 1] : "";
-                ws.Cell(r, 1).Value = a;
-                ws.Cell(r, 2).Value = b;
-                Look(ws.Range(r, 1, r, 2), wrap: true);
-                Box(ws, r, 1, 2);
-                ws.Row(r).Height = H(Math.Max(Lines(a, 60), Lines(b, 60)));
-                r++;
-            }
-        }
-
+        // notes (written ONLY when there are notes)
+        var notes = (s.Notes ?? new List<string>()).Where(c => !string.IsNullOrWhiteSpace(c)).ToList();
         if (notes.Count > 0)
         {
-            if (items.Count > 0) r++;                 // blank spacer between the two sections
-            Bar("5   NOTES");
-            foreach (var n in notes)
+            r++;                                                      // blank spacer
+            var bar = ws.Range(r, 1, r, Last);
+            bar.Merge();
+            ws.Cell(r, 1).Value = "Notes";
+            Look(bar, bold: true, fill: HeadBg, v: XLAlignmentVerticalValues.Center, size: 11);
+            Box(bar);
+            ws.Row(r).Height = 20;
+            r++;
+            foreach (var note in notes)
             {
-                var text = "\u2022 " + n;
-                ws.Range(r, 1, r, 2).Merge();
+                var text = "\u2022 " + note.Trim();
+                ws.Range(r, 1, r, Last).Merge();
                 ws.Cell(r, 1).Value = text;
-                Look(ws.Range(r, 1, r, 2), wrap: true);
-                Box(ws, r, 1, 2);
-                ws.Row(r).Height = H(Lines(text, 120));
+                Look(ws.Range(r, 1, r, Last), wrap: true);
+                Box(ws, r, 1, Last);
+                ws.Row(r).Height = H(Lines(text, 135));
                 r++;
             }
         }
     }
 
-    // ---------- SHEET 2 : Annexure A (location wise RFQ details) ----------
-    private static void BuildAnnexureA(XLWorkbook wb, CrimeSlipDto s)
+    // ---------- SHEET 2 : Annexure A (Limit of Indemnity + annexure rows + note of each location) ----------
+    private static void BuildAnnexure(XLWorkbook wb, CrimeSlipDto s)
     {
-        var ws = NewSheet(wb, "Annexure A", true, 8, 28, 40, 40, 18, 36);
-        int r = 1;
-
-        var tr = ws.Range(r, 1, r, 6);
-        tr.Merge();
-        ws.Cell(r, 1).Value = "ANNEXURE A - Location Wise Details";
-        Look(tr, bold: true, fill: HeadBg, h: XLAlignmentHorizontalValues.Center, v: XLAlignmentVerticalValues.Center, size: 11);
-        Box(tr);
-        ws.Row(r).Height = 20;
-        r++;
-
-        string[] head = { "Sr. No.", "Insured Name", "Business Description", "Address", "Territory", "Limit of Indemnity" };
-        for (int i = 0; i < head.Length; i++)
-        {
-            ws.Cell(r, i + 1).Value = head[i];
-            Look(ws.Range(r, i + 1, r, i + 1), bold: true, wrap: true,
-                h: i == 0 ? XLAlignmentHorizontalValues.Center : XLAlignmentHorizontalValues.Left, v: XLAlignmentVerticalValues.Center);
-        }
-        Box(ws, r, 1, 6);
-        ws.Row(r).Height = 24;
-        r++;
-
-        int n = 0;
-        foreach (var l in s.Locations ?? new List<CrimeSlipLocationDto>())
-        {
-            ws.Cell(r, 1).Value = l.SrNo > 0 ? l.SrNo : ++n;
-            ws.Cell(r, 2).Value = l.InsuredName ?? "";
-            ws.Cell(r, 3).Value = CrimeSlipFmt.Clean(l.BusinessDescription);
-            ws.Cell(r, 4).Value = CrimeSlipFmt.Clean(l.Address);
-            ws.Cell(r, 5).Value = l.Territory ?? "";
-            ws.Cell(r, 6).Value = l.LimitOfIndemnity ?? "";
-            for (int c = 1; c <= 6; c++)
-                Look(ws.Range(r, c, r, c), wrap: true, h: c == 1 ? XLAlignmentHorizontalValues.Center : XLAlignmentHorizontalValues.Left);
-            Box(ws, r, 1, 6);
-            ws.Row(r).Height = H(new[] { Lines(l.InsuredName, 28), Lines(l.BusinessDescription, 40), Lines(l.Address, 40), Lines(l.LimitOfIndemnity, 36) }.Max());
-            r++;
-        }
-    }
-
-    // ---------- SHEET 3 : Annexure B (annexure rows + note of each location) ----------
-    private static void BuildAnnexureB(XLWorkbook wb, CrimeSlipDto s)
-    {
-        var locs = (s.Locations ?? new List<CrimeSlipLocationDto>())
-            .Where(l => (l.Annexure != null && l.Annexure.Count > 0) || !string.IsNullOrWhiteSpace(l.Note)).ToList();
+        var locs = (s.Locations ?? new List<CrimeSlipLocationDto>()).ToList();     // every location has a Limit of Indemnity
         if (locs.Count == 0) return;
 
-        var ws = NewSheet(wb, "Annexure B", false, 8, 60, 50);
+        var ws = NewSheet(wb, "Annexure A", false, 8, 60, 50);
         int r = 1;
 
         var tr = ws.Range(r, 1, r, 3);
         tr.Merge();
-        ws.Cell(r, 1).Value = "ANNEXURE B - Location Wise Annexure";
+        ws.Cell(r, 1).Value = "ANNEXURE A - Location Wise Annexure";
         Look(tr, bold: true, fill: HeadBg, h: XLAlignmentHorizontalValues.Center, v: XLAlignmentVerticalValues.Center, size: 11);
         Box(tr);
         ws.Row(r).Height = 20;
@@ -465,6 +419,16 @@ internal static class CrimeSlipExcel
             Look(bar, bold: true, fill: HeadBg, v: XLAlignmentVerticalValues.Center);
             Box(bar);
             ws.Row(r).Height = 16;
+            r++;
+
+            // Limit of Indemnity of this location
+            ws.Range(r, 1, r, 2).Merge();
+            ws.Cell(r, 1).Value = "Limit of Indemnity";
+            ws.Cell(r, 3).Value = l.LimitOfIndemnity ?? "";
+            Look(ws.Range(r, 1, r, 2), bold: true, wrap: true);
+            Look(ws.Range(r, 3, r, 3), wrap: true);
+            Box(ws, r, 1, 3);
+            ws.Row(r).Height = H(Lines(l.LimitOfIndemnity, 46));
             r++;
 
             if (l.Annexure != null && l.Annexure.Count > 0)
@@ -619,11 +583,10 @@ internal static class CrimeSlipLayout
     // ---------- the whole slip ----------
     public static List<SlipTable> Build(CrimeSlipDto s)
     {
-        var list = new List<SlipTable> { Rfq(s), AnnexureA(s) };
-        var b = AnnexureB(s); if (b != null) list.Add(b);
+        var list = new List<SlipTable> { Rfq(s), AnnexureA(s) };      // Annexure A now also holds the annexure rows + notes
         var cv = Coverage(s); if (cv != null) list.Add(cv);
         if ((s.Notes ?? new List<string>()).Count > 0)
-            list.Add(BoxSection("5", "NOTES", s.Notes!.Select(Bul).ToList()));
+            list.Add(BoxSection("4", "NOTES", s.Notes!.Select(Bul).ToList()));
         return list;
     }
 
@@ -636,11 +599,15 @@ internal static class CrimeSlipLayout
         var t = Section("1", "RFQ-CRIME", 1, new[] { PadW, BadgeW, 150, W - PadW - BadgeW - 150 });
         var rows = new List<(string Label, string? Value)>();
         if (!string.IsNullOrWhiteSpace(s.QuoteNumber)) rows.Add(("Quote Number", s.QuoteNumber.Trim()));
+        var insured = CrimeSlipFmt.PerLocation(s, l => l.InsuredName);
         rows.AddRange(new (string Label, string? Value)[]
         {
-            ("Insured Name", s.InsuredName),
+            ("Insured Name", string.IsNullOrWhiteSpace(insured) ? s.InsuredName : insured),
             ("Policy Type", s.PolicyType),
+            ("Business Description", CrimeSlipFmt.PerLocation(s, l => l.BusinessDescription)),
+            ("Address", CrimeSlipFmt.PerLocation(s, l => l.Address)),
             ("Policy Period", s.PolicyPeriod),
+            ("Territory", CrimeSlipFmt.PerLocation(s, l => l.Territory)),
         });
         for (int i = 0; i < rows.Count; i++)
         {
@@ -658,15 +625,15 @@ internal static class CrimeSlipLayout
     private static SlipTable AnnexureA(CrimeSlipDto s)
     {
         var cols = new List<double> { PadW, BadgeW };
-        cols.AddRange(Scale(W - 2 * PadW - BadgeW, 18, 26, 26, 12, 18));   // Sr. No. uses the badge column
+        cols.AddRange(Scale(W - 2 * PadW - BadgeW, 50, 50));   // Sr. No. uses the badge column
         cols.Add(PadW);
         var t = Section("2", "ANNEXURE A", 1, cols.ToArray());
 
         Blank(t, 6);
-        t.Add(0, false, Pad(), SmallCaps("Location Wise Details", 11, 9, H3Blue, 6), Pad());
+        t.Add(0, false, Pad(), SmallCaps("Location Wise Details", 11, 9, H3Blue, 3), Pad());
         Blank(t, 6);
 
-        string[] heads = { "Sr. No.", "Insured Name", "Business Description", "Address", "Territory", "Limit of Indemnity" };
+        string[] heads = { "Sr. No.", "Insured Name", "Limit of Indemnity" };
         var hc = new List<SlipCell> { Pad() };
         hc.AddRange(heads.Select(h => Boxed(C(h, 7, true, 'C', HeadBar, ThText))));
         hc.Add(Pad());
@@ -675,28 +642,23 @@ internal static class CrimeSlipLayout
         int n = 0;
         foreach (var l in s.Locations ?? new List<CrimeSlipLocationDto>())
         {
-            string?[] v = { (l.SrNo > 0 ? l.SrNo : ++n).ToString(), l.InsuredName, l.BusinessDescription, l.Address, l.Territory, l.LimitOfIndemnity };
+            string?[] v = { (l.SrNo > 0 ? l.SrNo : ++n).ToString(), l.InsuredName, l.LimitOfIndemnity };
             var rc = new List<SlipCell> { Pad() };
             rc.AddRange(v.Select(x => Boxed(C(CrimeSlipFmt.Clean(x), 7, false, 'C'))));
             rc.Add(Pad());
             t.Add(0, false, rc.ToArray());
         }
+        Blank(t, 6);
+        AppendAnnexureRows(t, s);          // annexure rows + note of every location (was Annexure B)
         t.Close(8);
         return t;
     }
 
-    // ---------- 3. Annexure B (annexure rows + note of each location) ----------
-    private static SlipTable? AnnexureB(CrimeSlipDto s)
+    // ---------- Annexure A (continued): annexure rows + note of each location ----------
+    private static void AppendAnnexureRows(SlipTable t, CrimeSlipDto s)
     {
         var locs = (s.Locations ?? new List<CrimeSlipLocationDto>())
             .Where(l => (l.Annexure != null && l.Annexure.Count > 0) || !string.IsNullOrWhiteSpace(l.Note)).ToList();
-        if (locs.Count == 0) return null;
-
-        var cols = new List<double> { PadW, BadgeW };
-        cols.AddRange(Scale(W - 2 * PadW - BadgeW, 50, 50));   // Sr. No. uses the badge column
-        cols.Add(PadW);
-        var t = Section("3", "ANNEXURE B", 1, cols.ToArray());
-        Blank(t, 6);
 
         foreach (var l in locs)
         {
@@ -719,8 +681,6 @@ internal static class CrimeSlipLayout
                 t.Add(0, false, Pad(), C("Note: " + CrimeSlipFmt.Clean(l.Note), 7.5, false, 'L', null, SubText, 3, 2), Pad());
             Blank(t, 6);
         }
-        t.Close(4);
-        return t;
     }
 
     // ---------- 4. Coverage (2 per row, same as the Generate Slip page) ----------
@@ -731,7 +691,7 @@ internal static class CrimeSlipLayout
         if (items.Count == 0) return null;
 
         double half = (W - 2 * PadW) / 2;
-        var t = Section("4", "COVERAGE", 1, new[] { PadW, BadgeW, half - BadgeW, half, PadW });
+        var t = Section("3", "COVERAGE", 1, new[] { PadW, BadgeW, half - BadgeW, half, PadW });
 
         Blank(t, 6);
         for (int i = 0; i < items.Count; i += 2)
@@ -1005,14 +965,3 @@ internal static class CrimeSlipPdf
         }
     }
 }
-
-/* ---- appsettings.json : add this section (values are examples) ----
-"Smtp": {
-  "Host": "smtp.gmail.com",
-  "Port": 587,
-  "Username": "mailer@yourcompany.com",
-  "Password": "app-password",
-  "FromEmail": "mailer@yourcompany.com",
-  "FromName": "Arron Insurance Portal"
-}
-*/

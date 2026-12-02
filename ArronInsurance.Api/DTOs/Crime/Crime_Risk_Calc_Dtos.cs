@@ -133,6 +133,7 @@ public class CrimeSavePackage
     public string EntityName { get; set; } = "";
     public string CompanyCodeNames { get; set; } = "";   // "CODE - Name, CODE - Name"  -> Crime_Cocode_CoName
     public string CompanyNames { get; set; } = "";       // "Name, Name"                -> Crime_CompanyName
+    public string FirstCompanyCode { get; set; } = "";   // first ticked company code - used in the quote number (like PEEI)
     public CrimeClientDto Client { get; set; } = new();  // ClientId / GroupId (0 when the entity is not a registered client)
     public string InsuredName { get; set; } = "";
     public string Address { get; set; } = "";            // first location address (header copy)

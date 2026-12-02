@@ -90,6 +90,9 @@ public class Crime_Risk_Calc_Repository : CrimeRepositoryBase, ICrime_Risk_Calc_
                 await UpdateMasterAsync(con, tx, k, caller, quoteId, quotationId);
             }
 
+            // quote number: created on the first save, kept on every later save (same rule as PEEI)
+            await AssignQuoteNumberAsync(con, tx, quoteId, k.FirstCompanyCode);
+
             await ReplaceChildrenAsync(con, tx, k, caller, quotationId, quoteId);
 
             await tx.CommitAsync();
@@ -243,6 +246,50 @@ public class Crime_Risk_Calc_Repository : CrimeRepositoryBase, ICrime_Risk_Calc_
             ("@Crime_NoteText", text),
             ("@fk_LoginId", loginId));
         await cmd.ExecuteNonQueryAsync();
+    }
+
+    // =====================================================================
+    //  QUOTE NUMBER  (column Crime_QuotationHeader_Master.QuoteNumber)
+    // =====================================================================
+    private const string TblQuoteHeader = "[" + Schema + "].[Crime_QuotationHeader_Master]";
+
+    /// <summary>
+    /// Quote number = &lt;year&gt;RE&lt;first company code&gt;CRIME&lt;4 random digits&gt;   e.g. 2026RE61A0CRIME4821  (same pattern as PEEI).
+    /// Created once (first save). A number that was already issued in this format is KEPT; quotes without a number,
+    /// or with the old "CRIME-2026-000001" style number, get a new one on their next save.
+    /// </summary>
+    private static async Task AssignQuoteNumberAsync(SqlConnection con, SqlTransaction tx, long quoteId, string companyCode)
+    {
+        await using (var get = new SqlCommand($"SELECT QuoteNumber FROM {TblQuoteHeader} WHERE Crime_QuoteId = @Q", con, tx))
+        {
+            get.Parameters.AddWithValue("@Q", quoteId);
+            var existing = Convert.ToString(await get.ExecuteScalarAsync(), Inv)?.Trim();
+            if (!string.IsNullOrEmpty(existing) && !existing.StartsWith("CRIME-", StringComparison.OrdinalIgnoreCase)) return;   // keep the number already issued
+        }
+
+        var number = await GenerateUniqueQuoteNumberAsync(con, tx, companyCode);
+        await using var set = new SqlCommand($"UPDATE {TblQuoteHeader} SET QuoteNumber = @N WHERE Crime_QuoteId = @Q", con, tx);
+        set.Parameters.AddWithValue("@N", number);
+        set.Parameters.AddWithValue("@Q", quoteId);
+        await set.ExecuteNonQueryAsync();
+    }
+
+    private static async Task<string> GenerateUniqueQuoteNumberAsync(SqlConnection con, SqlTransaction tx, string companyCode)
+    {
+        var code = new string((companyCode ?? "").Where(char.IsLetterOrDigit).ToArray());
+        if (code.Length > 36) throw new InvalidOperationException("The company code is too long to fit in a Crime quote number.");
+
+        for (var attempt = 0; attempt < 10_000; attempt++)
+        {
+            var number = string.Concat(
+                DateTime.Now.Year.ToString(Inv), "RE", code, "CRIME",
+                System.Security.Cryptography.RandomNumberGenerator.GetInt32(0, 10_000).ToString("D4", Inv));
+
+            await using var cmd = new SqlCommand($"SELECT TOP (1) 1 FROM {TblQuoteHeader} WITH (UPDLOCK, HOLDLOCK) WHERE QuoteNumber = @N", con, tx);
+            cmd.Parameters.AddWithValue("@N", number);
+            if (await cmd.ExecuteScalarAsync() is null) return number;
+        }
+        throw new InvalidOperationException("Unable to generate an unused Crime quote number after repeated collisions.");
     }
 
     // =====================================================================

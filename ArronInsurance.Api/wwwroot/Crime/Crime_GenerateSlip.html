@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Generate Slip - Crime</title>
-    <link href="css/Crime_GenerateSlip.css?v=2" rel="stylesheet" />
+    <link href="css/Crime_GenerateSlip.css?v=4" rel="stylesheet" />
     <link rel="stylesheet" href="/css/dashboard.css">
 </head>
 <body>
@@ -110,10 +110,7 @@ We appreciate receiving your quotation at your earliest.</textarea>
                 <span class="section-head-right"><span id="rfqArrow" class="section-arrow">&#x2303;</span></span>
             </div>
             <div class="content">
-                <div class="rfq"><b>1</b><strong>Quote Number</strong><span><span id="lblQuoteNumber"></span></span></div>
-                <div class="rfq"><b>2</b><strong>Insured Name</strong><span><span id="lblInsuredName"></span></span></div>
-                <div class="rfq"><b>3</b><strong>Policy Type</strong><span><span id="lblPolicyType"></span></span></div>
-                <div class="rfq"><b>4</b><strong>Policy Period</strong><span><span id="lblPolicyPeriod"></span></span></div>
+                <div id="rptRfq"></div>
             </div>
         </div>
 
@@ -129,56 +126,41 @@ We appreciate receiving your quotation at your earliest.</textarea>
                 <div class="table-wrap">
                     <table class="annexure-table">
                         <colgroup>
-                            <col style="width:6%">
-                            <col style="width:18%">
-                            <col style="width:28%">
-                            <col style="width:26%">
                             <col style="width:10%">
-                            <col style="width:12%">
+                            <col style="width:50%">
+                            <col style="width:40%">
                         </colgroup>
                         <thead>
                             <tr>
                                 <th>Sr. No.</th>
                                 <th>Insured Name</th>
-                                <th>Business Description</th>
-                                <th>Address</th>
-                                <th>Territory</th>
                                 <th>Limit of Indemnity</th>
                             </tr>
                         </thead>
                         <tbody id="rptLocations"></tbody>
                     </table>
                 </div>
+                <!-- annexure rows + note of every location (combined into Annexure A) -->
+                <div id="pnlAnnexureB"><div id="rptAnnexureB"></div></div>
             </div>
         </div>
 
-        <!-- 3 ANNEXURE B : location wise annexure rows -->
-        <div id="pnlAnnexureB">
-            <div class="section collapsed" id="annexB">
-                <div class="section-head" data-click="toggle('annexB')">
-                    <span class="section-head-left"><i>3</i><b>ANNEXURE B</b></span>
-                    <span class="section-head-right"><span id="annexBArrow" class="section-arrow">&#x2304;</span></span>
-                </div>
-                <div class="content annex-content"><div id="rptAnnexureB"></div></div>
-            </div>
-        </div>
-
-        <!-- 4 COVERAGE (same look as the PEEI CLAUSES section) -->
+        <!-- 3 COVERAGE (same look as the PEEI CLAUSES section) -->
         <div id="pnlCoverage">
             <div class="section collapsed" id="coverageSection">
                 <div class="section-head" data-click="toggle('coverageSection')">
-                    <span class="section-head-left"><i>4</i><b>COVERAGE</b></span>
+                    <span class="section-head-left"><i>3</i><b>COVERAGE</b></span>
                     <span class="section-head-right"><span id="coverageSectionArrow" class="section-arrow">&#x2304;</span></span>
                 </div>
                 <div class="content clauses-content"><div class="clause-grid" id="rptCoverage"></div></div>
             </div>
         </div>
 
-        <!-- 5 NOTES -->
+        <!-- 4 NOTES -->
         <div id="pnlNotes" style="display:none">
             <div class="section collapsed" id="noteSection">
                 <div class="section-head" data-click="toggle('noteSection')">
-                    <span class="section-head-left"><i>5</i><b>NOTES</b></span>
+                    <span class="section-head-left"><i>4</i><b>NOTES</b></span>
                     <span class="section-head-right"><span id="noteSectionArrow" class="section-arrow">&#x2304;</span></span>
                 </div>
                 <div class="content"><div id="rptNotes"></div></div>
@@ -189,24 +171,24 @@ We appreciate receiving your quotation at your earliest.</textarea>
     <script src="Common/Crime_Common.js?v=1"></script>
     <script src="https://alcdn.msauth.net/browser/4.25.0/js/msal-browser.min.js"></script>
     <script src="/js/msal-config.js"></script>
-    <script src="js/Crime_GenerateSlip.js?v=2"></script>
+    <script src="js/Crime_GenerateSlip.js?v=4"></script>
     <script src="/js/dashboard.js?v=5"></script>
     <script>
-                    /* data-click handler: replaces inline onclick so the page needs no inline handlers */
-                    (function () {
-                        document.addEventListener('click', function (ev) {
-                            var t = ev.target;
-                            if (!(t instanceof Element)) { return; }
-                            var el = t.closest('[data-click]');
-                            if (!el) { return; }
-                            var m = /^\s*(\w+)\s*\((.*)\)\s*;?\s*$/.exec(el.getAttribute('data-click') || '');
-                            if (!m) { return; }
-                            var fn = Reflect.get(window, m[1]);
-                            if (typeof fn !== 'function') { return; }
-                            var args = m[2].trim() === '' ? [] : m[2].split(',').map(function (a) { return a.trim().replace(/^['"]|['"]$/g, ''); });
-                            if (fn.apply(window, args) === false) { ev.preventDefault(); }
-                        });
-                    })();
+                            /* data-click handler: replaces inline onclick so the page needs no inline handlers */
+                            (function () {
+                                document.addEventListener('click', function (ev) {
+                                    var t = ev.target;
+                                    if (!(t instanceof Element)) { return; }
+                                    var el = t.closest('[data-click]');
+                                    if (!el) { return; }
+                                    var m = /^\s*(\w+)\s*\((.*)\)\s*;?\s*$/.exec(el.getAttribute('data-click') || '');
+                                    if (!m) { return; }
+                                    var fn = Reflect.get(window, m[1]);
+                                    if (typeof fn !== 'function') { return; }
+                                    var args = m[2].trim() === '' ? [] : m[2].split(',').map(function (a) { return a.trim().replace(/^['"]|['"]$/g, ''); });
+                                    if (fn.apply(window, args) === false) { ev.preventDefault(); }
+                                });
+                            })();
     </script>
 </body>
 </html>
