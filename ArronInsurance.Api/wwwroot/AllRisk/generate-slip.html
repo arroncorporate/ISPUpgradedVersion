@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Generate Slip - All Risk / Public Liability</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/CGL/cgl.css?v=20261019-3">
+    <link rel="stylesheet" href="/AllRisk/all-risk.css?v=20261028-4">
+    <script async src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/AllRisk/generate-slip.js?v=20261028-9"></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"><a href="/Default.html" class="menu-item active">Home</a></div>
+    </nav>
+
+    <main class="cgl-page cgl-slip-page">
+        <div class="cgl-slip-heading">
+            <div class="cgl-slip-heading-copy">
+                <span class="cgl-slip-heading-icon" aria-hidden="true">&#9881;</span>
+                <div class="cgl-slip-heading-text">
+                    <h1 class="cgl-title">Generate Slip</h1>
+                    <p id="slipSubtitle">Create an insurance slip for the quotation</p>
+                </div>
+            </div>
+            <a id="backToQuote" class="cgl-btn secondary cgl-slip-back" href="/AllRisk/all-risk-calc.html">
+                <span aria-hidden="true">&larr;</span> Back to Quotation
+            </a>
+        </div>
+        <div id="slipMessage" class="cgl-message" role="status" aria-live="polite" hidden></div>
+        <div class="cgl-slip-actions" id="slipActions" hidden>
+            <button class="cgl-btn btn-green" id="exportExcel" type="button"><span aria-hidden="true">&#9635;</span>
+                Export Excel</button>
+            <button class="cgl-btn btn-blue" id="exportWord" type="button"><span aria-hidden="true">&#9635;</span>
+                Export Word</button>
+            <button class="cgl-btn btn-red" id="exportPdf" type="button"><span aria-hidden="true">&#9635;</span> Export
+                PDF</button>
+            <button class="cgl-btn btn-purple" id="openEmail" type="button"><span aria-hidden="true">&#9993;</span> Send
+                Mail</button>
+            <button type="button" id="connectMicrosoft365Button" class="cgl-btn btn-green">Connect Microsoft
+                365</button>
+            <button class="cgl-btn secondary" id="printSlip" type="button"><span aria-hidden="true">&#9635;</span> Print
+                Slip</button>
+        </div>
+
+        <section class="cgl-slip-section expanded" id="rfqSection" hidden>
+            <button class="cgl-slip-section-head" type="button" aria-expanded="true">
+                <span><b>1</b> QUOTATION DETAILS</span><span class="section-arrow">⌃</span>
+            </button>
+            <div class="cgl-slip-section-content" id="rfqContent"></div>
+        </section>
+        <section class="cgl-slip-section expanded" id="annexSection" hidden>
+            <button class="cgl-slip-section-head" type="button" aria-expanded="true">
+                <span><b>2</b> LOCATION-WISE DETAILS</span><span class="section-arrow">⌃</span>
+            </button>
+            <div class="cgl-slip-section-content">
+                <h2>Location Wise Details</h2>
+                <div class="cgl-slip-table-wrap" id="annexureContent"></div>
+            </div>
+        </section>
+        <section class="cgl-slip-section expanded" id="notesSection" hidden>
+            <button class="cgl-slip-section-head" type="button" aria-expanded="true">
+                <span><b>3</b> NOTES</span><span class="section-arrow">⌃</span>
+            </button>
+            <div class="cgl-slip-section-content" id="notesContent"></div>
+        </section>
+
+        <div class="cgl-mail-overlay" id="mailOverlay" hidden>
+            <section class="cgl-mail-dialog" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
+                <header class="cgl-mail-header">
+                    <div class="cgl-mail-brand">
+                        <img src="/Adani_Logo.png" alt="">
+                        <strong id="mailTitle">Send Quotation</strong>
+                    </div>
+                    <button class="cgl-mail-close" id="closeEmail" type="button" aria-label="Close">&times;</button>
+                </header>
+                <form id="emailForm" novalidate>
+                    <div class="cgl-mail-fields">
+                        <label for="mailTo">To <span aria-hidden="true">*</span></label>
+                        <div class="cgl-mail-recipient-wrap">
+                            <input id="mailTo" type="text" autocomplete="off"
+                                placeholder="Search group or enter email addresses" aria-autocomplete="list"
+                                aria-expanded="false" aria-controls="mailToSuggestions">
+                            <div class="cgl-mail-suggestions" id="mailToSuggestions" role="listbox" hidden></div>
+                            <small>Search a group name to add its email addresses, or enter recipients separated by
+                                commas or semicolons.</small>
+                        </div>
+
+                        <label for="mailCc">CC</label>
+                        <div class="cgl-mail-recipient-wrap">
+                            <input id="mailCc" type="text" autocomplete="off"
+                                placeholder="Optional CC email address(es)" aria-autocomplete="list"
+                                aria-expanded="false" aria-controls="mailCcSuggestions">
+                            <div class="cgl-mail-suggestions" id="mailCcSuggestions" role="listbox" hidden></div>
+                        </div>
+
+                        <label for="mailSubject">Subject</label>
+                        <input id="mailSubject" type="text" maxlength="200"
+                            value="All Risk / Public Liability - Quotation">
+
+                        <label for="mailMessage">Message</label>
+                        <textarea id="mailMessage" rows="6">Dear Sir/Madam,
+
+We request you to kindly provide your quotation for the captioned insurance based on the enclosed information.
+
+Kindly review the attached quotation details and share your most competitive terms and premium.
+
+Should you require any additional information or clarification, please let us know.
+
+Regards,
+Adani Insurance</textarea>
+
+                        <label>Attachment</label>
+                        <div class="cgl-mail-attachment">
+                            <span aria-hidden="true">&#128206;</span>
+                            <span id="mailAttachmentName">Excel and PDF will be attached to the email
+                                automatically.</span>
+                        </div>
+                    </div>
+                    <div class="cgl-mail-error" id="mailError" role="alert" hidden></div>
+                    <footer class="cgl-mail-footer">
+                        <button class="cgl-btn btn-blue" id="sendEmail" type="submit">Send Mail</button>
+                        <button class="cgl-btn secondary" id="cancelEmail" type="button">Cancel</button>
+                    </footer>
+                </form>
+            </section>
+        </div>
+    </main>
+    <script src="/js/dashboard.js?v=6"></script>
+</body>
+
+</html>
