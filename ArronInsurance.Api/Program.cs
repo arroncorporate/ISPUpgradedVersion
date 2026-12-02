@@ -51,7 +51,11 @@ using ArronInsurance.Api.Master.UserPermission.Repositories;
 using ArronInsurance.Api.Master.UserPermission.Services;
 using ArronInsurance.Api.Peei.Repositories;
 using ArronInsurance.Api.Repositories;
+using ArronInsurance.Api.Repositories.Burglary;
+using ArronInsurance.Api.Repositories.SuretyBond;
 using ArronInsurance.Api.Services;
+using ArronInsurance.Api.Services.Burglary;
+using ArronInsurance.Api.Services.SuretyBond;
 using IAR.MVC10.Data;
 using IAR.MVC10.Services.IAR;
 using IAR.MVC10.Services.Engineering;
@@ -232,6 +236,20 @@ builder.Services.AddScoped<ICglRepository, CglRepository>();
 builder.Services.AddScoped<ICglService, CglService>();
 builder.Services.AddScoped<CglDocumentService>();
 builder.Services.AddScoped<ICglEmailService, lEmailService>();
+
+// BURGLARY
+// =====================================================
+builder.Services.AddScoped<IBurglaryQuotationRepository, BurglaryQuotationRepository>();
+builder.Services.AddScoped<IBurglaryQuotationService, BurglaryQuotationService>();
+builder.Services.AddScoped<BurglaryDocumentService>();
+
+// =====================================================
+// SURETY BOND
+// =====================================================
+builder.Services.AddScoped<ISuretyBondRepository, SuretyBondRepository>();
+builder.Services.AddScoped<ISuretyBondService, SuretyBondService>();
+builder.Services.AddScoped<SuretyBondFileStorageService>();
+builder.Services.AddScoped<SuretyBondDocumentService>();
 
 // =====================================================
 // ENGINEERING ABOVE RISK

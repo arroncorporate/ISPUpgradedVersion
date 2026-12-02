@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Surety Bond - View Quotations</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/SuretyBond/surety-bond.css?v=20261126-12">
+    <link rel="stylesheet" href="/CGL/cgl.css?v=20261022-account-scope">
+    <link rel="stylesheet" href="/SuretyBond/surety-bond-quotation-register.css?v=20261126-4">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <script src="/js/menu.js" defer></script>
+    <script src="/SuretyBond/surety-bond-common.js?v=20261125-4" defer></script>
+    <script src="/SuretyBond/surety-bond-quotation-register.js?v=20261126-6" defer></script>
+</head>
+<body class="surety-register-body cgl-list-body-page">
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav"><div id="dynamicMenu"><a href="/Default.html" class="menu-item">Home</a></div></nav>
+
+    <div id="suretyPageLoader" class="surety-page-loader" role="status" aria-live="polite"
+         aria-label="Loading" hidden>
+        <span class="surety-page-loader-spinner" aria-hidden="true"></span>
+        <span id="suretyPageLoaderText">Loading...</span>
+    </div>
+
+    <main class="cgl-page cgl-list-page surety-register-page">
+        <header class="cgl-list-title-row">
+            <div class="cgl-list-title-group">
+                <h1 class="cgl-title">View Surety Bond Quotations</h1>
+                <span class="cgl-subtitle">Search, review and manage saved Surety Bond quotations</span>
+            </div>
+            <a class="cgl-list-button" href="/SuretyBond/surety-bond-quotation-form.html">+ New Quotation</a>
+        </header>
+
+        <div id="pageMessage" class="surety-message" role="status" aria-live="polite" hidden></div>
+
+        <section class="cgl-card cgl-list-filter-card" aria-labelledby="filterTitle">
+            <div class="cgl-filter-head">
+                <h2 class="cgl-section-title" id="filterTitle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    Search Filters
+                </h2>
+                <label class="cgl-switch" for="combineFilters">
+                    <input id="combineFilters" type="checkbox">
+                    <span class="cgl-switch-track" aria-hidden="true"><span class="cgl-switch-thumb"></span></span>
+                    <span>Combine all filters together</span>
+                </label>
+            </div>
+            <form id="filterForm" class="surety-register-filters">
+                <div class="cgl-filter-grid">
+                    <section class="cgl-filter-option">
+                        <div class="cgl-filter-option-head">
+                            <input id="filterMonth" name="searchMode" type="radio" value="month">
+                            <label for="filterMonth">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                    <line x1="16" y1="3" x2="16" y2="7"></line>
+                                    <line x1="8" y1="3" x2="8" y2="7"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                </svg>
+                                By Month
+                            </label>
+                        </div>
+                        <div class="cgl-filter-option-body">
+                            <select id="filterMonthValue" aria-label="Submission month">
+                                <option value="">Select</option>
+                                <option value="1">January</option>
+                                <option value="2">February</option>
+                                <option value="3">March</option>
+                                <option value="4">April</option>
+                                <option value="5">May</option>
+                                <option value="6">June</option>
+                                <option value="7">July</option>
+                                <option value="8">August</option>
+                                <option value="9">September</option>
+                                <option value="10">October</option>
+                                <option value="11">November</option>
+                                <option value="12">December</option>
+                            </select>
+                            <select id="filterYearValue" aria-label="Submission year"></select>
+                        </div>
+                    </section>
+                    <section class="cgl-filter-option">
+                        <div class="cgl-filter-option-head">
+                            <input id="filterName" name="searchMode" type="radio" value="name">
+                            <label for="filterName">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                                By Bidding Company
+                            </label>
+                        </div>
+                        <div class="cgl-filter-option-body">
+                            <input id="filterSearch" class="cgl-input" type="search" maxlength="200"
+                                   placeholder="Enter bidding company" autocomplete="off">
+                        </div>
+                    </section>
+                    <section class="cgl-filter-option">
+                        <div class="cgl-filter-option-head">
+                            <input id="filterDate" name="searchMode" type="radio" value="date">
+                            <label for="filterDate">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                    <line x1="16" y1="3" x2="16" y2="7"></line>
+                                    <line x1="8" y1="3" x2="8" y2="7"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                </svg>
+                                By Generate Date
+                            </label>
+                        </div>
+                        <div class="cgl-filter-option-body">
+                            <input id="filterGenerateDate" class="cgl-input" type="text"
+                                   placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric"
+                                   aria-label="Generate date (dd/mm/yyyy)">
+                        </div>
+                    </section>
+                </div>
+                <div class="cgl-filter-actions">
+                    <button id="resetFilters" class="cgl-list-button secondary" type="button">Reset</button>
+                    <button class="cgl-list-button" type="submit">Search</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="cgl-card cgl-list-card" aria-labelledby="quotationTitle">
+            <div class="cgl-list-header">
+                <span id="quotationTitle">Surety Bond Quotations</span>
+                <span id="quotationCount" class="cgl-count-badge">0 Quotations</span>
+            </div>
+            <div class="cgl-list-body">
+                <div id="emptyState" class="cgl-empty" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    No Surety Bond quotations found.
+                </div>
+                <div class="cgl-table-wrap" id="quotesTableWrap" hidden>
+                    <table class="cgl-grid-table" id="quotesTable">
+                        <colgroup>
+                            <col style="width: 5%">
+                            <col style="width: 12%">
+                            <col style="width: 9%">
+                            <col style="width: 9%">
+                            <col style="width: 7%">
+                            <col style="width: 18%">
+                            <col style="width: 8%">
+                            <col style="width: 11%">
+                            <col style="width: 9%">
+                            <col style="width: 9%">
+                            <col style="width: 100px">
+                        </colgroup>
+                        <thead>
+                            <tr class="cgl-grid-header-row">
+                                <th scope="col">Sr. No.</th>
+                                <th scope="col">Quote No.</th>
+                                <th scope="col">Generate Date</th>
+                                <th scope="col">Placement Date</th>
+                                <th scope="col">Placement Time</th>
+                                <th scope="col">Bidding Company</th>
+                                <th scope="col">Contract Value</th>
+                                <th scope="col">Created By</th>
+                                <th scope="col">Generate Status</th>
+                                <th scope="col">Placement Status</th>
+                                <th scope="col">Options</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quotesBody"></tbody>
+                    </table>
+                </div>
+                <div id="pagination" class="surety-register-pagination" hidden>
+                    <span id="pageInfo" aria-live="polite">Page 1</span>
+                    <div>
+                        <button id="previousPage" class="cgl-list-button secondary" type="button">Previous</button>
+                        <button id="nextPage" class="cgl-list-button" type="button">Next</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
