@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Burglary Insurance - Calculation</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="burglary-calc.css?v=20261117-30">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="../Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"><a href="/Default.html" class="menu-item">Home</a></div>
+    </nav>
+
+    <main class="burglary-page">
+        <header class="page-header">
+            <div>
+                <h1 id="pageTitle">Burglary Insurance Policy</h1>
+                <p>Quotation calculation</p>
+            </div>
+        </header>
+
+        <div id="pageMessage" class="page-message" role="status" aria-live="polite" hidden></div>
+
+        <form id="calculationForm" novalidate>
+            <div class="main-columns">
+                <div class="column">
+                    <section class="burglary-card">
+                        <h2>1. Client Information</h2>
+                        <div class="client-information-grid">
+                            <label class="field">
+                                <span>Entity <b class="required">*</b></span>
+                                <select id="entity" name="entity" required>
+                                    <option value="">-- Select Entity --</option>
+                                </select>
+                            </label>
+                            <div class="field company-code-field">
+                                <label for="companySearch">Company code <b class="required">*</b></label>
+                                <div class="company-picker">
+                                    <div id="companyControl" class="company-control">
+                                        <div id="companyChips" class="company-chips" aria-live="polite"></div>
+                                        <input id="companySearch" class="company-search" type="search"
+                                            placeholder="Select or search Company Code / Name" autocomplete="off"
+                                            aria-label="Search company code or name" aria-expanded="false"
+                                            aria-controls="companyOptions">
+                                    </div>
+                                    <div id="companyOptions" class="company-options" role="listbox"
+                                        aria-label="Company options" hidden></div>
+                                </div>
+                            </div>
+                            <label class="field field-wide">
+                                <span>Insured Name <b class="required">*</b></span>
+                                <input id="insuredName" name="insuredName" autocomplete="organization" readonly required>
+                            </label>
+                            <label class="field">
+                                <span>Email Address <b class="required">*</b></span>
+                                <input id="email" name="email" type="email" maxlength="100" required>
+                            </label>
+                            <label class="field">
+                                <span>Mobile Number <b class="required">*</b></span>
+                                <input id="mobile" name="mobile" type="tel" inputmode="numeric" maxlength="10"
+                                    pattern="[0-9]{10}" required>
+                            </label>
+                            <label class="field field-wide">
+                                <span>Other Details</span>
+                                <input id="otherDetail" name="otherDetail" maxlength="2000">
+                            </label>
+                        </div>
+                    </section>
+                    <section class="burglary-card policy-period-card">
+                        <h2>2. Policy Details</h2>
+                        <div class="policy-period-grid">
+                            <label class="field policy-company-field">
+                                <span>Insurance Company <b class="required">*</b></span>
+                                <select id="insuranceCompany" name="insuranceCompany" required>
+                                    <option value="">Select Insurance Company</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>Policy Number</span>
+                                <input id="policyNumber" name="policyNumber">
+                            </label>
+                            <label class="field">
+                                <span>Short Period Insurance</span>
+                                <select id="shortPeriod" name="shortPeriod">
+                                    <option value="">Select</option>
+                                    <option value="10">15 days</option>
+                                    <option value="15">1 month</option>
+                                    <option value="30">2 months</option>
+                                    <option value="40">3 months</option>
+                                    <option value="50">4 months</option>
+                                    <option value="60">5 months</option>
+                                    <option value="70">6 months</option>
+                                    <option value="75">7 months</option>
+                                    <option value="80">8 months</option>
+                                    <option value="85">9 months</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>Inception Date <b class="required">*</b></span>
+                                <input id="inceptionDate" name="inceptionDate" type="date" required>
+                            </label>
+                            <label class="field">
+                                <span>Expiry Date <b class="required">*</b></span>
+                                <input id="expiryDate" name="expiryDate" type="date" required>
+                            </label>
+                            <label class="field policy-occupancy-field">
+                                <span>Occupancy</span>
+                                <input id="occupancy" name="occupancy">
+                            </label>
+                        </div>
+                        <div class="policy-hypothecation">
+                            <div class="section-heading-row">
+                                <h3>Hypothecation</h3>
+                                <button id="addHypothecation" class="condition-add" type="button"
+                                    aria-label="Add hypothecation" title="Add hypothecation"></button>
+                            </div>
+                            <div id="hypothecationRows" class="repeat-list compact-list"></div>
+                            <div id="hypothecationEmpty" class="empty-state">No hypothecation details added.</div>
+                        </div>
+                    </section>
+                    <section class="burglary-card">
+                        <h2>3. Premium Calculation</h2>
+                        <p class="section-hint">Indicative premium preview with Sum Insured totals across locations.</p>
+                        <div class="table-wrap premium-table-wrap">
+                            <table class="premium-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Component</th>
+                                        <th scope="col">Total Sum Insured (Rs.)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="component-total-rows">
+                                    <tr data-component-total-row="pm">
+                                        <th scope="row" data-component-total-label="pm">P&amp;M</th>
+                                        <td><output class="premium-value" data-component-total="pm">0.00</output></td>
+                                    </tr>
+                                    <tr data-component-total-row="stock">
+                                        <th scope="row" data-component-total-label="stock">Stock</th>
+                                        <td><output class="premium-value" data-component-total="stock">0.00</output></td>
+                                    </tr>
+                                    <tr data-component-total-row="contents">
+                                        <th scope="row" data-component-total-label="contents">Contents</th>
+                                        <td><output class="premium-value" data-component-total="contents">0.00</output></td>
+                                    </tr>
+                                    <tr data-component-total-row="other" hidden>
+                                        <th scope="row" data-component-total-label="other">Other</th>
+                                        <td><output class="premium-value" data-component-total="other">0.00</output></td>
+                                    </tr>
+                                </tbody>
+                                <tbody>
+                                    <tr>
+                                        <th scope="row"><label for="premiumRate">Premium Rate (%) <b class="required">*</b></label></th>
+                                        <td><input id="premiumRate" type="number" min="0" max="1000" step="0.0001" value="0" required></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Sum Insured (Rs.)</th>
+                                        <td><output id="sumInsured" class="premium-value">0.00</output></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Base Premium (Rs.)</th>
+                                        <td><output id="basePremium" class="premium-value">0.00</output></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">
+                                            <label class="premium-check" for="floaterEnabled">
+                                                <input id="floaterEnabled" type="checkbox">
+                                                <span>Floater Premium</span>
+                                            </label>
+                                        </th>
+                                        <td><output id="floaterPremium" class="premium-value">0.00</output></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Gross Premium (Rs.)</th>
+                                        <td><output id="grossPremium" class="premium-value">0.00</output></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">GST (18%)</th>
+                                        <td><output id="taxAmount" class="premium-value">0.00</output></td>
+                                    </tr>
+                                    <tr class="premium-total-row">
+                                        <th scope="row">Premium Payable (Rs.)</th>
+                                        <td><output id="premiumPayable" class="premium-value">0.00</output></td>
+                                    </tr>
+                                    <tr id="locationFileRow" hidden>
+                                        <th scope="row"><label for="locationFile">Select Location File</label></th>
+                                        <td>
+                                            <div class="location-file-control">
+                                                <input id="locationFile" class="visually-hidden" type="file" accept=".pdf,.xls,.xlsx">
+                                                <label class="btn btn-primary file-picker-button" for="locationFile">Choose File</label>
+                                                <span id="fileName" class="file-name">No file selected.</span>
+                                                <div class="location-file-actions">
+                                                    <button id="downloadLocationFile" class="btn btn-blue" type="button" hidden>Download</button>
+                                                    <button id="removeLocationFile" class="btn btn-danger" type="button" hidden>Remove</button>
+                                                </div>
+                                            </div>
+                                            <small class="location-file-hint">PDF and Excel files only (.pdf, .xls, .xlsx; maximum 20 MB).</small>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="column">
+                    <section class="burglary-card location-card">
+                        <h2>4. Location-wise Details</h2>
+                        <p class="section-hint">Pick companies in Client Information, then add one row per location. The same company can be used for more than one location.</p>
+                        <div class="location-editor field-grid">
+                            <label class="field">
+                                <span>Location No. <b class="required">*</b></span>
+                                <select id="locationNumber" aria-label="Location number"></select>
+                            </label>
+                            <label class="field">
+                                <span>Company Name <b class="required">*</b></span>
+                                <select id="locationCompany" required>
+                                    <option value="">Select Company</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>Location / Premises Name <b class="required">*</b></span>
+                                <input id="locationName" maxlength="200" autocomplete="off" required>
+                            </label>
+                            <label class="field field-wide">
+                                <span>Insured Location Address <b class="required">*</b></span>
+                                <textarea id="locationAddress" rows="3" maxlength="2000"></textarea>
+                            </label>
+                        </div>
+                        <div class="location-sum-insured">
+                            <h3>Policy Related Details</h3>
+                            <p class="section-hint">Enter the sum insured components for this location.</p>
+                            <div class="table-wrap">
+                                <table class="component-table location-component-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Sum Insured Material Damage Section</th>
+                                            <th scope="col">Description</th>
+                                            <th scope="col">Sum Insured (Rs.)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="componentRows">
+                                        <tr data-component="pm">
+                                            <th scope="row">
+                                                <label class="component-label">
+                                                    <input class="component-enabled" type="checkbox" aria-label="Include P and M">
+                                                    <span>P&amp;M</span>
+                                                </label>
+                                            </th>
+                                            <td><textarea class="component-description" rows="2"
+                                                aria-label="P and M description">Plant &amp; Machinery including solar panels, electrical installations, pipes and cables, and machinery within the premises.</textarea></td>
+                                            <td><input class="component-amount amount-input" type="number" min="0"
+                                                step="0.01" value="0" aria-label="P and M sum insured"></td>
+                                        </tr>
+                                        <tr data-component="stock">
+                                            <th scope="row">
+                                                <label class="component-label">
+                                                    <input class="component-enabled" type="checkbox" aria-label="Include Stock">
+                                                    <span>Stock</span>
+                                                </label>
+                                            </th>
+                                            <td><textarea class="component-description" rows="2"
+                                                aria-label="Stock description">Stock of every description, including stock in process, finished goods, work in progress, raw materials, stores and consumables.</textarea></td>
+                                            <td><input class="component-amount amount-input" type="number" min="0"
+                                                step="0.01" value="0" aria-label="Stock sum insured"></td>
+                                        </tr>
+                                        <tr data-component="contents">
+                                            <th scope="row">
+                                                <label class="component-label">
+                                                    <input class="component-enabled" type="checkbox" aria-label="Include Contents">
+                                                    <span>Contents</span>
+                                                </label>
+                                            </th>
+                                            <td><textarea class="component-description" rows="2"
+                                                aria-label="Contents description">Other contents and property to be insured.</textarea></td>
+                                            <td><input class="component-amount amount-input" type="number" min="0"
+                                                step="0.01" value="0" aria-label="Contents sum insured"></td>
+                                        </tr>
+                                        <tr data-component="other">
+                                            <th scope="row">
+                                                <label class="component-label">
+                                                    <input class="component-enabled" type="checkbox" aria-label="Include other component">
+                                                    <input class="component-name" value="Other" aria-label="Other component name">
+                                                </label>
+                                            </th>
+                                            <td><textarea class="component-description" rows="2"
+                                                aria-label="Other component description"></textarea></td>
+                                            <td><input class="component-amount amount-input" type="number" min="0"
+                                                step="0.01" value="0" aria-label="Other component sum insured"></td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="2" scope="row">Location Sum Insured</th>
+                                            <td><output id="locationSumInsured" class="location-sum-total">0.00</output></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="inline-actions">
+                            <button id="addLocation" class="btn btn-primary" type="button">Add Location</button>
+                            <button id="cancelLocationEdit" class="btn btn-secondary" type="button" hidden>Cancel Edit</button>
+                        </div>
+                        <div class="location-list">
+                            <div class="list-heading">
+                                <h3>Location Details</h3>
+                                <span id="locationCount">0 locations</span>
+                            </div>
+                            <div class="location-list-body">
+                                <div id="locationEmpty" class="empty-state">No insured locations added.</div>
+                                <div class="table-wrap" id="locationTableWrap" hidden>
+                                    <table class="location-table">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">No.</th>
+                                                <th scope="col">Company Name</th>
+                                                <th scope="col">Location / Premises Name</th>
+                                                <th scope="col">Address</th>
+                                                <th scope="col">P&amp;M (Rs.)</th>
+                                                <th scope="col">Stock (Rs.)</th>
+                                                <th scope="col">Contents (Rs.)</th>
+                                                <th id="otherLocationHeader" scope="col" hidden>Other (Rs.)</th>
+                                                <th scope="col">Sum Insured (Rs.)</th>
+                                                <th scope="col">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="locationRows"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <section class="burglary-card excess-card">
+                <h2>5. Excess / Deductible</h2>
+                <div class="excess-list">
+                    <div class="excess-row">
+                        <label class="excess-toggle" for="normalExcessEnabled">
+                            <input id="normalExcessEnabled" type="checkbox">
+                            <span>Normal Excess</span>
+                        </label>
+                        <label class="field excess-details" id="normalExcessField" hidden>
+                            <span class="visually-hidden">Normal Excess Details</span>
+                            <textarea id="normalExcess" rows="2" aria-label="Normal Excess Details">5% of claim amount subject to minimum of Rs 5000 for each and every claim</textarea>
+                        </label>
+                    </div>
+                    <div class="excess-row">
+                        <label class="excess-toggle" for="theftExcessEnabled">
+                            <input id="theftExcessEnabled" type="checkbox">
+                            <span>Theft Excess</span>
+                        </label>
+                        <label class="field excess-details" id="theftExcessField" hidden>
+                            <span class="visually-hidden">Theft Excess Details</span>
+                            <textarea id="theftExcess" rows="2" aria-label="Theft Excess Details">10% of claim amount subject to minimum of Rs.10,000/- for each and every claim</textarea>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <section class="burglary-card half-width-card">
+                <div class="section-heading-row">
+                    <h2>6. Clauses to be Attached</h2>
+                </div>
+                <div id="clauseRows" class="clause-list">
+                    <div class="clause-row" data-clause-code="first-loss-25"><label><input type="checkbox"><span>First Loss Basis @25%</span></label><input type="text" aria-label="First Loss Basis @25% value"></div>
+                    <div class="clause-row" data-clause-code="first-loss-50"><label><input type="checkbox"><span>First Loss Basis @50%</span></label><input type="text" aria-label="First Loss Basis @50% value"></div>
+                    <div class="clause-row" data-clause-code="theft-cover"><label><input type="checkbox"><span>Theft Cover</span></label><input type="text" aria-label="Theft Cover value"></div>
+                    <div class="clause-row" data-clause-code="rsmd-cover"><label><input type="checkbox"><span>RSMD Cover</span></label><input type="text" aria-label="RSMD Cover value"></div>
+                    <div class="clause-row" data-clause-code="larceny"><label><input type="checkbox"><span>Larceny</span></label><input type="text" aria-label="Larceny value"></div>
+                    <div class="clause-row" data-clause-code="robbery-cover"><label><input type="checkbox"><span>Robbery Cover</span></label><input type="text" aria-label="Robbery Cover value"></div>
+                    <div class="clause-row" data-clause-code="local-public-authorities"><label><input type="checkbox"><span>Local/Public Authorities Clause</span></label><input type="text" aria-label="Local/Public Authorities Clause value"></div>
+                    <div class="clause-row" data-clause-code="designation-property"><label><input type="checkbox"><span>Designation of Property Clause</span></label><input type="text" aria-label="Designation of Property Clause value"></div>
+                    <div class="clause-row" data-clause-code="held-in-trust"><label><input type="checkbox"><span>Held In Trust Clause</span></label><input type="text" aria-label="Held In Trust Clause value"></div>
+                    <div class="clause-row" data-clause-code="agreed-bank"><label><input type="checkbox"><span>Agreed Bank Clause</span></label><input type="text" aria-label="Agreed Bank Clause value"></div>
+                    <div class="clause-row" data-clause-code="floater-cover"><label><input type="checkbox"><span>Floater Cover</span></label><input type="text" aria-label="Floater Cover value"></div>
+                    <div class="clause-row" data-clause-code="declaration"><label><input type="checkbox"><span>Declaration Clause</span></label><input type="text" aria-label="Declaration Clause value"></div>
+                </div>
+            </section>
+
+            <section class="burglary-card half-width-card conditions-card">
+                <div class="section-heading-row">
+                    <h2>7. Conditions</h2>
+                </div>
+                <div id="conditionRows" class="repeat-list"></div>
+                <button id="addCondition" class="condition-add" type="button" aria-label="Add condition" title="Add condition"></button>
+            </section>
+
+            <section class="burglary-card">
+                <div class="notes-heading">
+                    <h2>Notes</h2>
+                    <button id="toggleNotes" class="notes-toggle" type="button" aria-expanded="true" aria-controls="notesContent">-</button>
+                </div>
+                <div id="notesContent">
+                    <textarea id="notes" rows="4" maxlength="4000" placeholder="Enter Notes..." aria-label="Notes"></textarea>
+                </div>
+            </section>
+
+            <section class="burglary-card action-card">
+                <div class="action-note">
+                    <strong>Note:</strong>
+                    <ul>
+                        <li>Maximum 25 locations can be added using the Add Location button.</li>
+                        <li>Fields marked with <span class="required">*</span> are mandatory.</li>
+                    </ul>
+                </div>
+                <div class="form-actions all-risk-actions">
+                    <button id="saveQuotation" class="all-risk-button btn-save" type="button">Save Quotation</button>
+                    <button id="generateSlip" class="all-risk-button btn-blue" type="button">Generate Slip</button>
+                    <button class="all-risk-button btn-purple" type="button" disabled
+                        title="Available after Burglary comparison migration">Add To Compare</button>
+                    <button class="all-risk-button btn-orange" type="button" disabled
+                        title="Available after Burglary placement migration">Placement Slip</button>
+                    <button id="cancelQuotation" class="all-risk-button btn-red" type="button">Cancel</button>
+                </div>
+            </section>
+        </form>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="burglary-calc.js?v=20261117-34"></script>
+</body>
+
+</html>
