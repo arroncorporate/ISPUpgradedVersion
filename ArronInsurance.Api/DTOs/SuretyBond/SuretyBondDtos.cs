@@ -37,6 +37,9 @@ public sealed record SuretyBondSaveRequest
     [StringLength(100)]
     public string? BondTenor { get; init; }
 
+    [StringLength(4000)]
+    public string? Notes { get; init; }
+
     public DateTime? SubmissionDate { get; init; }
     public DateTime? StartDate { get; init; }
     public DateTime? EndDate { get; init; }
@@ -64,6 +67,7 @@ public sealed record SuretyBondQuoteDetails(
     string BondType,
     decimal? BondValue,
     string BondTenor,
+    string Notes,
     DateTime? SubmissionDate,
     DateTime? StartDate,
     DateTime? EndDate,

@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Generate Surety Bond RFQ</title>
     <link rel="stylesheet" href="/css/dashboard.css">
-    <link rel="stylesheet" href="/SuretyBond/surety-bond.css?v=20261126-12">
+    <link rel="stylesheet" href="/SuretyBond/surety-bond.css?v=20261202-14">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
-    <script src="/js/menu.js" defer></script>
+    <script src="/js/dashboard.js?v=6" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js" defer></script>
     <script src="/js/outlook-graph-config.js" defer></script>
     <script src="/SuretyBond/surety-bond-common.js?v=20261125-4" defer></script>
-    <script src="/SuretyBond/surety-bond-rfq-slip.js?v=20261126-10" defer></script>
+    <script src="/SuretyBond/surety-bond-rfq-slip.js?v=20261202-14" defer></script>
 </head>
 <body class="surety-body surety-generate-body">
     <header class="topbar">
@@ -73,9 +73,17 @@
             <div class="surety-slip-section-content" id="quoteDetails"></div>
         </section>
 
+        <section class="surety-slip-section expanded" id="notesSection" hidden>
+            <button class="surety-slip-section-head" type="button" aria-expanded="true" aria-controls="slipNotes">
+                <span class="surety-slip-section-title"><b>2</b><strong>NOTES</strong></span>
+                <span class="surety-slip-arrow" aria-hidden="true">&#8963;</span>
+            </button>
+            <div class="surety-slip-section-content" id="slipNotes"></div>
+        </section>
+
         <section class="surety-slip-section expanded" id="documentsSection">
             <button class="surety-slip-section-head" type="button" aria-expanded="true" aria-controls="documentList">
-                <span class="surety-slip-section-title"><b>2</b><strong>SUPPORTING DOCUMENTS</strong></span>
+                <span class="surety-slip-section-title"><b>3</b><strong>SUPPORTING DOCUMENTS</strong></span>
                 <span class="surety-slip-arrow" aria-hidden="true">&#8963;</span>
             </button>
             <div class="surety-slip-section-content">
@@ -87,7 +95,10 @@
     <div class="surety-mail-overlay" id="mailOverlay" hidden>
         <section class="surety-mail-dialog" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
             <header class="surety-mail-header">
-                <strong id="mailTitle">Send Surety Bond RFQ</strong>
+                <div class="surety-mail-brand">
+                    <img src="/Adani_Logo.png" alt="">
+                    <strong id="mailTitle">Send Surety Bond RFQ</strong>
+                </div>
                 <button class="surety-mail-close" id="closeMail" type="button" aria-label="Close">&times;</button>
             </header>
             <form id="emailForm" novalidate>
@@ -120,15 +131,11 @@ Please let us know if you require any additional information.
 
 Regards,
 Adani Insurance</textarea>
-                    <label>Attachments</label>
+                    <label>Attachments <span>*</span></label>
                     <div class="surety-mail-attachments">
                         <div class="surety-mail-attachment" id="xlsxAttachment">
                             <span><span aria-hidden="true">&#128206;</span><span id="xlsxAttachmentName">SuretyBond_RFQ.xlsx</span></span>
                             <button type="button" data-remove-attachment="xlsx" aria-label="Remove Excel attachment">&times;</button>
-                        </div>
-                        <div class="surety-mail-attachment" id="docAttachment">
-                            <span><span aria-hidden="true">&#128206;</span><span id="docAttachmentName">SuretyBond_RFQ.doc</span></span>
-                            <button type="button" data-remove-attachment="doc" aria-label="Remove Word attachment">&times;</button>
                         </div>
                         <div class="surety-mail-attachment" id="pdfAttachment">
                             <span><span aria-hidden="true">&#128206;</span><span id="pdfAttachmentName">SuretyBond_RFQ.pdf</span></span>

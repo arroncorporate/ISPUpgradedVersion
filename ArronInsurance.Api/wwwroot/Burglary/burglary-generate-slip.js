@@ -9,6 +9,7 @@
     const loginId = sessionStorage.getItem('loginId') || sessionStorage.getItem('OTPUserID') || '';
     const recipientSearches = new Map();
     const recipientCache = new Map();
+    const selectedRecipientGroups = new Map();
     const currency = new Intl.NumberFormat('en-IN', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
@@ -73,7 +74,10 @@
         $('openMail').addEventListener('click', openMail);
         $('closeMail').addEventListener('click', closeMail);
         $('cancelMail').addEventListener('click', closeMail);
-        $('mailOverlay').addEventListener('click', closeMail);
+        $('mailOverlay').addEventListener('click', event => {
+            if (event.target === $('mailOverlay'))
+                closeMail();
+        });
         ['mailTo', 'mailCc'].forEach(id => $(id).addEventListener('input', searchEmailRecipients));
         $('mailForm').addEventListener('submit', event => {
             event.preventDefault();
@@ -368,7 +372,7 @@
         });
         groups.forEach(group => addEmailSuggestion(
             input, `Group: ${group.name}`, `${group.emails.size} recipient(s)`,
-            () => addSelectedRecipients(input, [...group.emails.values()])));
+            () => addSelectedRecipients(input, [...group.emails.values()], group.name)));
 
         const unique = new Map();
         normalized.forEach(recipient => {
@@ -379,7 +383,7 @@
             input,
             recipient.name ? `${recipient.name} <${recipient.email}>` : recipient.email,
             recipient.group,
-            () => addSelectedRecipients(input, [recipient.email])));
+            () => addSelectedRecipients(input, [recipient.email], null)));
         if (!suggestions.childElementCount)
             renderSuggestionMessage(input, 'No matching email recipients found.');
     }
@@ -416,7 +420,7 @@
         input.setAttribute('aria-expanded', 'true');
     }
 
-    function addSelectedRecipients(input, addresses) {
+    function addSelectedRecipients(input, addresses, groupName = null) {
         const value = input.value;
         const separator = Math.max(value.lastIndexOf(';'), value.lastIndexOf(','));
         const preceding = separator < 0 ? [] : value.slice(0, separator)
@@ -426,6 +430,22 @@
             if (address.trim()) selected.set(address.trim().toLocaleLowerCase(), address.trim());
         });
         input.value = selected.size ? `${[...selected.values()].join('; ')}; ` : '';
+        if (input.id === 'mailTo') {
+            const currentAddresses = new Set(selected.keys());
+            for (const address of selectedRecipientGroups.keys()) {
+                if (!currentAddresses.has(address))
+                    selectedRecipientGroups.delete(address);
+            }
+            addresses.forEach(address => {
+                const normalized = address.trim().toLocaleLowerCase();
+                if (!normalized)
+                    return;
+                if (groupName)
+                    selectedRecipientGroups.set(normalized, groupName);
+                else
+                    selectedRecipientGroups.delete(normalized);
+            });
+        }
         $(`${input.id}Suggestions`).hidden = true;
         input.setAttribute('aria-expanded', 'false');
         input.focus();
@@ -510,6 +530,23 @@
         if (!attachExcel && !attachPdf)
             return showMailError('Select at least one attachment.');
 
+        const groupedRecipients = new Map();
+        const individualRecipients = [];
+        recipients.forEach(address => {
+            const groupName = selectedRecipientGroups.get(address.toLocaleLowerCase());
+            if (groupName) {
+                if (!groupedRecipients.has(groupName))
+                    groupedRecipients.set(groupName, []);
+                groupedRecipients.get(groupName).push(address);
+            } else {
+                individualRecipients.push(address);
+            }
+        });
+        const deliveries = [
+            ...[...groupedRecipients.entries()].map(([label, addresses]) => ({ label, addresses })),
+            ...individualRecipients.map(address => ({ label: address, addresses: [address] }))
+        ];
+
         button.disabled = true;
         button.textContent = 'Sending Mail...';
         $('mailMessageStatus').hidden = true;
@@ -540,32 +577,49 @@
             if (attachmentBytes > 2.5 * 1024 * 1024)
                 throw new Error('Selected attachments exceed Microsoft Graph’s 2.5 MB simple-send limit.');
 
-            const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    message: {
-                        subject,
-                        body: { contentType: 'Text', content: $('mailMessage').value },
-                        toRecipients: recipients.map(address => ({ emailAddress: { address } })),
-                        ccRecipients: ccRecipients.map(address => ({ emailAddress: { address } })),
-                        attachments: attachments.map(attachment => ({
-                            '@odata.type': '#microsoft.graph.fileAttachment',
-                            ...attachment
-                        }))
+            const graphAttachments = attachments.map(attachment => ({
+                '@odata.type': '#microsoft.graph.fileAttachment',
+                ...attachment
+            }));
+            async function sendGraphMessage(toAddresses, ccAddresses, messageSubject, messageBody) {
+                const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
                     },
-                    saveToSentItems: true
-                })
-            });
-            if (!response.ok) {
-                const detail = (await response.text()).slice(0, 500);
-                throw new Error(`Microsoft Graph could not send the email (${response.status}): ${detail}`);
+                    body: JSON.stringify({
+                        message: {
+                            subject: messageSubject,
+                            body: { contentType: 'Text', content: messageBody },
+                            toRecipients: toAddresses.map(address => ({ emailAddress: { address } })),
+                            ccRecipients: ccAddresses.map(address => ({ emailAddress: { address } })),
+                            attachments: graphAttachments
+                        },
+                        saveToSentItems: true
+                    })
+                });
+                if (!response.ok) {
+                    const detail = (await response.text()).slice(0, 500);
+                    throw new Error(`Microsoft Graph could not send the email (${response.status}): ${detail}`);
+                }
             }
+
+            for (const delivery of deliveries)
+                await sendGraphMessage(delivery.addresses, ccRecipients, subject, $('mailMessage').value);
+
+            if (ccRecipients.length) {
+                const summaryBody =
+                    `${$('mailMessage').value.trim()}\n\nTo Recipients Summary:\n${recipients.join('\n')}`;
+                await sendGraphMessage(
+                    ccRecipients, [], `${subject} — To Recipients Summary`, summaryBody);
+            }
+
             closeMail();
-            showMessage('Burglary quotation email sent successfully.', true);
+            showMessage(
+                `Burglary quotation email sent in ${deliveries.length} group/individual message(s)` +
+                (ccRecipients.length ? ', with a separate To-recipient summary sent to CC.' : '.'),
+                true);
         } catch (error) {
             showMailError(error.message || 'Unable to send the email.');
         } finally {

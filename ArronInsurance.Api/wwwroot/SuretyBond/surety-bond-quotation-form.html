@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Surety Bond - RFQ Calculation</title>
     <link rel="stylesheet" href="/css/dashboard.css">
-    <link rel="stylesheet" href="/SuretyBond/surety-bond.css?v=20261126-12">
+    <link rel="stylesheet" href="/SuretyBond/surety-bond.css?v=20261202-15">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
-    <script src="/js/menu.js" defer></script>
+    <script src="/js/dashboard.js?v=6" defer></script>
     <script src="/SuretyBond/surety-bond-common.js?v=20261125-4" defer></script>
-    <script src="/SuretyBond/surety-bond-quotation-form.js?v=20261126-11" defer></script>
+    <script src="/SuretyBond/surety-bond-quotation-form.js?v=20261202-13" defer></script>
 </head>
 <body class="surety-body surety-calculation-body">
     <header class="topbar">
@@ -147,6 +147,18 @@
                     </section>
                 </div>
             </div>
+
+            <section class="surety-card surety-notes-card">
+                <div class="surety-notes-heading">
+                    <h2>Notes</h2>
+                    <button id="toggleNotes" class="surety-notes-toggle" type="button"
+                            aria-expanded="true" aria-controls="notesContent">-</button>
+                </div>
+                <div id="notesContent">
+                    <textarea id="notes" rows="4" maxlength="4000"
+                              placeholder="Enter Notes..." aria-label="Notes"></textarea>
+                </div>
+            </section>
 
             <section class="surety-card surety-action-card">
                 <div class="surety-actions">

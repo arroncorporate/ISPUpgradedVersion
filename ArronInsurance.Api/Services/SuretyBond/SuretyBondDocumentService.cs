@@ -211,6 +211,7 @@ public sealed class SuretyBondDocumentService
         ("Bond Type", quote.BondType),
         ("Bond Value", FormatAmount(quote.BondValue)),
         ("Bond Tenor", quote.BondTenor),
+        ("Notes", quote.Notes),
         ("Bond Submission Date", FormatDate(quote.SubmissionDate)),
         ("Bond Start Date", FormatDate(quote.StartDate)),
         ("Bond End Date", FormatDate(quote.EndDate)),
@@ -231,6 +232,7 @@ public sealed class SuretyBondDocumentService
         ("Bond Type", quote.BondType),
         ("Bond Value", FormatAmount(quote.BondValue)),
         ("Bond Tenor", quote.BondTenor),
+        ("Notes", quote.Notes),
         ("Bond Submission Date", FormatExcelDate(quote.SubmissionDate)),
         ("Bond Start Date", FormatExcelDate(quote.StartDate)),
         ("Bond End Date", FormatExcelDate(quote.EndDate))

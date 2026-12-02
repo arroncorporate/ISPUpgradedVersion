@@ -16,6 +16,7 @@
         $('saveQuotation').addEventListener('click', () => void save('Draft'));
         $('generateSlip').addEventListener('click', () => void save('Ready'));
         $('cancelQuotation').addEventListener('click', () => void cancelQuotation());
+        $('toggleNotes').addEventListener('click', toggleNotes);
         $('documentList').addEventListener('click', event => void handleDocumentAction(event));
         $('suretyForm').addEventListener('input', markQuoteChanged);
         $('suretyForm').addEventListener('change', markQuoteChanged);
@@ -62,7 +63,8 @@
             bondTenor: item.bondTenor,
             submissionDate: item.submissionDate,
             startDate: item.startDate,
-            endDate: item.endDate
+            endDate: item.endDate,
+            notes: item.notes
         };
         Object.entries(values).forEach(([id, value]) => {
             const element = $(id);
@@ -114,6 +116,7 @@
                 'success',
                 status === 'Ready' ? 'Quotation Ready' : 'Quotation Saved',
                 status !== 'Ready');
+            $('pageMessage').hidden = true;
 
             if (status === 'Ready')
                 location.href = `/SuretyBond/surety-bond-rfq-slip.html?quoteId=${quote.quoteId}&quotationId=${quote.quotationId}`;
@@ -147,6 +150,7 @@
             submissionDate: date('submissionDate'),
             startDate: date('startDate'),
             endDate: date('endDate'),
+            notes: $('notes').value.trim(),
             status,
             quotationId: quote?.quotationId || null,
             rowVersion: quote?.rowVersion || null
@@ -190,6 +194,7 @@
             api.showMessage($('pageMessage'), `${missing[1]} is required before the RFQ can be marked Ready.`, 'error');
             return false;
         }
+
         if (Number($('contractValue').value) < 0 || Number($('bondValue').value) < 0) {
             api.showMessage($('pageMessage'), 'Contract Value and Bond Value must be zero or greater.', 'error');
             return false;
@@ -200,6 +205,14 @@
             return false;
         }
         return true;
+    }
+
+    function toggleNotes() {
+        const content = $('notesContent');
+        const isHidden = content.hidden;
+        content.hidden = !isHidden;
+        $('toggleNotes').textContent = isHidden ? '-' : '+';
+        $('toggleNotes').setAttribute('aria-expanded', String(isHidden));
     }
 
     async function uploadSelectedFiles() {
