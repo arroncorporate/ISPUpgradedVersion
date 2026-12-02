@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Generate Surety Bond RFQ</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/SuretyBond/surety-bond.css?v=20261202-14">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <script src="/js/dashboard.js?v=6" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js" defer></script>
+    <script src="/js/outlook-graph-config.js" defer></script>
+    <script src="/SuretyBond/surety-bond-common.js?v=20261125-4" defer></script>
+    <script src="/SuretyBond/surety-bond-rfq-slip.js?v=20261202-14" defer></script>
+</head>
+<body class="surety-body surety-generate-body">
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav"><div id="dynamicMenu"><a href="/Default.html" class="menu-item">Home</a></div></nav>
+
+    <div id="suretyPageLoader" class="surety-page-loader" role="status" aria-live="polite"
+         aria-label="Loading" hidden>
+        <span class="surety-page-loader-spinner" aria-hidden="true"></span>
+        <span id="suretyPageLoaderText">Loading...</span>
+    </div>
+
+    <main class="surety-page surety-generate-page">
+        <header class="surety-slip-heading">
+            <div class="surety-slip-heading-copy">
+                <span class="surety-slip-icon" aria-hidden="true">&#9881;</span>
+                <div>
+                    <h1>Generate Surety Bond RFQ</h1>
+                    <p id="slipSubtitle">Review quotation details and generate the RFQ pack.</p>
+                </div>
+            </div>
+            <a id="backToQuote" class="surety-slip-back" href="/SuretyBond/surety-bond-quotation-register.html">
+                <span aria-hidden="true">&larr;</span> Back to Quotation
+            </a>
+        </header>
+
+        <div id="pageMessage" class="surety-message" role="status" aria-live="polite" hidden></div>
+        <div class="surety-slip-actions" id="exportActions" aria-label="RFQ actions" hidden>
+            <button class="surety-action-button excel" type="button" data-export-format="xlsx">
+                <span aria-hidden="true">&#9635;</span> Export Excel
+            </button>
+            <button class="surety-action-button word" type="button" data-export-format="doc">
+                <span aria-hidden="true">&#9635;</span> Export Word
+            </button>
+            <button class="surety-action-button pdf" type="button" data-export-format="pdf">
+                <span aria-hidden="true">&#9635;</span> Export PDF
+            </button>
+            <button id="openMail" class="surety-action-button mail" type="button">
+                <span aria-hidden="true">&#9993;</span> Send Mail
+            </button>
+            <button id="connectMicrosoft365Button" class="surety-action-button connect" type="button">
+                Connect Microsoft 365
+            </button>
+            <button id="printButton" class="surety-action-button print" type="button">
+                <span aria-hidden="true">&#9635;</span> Print Slip
+            </button>
+        </div>
+
+        <section class="surety-slip-section expanded" id="rfqSection">
+            <button class="surety-slip-section-head" type="button" aria-expanded="true" aria-controls="quoteDetails">
+                <span class="surety-slip-section-title"><b>1</b><strong>RFQ - SURETY BOND</strong></span>
+                <span class="surety-slip-arrow" aria-hidden="true">&#8963;</span>
+            </button>
+            <div class="surety-slip-section-content" id="quoteDetails"></div>
+        </section>
+
+        <section class="surety-slip-section expanded" id="notesSection" hidden>
+            <button class="surety-slip-section-head" type="button" aria-expanded="true" aria-controls="slipNotes">
+                <span class="surety-slip-section-title"><b>2</b><strong>NOTES</strong></span>
+                <span class="surety-slip-arrow" aria-hidden="true">&#8963;</span>
+            </button>
+            <div class="surety-slip-section-content" id="slipNotes"></div>
+        </section>
+
+        <section class="surety-slip-section expanded" id="documentsSection">
+            <button class="surety-slip-section-head" type="button" aria-expanded="true" aria-controls="documentList">
+                <span class="surety-slip-section-title"><b>3</b><strong>SUPPORTING DOCUMENTS</strong></span>
+                <span class="surety-slip-arrow" aria-hidden="true">&#8963;</span>
+            </button>
+            <div class="surety-slip-section-content">
+                <ul id="documentList" class="surety-document-list"></ul>
+            </div>
+        </section>
+    </main>
+
+    <div class="surety-mail-overlay" id="mailOverlay" hidden>
+        <section class="surety-mail-dialog" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
+            <header class="surety-mail-header">
+                <div class="surety-mail-brand">
+                    <img src="/Adani_Logo.png" alt="">
+                    <strong id="mailTitle">Send Surety Bond RFQ</strong>
+                </div>
+                <button class="surety-mail-close" id="closeMail" type="button" aria-label="Close">&times;</button>
+            </header>
+            <form id="emailForm" novalidate>
+                <div class="surety-mail-fields">
+                    <label for="mailTo">To <span>*</span></label>
+                    <div class="surety-mail-recipient-wrap">
+                        <input id="mailTo" type="text" maxlength="1000" autocomplete="off"
+                               placeholder="Search group or enter email addresses" aria-autocomplete="list"
+                               aria-expanded="false" aria-controls="mailToSuggestions">
+                        <div class="surety-mail-suggestions" id="mailToSuggestions" role="listbox" hidden></div>
+                        <small>Search a group name to add its email addresses, or enter recipients separated by commas or semicolons.</small>
+                    </div>
+                    <label for="mailCc">CC</label>
+                    <div class="surety-mail-recipient-wrap">
+                        <input id="mailCc" type="text" maxlength="1000" autocomplete="off"
+                               placeholder="Optional CC email address(es)" aria-autocomplete="list"
+                               aria-expanded="false" aria-controls="mailCcSuggestions">
+                        <div class="surety-mail-suggestions" id="mailCcSuggestions" role="listbox" hidden></div>
+                    </div>
+                    <label for="mailSubject">Subject <span>*</span></label>
+                    <input id="mailSubject" type="text" maxlength="255" required>
+                    <label for="mailMessage">Message</label>
+                    <textarea id="mailMessage" rows="6" maxlength="4000">Dear Sir/Madam,
+
+Please provide your quotation for the attached Surety Bond RFQ.
+
+Kindly review the attached details and share your most competitive terms.
+
+Please let us know if you require any additional information.
+
+Regards,
+Adani Insurance</textarea>
+                    <label>Attachments <span>*</span></label>
+                    <div class="surety-mail-attachments">
+                        <div class="surety-mail-attachment" id="xlsxAttachment">
+                            <span><span aria-hidden="true">&#128206;</span><span id="xlsxAttachmentName">SuretyBond_RFQ.xlsx</span></span>
+                            <button type="button" data-remove-attachment="xlsx" aria-label="Remove Excel attachment">&times;</button>
+                        </div>
+                        <div class="surety-mail-attachment" id="pdfAttachment">
+                            <span><span aria-hidden="true">&#128206;</span><span id="pdfAttachmentName">SuretyBond_RFQ.pdf</span></span>
+                            <button type="button" data-remove-attachment="pdf" aria-label="Remove PDF attachment">&times;</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="mailMessageStatus" class="surety-mail-status" role="status" aria-live="polite" hidden></div>
+                <footer class="surety-mail-footer">
+                    <button id="sendEmail" class="surety-action-button mail" type="submit">Send Mail</button>
+                    <button id="cancelMail" class="surety-action-button cancel" type="button">Cancel</button>
+                </footer>
+            </form>
+        </section>
+    </div>
+</body>
+</html>

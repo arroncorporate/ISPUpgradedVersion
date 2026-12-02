@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Surety Bond - RFQ Calculation</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/SuretyBond/surety-bond.css?v=20261202-15">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <script src="/js/dashboard.js?v=6" defer></script>
+    <script src="/SuretyBond/surety-bond-common.js?v=20261125-4" defer></script>
+    <script src="/SuretyBond/surety-bond-quotation-form.js?v=20261202-13" defer></script>
+</head>
+<body class="surety-body surety-calculation-body">
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav"><div id="dynamicMenu"><a href="/Default.html" class="menu-item">Home</a></div></nav>
+
+    <div id="suretyPageLoader" class="surety-page-loader" role="status" aria-live="polite"
+         aria-label="Loading" hidden>
+        <span class="surety-page-loader-spinner" aria-hidden="true"></span>
+        <span id="suretyPageLoaderText">Loading...</span>
+    </div>
+
+    <main class="surety-page">
+        <header class="surety-title-row">
+            <div>
+                <h1 id="pageTitle">Surety Bond Insurance</h1>
+                <p id="pageSubtitle">Quotation calculation</p>
+            </div>
+        </header>
+        <div id="pageMessage" class="surety-message" role="status" aria-live="polite" hidden></div>
+
+        <form id="suretyForm" novalidate>
+            <div class="surety-form-columns">
+                <div class="surety-form-column">
+                    <section id="projectSection" class="surety-card">
+                        <h2>1. Project Details</h2>
+                        <div class="surety-grid">
+                            <label class="surety-field wide">
+                                <span>Project Details <b class="surety-required">*</b></span>
+                                <textarea id="projectDetails" maxlength="4000"></textarea>
+                            </label>
+                            <label class="surety-field">
+                                <span>Project Tenor <b class="surety-required">*</b></span>
+                                <input id="projectTenor" maxlength="100">
+                            </label>
+                        </div>
+                    </section>
+
+                    <section id="tenderSection" class="surety-card">
+                        <h2>3. Tender and Contract</h2>
+                        <div class="surety-grid">
+                            <label class="surety-field">
+                                <span>Tender ID <b class="surety-required">*</b></span>
+                                <input id="tenderId" maxlength="100">
+                            </label>
+                            <label class="surety-field">
+                                <span>Contract Value <b class="surety-required">*</b></span>
+                                <input id="contractValue" type="number" min="0" step="0.01" inputmode="decimal">
+                            </label>
+                            <label class="surety-field wide">
+                                <span>RFP / LOA Details <b class="surety-required">*</b></span>
+                                <textarea id="rfpLoaDetails" maxlength="4000"></textarea>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section id="documentsSection" class="surety-card">
+                        <h2>5. Supporting Documents</h2>
+                        <p class="surety-help">Allowed uploads: PDF, Word, or Excel; maximum 20 MB per file. Whether all four files are mandatory is pending business confirmation.</p>
+                        <ul id="documentList" class="surety-document-list"></ul>
+                        <div class="surety-grid">
+                            <label class="surety-field">
+                                <span>Tender details</span>
+                                <input data-document-type="TenderDetails" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx">
+                            </label>
+                            <label class="surety-field">
+                                <span>Corrigendum</span>
+                                <input data-document-type="Corrigendum" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx">
+                            </label>
+                            <label class="surety-field">
+                                <span>Draft bond wording</span>
+                                <input data-document-type="DraftBondWording" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx">
+                            </label>
+                            <label class="surety-field">
+                                <span>NFA</span>
+                                <input data-document-type="NFA" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx">
+                            </label>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="surety-form-column">
+                    <section id="applicantSection" class="surety-card">
+                        <h2>2. Bidding Company and Beneficiary</h2>
+                        <div class="surety-grid">
+                            <label class="surety-field">
+                                <span>Bidding Company <b class="surety-required">*</b></span>
+                                <input id="biddingCompany" maxlength="300" autocomplete="organization">
+                            </label>
+                            <label class="surety-field">
+                                <span>Beneficiary <b class="surety-required">*</b></span>
+                                <input id="beneficiary" maxlength="300">
+                            </label>
+                            <label class="surety-field wide">
+                                <span>Beneficiary Address <b class="surety-required">*</b></span>
+                                <textarea id="beneficiaryAddress" maxlength="4000"></textarea>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section id="bondSection" class="surety-card">
+                        <h2>4. Bond Details</h2>
+                        <div class="surety-grid">
+                            <label class="surety-field">
+                                <span>Bond Type <b class="surety-required">*</b></span>
+                                <input id="bondType" maxlength="100">
+                            </label>
+                            <label class="surety-field">
+                                <span>Bond Value <b class="surety-required">*</b></span>
+                                <input id="bondValue" type="number" min="0" step="0.01" inputmode="decimal">
+                            </label>
+                            <label class="surety-field">
+                                <span>Bond Tenor <b class="surety-required">*</b></span>
+                                <input id="bondTenor" maxlength="100">
+                            </label>
+                            <label class="surety-field">
+                                <span>Bond Submission Date <b class="surety-required">*</b></span>
+                                <input id="submissionDate" type="date">
+                            </label>
+                            <label class="surety-field">
+                                <span>Bond Start Date <b class="surety-required">*</b></span>
+                                <input id="startDate" type="date">
+                            </label>
+                            <label class="surety-field">
+                                <span>Bond End Date <b class="surety-required">*</b></span>
+                                <input id="endDate" type="date">
+                            </label>
+                        </div>
+                        <p class="surety-help">The date order and required values are validated before the RFQ is marked Ready.</p>
+                    </section>
+                </div>
+            </div>
+
+            <section class="surety-card surety-notes-card">
+                <div class="surety-notes-heading">
+                    <h2>Notes</h2>
+                    <button id="toggleNotes" class="surety-notes-toggle" type="button"
+                            aria-expanded="true" aria-controls="notesContent">-</button>
+                </div>
+                <div id="notesContent">
+                    <textarea id="notes" rows="4" maxlength="4000"
+                              placeholder="Enter Notes..." aria-label="Notes"></textarea>
+                </div>
+            </section>
+
+            <section class="surety-card surety-action-card">
+                <div class="surety-actions">
+                    <button id="saveQuotation" class="surety-button surety-btn-save" type="button">Save Quotation</button>
+                    <button id="generateSlip" class="surety-button surety-btn-blue" type="button">Generate Slip</button>
+                    <button class="surety-button surety-btn-disabled" type="button" disabled
+                        title="Surety Bond comparison is not available yet">Add To Compare</button>
+                    <button class="surety-button surety-btn-disabled" type="button" disabled
+                        title="Surety Bond placement is not available yet">Placement Slip</button>
+                    <button id="cancelQuotation" class="surety-button surety-btn-red" type="button">Cancel</button>
+                </div>
+                <div class="surety-action-note">
+                    <span class="surety-required">*</span> Required fields
+                </div>
+            </section>
+        </form>
+    </main>
+</body>
+</html>

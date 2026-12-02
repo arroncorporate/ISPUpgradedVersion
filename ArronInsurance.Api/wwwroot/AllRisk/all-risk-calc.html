@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>All Risk / Public Liability Calculation</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/AllRisk/all-risk.css?v=20261028-5">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <img src="/Adani_Logo.png" alt="Adani Logo">
+        </div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu">
+            <a href="/Default.html" class="menu-item active">Home</a>
+        </div>
+    </nav>
+
+    <main class="all-risk-page">
+        <div class="all-risk-page-header">
+            <h1 class="all-risk-title" id="pageTitle">Quotation Calculation</h1>
+        </div>
+        <div class="all-risk-message" id="pageMessage" role="status" aria-live="polite" hidden></div>
+
+        <form id="calculationForm" novalidate>
+            <input id="productId" name="productId" type="hidden" value="">
+
+            <div class="all-risk-two-col">
+                <div class="all-risk-col">
+                    <section class="all-risk-card">
+                        <h2 class="all-risk-section-title">1. Client Information</h2>
+                        <div class="all-risk-grid all-risk-grid-2">
+                            <div class="all-risk-field">
+                                <label for="entity">Entity <span class="all-risk-required">*</span></label>
+                                <select class="all-risk-input" id="entity" name="entity" required>
+                                    <option value="">-- Select Entity --</option>
+                                </select>
+                            </div>
+                            <div class="all-risk-field">
+                                <label for="companySearch">Company code</label>
+                                <div class="all-risk-company-picker">
+                                    <div id="companyControl" class="all-risk-company-control">
+                                        <div id="companyChips" class="all-risk-company-chips" aria-live="polite"></div>
+                                        <input id="companySearch" class="all-risk-company-search" type="search"
+                                            placeholder="Select or search Company Code / Name" autocomplete="off"
+                                            aria-label="Search company code or name" aria-expanded="false"
+                                            aria-controls="companyOptions">
+                                    </div>
+                                    <div id="companyOptions" class="all-risk-company-options" role="listbox"
+                                        aria-label="Company options" hidden></div>
+                                </div>
+                            </div>
+                            <div class="all-risk-field all-risk-span-2">
+                                <label for="insuredName">Insured Name <span class="all-risk-required">*</span></label>
+                                <input class="all-risk-input" id="insuredName" name="insuredName" readonly required>
+                            </div>
+                            <div class="all-risk-field" id="riskDescriptionField" hidden>
+                                <label for="riskDescription">Type of Risk Discription</label>
+                                <select class="all-risk-input" id="riskDescription" name="riskDescription"
+                                    data-api-field="AllRisk_TypeofPolicy">
+                                    <option value="" disabled>Select Type</option>
+                                    <option value="ALL RISK" selected>ALL RISK</option>
+                                    <option value="Endorsement">Endorsement</option>
+                                    <option value="Installments">Installments</option>
+                                    <option value="Addition &amp; Deletions">Addition &amp; Deletions</option>
+                                    <option value="Certificate">Certificate</option>
+                                    <option value="Extension">Extension</option>
+                                </select>
+                            </div>
+                            <div class="all-risk-field" id="associatedProductField" hidden>
+                                <label id="associatedProductLabel" for="associatedProduct">Select Product For</label>
+                                <select class="all-risk-input" id="associatedProduct" name="associatedProduct">
+                                    <option value="0,0">Select Product</option>
+                                </select>
+                            </div>
+                            <div id="riskDescriptionSpacer" aria-hidden="true" hidden></div>
+                            <div class="all-risk-field">
+                                <label for="email">Email Address <span class="all-risk-required">*</span></label>
+                                <input class="all-risk-input" id="email" name="email" type="email" maxlength="100"
+                                    required>
+                            </div>
+                            <div class="all-risk-field">
+                                <label for="mobile">Mobile Number <span class="all-risk-required">*</span></label>
+                                <input class="all-risk-input" id="mobile" name="mobile" inputmode="numeric"
+                                    maxlength="10" pattern="[0-9]{10}" required>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="all-risk-card">
+                        <h2 class="all-risk-section-title">2. Policy Details</h2>
+                        <div class="all-risk-grid all-risk-grid-2">
+                            <div class="all-risk-field all-risk-span-2">
+                                <label for="insuranceCompany">Insurance Company <span
+                                        class="all-risk-required">*</span></label>
+                                <select class="all-risk-input" id="insuranceCompany" name="insuranceCompany" required>
+                                    <option value="">Select Insurance Company</option>
+                                </select>
+                            </div>
+                            <div class="all-risk-field">
+                                <label for="inceptionDate">Inception Date <span
+                                        class="all-risk-required">*</span></label>
+                                <input class="all-risk-input" id="inceptionDate" name="inceptionDate" type="date"
+                                    required>
+                            </div>
+                            <div class="all-risk-field">
+                                <label for="expiryDate">Expiry Date <span class="all-risk-required">*</span></label>
+                                <input class="all-risk-input" id="expiryDate" name="expiryDate" type="date" required>
+                            </div>
+                            <div class="all-risk-field all-risk-span-2">
+                                <label for="occupancy">Occupancy</label>
+                                <input class="all-risk-input" id="occupancy" name="occupancy">
+                            </div>
+                            <div class="all-risk-field">
+                                <label for="subjectMatterInsured">Subject Matter Insured <span class="all-risk-required">*</span></label>
+                                <textarea class="all-risk-input all-risk-textarea" id="subjectMatterInsured" name="subjectMatterInsured"
+                                    rows="3" maxlength="4000" required></textarea>
+                            </div>
+                            <div class="all-risk-field">
+                                <label for="coverage">Coverage <span class="all-risk-required">*</span></label>
+                                <textarea class="all-risk-input all-risk-textarea" id="coverage" name="coverage"
+                                    rows="3" maxlength="4000" required></textarea>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="all-risk-card">
+                        <h2 class="all-risk-section-title">3. Sum Insured &amp; Premium</h2>
+                        <div class="all-risk-table-wrap all-risk-premium-wrap">
+                            <table class="all-risk-premium-table">
+                                <tbody>
+                                    <tr>
+                                        <td>Sum Insured (Rs.)</td>
+                                        <td><output id="sumInsured">0.00</output></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Net Premium</td>
+                                        <td><output id="netPremium">0.00</output></td>
+                                    </tr>
+                                    <tr id="stfiRow">
+                                        <td>STFI Premium</td>
+                                        <td><output id="stfiPremium">0.00</output></td>
+                                    </tr>
+                                    <tr id="eqRow">
+                                        <td>EQ Premium</td>
+                                        <td><output id="eqPremium">0.00</output></td>
+                                    </tr>
+                                    <tr id="terrorismRow">
+                                        <td><label for="terrorismPremium">Terrorism</label></td>
+                                        <td><input class="all-risk-input all-risk-number premium-component"
+                                            id="terrorismPremium" name="terrorismPremium" type="number" min="0"
+                                            step="any" value="0"></td>
+                                    </tr>
+                                    <tr id="erfRow" hidden>
+                                        <td><label for="erf">ERF</label></td>
+                                        <td><input class="all-risk-input all-risk-number premium-component" id="erf"
+                                            name="erf" type="number" min="0" step="any" value="0"></td>
+                                    </tr>
+                                    <tr class="all-risk-total-row">
+                                        <td>Total Premium</td>
+                                        <td><output id="totalPremium">0.00</output></td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <label class="all-risk-gst-label" for="addGst">
+                                                <input id="addGst" name="addGst" type="checkbox">
+                                                <span>Add GST @</span>
+                                                <span id="gstRate">18</span>
+                                                <span>%</span>
+                                            </label>
+                                        </td>
+                                        <td class="all-risk-tax-cell"><output id="gstAmount">0.00</output></td>
+                                    </tr>
+                                    <tr class="all-risk-total-row">
+                                        <td>Gross Premium Payable</td>
+                                        <td><output id="grossPremium">0.00</output></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="all-risk-col">
+                    <section class="all-risk-card">
+                        <h2 class="all-risk-section-title">5. Location-wise Details</h2>
+                        <p class="all-risk-location-hint">Pick companies in Client Information, then add one row per
+                            location below. The same company can be used for more than one location.</p>
+                        <p id="legacyPremiumNotice" class="all-risk-location-hint all-risk-legacy-premium-notice" hidden>
+                            This quotation has existing premium totals without location allocations. Edit each location
+                            and enter its premium amounts before saving.
+                        </p>
+                        <div class="all-risk-grid all-risk-grid-2">
+                            <div class="all-risk-field">
+                                <label for="locationNo">Location No.</label>
+                                <select class="all-risk-input" id="locationNo" name="locationNo"></select>
+                            </div>
+                            <div class="all-risk-field">
+                                <label for="locationCompany">Company Name <span class="all-risk-required">*</span></label>
+                                <select class="all-risk-input" id="locationCompany" name="locationCompany">
+                                    <option value="">Select Company</option>
+                                </select>
+                                <span class="all-risk-field-error" id="locationCompanyError" aria-live="polite"></span>
+                            </div>
+                            <div class="all-risk-field">
+                                <label for="typeOfPlant">Type of Plant <span class="all-risk-required">*</span></label>
+                                <input class="all-risk-input" id="typeOfPlant" name="typeOfPlant">
+                                <span class="all-risk-field-error" id="typeOfPlantError" aria-live="polite"></span>
+                            </div>
+                            <div class="all-risk-field" id="locationLiabilityFields">
+                                <label for="locationPaidUpCapital">Paid Up Capital <span class="all-risk-required">*</span></label>
+                                <input class="all-risk-input all-risk-number" id="locationPaidUpCapital"
+                                    name="locationPaidUpCapital" type="number" min="0" step="any">
+                                <span class="all-risk-field-error" id="locationPaidUpCapitalError" aria-live="polite"></span>
+                            </div>
+                            <div class="all-risk-field" id="locationTurnoverField">
+                                <label for="locationTurnover">Turn Over <span class="all-risk-required">*</span></label>
+                                <input class="all-risk-input all-risk-number" id="locationTurnover"
+                                    name="locationTurnover" type="number" min="0" step="any">
+                                <span class="all-risk-field-error" id="locationTurnoverError" aria-live="polite"></span>
+                            </div>
+                            <div class="all-risk-field" id="locationLimitField">
+                                <label for="locationLimit">Limit of Liability (AOA) <span class="all-risk-required">*</span></label>
+                                <input class="all-risk-input all-risk-number" id="locationLimit" name="locationLimit"
+                                    type="number" min="0" step="any">
+                                <span class="all-risk-field-error" id="locationLimitError" aria-live="polite"></span>
+                            </div>
+                            <div class="all-risk-field" id="locationAnnualTurnoverField" hidden>
+                                <label for="locationAnnualTurnover">Annual Turnover (Rs.) <span class="all-risk-required">*</span></label>
+                                <input class="all-risk-input all-risk-number" id="locationAnnualTurnover"
+                                    name="locationAnnualTurnover" type="number" min="0" step="any">
+                                <span class="all-risk-field-error" id="locationAnnualTurnoverError" aria-live="polite"></span>
+                            </div>
+                            <div class="all-risk-field" id="locationNetPremiumSimpleField" hidden>
+                                <label for="locationNetPremiumSimple">Net Premium <span class="all-risk-required">*</span></label>
+                                <input class="all-risk-input all-risk-number" id="locationNetPremiumSimple"
+                                    name="locationNetPremiumSimple" type="number" min="0" step="any">
+                                <span class="all-risk-field-error" id="locationNetPremiumSimpleError" aria-live="polite"></span>
+                            </div>
+                            <div class="all-risk-field all-risk-span-2">
+                                <label for="locationAddress">Address <span class="all-risk-required">*</span></label>
+                                <textarea class="all-risk-input all-risk-textarea" id="locationAddress"
+                                    name="locationAddress" rows="2"></textarea>
+                                <span class="all-risk-field-error" id="locationAddressError" aria-live="polite"></span>
+                            </div>
+                            <div class="all-risk-field all-risk-span-2">
+                                <label for="configuration">Configuration <span class="all-risk-required">*</span></label>
+                                <textarea class="all-risk-input all-risk-textarea" id="configuration"
+                                    name="configuration" rows="2"></textarea>
+                                <span class="all-risk-field-error" id="configurationError" aria-live="polite"></span>
+                            </div>
+                            <div class="all-risk-field all-risk-span-2" id="locationPremiumTableField" hidden>
+                                <table class="all-risk-location-premium-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Premium Component</th>
+                                            <th scope="col">Amount (Rs.)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr id="locationNetPremiumField">
+                                            <th scope="row"><label for="locationNetPremium">Net Premium <span class="all-risk-required">*</span></label></th>
+                                            <td>
+                                                <input class="all-risk-input all-risk-number" id="locationNetPremium"
+                                                    name="locationNetPremium" type="number" min="0" step="any">
+                                                <span class="all-risk-field-error" id="locationNetPremiumError" aria-live="polite"></span>
+                                            </td>
+                                        </tr>
+                                        <tr id="locationStfiPremiumField" hidden>
+                                            <th scope="row"><label for="locationStfiPremium">STFI Premium <span class="all-risk-required">*</span></label></th>
+                                            <td>
+                                                <input class="all-risk-input all-risk-number" id="locationStfiPremium"
+                                                    name="locationStfiPremium" type="number" min="0" step="any">
+                                                <span class="all-risk-field-error" id="locationStfiPremiumError" aria-live="polite"></span>
+                                            </td>
+                                        </tr>
+                                        <tr id="locationEqPremiumField" hidden>
+                                            <th scope="row"><label for="locationEqPremium">EQ Premium <span class="all-risk-required">*</span></label></th>
+                                            <td>
+                                                <input class="all-risk-input all-risk-number" id="locationEqPremium"
+                                                    name="locationEqPremium" type="number" min="0" step="any">
+                                                <span class="all-risk-field-error" id="locationEqPremiumError" aria-live="polite"></span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="all-risk-location-actions">
+                            <button class="all-risk-location-button" id="saveLocation" type="button">Add
+                                Location</button>
+                            <button class="all-risk-location-button secondary" id="cancelLocationEdit"
+                                type="button">Cancel</button>
+                        </div>
+                        <div class="all-risk-location-list">
+                            <div class="all-risk-location-list-header">
+                                <span>Location Details</span>
+                                <span id="locationCount" class="all-risk-location-count">0 Locations</span>
+                            </div>
+                            <div class="all-risk-location-list-body">
+                                <div id="locationEmpty" class="all-risk-location-empty">No locations added yet.</div>
+                                <div class="all-risk-table-wrap" hidden>
+                                    <table class="all-risk-grid-table">
+                                        <thead>
+                                            <tr id="locationHeaders"></tr>
+                                        </thead>
+                                        <tbody id="locationRows"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <section class="all-risk-card">
+                <button class="all-risk-section-title all-risk-accordion-head" id="notesToggle" type="button"
+                        aria-expanded="true" aria-controls="notesBody">
+                    <span>Notes</span><span id="notesToggleIcon" class="all-risk-accordion-icon">-</span>
+                </button>
+                <div id="notesBody" class="all-risk-accordion-body">
+                    <textarea class="all-risk-input all-risk-textarea" id="notes" name="notes" rows="4"
+                              placeholder="Enter Notes..."></textarea>
+                </div>
+            </section>
+
+            <section class="all-risk-card all-risk-actions-card">
+                <div class="all-risk-note">
+                    <strong>Note:</strong>
+                    <ul>
+                        <li>Maximum 25 locations can be added using the Add Location button.</li>
+                        <li>Fields marked with <span class="all-risk-required">*</span> are mandatory.</li>
+                    </ul>
+                </div>
+                <div class="all-risk-actions">
+                    <button class="all-risk-button btn-save" id="saveQuotation" type="button">Save Quotation</button>
+                    <button class="all-risk-button btn-blue" id="generateSlip" type="button">Generate Slip</button>
+                    <button class="all-risk-button btn-purple" type="button" disabled>Add To Compare</button>
+                    <button class="all-risk-button btn-orange" type="button" disabled>Placement Slip</button>
+                    <button class="all-risk-button btn-red" id="cancelQuotation" type="button">Cancel</button>
+                </div>
+            </section>
+        </form>
+    </main>
+
+    <div id="allRiskLoader" class="all-risk-loader" role="status" aria-live="polite"
+         aria-label="Loading" hidden>
+        <span class="all-risk-loader-spinner" aria-hidden="true"></span>
+        <span>Loading...</span>
+    </div>
+
+    <footer class="all-risk-footer">
+        Developed &amp; Maintained by Arron Technical | Copyright &copy; <span id="year"></span>
+    </footer>
+
+    <script src="/js/dashboard.js?v=6"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/AllRisk/all-risk-calc.js?v=20261027-6"></script>
+</body>
+
+</html>

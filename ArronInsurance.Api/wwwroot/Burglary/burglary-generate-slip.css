@@ -1,0 +1,518 @@
+.burglary-slip-page,
+.burglary-slip-page * {
+    box-sizing: border-box;
+}
+
+.burglary-slip-page {
+    width: 100%;
+    max-width: 1500px;
+    min-height: calc(100vh - 110px);
+    height: auto;
+    margin: 0 auto;
+    padding: 0 14px 30px;
+    color: #10184f;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.burglary-slip-page .cgl-slip-heading {
+    display: flex;
+    min-height: 62px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 16px 0 0;
+    padding: 10px 18px;
+    background: linear-gradient(90deg, #0637b8, #0639c8);
+    color: #fff;
+}
+
+.burglary-slip-page .cgl-slip-heading-copy {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 14px;
+}
+
+.burglary-slip-page .cgl-slip-heading-icon,
+.burglary-slip-page #slipSubtitle {
+    display: none;
+}
+
+.burglary-slip-page .cgl-slip-heading-text {
+    display: flex;
+    align-items: center;
+}
+
+.burglary-slip-page .cgl-slip-heading .cgl-title {
+    margin: 0;
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.burglary-slip-page .cgl-slip-back {
+    display: inline-flex;
+    min-height: 40px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 18px;
+    border: 1px solid #d5def4;
+    border-radius: 5px;
+    background: #fff;
+    color: #0638bd;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.burglary-slip-page .cgl-slip-back:hover {
+    background: #eef3ff;
+    color: #0638bd;
+}
+
+.burglary-slip-page .cgl-message {
+    margin: 12px 0 0;
+    border-radius: 5px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+}
+
+.burglary-slip-page .cgl-slip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 18px 0 12px;
+    margin-bottom: 0;
+}
+
+.burglary-slip-page .cgl-slip-actions .cgl-btn {
+    display: inline-flex;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    background: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: none;
+    transform: none;
+    box-shadow: none;
+}
+
+.burglary-slip-page .cgl-slip-actions .cgl-btn:hover,
+.burglary-slip-page .cgl-slip-actions .cgl-btn:focus,
+.burglary-slip-page .cgl-slip-actions .cgl-btn:focus-visible,
+.burglary-slip-page .cgl-slip-actions .cgl-btn:active {
+    transform: none;
+    box-shadow: none;
+}
+
+.burglary-slip-page .cgl-slip-actions .btn-green {
+    border-color: #91d5ad;
+    color: #168443;
+}
+
+.burglary-slip-page .cgl-slip-actions .btn-blue {
+    border-color: #809ce4;
+    color: #073fc2;
+}
+
+.burglary-slip-page .cgl-slip-actions .btn-red {
+    border-color: #e2a9a3;
+    color: #c0392b;
+}
+
+.burglary-slip-page .cgl-slip-actions .btn-purple {
+    border-color: #c19bea;
+    color: #7224d2;
+}
+
+.burglary-slip-page .cgl-slip-actions .secondary {
+    border-color: #073bc2;
+    background: #073bc2;
+    color: #fff;
+}
+
+.burglary-slip-page .cgl-slip-actions .cgl-btn span {
+    margin-right: 6px;
+}
+
+.burglary-slip-page .cgl-slip-section {
+    margin-top: 12px;
+    overflow: hidden;
+    border: 1px solid #dce4f3;
+    border-radius: 7px;
+    background: #fff;
+}
+
+.burglary-slip-page .cgl-slip-section-head {
+    display: flex;
+    width: 100%;
+    min-height: 54px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    border: 0;
+    background: #fff;
+    color: #10184f;
+    cursor: pointer;
+    text-align: left;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.burglary-slip-page .cgl-slip-section-head>span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    color: #0738b7;
+}
+
+.burglary-slip-page .cgl-slip-section-head b {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background: #073bc2;
+    color: #fff;
+    font-size: 14px;
+}
+
+.burglary-slip-page .cgl-slip-section-head .section-arrow {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    margin-left: 12px;
+    color: #073bc2;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.burglary-slip-page .cgl-slip-section-head[aria-expanded="false"] .section-arrow {
+    transform: rotate(180deg);
+}
+
+.burglary-slip-page .cgl-slip-section-content {
+    border-top: 1px solid #e0e6f0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.burglary-slip-page .cgl-slip-section-content h2 {
+    margin: 5px 0 14px;
+    padding: 14px 12px 0;
+    color: #0738b7;
+    text-align: center;
+    text-transform: uppercase;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.burglary-slip-page .cgl-slip-rfq-row {
+    display: grid;
+    min-height: 48px;
+    grid-template-columns: 52px minmax(180px, 280px) minmax(0, 1fr);
+    border-bottom: 1px solid #e1e6ef;
+    font-size: 14px;
+}
+
+.burglary-slip-page .cgl-slip-rfq-row:last-child {
+    border-bottom: 0;
+}
+
+.burglary-slip-page .cgl-slip-rfq-row .cgl-slip-rfq-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #e1e6ef;
+    color: #10184f;
+    text-align: center;
+}
+
+.burglary-slip-page .cgl-slip-rfq-row strong {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    border-right: 1px solid #e1e6ef;
+    color: #10184f;
+    font-size: 14px;
+}
+
+.burglary-slip-page .cgl-slip-rfq-row>span:last-child {
+    min-width: 0;
+    padding: 12px 16px;
+    color: #10184f;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-align: left;
+    white-space: pre-line;
+}
+
+.burglary-slip-page .burglary-slip-full-row {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.burglary-slip-page .burglary-slip-full-row>span {
+    grid-column: 1 / -1;
+}
+
+.burglary-slip-page .cgl-slip-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    padding: 0 14px 14px;
+}
+
+.burglary-slip-page .cgl-slip-table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+    table-layout: auto;
+    color: #10184f;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+}
+
+.burglary-slip-page .cgl-slip-table th,
+.burglary-slip-page .cgl-slip-table td {
+    padding: 9px 7px;
+    border: 1px solid #dce4f0;
+    text-align: center;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.burglary-slip-page .cgl-slip-table th {
+    background: #f3f7fd;
+    color: #0a278d;
+    font-weight: 700;
+}
+
+.burglary-slip-page .cgl-slip-table td.left {
+    min-width: 150px;
+    text-align: left;
+    line-height: 1.5;
+}
+
+.burglary-slip-page .cgl-slip-table tfoot {
+    background: #f5f8fc;
+    font-weight: 700;
+}
+
+.burglary-slip-page #clausesContent {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 1500px;
+    gap: 10px 14px;
+    margin: 0 auto;
+    padding: 12px 14px;
+}
+
+.burglary-slip-page .burglary-slip-clause-row {
+    display: grid;
+    min-width: 0;
+    min-height: 58px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(100px, .75fr);
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border: 1px solid #d5e1f4;
+    border-radius: 6px;
+    background: #f7faff;
+    color: #10184f;
+    line-height: 1.4;
+}
+
+.burglary-slip-page .burglary-slip-clause-text {
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.burglary-slip-page .burglary-slip-clause-value {
+    min-width: 0;
+    color: #0738b7;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.burglary-slip-page .burglary-slip-clause-empty {
+    min-height: 42px;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.burglary-slip-page .burglary-slip-clause-empty .burglary-slip-clause-text {
+    font-weight: 400;
+}
+
+.burglary-slip-page .cgl-mail-overlay[hidden],
+.burglary-slip-page .cgl-mail-dialog[hidden],
+.burglary-slip-page .cgl-mail-suggestions[hidden],
+.burglary-slip-page .cgl-mail-error[hidden] {
+    display: none !important;
+}
+
+.burglary-slip-page .cgl-mail-attachments {
+    display: grid;
+    gap: 8px;
+}
+
+.burglary-slip-page .cgl-mail-attachment-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 11px;
+    border: 1px solid #c8d8f0;
+    border-radius: 5px;
+    background: #f3f7ff;
+    color: #24539a;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.burglary-slip-page .cgl-mail-attachment-option input {
+    width: auto;
+    height: auto;
+    margin: 0;
+}
+
+.burglary-slip-page .cgl-mail-error[hidden] {
+    display: none;
+}
+
+.burglary-slip-page .cgl-mail-footer .secondary {
+    background: #687385;
+    color: #fff;
+}
+
+.burglary-slip-page .cgl-mail-footer .btn-blue {
+    background: #2a6ab1;
+    color: #fff;
+}
+
+@media (max-width: 900px) {
+    .burglary-slip-page .cgl-slip-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .burglary-slip-page .cgl-slip-back {
+        align-self: flex-end;
+    }
+
+    .burglary-slip-page .cgl-slip-actions {
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 12px 0 4px;
+    }
+
+    .burglary-slip-page .cgl-slip-actions .cgl-btn {
+        height: 38px;
+        padding: 0 12px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 640px) {
+    .burglary-slip-page #clausesContent {
+        grid-template-columns: 1fr;
+    }
+
+    .burglary-slip-page .burglary-slip-clause-row:not(.burglary-slip-clause-empty) {
+        grid-template-columns: minmax(0, 1fr) minmax(80px, .7fr);
+        gap: 8px;
+        padding: 9px 11px;
+    }
+
+    .burglary-slip-page .cgl-slip-rfq-row {
+        grid-template-columns: 38px minmax(105px, 32%) minmax(0, 1fr);
+    }
+
+    .burglary-slip-page .cgl-slip-rfq-row strong,
+    .burglary-slip-page .cgl-slip-rfq-row>span:last-child {
+        padding: 8px;
+        font-size: 12px;
+    }
+
+    .burglary-slip-page .cgl-mail-overlay {
+        align-items: flex-start;
+        padding: 10px;
+    }
+
+    .burglary-slip-page .cgl-mail-fields {
+        grid-template-columns: 1fr;
+        gap: 7px;
+        padding: 16px;
+    }
+
+    .burglary-slip-page .cgl-mail-fields>label {
+        padding-top: 4px;
+    }
+
+    .burglary-slip-page .cgl-mail-footer {
+        padding: 12px 16px;
+    }
+}
+
+@media print {
+    .topbar,
+    .nav,
+    .burglary-slip-page .cgl-slip-heading,
+    .burglary-slip-page .cgl-slip-actions,
+    .burglary-slip-page #slipMessage,
+    .burglary-slip-page .cgl-mail-overlay,
+    .burglary-slip-page .cgl-slip-section-head .section-arrow {
+        display: none !important;
+    }
+
+    .burglary-slip-page {
+        max-width: none;
+        padding: 0;
+    }
+
+    .burglary-slip-page .cgl-slip-section,
+    .burglary-slip-page .cgl-slip-section[hidden],
+    .burglary-slip-page [id$="Section"] {
+        display: block !important;
+        overflow: visible;
+        break-inside: avoid;
+    }
+
+    .burglary-slip-page .cgl-slip-section-content[hidden] {
+        display: block !important;
+    }
+
+    .burglary-slip-page .cgl-slip-table-wrap {
+        overflow: visible;
+        padding: 0;
+    }
+
+    .burglary-slip-page .cgl-slip-table {
+        min-width: 0;
+        font-size: 7px;
+    }
+
+    .burglary-slip-page .cgl-slip-table th,
+    .burglary-slip-page .cgl-slip-table td {
+        padding: 3px;
+    }
+}

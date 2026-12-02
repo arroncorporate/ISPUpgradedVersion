@@ -1,0 +1,42 @@
+.cgl-list-page .surety-register-filters {
+    margin: 0;
+    padding: 0;
+}
+
+.cgl-list-page .surety-register-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 0;
+    border: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.cgl-list-page .surety-register-pagination > div {
+    display: flex;
+    gap: 8px;
+}
+
+.cgl-list-page .surety-register-pagination[hidden],
+.surety-register-page [hidden] {
+    display: none !important;
+}
+
+.cgl-list-page .cgl-icon-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+    .cgl-list-page .surety-register-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cgl-list-page .surety-register-pagination > div {
+        align-self: flex-end;
+    }
+}
