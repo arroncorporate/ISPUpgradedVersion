@@ -11,7 +11,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js"></script>
     <!-- Your updated configuration -->
     <script src="/js/msal-config.js"></script>
-    <script src="js/PEEI_GenerateSlip.js?v=5"></script>
+    <script src="js/PEEI_GenerateSlip.js?v=6"></script>
     <script src="/js/dashboard.js?v=5"></script>
     <script src="/EEI/Common/common.js"></script>
     <style type="text/css">
@@ -1032,6 +1032,9 @@ We appreciate receiving your quotation at your earliest.</textarea>
                     id="connectMicrosoft365Button" class="export-button mail">
                 Connect Microsoft 365
             </button>
+            <button type="button" class="export-button mail" id="openInsuranceCompanyButton">
+                &#x2709;&nbsp; Send to Insurance Company
+            </button>
             <input type="button" id="btnPrint" value="&#x25A3;  Print Slip" class="print" data-click="printSlip()" />
         </div>
 
@@ -1176,55 +1179,98 @@ We appreciate receiving your quotation at your earliest.</textarea>
     <script src="https://alcdn.msauth.net/browser/4.25.0/js/msal-browser.min.js"></script>-->
     <!-- Your updated configuration -->
     <!--<script src="/js/msal-config.js"></script>-->
-    <script src="js/PEEI_GenerateSlip.js?v=5"></script>
+    <!-- PEEI - Send to Insurance Company popup (company -> recipients -> mail via Microsoft 365 -> RFQ assignment) -->
+    <div id="insuranceCompanyOverlay" class="mail-overlay" hidden>
+        <div class="cgl-insurance-modal" id="insuranceCompanyPopup" role="dialog" aria-modal="true" aria-labelledby="insuranceCompanyTitle">
+            <header class="cgl-insurance-modal-header">
+                <div class="cgl-insurance-modal-title">
+                    <span class="cgl-insurance-modal-icon">&#x2709;</span>
+                    <div>
+                        <h2 id="insuranceCompanyTitle">Send to Insurance Company</h2>
+                        <p>Share quotation details with the selected insurer</p>
+                    </div>
+                </div>
+                <button type="button" id="closeInsuranceCompanyPopup" class="cgl-insurance-close" aria-label="Close">&times;</button>
+            </header>
+
+            <div class="cgl-insurance-modal-body">
+                <div class="cgl-insurance-field">
+                    <label for="insuranceCompanySelect">Insurance Company</label>
+                    <select id="insuranceCompanySelect">
+                        <option value="">Select Insurance Company</option>
+                    </select>
+                </div>
+
+                <div class="cgl-insurance-recipient-heading">
+                    <div>
+                        <label>Select Recipients</label>
+                        <p>Choose who should receive this RFQ</p>
+                    </div>
+                    <button type="button" id="insuranceCompanySelectAll">Select All</button>
+                </div>
+
+                <div id="insuranceCompanyRecipients" class="cgl-insurance-recipients">Select an insurance company first.</div>
+                <div id="insuranceCompanyMessage" class="cgl-insurance-status" role="status"></div>
+            </div>
+
+            <footer class="cgl-insurance-modal-footer">
+                <button type="button" id="sendToInsuranceCompanyButton" class="cgl-insurance-send-btn">
+                    <span>Send RFQ</span><span aria-hidden="true">&rarr;</span>
+                </button>
+                <button type="button" id="cancelInsuranceCompanyPopup" class="cgl-insurance-cancel-btn">Cancel</button>
+            </footer>
+        </div>
+    </div>
+
+    <script src="js/PEEI_GenerateSlip.js?v=6"></script>
     <script src="/js/dashboard.js?v=5"></script>
     <script id="claimFixScript">
-                                                                /* 1) Click handling: replaces inline onclick="..." so the editor no longer reports
-                                                                      "Cannot find name 'toggle' / 'goBack' ..." (functions live in js/PEEI_GenerateSlip.js). */
-                                                                (function () {
-                                                                    document.addEventListener('click', function (ev) {
-                                                                        var t = ev.target;
-                                                                        if (!(t instanceof Element)) { return; }
-                                                                        var el = t.closest('[data-click]');
-                                                                        if (!el) { return; }
-                                                                        var m = /^\s*(\w+)\s*\((.*)\)\s*;?\s*$/.exec(el.getAttribute('data-click') || '');
-                                                                        if (!m) { return; }
-                                                                        var fn = Reflect.get(window, m[1]);
-                                                                        if (typeof fn !== 'function') { return; }
-                                                                        var args = m[2].trim() === '' ? [] : m[2].split(',').map(function (a) {
-                                                                            return a.trim().replace(/^['"]|['"]$/g, '');
-                                                                        });
-                                                                        if (fn.apply(window, args) === false) { ev.preventDefault(); }
-                                                                    });
-                                                                })();
+                                                                        /* 1) Click handling: replaces inline onclick="..." so the editor no longer reports
+                                                                              "Cannot find name 'toggle' / 'goBack' ..." (functions live in js/PEEI_GenerateSlip.js). */
+                                                                        (function () {
+                                                                            document.addEventListener('click', function (ev) {
+                                                                                var t = ev.target;
+                                                                                if (!(t instanceof Element)) { return; }
+                                                                                var el = t.closest('[data-click]');
+                                                                                if (!el) { return; }
+                                                                                var m = /^\s*(\w+)\s*\((.*)\)\s*;?\s*$/.exec(el.getAttribute('data-click') || '');
+                                                                                if (!m) { return; }
+                                                                                var fn = Reflect.get(window, m[1]);
+                                                                                if (typeof fn !== 'function') { return; }
+                                                                                var args = m[2].trim() === '' ? [] : m[2].split(',').map(function (a) {
+                                                                                    return a.trim().replace(/^['"]|['"]$/g, '');
+                                                                                });
+                                                                                if (fn.apply(window, args) === false) { ev.preventDefault(); }
+                                                                            });
+                                                                        })();
 
-                                                                /* 2) Safety net: remove any inline/JS-set heights on the claim cards so they never stretch. */
-                                                                (function () {
-                                                                    function fix() {
-                                                                        var root = document.getElementById('rptClaimCards');
-                                                                        if (!root) { return; }
-                                                                        root.style.alignItems = 'start';
-                                                                        root.style.alignContent = 'start';
-                                                                        root.style.gridAutoRows = 'auto';
-                                                                        var els = root.querySelectorAll('*');
-                                                                        for (var i = 0; i < els.length; i++) {
-                                                                            var el = els[i];
-                                                                            if (el instanceof HTMLElement) {
-                                                                                el.style.height = '';
-                                                                                el.style.minHeight = '';
-                                                                                el.style.maxHeight = '';
+                                                                        /* 2) Safety net: remove any inline/JS-set heights on the claim cards so they never stretch. */
+                                                                        (function () {
+                                                                            function fix() {
+                                                                                var root = document.getElementById('rptClaimCards');
+                                                                                if (!root) { return; }
+                                                                                root.style.alignItems = 'start';
+                                                                                root.style.alignContent = 'start';
+                                                                                root.style.gridAutoRows = 'auto';
+                                                                                var els = root.querySelectorAll('*');
+                                                                                for (var i = 0; i < els.length; i++) {
+                                                                                    var el = els[i];
+                                                                                    if (el instanceof HTMLElement) {
+                                                                                        el.style.height = '';
+                                                                                        el.style.minHeight = '';
+                                                                                        el.style.maxHeight = '';
+                                                                                    }
+                                                                                    el.removeAttribute('height');
+                                                                                }
                                                                             }
-                                                                            el.removeAttribute('height');
-                                                                        }
-                                                                    }
-                                                                    function init() {
-                                                                        var root = document.getElementById('rptClaimCards');
-                                                                        if (!root) { return; }
-                                                                        fix();
-                                                                        new MutationObserver(fix).observe(root, { childList: true, subtree: true });
-                                                                    }
-                                                                    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
-                                                                })();
+                                                                            function init() {
+                                                                                var root = document.getElementById('rptClaimCards');
+                                                                                if (!root) { return; }
+                                                                                fix();
+                                                                                new MutationObserver(fix).observe(root, { childList: true, subtree: true });
+                                                                            }
+                                                                            if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+                                                                        })();
     </script>
 </body>
 </html>

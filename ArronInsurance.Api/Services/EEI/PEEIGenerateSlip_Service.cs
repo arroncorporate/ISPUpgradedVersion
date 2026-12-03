@@ -97,6 +97,14 @@ public class PEEIGenerateSlip_Service : IPEEIGenerateSlip_Service
         catch (Exception ex) { return Fail("Unable to open slip: " + ex.Message); }
     }
 
+    // ---------------- add to compare ----------------
+    public Task<List<PeeiRfqComparisonCompanyDto>> GetRfqComparisonAsync(long quoteId, long quotationId)
+    {
+        if (quoteId <= 0 || quotationId <= 0)
+            throw new ArgumentException("Quote id / quotation id is missing.");
+        return _repo.GetRfqComparisonAsync(quoteId, quotationId);
+    }
+
     // ---------------- quotation ----------------
     public async Task<PeeiResponse> SaveQuotationAsync(PeeiQuotationRequest r, PeeiCaller caller)
     {

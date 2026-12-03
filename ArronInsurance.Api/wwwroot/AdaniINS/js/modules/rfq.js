@@ -89,8 +89,10 @@ window.PortalRfq = {
                 // Old API response: direct quote object
                 const q = r.quote ?? r.Quote ?? r;
 
-                const quoteId = q.quoteId ?? q.QuoteId ?? q.id ?? q.rfqId;
-                const quotationId = q.quotationId ?? q.QuotationId ?? null;
+                const quoteId = q.quoteId ?? q.QuoteId ?? q.id ?? q.rfqId ??
+                    r.quoteId ?? r.QuoteId ?? null;
+                const quotationId = q.quotationId ?? q.QuotationId ??
+                    r.quotationId ?? r.QuotationId ?? null;
                 const assignmentId =
                     r.assignmentId ?? r.AssignmentId ?? null;
 
@@ -130,6 +132,10 @@ window.PortalRfq = {
 
             this.render();
 
+            // PEEI rows can arrive without quote number / insured / period / sum insured.
+            // Fill them from the PEEI slip API, then redraw the grid.
+            await this.enrichPeeiRecords();
+
         } catch (e) {
             console.error("RFQ load failed", e);
 
@@ -138,6 +144,32 @@ window.PortalRfq = {
 
             PortalUtils.showMessage(`RFQ loading failed: ${e.message}`);
         }
+    },
+
+    async enrichPeeiRecords() {
+        const targets = this.records.filter(r =>
+            r.product === "PEEI" &&
+            (!r.quoteNumber || !r.customer || !r.period || !r.sumInsured)
+        );
+        if (!targets.length) return;
+
+        await Promise.allSettled(targets.map(async r => {
+            if (!r.quoteId || !r.quotationId) {
+                console.warn("PEEI RFQ row has no quoteId/quotationId, cannot load details:", r.raw);
+                return;
+            }
+            const slip = await PortalApi.get(
+                `/api/peei/slip?quoteId=${encodeURIComponent(r.quoteId)}` +
+                `&quotationId=${encodeURIComponent(r.quotationId)}`
+            );
+            if (!slip) return;
+            r.quoteNumber = r.quoteNumber || slip.quoteNumber || "";
+            r.customer = r.customer || slip.insuredName || "";
+            r.period = r.period || slip.policyPeriod || "";
+            r.sumInsured = r.sumInsured || slip.sumInsured || "";
+        }));
+
+        this.render();
     },
 
     render() {
@@ -223,9 +255,9 @@ window.PortalRfq = {
             // }
 
 
-            if (r.product === "IAR") {
+            if (r.product === "IAR" || r.product === "PEEI") {
 
-                // Populate IAR RFQ Header Details
+                // Populate RFQ header details (IAR and PEEI share the rfqDetail view)
                 document.getElementById("rfqNo").textContent =
                     r.quoteNumber || "-";
 
@@ -238,7 +270,7 @@ window.PortalRfq = {
                 document.getElementById("iarPolicyPeriod").textContent =
                     r.period || detail.policyPeriod || detail.period || "-";
 
-                await window.ProductRegistry.IAR.render(r, detail);
+                await window.ProductRegistry[r.product].render(r, detail);
 
                 PortalRouter.navigate("rfqDetail");
 

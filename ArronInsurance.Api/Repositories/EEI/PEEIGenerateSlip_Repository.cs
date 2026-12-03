@@ -898,6 +898,144 @@ FROM {Tbl.LocationWise} WHERE PEEI_QuotationId = @Q ORDER BY PEEI_Location_Wise_
         }, quotationId);
 
     // =====================================================================
+    //  ADD TO COMPARE PAGE  (insurer responses to the PEEI RFQ)
+    //  Tables belong to the common insurance-company RFQ module (dbo schema):
+    //  RFQ_InsuranceCompany_Assignment -> _Response -> _Response_Detail / _Response_Field.
+    //  One entry per insurance company; when several recipients of one company were mailed,
+    //  the answered assignment (latest response) is shown.
+    // =====================================================================
+    private sealed class RfqHeadRow
+    {
+        public long AssignmentId; public int CompanyId; public string Email = ""; public DateTime? SentDate;
+        public string AssignmentStatus = ""; public long ResponseId; public string ResponseStatus = "";
+        public DateTime? ResponseDate;
+    }
+
+    private static DateTime? GetDateOrNull(IDataRecord r, string n)
+    {
+        var i = Ord(r, n);
+        return i < 0 || r.IsDBNull(i) ? null : Convert.ToDateTime(r.GetValue(i), Inv);
+    }
+
+    public async Task<List<PeeiRfqComparisonCompanyDto>> GetRfqComparisonAsync(long quoteId, long quotationId)
+    {
+        const string headSql = @"
+SELECT a.AssignmentId, a.Ins_CompanyId, a.RecipientEmail, a.SentDate, a.Status AS AssignmentStatus,
+       r.ResponseId, r.ResponseStatus, r.CreatedDate AS ResponseCreated, r.UpdatedDate AS ResponseUpdated
+FROM dbo.RFQ_InsuranceCompany_Assignment a
+LEFT JOIN dbo.RFQ_InsuranceCompany_Response r ON r.AssignmentId = a.AssignmentId
+WHERE a.QuoteId = @Q AND a.QuotationId = @N AND a.ProductCode = 'PEEI'
+ORDER BY a.Ins_CompanyId, a.SentDate DESC, a.AssignmentId DESC";
+
+        var rows = await SqlAsync(headSql,
+            c => { c.Parameters.AddWithValue("@Q", quoteId); c.Parameters.AddWithValue("@N", quotationId); },
+            r => new RfqHeadRow
+            {
+                AssignmentId = GetLong(r, "AssignmentId"),
+                CompanyId = GetInt(r, "Ins_CompanyId"),
+                Email = GetString(r, "RecipientEmail"),
+                SentDate = GetDateOrNull(r, "SentDate"),
+                AssignmentStatus = GetString(r, "AssignmentStatus"),
+                ResponseId = GetLong(r, "ResponseId"),
+                ResponseStatus = GetString(r, "ResponseStatus"),
+                ResponseDate = GetDateOrNull(r, "ResponseUpdated") ?? GetDateOrNull(r, "ResponseCreated")
+            });
+
+        var companies = new List<PeeiRfqComparisonCompanyDto>();
+        foreach (var g in rows.GroupBy(x => x.CompanyId).OrderBy(x => x.Key))
+        {
+            var best = g.Where(x => x.ResponseId > 0).OrderByDescending(x => x.ResponseDate).FirstOrDefault() ?? g.First();
+            companies.Add(new PeeiRfqComparisonCompanyDto
+            {
+                CompanyId = g.Key,
+                AssignmentId = best.AssignmentId,
+                ResponseId = best.ResponseId,
+                ResponseStatus = best.ResponseId > 0 ? best.ResponseStatus : best.AssignmentStatus,
+                SentDate = g.Min(x => x.SentDate),
+                ResponseDate = best.ResponseId > 0 ? best.ResponseDate : null,
+                RecipientEmails = string.Join(", ", g.Select(x => x.Email)
+                    .Where(e => !string.IsNullOrWhiteSpace(e)).Distinct(StringComparer.OrdinalIgnoreCase))
+            });
+        }
+
+        var ids = companies.Where(c => c.ResponseId > 0).Select(c => c.ResponseId).Distinct().ToList();
+        if (ids.Count == 0) return companies;
+
+        var inList = string.Join(",", ids.Select((_, i) => "@R" + i));
+        void BindIds(SqlCommand c) { for (var i = 0; i < ids.Count; i++) c.Parameters.AddWithValue("@R" + i, ids[i]); }
+
+        var details = await SqlAsync(
+            $@"SELECT ResponseId, SectionCode, ItemKey, ItemDescription, Agreed, Remark
+               FROM dbo.RFQ_InsuranceCompany_Response_Detail
+               WHERE ResponseId IN ({inList}) ORDER BY ResponseDetailId",
+            BindIds,
+            r =>
+            {
+                var a = Ord(r, "Agreed");
+                return (ResponseId: GetLong(r, "ResponseId"),
+                        Item: new PeeiRfqComparisonDetailDto
+                        {
+                            SectionCode = GetString(r, "SectionCode"),
+                            ItemKey = GetString(r, "ItemKey"),
+                            ItemDescription = GetString(r, "ItemDescription"),
+                            Agreed = a < 0 || r.IsDBNull(a) ? null : Convert.ToBoolean(r.GetValue(a)),
+                            Remark = GetString(r, "Remark")
+                        });
+            });
+
+        var fields = await SqlAsync(
+            $@"SELECT ResponseId, FieldCode, FieldValue
+               FROM dbo.RFQ_InsuranceCompany_Response_Field WHERE ResponseId IN ({inList})",
+            BindIds,
+            r => (ResponseId: GetLong(r, "ResponseId"),
+                  Code: GetString(r, "FieldCode").ToUpperInvariant(),
+                  Value: GetString(r, "FieldValue")));
+
+        // The portal saves the Overall Remark on the response record itself (not as a response field).
+        // Read whichever "...Remark..." column the response table has, preferring one named "overall".
+        var headerRemarks = await SqlAsync(
+            $@"SELECT * FROM dbo.RFQ_InsuranceCompany_Response WHERE ResponseId IN ({inList})",
+            BindIds,
+            r =>
+            {
+                string remark = "";
+                for (var pass = 0; pass < 2 && remark == ""; pass++)
+                    for (var i = 0; i < r.FieldCount && remark == ""; i++)
+                    {
+                        var name = r.GetName(i);
+                        var match = pass == 0
+                            ? name.IndexOf("overall", StringComparison.OrdinalIgnoreCase) >= 0 && name.IndexOf("remark", StringComparison.OrdinalIgnoreCase) >= 0
+                            : name.IndexOf("remark", StringComparison.OrdinalIgnoreCase) >= 0;
+                        if (match && !r.IsDBNull(i)) remark = (Convert.ToString(r.GetValue(i)) ?? "").Trim();
+                    }
+                return (ResponseId: GetLong(r, "ResponseId"), Remark: remark);
+            });
+
+        foreach (var c in companies.Where(x => x.ResponseId > 0))
+        {
+            c.Details = details.Where(d => d.ResponseId == c.ResponseId).Select(d => d.Item).ToList();
+            string Field(params string[] codes) =>
+                fields.Where(f => f.ResponseId == c.ResponseId && codes.Contains(f.Code))
+                      .Select(f => f.Value).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "";
+            c.PremiumInclGst = Field("PREMIUM_INCL_GST");
+            c.Capacity = Field("BAGIC_CAPACITY", "CAPACITY", "YOUR_CAPACITY");
+            // Overall Remark is saved on the response header; the field table is only a fallback.
+            var fieldRemark = Field("OVERALL_REMARK", "OVERALL_REMARKS");
+            if (!string.IsNullOrWhiteSpace(fieldRemark)) c.OverallRemark = fieldRemark;
+            if (string.IsNullOrWhiteSpace(c.OverallRemark))
+                c.OverallRemark = headerRemarks.Where(h => h.ResponseId == c.ResponseId)
+                                               .Select(h => h.Remark).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "";
+            // all saved fields (insurer discounts, net premium, GST ...) for the Premium Summary comparison
+            c.Fields = fields.Where(f => f.ResponseId == c.ResponseId)
+                .GroupBy(f => f.Code)
+                .ToDictionary(g => g.Key,
+                              g => g.Select(x => x.Value).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "",
+                              StringComparer.OrdinalIgnoreCase);
+        }
+        return companies;
+    }
+
+    // =====================================================================
     //  HELPERS
     // =====================================================================
     private async Task<SqlConnection> OpenAsync()

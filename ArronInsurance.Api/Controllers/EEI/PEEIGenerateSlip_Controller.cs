@@ -71,6 +71,18 @@ public class PEEIGenerateSlip_Controller : ControllerBase
     public Task<IActionResult> SlipData([FromQuery] long quoteId, [FromQuery] long quotationId)
         => Run(() => _service.GetSlipAsync(quoteId, quotationId));
 
+    // ---------- Add To Compare page: insurer responses for this PEEI RFQ ----------
+    // Shape matches the IAR comparison API: { success, data: [ { companyId, responseId, premiumInclGst, capacity, overallRemark, details[] } ] }
+    [HttpGet("rfq-comparison")]
+    public async Task<IActionResult> RfqComparison([FromQuery] long quoteId, [FromQuery] long quotationId)
+    {
+        if (quoteId <= 0 || quotationId <= 0)
+            return BadRequest(new { success = false, message = "quoteId and quotationId are required." });
+        try { return Ok(new { success = true, data = await _service.GetRfqComparisonAsync(quoteId, quotationId) }); }
+        catch (ArgumentException ex) { return BadRequest(new { success = false, message = ex.Message }); }
+        catch (Exception ex) { return StatusCode(500, new { success = false, message = ex.Message }); }
+    }
+
     // ---------- Send Mail popup: group / email search (same as CGL /api/cgl/email-recipients) ----------
     [HttpGet("email-recipients")]
     public async Task<IActionResult> EmailRecipients([FromQuery] string? searchTerm)

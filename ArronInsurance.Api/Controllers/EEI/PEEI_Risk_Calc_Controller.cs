@@ -70,9 +70,10 @@ public class PEEI_Risk_Calc_Controller : ControllerBase
     public IActionResult PlacementSlip([FromBody] IdRequest request)
         => BadRequest(new PeeiResponse { Success = false, Message = "Placement Slip is not available on this page yet." });
 
+    // Add To Compare: the page redirects to the url returned here (AddToCompare.html?quoteId=..&quotationId=..)
     [HttpPost("quotation/compare")]
-    public IActionResult Compare([FromBody] IdRequest request)
-        => BadRequest(new PeeiResponse { Success = false, Message = "Add To Compare is not available on this page yet." });
+    public async Task<IActionResult> Compare([FromBody] IdRequest request)
+        => Result(await _service.GetCompareUrlAsync(request.Id, Caller));
 
     public class IdRequest { public int Id { get; set; } }
 

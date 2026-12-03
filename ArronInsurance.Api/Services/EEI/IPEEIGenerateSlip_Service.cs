@@ -33,4 +33,7 @@ public interface IPEEIGenerateSlip_Service
     // generate slip page
     Task<PeeiSlipDto> GetSlipAsync(long quoteId, long quotationId);
     Task<List<PeeiEmailRecipientDto>> SearchEmailRecipientsAsync(string searchTerm);   // Send Mail popup
+
+    // add to compare page
+    Task<List<PeeiRfqComparisonCompanyDto>> GetRfqComparisonAsync(long quoteId, long quotationId);
 }

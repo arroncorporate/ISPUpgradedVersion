@@ -45,7 +45,7 @@ function setHtml(id, v) { byId(id).innerHTML = v || ''; }
 function multiline(v) { return PEEI.esc(v).replace(/\r?\n/g, '<br />'); }
 function showError(msg) { byId('lblError').textContent = msg || ''; }
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     ensureConnectMicrosoft365Button();
     // login check removed (PEEI.requireLogin is not available / was stopping the page)
 
@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', function() {
     SLIP.quotationId = parseInt(PEEI.qs('quotationId'), 10) || 0;
     if (!SLIP.quoteId || !SLIP.quotationId) { showError('Quote id / quotation id is missing in the URL.'); return; }
 
-    loadSlip().then(function() {
+    loadSlip().then(function () {
         if (PEEI.qs('print') === '1') { printSlip(true); }
     });
 });
@@ -82,7 +82,7 @@ function renderSlip(s) {
     setText('lblSumInsured', s.sumInsured);
 
     // 2. Annexure A
-    byId('rptLocations').innerHTML = (s.annexure || []).map(function(r) {
+    byId('rptLocations').innerHTML = (s.annexure || []).map(function (r) {
         return '<tr><td class="center">' + r.srNo + '</td>' +
             '<td class="company-name">' + e(r.companyName) + '</td>' +
             '<td class="address-cell">' + multiline(r.address) + '</td>' +
@@ -98,11 +98,11 @@ function renderSlip(s) {
     // 3. Claim experience (one card per company)
     var cards = s.claimCards || [];
     byId('pnlClaimExperience').style.display = cards.length ? '' : 'none';
-    byId('rptClaimCards').innerHTML = cards.map(function(c) {
+    byId('rptClaimCards').innerHTML = cards.map(function (c) {
         return '<div class="claim-card"><div class="claim-card-title">' + e(c.companyName) + '</div>' +
             '<table class="claim-table"><thead><tr><th>Year</th><th>Premium<br />in Lakhs (&#x20B9;)</th>' +
             '<th>Claims<br />in Lakhs (&#x20B9;)</th><th>Claims<br />Ratio</th><th>Incident</th></tr></thead><tbody>' +
-            c.rows.map(function(r) {
+            c.rows.map(function (r) {
                 return '<tr class="' + (r.isTotal ? 'claim-total' : '') + '"><td>' + e(r.year) + '</td><td>' + e(r.premium) +
                     '</td><td>' + e(r.incurred) + '</td><td>' + e(r.ratio) + '</td><td>' + e(r.remark) + '</td></tr>';
             }).join('') + '</tbody></table></div>';
@@ -111,14 +111,14 @@ function renderSlip(s) {
     // 4. Add-on covers
     var addons = s.addons || [];
     byId('pnlAddons').style.display = addons.length ? '' : 'none';
-    byId('rptAddons').innerHTML = addons.map(function(a) {
+    byId('rptAddons').innerHTML = addons.map(function (a) {
         return '<tr><td>' + e(a.addonName) + '</td><td>' + e(a.addonValue) + '</td></tr>';
     }).join('');
 
     // 5. Clauses
     var clauses = s.clauses || [];
     byId('pnlClauses').style.display = clauses.length ? '' : 'none';
-    byId('rptClauses').innerHTML = clauses.map(function(c) { return '<div class="clause-item">' + e(c) + '</div>'; }).join('');
+    byId('rptClauses').innerHTML = clauses.map(function (c) { return '<div class="clause-item">' + e(c) + '</div>'; }).join('');
 
     // 6. Deductible
     setText('lblTheftDeductible', s.theftDeductible);
@@ -132,7 +132,7 @@ function renderSlip(s) {
 function fillBullets(panelId, listId, items) {
     items = items || [];
     byId(panelId).style.display = items.length ? '' : 'none';
-    byId(listId).innerHTML = items.map(function(t) {
+    byId(listId).innerHTML = items.map(function (t) {
         return '<div class="special-condition-item">&#8226; ' + PEEI.esc(t) + '</div>';
     }).join('');
 }
@@ -144,11 +144,11 @@ function goBack() {
 }
 
 function printSlip(fromUrl) {
-    document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('collapsed'); });
-    window.onafterprint = function() {
+    document.querySelectorAll('.section').forEach(function (s) { s.classList.remove('collapsed'); });
+    window.onafterprint = function () {
         try { history.replaceState(null, '', location.href.replace(/([?&])print=1(&|$)/, '$1').replace(/[?&]$/, '')); } catch (x) { }
     };
-    setTimeout(function() { window.print(); }, 250);
+    setTimeout(function () { window.print(); }, 250);
 }
 
 // ── Excel / Word / PDF download ──
@@ -210,11 +210,11 @@ function ensurePeeiUploadUi() {
         popup.querySelector('.mail-body')?.appendChild(wrapper);
     }
 
-    button.addEventListener('click', function() { input.click(); });
-    input.addEventListener('change', function() {
-        Array.from(input.files || []).forEach(function(file) {
+    button.addEventListener('click', function () { input.click(); });
+    input.addEventListener('change', function () {
+        Array.from(input.files || []).forEach(function (file) {
             var key = file.name + ':' + file.size + ':' + file.lastModified;
-            if (!PEEI_UPLOADED_DOCUMENTS.some(function(item) { return item.key === key; })) {
+            if (!PEEI_UPLOADED_DOCUMENTS.some(function (item) { return item.key === key; })) {
                 PEEI_UPLOADED_DOCUMENTS.push({ key: key, file: file });
             }
         });
@@ -227,7 +227,7 @@ function renderPeeiUploadDocuments() {
     var list = byId('peeiUploadDocumentsList');
     if (!list) return;
     list.replaceChildren();
-    PEEI_UPLOADED_DOCUMENTS.forEach(function(item) {
+    PEEI_UPLOADED_DOCUMENTS.forEach(function (item) {
         var row = document.createElement('div');
         row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border:1px solid #dbe4ef;border-radius:4px;background:#fff;font-size:12px;';
         var name = document.createElement('span');
@@ -238,8 +238,8 @@ function renderPeeiUploadDocuments() {
         remove.textContent = '×';
         remove.title = 'Remove file';
         remove.style.cssText = 'border:0;background:transparent;color:#b42318;font-size:17px;font-weight:bold;cursor:pointer;';
-        remove.addEventListener('click', function() {
-            PEEI_UPLOADED_DOCUMENTS = PEEI_UPLOADED_DOCUMENTS.filter(function(f) { return f.key !== item.key; });
+        remove.addEventListener('click', function () {
+            PEEI_UPLOADED_DOCUMENTS = PEEI_UPLOADED_DOCUMENTS.filter(function (f) { return f.key !== item.key; });
             renderPeeiUploadDocuments();
         });
         row.append(name, remove);
@@ -266,7 +266,7 @@ function openMailPopup() {
 
     // attachment names = the same files that are downloaded / sent, e.g. PEEI_GenerateSlip_2026RE61L0PEEI6868.xlsx
     var key = String((SLIP.data && SLIP.data.quoteNumber) || SLIP.quoteId).replace(/[^A-Za-z0-9_-]/g, '');
-    [['Excel', 'xlsx'], ['Pdf', 'pdf']].forEach(function(t) {
+    [['Excel', 'xlsx'], ['Pdf', 'pdf']].forEach(function (t) {
         var sp = document.querySelector('#attachRow' + t[0] + ' span');
         if (sp) { sp.innerHTML = '&#x1F4CE;&nbsp; PEEI_GenerateSlip_' + key + '.' + t[1]; }
     });
@@ -277,7 +277,7 @@ function openMailPopup() {
     document.body.classList.add('mail-popup-open');
     ensureConnectMicrosoft365Button();
     initMailRecipientSearch();
-    setTimeout(function() { byId('txtMailTo').focus(); }, 50);
+    setTimeout(function () { byId('txtMailTo').focus(); }, 50);
     return false;
 }
 
@@ -341,22 +341,22 @@ function validAddresses(value) {
 
 async function getMicrosoft365MailToken(interactive) {
     function loadScriptOnce(src) {
-        return new Promise(function(resolve, reject) {
+        return new Promise(function (resolve, reject) {
             var absolute = new URL(src, location.href).href;
-            var existing = Array.prototype.find.call(document.scripts, function(script) {
+            var existing = Array.prototype.find.call(document.scripts, function (script) {
                 return script.src === absolute;
             });
             if (existing) {
                 if (existing.dataset.loaded === 'true' || window.msal) { resolve(); return; }
                 existing.addEventListener('load', resolve, { once: true });
-                existing.addEventListener('error', function() { reject(new Error('Could not load script: ' + src)); }, { once: true });
+                existing.addEventListener('error', function () { reject(new Error('Could not load script: ' + src)); }, { once: true });
                 return;
             }
             var script = document.createElement('script');
             script.src = src;
             script.async = true;
-            script.onload = function() { script.dataset.loaded = 'true'; resolve(); };
-            script.onerror = function() { reject(new Error('Could not load script: ' + src)); };
+            script.onload = function () { script.dataset.loaded = 'true'; resolve(); };
+            script.onerror = function () { reject(new Error('Could not load script: ' + src)); };
             document.head.appendChild(script);
         });
     }
@@ -428,7 +428,7 @@ function ensureConnectMicrosoft365Button() {
     if (!button || button.dataset.microsoft365Bound === 'true') return;
     button.dataset.microsoft365Bound = 'true';
 
-    button.addEventListener('click', async function() {
+    button.addEventListener('click', async function () {
         var oldText = button.textContent;
         button.disabled = true;
         button.textContent = 'Connecting...';
@@ -500,12 +500,12 @@ async function sendMail() {
         // Silent token only: users can connect/sign in using the separate Connect Microsoft 365 button.
         var accessToken = await getMicrosoft365MailToken(false);
         function normalizeEmails(value) {
-            return value.split(/[;,]/).map(function(email) { return email.trim(); }).filter(Boolean);
+            return value.split(/[;,]/).map(function (email) { return email.trim(); }).filter(Boolean);
         }
         var toEmails = normalizeEmails(to);
         var ccEmails = normalizeEmails(cc);
-        var toSet = new Set(toEmails.map(function(email) { return email.toLowerCase(); }));
-        var duplicateCc = ccEmails.filter(function(email) { return toSet.has(email.toLowerCase()); });
+        var toSet = new Set(toEmails.map(function (email) { return email.toLowerCase(); }));
+        var duplicateCc = ccEmails.filter(function (email) { return toSet.has(email.toLowerCase()); });
         if (duplicateCc.length) {
             throw new Error('These email addresses are already present in To. Please remove them from CC: ' + duplicateCc.join(', '));
         }
@@ -528,10 +528,10 @@ async function sendMail() {
             };
         }
         function blobToBase64(blob) {
-            return new Promise(function(resolve, reject) {
+            return new Promise(function (resolve, reject) {
                 var reader = new FileReader();
-                reader.onload = function() { var result = reader.result; resolve(result.substring(result.indexOf(',') + 1)); };
-                reader.onerror = function() { reject(new Error('Unable to read attachment.')); };
+                reader.onload = function () { var result = reader.result; resolve(result.substring(result.indexOf(',') + 1)); };
+                reader.onerror = function () { reject(new Error('Unable to read attachment.')); };
                 reader.readAsDataURL(blob);
             });
         }
@@ -539,23 +539,23 @@ async function sendMail() {
         var files = [];
         if (MAIL.excel) files.push(await getSlipFile('excel'));
         if (MAIL.pdf) files.push(await getSlipFile('pdf'));
-        PEEI_UPLOADED_DOCUMENTS.forEach(function(item) {
+        PEEI_UPLOADED_DOCUMENTS.forEach(function (item) {
             files.push({
                 name: item.file.name,
                 contentType: item.file.type || 'application/octet-stream',
                 blob: item.file
             });
         });
-        var totalBytes = files.reduce(function(total, file) { return total + file.blob.size; }, 0);
+        var totalBytes = files.reduce(function (total, file) { return total + file.blob.size; }, 0);
         if (totalBytes > 2.5 * 1024 * 1024) {
             throw new Error('Combined Excel, PDF, and uploaded documents exceed 2.5 MB. Please send fewer/smaller attachments.');
         }
 
         // Split recipients into separate messages by selected group so one group cannot see another group's addresses.
-        var remaining = new Map(toEmails.map(function(email) { return [email.toLowerCase(), email]; }));
+        var remaining = new Map(toEmails.map(function (email) { return [email.toLowerCase(), email]; }));
         var recipientBatches = [];
-        MAIL_SELECTED_GROUPS.forEach(function(group) {
-            var members = group.addresses.filter(function(email) {
+        MAIL_SELECTED_GROUPS.forEach(function (group) {
+            var members = group.addresses.filter(function (email) {
                 var key = email.toLowerCase();
                 if (!remaining.has(key)) return false;
                 remaining.delete(key);
@@ -564,7 +564,7 @@ async function sendMail() {
             if (members.length) recipientBatches.push({ name: group.name, emails: members });
         });
         // Addresses typed manually or selected individually are sent separately for privacy.
-        remaining.forEach(function(email) {
+        remaining.forEach(function (email) {
             recipientBatches.push({ name: email, emails: [email] });
         });
         if (!recipientBatches.length) throw new Error('No valid recipients remain after grouping.');
@@ -585,8 +585,8 @@ async function sendMail() {
                 message: {
                     subject: subject,
                     body: { contentType: 'Text', content: body },
-                    toRecipients: batch.emails.map(function(email) { return { emailAddress: { address: email } }; }),
-                    ccRecipients: ccEmails.map(function(email) { return { emailAddress: { address: email } }; }),
+                    toRecipients: batch.emails.map(function (email) { return { emailAddress: { address: email } }; }),
+                    ccRecipients: ccEmails.map(function (email) { return { emailAddress: { address: email } }; }),
                     attachments: attachmentPayload
                 },
                 saveToSentItems: true
@@ -613,7 +613,7 @@ async function sendMail() {
                 message: {
                     subject: subject + ' — To Recipients Summary',
                     body: { contentType: 'Text', content: summaryBody },
-                    toRecipients: ccEmails.map(function(email) { return { emailAddress: { address: email } }; }),
+                    toRecipients: ccEmails.map(function (email) { return { emailAddress: { address: email } }; }),
                     ccRecipients: [],
                     attachments: attachmentPayload
                 },
@@ -1062,7 +1062,7 @@ function initMailRecipientSearch() {
         document.head.appendChild(st);
     }
 
-    ['txtMailTo', 'txtMailCC'].forEach(function(id) {
+    ['txtMailTo', 'txtMailCC'].forEach(function (id) {
         var input = byId(id);
         var list = document.createElement('div');
         list.id = id + 'Suggestions';
@@ -1076,7 +1076,7 @@ function initMailRecipientSearch() {
         input.addEventListener('input', searchMailRecipients);
     });
 
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         if (!e.target.closest || e.target.closest('.mail-field')) { return; }
         hideMailSuggestions('txtMailTo');
         hideMailSuggestions('txtMailCC');
@@ -1084,7 +1084,7 @@ function initMailRecipientSearch() {
 }
 
 function resetMailRecipientSearch() {
-    Object.keys(MAIL_SEARCH.states).forEach(function(id) {
+    Object.keys(MAIL_SEARCH.states).forEach(function (id) {
         var s = MAIL_SEARCH.states[id];
         window.clearTimeout(s.timer);
         if (s.controller) { s.controller.abort(); }
@@ -1333,7 +1333,7 @@ function searchMailRecipients(event) {
     var key = term.toLowerCase();
     if (MAIL_SEARCH.cache[key]) { renderMailSuggestions(input, MAIL_SEARCH.cache[key], term); return; }
 
-    state.timer = window.setTimeout(async function() {
+    state.timer = window.setTimeout(async function () {
         state.controller = new AbortController();
         try {
             // var res = await fetch('/api/peei/email-recipients?searchTerm=' + encodeURIComponent(term), {
@@ -1371,39 +1371,39 @@ function renderMailSuggestions(input, recipients, term) {
     list.innerHTML = '';
     var termLower = term.toLowerCase();
 
-    var normalized = (recipients || []).map(function(r) {
+    var normalized = (recipients || []).map(function (r) {
         return {
             emailAddress: r.emailAddress || r.EmailAddress || '',
             groupName: r.groupName || r.GroupName || '',
             displayName: r.displayName || r.DisplayName || ''
         };
-    }).filter(function(r) { return r.emailAddress; });
+    }).filter(function (r) { return r.emailAddress; });
 
     // Group suggestions: group name contains the typed text -> add all its emails
     var groups = {}, groupOrder = [];
-    normalized.forEach(function(r) {
+    normalized.forEach(function (r) {
         var g = r.groupName.trim().toLowerCase();
         if (!g || g.indexOf(termLower) < 0) { return; }
         if (!groups[g]) { groups[g] = { name: r.groupName.trim(), addresses: {}, order: [] }; groupOrder.push(g); }
         var a = r.emailAddress.toLowerCase();
         if (!groups[g].addresses[a]) { groups[g].addresses[a] = r.emailAddress; groups[g].order.push(a); }
     });
-    groupOrder.forEach(function(g) {
+    groupOrder.forEach(function (g) {
         var grp = groups[g];
-        var emails = grp.order.map(function(a) { return grp.addresses[a]; });
+        var emails = grp.order.map(function (a) { return grp.addresses[a]; });
         addMailSuggestion(list, 'Group: ' + grp.name, emails.length + ' email recipient(s) — select to add all',
-            function() { addSelectedMailGroup(input, grp.name, emails); });
+            function () { addSelectedMailGroup(input, grp.name, emails); });
     });
 
     // Individual suggestions (unique by email)
     var seen = {};
-    normalized.forEach(function(r) {
+    normalized.forEach(function (r) {
         var a = r.emailAddress.toLowerCase();
         if (seen[a]) { return; }
         seen[a] = true;
         var label = r.displayName ? r.displayName + ' <' + r.emailAddress + '>' : r.emailAddress;
         addMailSuggestion(list, label, r.groupName,
-            function() { addSelectedMailRecipients(input, [r.emailAddress]); });
+            function () { addSelectedMailRecipients(input, [r.emailAddress]); });
     });
 
     if (!list.childElementCount) { renderMailSuggestionMessage(input, 'No matching email recipients found.'); }
@@ -1439,16 +1439,16 @@ function renderMailSuggestionMessage(input, message) {
 }
 
 function addSelectedMailGroup(input, groupName, addresses) {
-    var clean = (addresses || []).map(function(a) { return String(a || '').trim(); }).filter(Boolean);
+    var clean = (addresses || []).map(function (a) { return String(a || '').trim(); }).filter(Boolean);
     // Only To group selections define the privacy batches. A group selected in CC
     // remains a normal CC list and must not affect To recipient batching.
     if (input && input.id === 'txtMailTo') {
         var key = String(groupName || '').trim().toLowerCase();
         if (key && clean.length) {
-            var existing = MAIL_SELECTED_GROUPS.find(function(g) { return g.key === key; });
+            var existing = MAIL_SELECTED_GROUPS.find(function (g) { return g.key === key; });
             if (existing) {
-                var seen = new Set(existing.addresses.map(function(a) { return a.toLowerCase(); }));
-                clean.forEach(function(a) {
+                var seen = new Set(existing.addresses.map(function (a) { return a.toLowerCase(); }));
+                clean.forEach(function (a) {
                     if (!seen.has(a.toLowerCase())) {
                         existing.addresses.push(a);
                         seen.add(a.toLowerCase());
@@ -1465,23 +1465,296 @@ function addSelectedMailGroup(input, groupName, addresses) {
 function addSelectedMailRecipients(input, addresses) {
     var value = input.value;
     var sep = Math.max(value.lastIndexOf(';'), value.lastIndexOf(','));
-    var preceding = sep < 0 ? [] : value.slice(0, sep).split(/[;,]/).map(function(a) { return a.trim(); }).filter(Boolean);
+    var preceding = sep < 0 ? [] : value.slice(0, sep).split(/[;,]/).map(function (a) { return a.trim(); }).filter(Boolean);
     var map = {}, order = [];
-    preceding.concat(addresses).forEach(function(a) {
+    preceding.concat(addresses).forEach(function (a) {
         var n = (a || '').trim();
         if (!n) { return; }
         var k = n.toLowerCase();
         if (!map[k]) { map[k] = n; order.push(k); }
     });
-    input.value = order.length ? order.map(function(k) { return map[k]; }).join('; ') + '; ' : '';
+    input.value = order.length ? order.map(function (k) { return map[k]; }).join('; ') + '; ' : '';
     hideMailSuggestions(input.id);
     input.focus();
 }
 
-document.addEventListener('click', function(e) { if (e.target && e.target.id === 'mailOverlay') closeMailPopup(); });
-document.addEventListener('keydown', function(e) {
+document.addEventListener('click', function (e) { if (e.target && e.target.id === 'mailOverlay') closeMailPopup(); });
+document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && byId('mailPopup').style.display === 'block') {
-        var open = ['txtMailTo', 'txtMailCC'].filter(function(id) { var l = byId(id + 'Suggestions'); return l && l.style.display === 'block'; });
+        var open = ['txtMailTo', 'txtMailCC'].filter(function (id) { var l = byId(id + 'Suggestions'); return l && l.style.display === 'block'; });
         if (open.length) { open.forEach(hideMailSuggestions); } else { closeMailPopup(); }
     }
 });
+
+
+// =====================================================================
+//  Send to Insurance Company  (same flow as the IAR slip page)
+//  1. pick insurance company + recipients   (GET /api/insurance-company-rfq/companies, .../{id}/recipients)
+//  2. mail the Excel + PDF slip from the user's Microsoft 365 mailbox (Microsoft Graph)
+//  3. record the RFQ assignment so it shows in the insurer portal    (POST /api/insurance-company-rfq/assign, productCode PEEI)
+// =====================================================================
+(function () {
+    if (window.__peeiInsurerPopupReady) { return; }       // the page includes this script twice - bind only once
+    window.__peeiInsurerPopupReady = true;
+
+    function el(id) { return document.getElementById(id); }
+
+    function storedToken() {
+        var t = sessionStorage.getItem('authToken') || sessionStorage.getItem('token') ||
+            localStorage.getItem('authToken') || localStorage.getItem('token') || '';
+        return String(t).replace(/^Bearer\s+/i, '').trim();
+    }
+    function currentLoginId() {
+        return Number(sessionStorage.getItem('loginId') || sessionStorage.getItem('OTPUserID') || 0);
+    }
+
+    // common API (not /api/peei): JWT + X-Login-Id, same as the IAR page
+    async function rfqFetch(url, options) {
+        var headers = new Headers((options && options.headers) || {});
+        var token = storedToken();
+        if (token) { headers.set('Authorization', 'Bearer ' + token); }
+        if (currentLoginId() > 0) { headers.set('X-Login-Id', String(currentLoginId())); }
+        var response = await fetch(url, Object.assign({}, options || {}, { headers: headers }));
+        if (response.status === 401) { throw new Error('Login session expired. Please login again.'); }
+        return response;
+    }
+
+    // camelCase / PascalCase tolerant property reader
+    function pick(obj) {
+        if (!obj || typeof obj !== 'object') { return ''; }
+        for (var i = 1; i < arguments.length; i++) {
+            var name = String(arguments[i]).toLowerCase();
+            var key = Object.keys(obj).find(function (k) { return k.toLowerCase() === name; });
+            if (key && obj[key] !== null && obj[key] !== undefined) { return obj[key]; }
+        }
+        return '';
+    }
+    function asList(result) {
+        if (Array.isArray(result)) { return result; }
+        if (!result) { return []; }
+        return result.data || result.items || result.companies || result.recipients || [];
+    }
+
+    function init() {
+        var openBtn = el('openInsuranceCompanyButton');
+        var overlay = el('insuranceCompanyOverlay');
+        var popup = el('insuranceCompanyPopup');
+        if (!openBtn || !overlay || !popup) { return; }
+
+        var select = el('insuranceCompanySelect');
+        var box = el('insuranceCompanyRecipients');
+        var status = el('insuranceCompanyMessage');
+        var sendBtn = el('sendToInsuranceCompanyButton');
+        var companiesLoaded = false;
+
+        function setStatus(msg) { if (status) { status.textContent = msg || ''; } }
+
+        function openPopup() {
+            loadCompanies();
+            overlay.hidden = false; overlay.style.display = 'block';
+            popup.hidden = false; popup.style.display = 'flex';
+            popup.setAttribute('aria-hidden', 'false');
+        }
+        function closePopup() {
+            overlay.hidden = true; overlay.style.display = 'none';
+            popup.setAttribute('aria-hidden', 'true');
+        }
+
+        async function loadCompanies() {
+            if (companiesLoaded) { return; }
+            select.innerHTML = '<option value="">Loading insurance companies...</option>';
+            try {
+                var response = await rfqFetch('/api/insurance-company-rfq/companies', { cache: 'no-store' });
+                if (!response.ok) { throw new Error('Unable to load insurance companies.'); }
+                var companies = asList(await response.json());
+                select.innerHTML = '<option value="">Select Insurance Company</option>';
+                companies.forEach(function (c) {
+                    var id = pick(c, 'companyId'), name = pick(c, 'companyName');
+                    if (id === '' || !name) { return; }
+                    var o = document.createElement('option');
+                    o.value = String(id); o.textContent = String(name);
+                    select.appendChild(o);
+                });
+                if (select.options.length === 1) { select.options[0].textContent = 'No insurance companies found.'; }
+                companiesLoaded = true;
+            } catch (e) {
+                console.error('PEEI insurance company loading error:', e);
+                select.innerHTML = '<option value="">Unable to load insurance companies</option>';
+                setStatus(e.message);
+            }
+        }
+
+        async function loadRecipients() {
+            var companyId = select.value;
+            box.textContent = ''; setStatus('');
+            if (!companyId) { box.textContent = 'Select an insurance company first.'; return; }
+            box.textContent = 'Loading recipients...';
+            try {
+                var response = await rfqFetch('/api/insurance-company-rfq/companies/' + encodeURIComponent(companyId) + '/recipients', { cache: 'no-store' });
+                if (!response.ok) { throw new Error('Unable to load recipients (' + response.status + ').'); }
+                var recipients = asList(await response.json());
+                box.replaceChildren();
+                if (!recipients.length) { box.textContent = 'No active recipients found for this company.'; return; }
+                recipients.forEach(function (r) {
+                    var loginId = pick(r, 'loginId');
+                    if (loginId === '' || loginId == null) { return; }
+                    var email = pick(r, 'email', 'loginEmail');
+                    var userName = pick(r, 'userName', 'loginName');
+
+                    var label = document.createElement('label');
+                    label.style.cssText = 'display:flex;gap:8px;align-items:center;margin:7px 0;';
+                    var cb = document.createElement('input');
+                    cb.type = 'checkbox'; cb.className = 'insurance-company-recipient';
+                    cb.value = String(loginId);
+                    cb.dataset.email = String(email || '');
+                    cb.dataset.loginPassword = String(pick(r, 'loginPassword') || '');
+                    cb.dataset.portalUrl = String(pick(r, 'portalUrl') || '');
+                    cb.dataset.loginName = String(userName || '');
+                    var text = document.createElement('span');
+                    text.textContent = (userName || loginId) + ' (' + (email || 'No email') + ')';
+                    label.append(cb, text);
+                    box.appendChild(label);
+                });
+                if (!box.children.length) { box.textContent = 'No valid recipient records found.'; }
+            } catch (e) {
+                console.error('PEEI recipient loading error:', e);
+                box.textContent = 'Unable to load recipients.';
+                setStatus(e.message);
+            }
+        }
+
+        function selectedRecipients() {
+            return Array.from(box.querySelectorAll('.insurance-company-recipient:checked'));
+        }
+
+        function blobToBase64(blob) {
+            return new Promise(function (resolve, reject) {
+                var reader = new FileReader();
+                reader.onload = function () { var s = reader.result; resolve(s.substring(s.indexOf(',') + 1)); };
+                reader.onerror = function () { reject(new Error('Unable to read attachment.')); };
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        async function slipFile(type) {
+            var res = await PEEI.raw('POST', '/slip/' + type, { quoteId: SLIP.quoteId, quotationId: SLIP.quotationId });
+            if (!res.ok) {
+                var msg = ''; try { msg = (await res.json()).message || ''; } catch (_) { }
+                throw new Error(msg || (type.toUpperCase() + ' generation failed (' + res.status + ').'));
+            }
+            var blob = await res.blob();
+            if (!blob.size) { throw new Error(type.toUpperCase() + ' file is empty.'); }
+            var number = (SLIP.data && SLIP.data.quoteNumber) || SLIP.quoteId;
+            var isExcel = type === 'excel';
+            return {
+                name: 'PEEI_GenerateSlip_' + number + (isExcel ? '.xlsx' : '.pdf'),
+                contentType: isExcel ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/pdf',
+                blob: blob
+            };
+        }
+
+        async function sendRfq() {
+            var companyId = Number(select.value || 0);
+            var selected = selectedRecipients();
+            var recipientLoginIds = selected.map(function (cb) { return Number(cb.value); });
+            var emails = selected.map(function (cb) { return String(cb.dataset.email || '').trim(); });
+
+            if (!companyId) { setStatus('Please select an insurance company.'); return; }
+            if (!selected.length || emails.some(function (x) { return !x; })) { setStatus('Please select valid recipients with email addresses.'); return; }
+            if (!SLIP.quoteId || !SLIP.quotationId) { setStatus('Quote ID or Quotation ID is missing.'); return; }
+            if (!(currentLoginId() > 0)) { setStatus('Application session expired. Please login again.'); return; }
+
+            sendBtn.disabled = true;
+            sendBtn.firstElementChild.textContent = 'Sending...';
+            try {
+                var accessToken = await getMicrosoft365MailToken(true);     // signs in to Microsoft 365 when not connected yet
+
+                var files = [await slipFile('excel'), await slipFile('pdf')];
+                var total = files.reduce(function (s, f) { return s + f.blob.size; }, 0);
+                if (total > 2.5 * 1024 * 1024) { throw new Error('Excel and PDF attachments exceed 2.5 MB.'); }
+                var attachments = [];
+                for (var i = 0; i < files.length; i++) {
+                    attachments.push({
+                        '@odata.type': '#microsoft.graph.fileAttachment',
+                        name: files[i].name, contentType: files[i].contentType,
+                        contentBytes: await blobToBase64(files[i].blob)
+                    });
+                }
+
+                var quoteNumber = (SLIP.data && SLIP.data.quoteNumber) || String(SLIP.quoteId);
+                var portalUrl = selected[0].dataset.portalUrl || '';
+                var names = selected.map(function (cb) { return cb.dataset.loginName; }).filter(Boolean);
+                var passwords = selected.map(function (cb) { return cb.dataset.loginPassword; }).filter(Boolean);
+                var body =
+                    'Dear Insurance Company,\n\n' +
+                    'Please find attached the PEEI quotation slip for your review.\n\n' +
+                    'Quote Number: ' + quoteNumber + '\n\n' +
+                    'Insurance Company Portal: ' + (portalUrl || 'Please contact Arron Insurance Brokers for the portal link.') + '\n' +
+                    'Login ID(s): ' + (names.length ? names.join(', ') : 'Please contact Arron Insurance Brokers.') + '\n' +
+                    'Login Password(s): ' + (passwords.length ? passwords.join(', ') : 'Please contact Arron Insurance Brokers.') + '\n\n' +
+                    'Please log in to the portal to review the RFQ.\n\n' +
+                    'Regards,\nAdani Insurance ';
+
+                var graph = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+                    method: 'POST',
+                    headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: {
+                            subject: 'PEEI RFQ - ' + quoteNumber,
+                            body: { contentType: 'Text', content: body },
+                            toRecipients: emails.map(function (address) { return { emailAddress: { address: address } }; }),
+                            attachments: attachments
+                        },
+                        saveToSentItems: true
+                    })
+                });
+                if (!graph.ok) {
+                    var detail = await graph.text();
+                    throw new Error('Microsoft Graph sendMail failed (' + graph.status + '): ' + detail.substring(0, 700));
+                }
+
+                var assign = await rfqFetch('/api/insurance-company-rfq/assign', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        quoteId: SLIP.quoteId, quotationId: SLIP.quotationId,
+                        companyId: companyId, productCode: 'PEEI', recipientLoginIds: recipientLoginIds
+                    })
+                });
+                var assignResult = await assign.json().catch(function () { return {}; });
+                if (!assign.ok) {
+                    throw new Error('Email sent, but assignment saving failed: ' + (assignResult.message || assign.status));
+                }
+
+                var okText = 'PEEI RFQ email sent and assignment saved successfully.';
+                setStatus(okText);
+                if (window.Swal) {
+                    await Swal.fire({ icon: 'success', title: 'RFQ Sent Successfully', text: okText, confirmButtonColor: '#2a6ab1' });
+                } else { alert(okText); }
+                closePopup();
+            } catch (e) {
+                console.error('PEEI Send RFQ error:', e);
+                setStatus(e.message || 'Unable to send PEEI RFQ.');
+                alert(e.message || 'Unable to send PEEI RFQ.');
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.firstElementChild.textContent = 'Send RFQ';
+            }
+        }
+
+        openBtn.addEventListener('click', openPopup);
+        el('closeInsuranceCompanyPopup').addEventListener('click', closePopup);
+        el('cancelInsuranceCompanyPopup').addEventListener('click', closePopup);
+        overlay.addEventListener('click', function (ev) { if (ev.target === overlay) { closePopup(); } });
+        document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !overlay.hidden) { closePopup(); } });
+        select.addEventListener('change', loadRecipients);
+        el('insuranceCompanySelectAll').addEventListener('click', function () {
+            var boxes = box.querySelectorAll('.insurance-company-recipient');
+            var all = boxes.length > 0 && Array.from(boxes).every(function (cb) { return cb.checked; });
+            boxes.forEach(function (cb) { cb.checked = !all; });
+        });
+        sendBtn.addEventListener('click', sendRfq);
+    }
+
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();

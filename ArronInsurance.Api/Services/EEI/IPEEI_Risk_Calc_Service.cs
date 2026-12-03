@@ -20,6 +20,7 @@ public interface IPEEI_Risk_Calc_Service
     // quotation (header + locations + claims + add-ons are saved together)
     Task<PeeiResponse> SaveQuotationAsync(PeeiQuotationRequest request, PeeiCaller caller);
     Task<PeeiResponse> GetSlipUrlAsync(int quotationId, PeeiCaller caller);
+    Task<PeeiResponse> GetCompareUrlAsync(int quotationId, PeeiCaller caller);   // "Add To Compare" button
 
     // read back
     Task<List<PeeiLocationDto>> GetLocationsAsync(int quotationId);

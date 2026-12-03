@@ -107,6 +107,26 @@ public class PEEI_Risk_Calc_Service : IPEEI_Risk_Calc_Service
         catch (Exception ex) { return Fail("Unable to open slip: " + ex.Message); }
     }
 
+    /// <summary>"Add To Compare": returns the URL of the comparison page (insurer responses side by side).</summary>
+    public async Task<PeeiResponse> GetCompareUrlAsync(int quotationId, PeeiCaller caller)
+    {
+        if (quotationId <= 0) return Fail("Please save the quotation first.");
+        try
+        {
+            var quoteId = await _repo.GetQuoteIdAsync(quotationId);
+            if (quoteId <= 0) return Fail("Quotation not found.");
+            return new PeeiResponse
+            {
+                Success = true,
+                Id = quotationId,
+                QuoteId = quoteId,
+                Message = "Opening comparison...",
+                Url = $"/EEI/AddToCompare.html?quoteId={quoteId}&quotationId={quotationId}&productId={caller.ProductId}"
+            };
+        }
+        catch (Exception ex) { return Fail("Unable to open comparison: " + ex.Message); }
+    }
+
     // ---------------- quotation ----------------
     public async Task<PeeiResponse> SaveQuotationAsync(PeeiQuotationRequest r, PeeiCaller caller)
     {

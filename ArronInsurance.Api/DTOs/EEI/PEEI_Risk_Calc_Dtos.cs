@@ -362,3 +362,36 @@ public class PeeiSlipMailRequest : PeeiSlipActionRequest
 
 /// <summary>Active email recipient returned by the Send Mail popup group / address search.</summary>
 public class PeeiEmailRecipientDto { public string EmailAddress { get; set; } = ""; public string GroupName { get; set; } = ""; public string DisplayName { get; set; } = ""; }
+
+// =====================================================================
+//  ADD TO COMPARE  (insurer responses to the PEEI RFQ sent with "Send to Insurance Company")
+//  Read from dbo.RFQ_InsuranceCompany_Assignment / _Response / _Response_Detail / _Response_Field.
+// =====================================================================
+/// <summary>One item-wise answer of an insurer (add-on / clause / special condition).</summary>
+public class PeeiRfqComparisonDetailDto
+{
+    public string SectionCode { get; set; } = "";      // PEEI_ADDON / PEEI_CLAUSE / PEEI_SPECIAL_CONDITION
+    public string ItemKey { get; set; } = "";          // ADDON_1, CLAUSE_2, SPECIAL_1 ...
+    public string ItemDescription { get; set; } = "";
+    public bool? Agreed { get; set; }                  // null = not answered
+    public string Remark { get; set; } = "";
+}
+
+/// <summary>One insurance company column of the comparison page.</summary>
+public class PeeiRfqComparisonCompanyDto
+{
+    public int CompanyId { get; set; }                 // Ins_CompanyId (name is resolved by the page from /api/insurance-company-rfq/companies)
+    public string CompanyName { get; set; } = "";
+    public long AssignmentId { get; set; }
+    public long ResponseId { get; set; }               // 0 = no response yet
+    public string ResponseStatus { get; set; } = "";
+    public DateTime? SentDate { get; set; }
+    public DateTime? ResponseDate { get; set; }
+    public string RecipientEmails { get; set; } = "";
+    public string PremiumInclGst { get; set; } = "";
+    public string Capacity { get; set; } = "";
+    public string OverallRemark { get; set; } = "";
+    // every saved response field (OD_DISCOUNT, EQ_DISCOUNT, STFI_DISCOUNT, TERROR_DISCOUNT, NET_PREMIUM, GST_AMOUNT, PREMIUM_PAYABLE ...)
+    public Dictionary<string, string> Fields { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public List<PeeiRfqComparisonDetailDto> Details { get; set; } = new();
+}

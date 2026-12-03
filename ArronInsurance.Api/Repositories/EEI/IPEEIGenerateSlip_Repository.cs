@@ -42,4 +42,7 @@ public interface IPEEIGenerateSlip_Repository
     Task<PeeiSlipHeaderRaw?> GetSlipHeaderAsync(long quoteId, long quotationId);
     Task<List<PeeiSlipLocationRaw>> GetSlipLocationsAsync(long quotationId);
     Task<List<PeeiSlipAddonRaw>> GetQuotationAddonsAsync(long quotationId);
+
+    // add to compare page: insurer responses of the PEEI RFQ (one entry per insurance company)
+    Task<List<PeeiRfqComparisonCompanyDto>> GetRfqComparisonAsync(long quoteId, long quotationId);
 }
