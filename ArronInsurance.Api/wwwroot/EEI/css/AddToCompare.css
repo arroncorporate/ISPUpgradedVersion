@@ -64,8 +64,8 @@
 
         .compare-table th:first-child,
         .compare-table td:first-child {
-            width: 280px;
-            min-width: 280px;
+            width: auto; /* real width comes from the <colgroup> (30% of the visible area) */
+            min-width: 260px;
             position: sticky;
             left: 0;
             background: #f8fafc;
@@ -74,8 +74,8 @@
 
         .compare-table th:not(:first-child),
         .compare-table td:not(:first-child) {
-            width: 280px;
-            min-width: 280px;
+            width: auto; /* 3 company columns share the remaining 70%; more scroll sideways */
+            min-width: 220px;
         }
 
     .compare-table thead th {
@@ -201,7 +201,7 @@
     }
 
 .compare-table .response-cell {
-    min-width: 280px;
+    min-width: 220px;
 }
 
 .summary-value {

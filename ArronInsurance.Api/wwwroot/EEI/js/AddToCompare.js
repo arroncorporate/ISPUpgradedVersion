@@ -124,11 +124,23 @@
             '<div class="remark-text"><strong>Remark:</strong> ' + esc(d.remark || '\u2014') + '</div></div></td>';
     }
 
+    // Every column keeps a fixed minimum width, so with many insurance companies
+    // the table scrolls sideways (the first column stays pinned) instead of squeezing.
+    // The Particulars column keeps 30% of the visible width and exactly 3 company columns fit in the
+    // remaining 70%. Any further company (4th, 5th ...) sits beyond the edge and appears on horizontal scroll.
+    var VISIBLE_COMPANIES = 3;
+
     function tableShell(title, companies, headLabel, bodyHtml) {
-        var w = 70 / Math.max(companies.length, 1);
+        var n = Math.max(companies.length, 1);
+        var colPct = 70 / Math.max(Math.min(n, VISIBLE_COMPANIES), 1);        // one company column, as % of the visible width
+        var totalPct = 30 + colPct * n;                                       // whole table, as % of the visible width
+        var firstCol = (30 / totalPct * 100).toFixed(4);
+        var otherCol = (colPct / totalPct * 100).toFixed(4);
+        var tableWidth = n > VISIBLE_COMPANIES ? 'width:' + totalPct.toFixed(4) + '%;' : '';
+
         return '<div class="section-title">' + esc(title) + '</div><div class="compare-scroll">' +
-            '<table class="compare-table" style="min-width:' + (260 + companies.length * 240) + 'px">' +
-            '<colgroup><col style="width:30%">' + companies.map(function () { return '<col style="width:' + w + '%">'; }).join('') + '</colgroup>' +
+            '<table class="compare-table" style="' + tableWidth + 'min-width:' + (260 + n * 220) + 'px">' +
+            '<colgroup><col style="width:' + firstCol + '%">' + companies.map(function () { return '<col style="width:' + otherCol + '%">'; }).join('') + '</colgroup>' +
             '<thead><tr><th>' + esc(headLabel) + '</th>' + companies.map(function (c) { return '<th>' + esc(c.companyName) + '</th>'; }).join('') + '</tr></thead>' +
             '<tbody>' + bodyHtml + '</tbody></table></div>';
     }
