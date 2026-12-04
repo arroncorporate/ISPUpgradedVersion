@@ -382,6 +382,33 @@ public sealed class GenerateSlipRepository : IGenerateSlipRepository
                 model.Clauses.Add(GetString(c, "fire_ClauseName"));
         }
 
+        // Deductibles saved from PremiumCalc (Fire_Deductible_Data).
+        var deductibles = await db.QueryAsync<dynamic>(
+            new CommandDefinition(
+                @"SELECT Deductible, Deductible_Value
+                  FROM [C358413_imguru].[Fire_Deductible_Data]
+                  WHERE QuoteID = @quoteId
+                    AND QuotationID = @quotationId
+                    AND Module_Name = 'IAR'
+                  ORDER BY DeductibleID;",
+                new { quoteId, quotationId },
+                cancellationToken: ct));
+
+        foreach (var d in deductibles)
+        {
+            var dd = AsDictionary(d);
+            string name = GetString(dd, "Deductible").Trim();
+            string value = GetString(dd, "Deductible_Value").Trim();
+            if (name.Length == 0 && value.Length == 0)
+                continue;
+
+            model.Deductibles.Add(new DeductibleViewModel
+            {
+                Deductible = name,
+                DeductibleValue = value
+            });
+        }
+
         return model;
     }
 

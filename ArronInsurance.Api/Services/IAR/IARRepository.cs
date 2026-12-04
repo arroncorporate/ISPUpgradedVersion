@@ -433,6 +433,19 @@ public sealed class IARRepository : IIARRepository
 
         model.SelectedClauseIds = selectedClauseIds;
 
+        model.Deductibles = (await db.QueryAsync<IarDeductibleViewModel>(
+            new CommandDefinition(
+                @"SELECT DeductibleID AS DeductibleId,
+                         ISNULL(Deductible, '') AS Deductible,
+                         ISNULL(Deductible_Value, '') AS DeductibleValue
+                  FROM [C358413_imguru].[Fire_Deductible_Data]
+                  WHERE QuoteID = @quoteId
+                    AND QuotationID = @quotationId
+                    AND Module_Name = @module
+                  ORDER BY DeductibleID;",
+                new { quoteId, quotationId, module = DeductibleModuleName },
+                cancellationToken: ct))).ToList();
+
 
 
         model.FireRate = ToDecimal(q.IAR_Risk_rate);
@@ -700,6 +713,7 @@ ORDER BY CASE WHEN t.name = 'IAR_QuotationHeader_Master' THEN 0 ELSE 1 END, t.na
             await ReplaceLocationsAsync(db, tx, model, quotationId, quoteId, ct);
             await ReplaceAddonsAsync(db, tx, model, quotationId, ct);
             await ReplaceClaimsAsync(db, tx, model, quotationId, quoteId, ct);
+            await SaveDeductiblesAsync(db, tx, model, quoteId, quotationId, ct);
 
             await tx.CommitAsync(ct);
             model.QuoteId = quoteId;
@@ -789,6 +803,7 @@ EXEC [C358413_imguru].[sp_update_IAR_QuotationHeader_Master]
             await ReplaceLocationsAsync(db, tx, model, quotationId, quoteId, ct);
             await ReplaceAddonsAsync(db, tx, model, quotationId, ct);
             await ReplaceClaimsAsync(db, tx, model, quotationId, quoteId, ct);
+            await SaveDeductiblesAsync(db, tx, model, quoteId, quotationId, ct);
 
             await tx.CommitAsync(ct);
             return quotationId;
@@ -1037,6 +1052,77 @@ VALUES
                 x.NetPremium
             }, transaction: tx, cancellationToken: ct));
         }
+    }
+
+    // Module_Name stored in Fire_Deductible_Data for this page.
+    private const string DeductibleModuleName = "IAR";
+
+    // Inserts new rows, updates existing rows (matched by DeductibleID) and
+    // deletes rows the user removed. Skipped entirely when the request did not
+    // carry deductibles (Deductibles == null), so nothing is wiped by mistake.
+    private static async Task SaveDeductiblesAsync(
+        SqlConnection db, SqlTransaction tx, IarPremiumCalcViewModel m,
+        long quoteId, long quotationId, CancellationToken ct)
+    {
+        if (m.Deductibles is null)
+            return;
+
+        var posted = m.Deductibles
+            .Select(x => new IarDeductibleViewModel
+            {
+                DeductibleId = x.DeductibleId,
+                Deductible = (x.Deductible ?? "").Trim(),
+                DeductibleValue = (x.DeductibleValue ?? "").Trim()
+            })
+            .Where(x => x.Deductible.Length > 0 || x.DeductibleValue.Length > 0)
+            .ToList();
+
+        var existingIds = (await db.QueryAsync<long>(new CommandDefinition(
+            @"SELECT DeductibleID FROM [C358413_imguru].[Fire_Deductible_Data]
+              WHERE QuoteID = @quoteId AND QuotationID = @quotationId AND Module_Name = @module;",
+            new { quoteId, quotationId, module = DeductibleModuleName },
+            transaction: tx, cancellationToken: ct))).ToHashSet();
+
+        var keepIds = new HashSet<long>();
+
+        foreach (var d in posted)
+        {
+            if (d.DeductibleId > 0 && existingIds.Contains(d.DeductibleId) && keepIds.Add(d.DeductibleId))
+            {
+                await db.ExecuteAsync(new CommandDefinition(
+                    @"UPDATE [C358413_imguru].[Fire_Deductible_Data]
+                      SET Deductible = @Deductible, Deductible_Value = @DeductibleValue
+                      WHERE DeductibleID = @DeductibleId
+                        AND QuoteID = @quoteId AND QuotationID = @quotationId
+                        AND Module_Name = @module;",
+                    new { d.Deductible, d.DeductibleValue, d.DeductibleId, quoteId, quotationId, module = DeductibleModuleName },
+                    transaction: tx, cancellationToken: ct));
+            }
+            else
+            {
+                d.DeductibleId = await db.ExecuteScalarAsync<long>(new CommandDefinition(
+                    @"INSERT INTO [C358413_imguru].[Fire_Deductible_Data]
+                        (QuoteID, QuotationID, Deductible, Deductible_Value, Module_Name)
+                      VALUES (@quoteId, @quotationId, @Deductible, @DeductibleValue, @module);
+                      SELECT CAST(SCOPE_IDENTITY() AS BIGINT);",
+                    new { quoteId, quotationId, d.Deductible, d.DeductibleValue, module = DeductibleModuleName },
+                    transaction: tx, cancellationToken: ct));
+                keepIds.Add(d.DeductibleId);
+            }
+        }
+
+        foreach (var staleId in existingIds.Where(id => !keepIds.Contains(id)))
+        {
+            await db.ExecuteAsync(new CommandDefinition(
+                @"DELETE FROM [C358413_imguru].[Fire_Deductible_Data]
+                  WHERE DeductibleID = @staleId
+                    AND QuoteID = @quoteId AND QuotationID = @quotationId
+                    AND Module_Name = @module;",
+                new { staleId, quoteId, quotationId, module = DeductibleModuleName },
+                transaction: tx, cancellationToken: ct));
+        }
+
+        m.Deductibles = posted;
     }
 
     private static async Task ReplaceAddonsAsync(
