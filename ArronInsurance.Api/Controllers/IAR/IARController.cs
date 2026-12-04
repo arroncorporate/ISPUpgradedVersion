@@ -79,11 +79,12 @@ public sealed class IARController : Controller
         string? companyCodesJson,
         string? addonsJson,
         string? selectedClausesJson,
+        string? deductiblesJson,
         CancellationToken ct)
     {
         KeepOnlyExplicitModelErrors();
         NormalizeNullStrings(model);
-        ReadClientCollections(model, locationsJson, claimsJson, companyCodesJson, addonsJson, selectedClausesJson);
+        ReadClientCollections(model, locationsJson, claimsJson, companyCodesJson, addonsJson, selectedClausesJson, deductiblesJson);
 
         await _repository.PreparePostbackModelAsync(model, ct);
 
@@ -115,11 +116,12 @@ public sealed class IARController : Controller
         string? companyCodesJson,
         string? addonsJson,
         string? selectedClausesJson,
+        string? deductiblesJson,
         CancellationToken ct)
     {
         KeepOnlyExplicitModelErrors();
         NormalizeNullStrings(model);
-        ReadClientCollections(model, locationsJson, claimsJson, companyCodesJson, addonsJson, selectedClausesJson);
+        ReadClientCollections(model, locationsJson, claimsJson, companyCodesJson, addonsJson, selectedClausesJson, deductiblesJson);
 
         await _repository.PreparePostbackModelAsync(model, ct);
 
@@ -499,7 +501,8 @@ public sealed class IARController : Controller
         string? claimsJson,
         string? companyCodesJson,
         string? addonsJson,
-        string? selectedClausesJson)
+        string? selectedClausesJson,
+        string? deductiblesJson = null)
     {
         var options = new JsonSerializerOptions
         {
@@ -539,6 +542,13 @@ public sealed class IARController : Controller
             model.SelectedClauseIds =
                 JsonSerializer.Deserialize<List<string>>(
                     selectedClausesJson, options) ?? [];
+        }
+
+        if (!string.IsNullOrWhiteSpace(deductiblesJson))
+        {
+            model.Deductibles =
+                JsonSerializer.Deserialize<List<IarDeductibleViewModel>>(
+                    deductiblesJson, options) ?? [];
         }
 
         // Claims are authoritative on the server, just as in the legacy

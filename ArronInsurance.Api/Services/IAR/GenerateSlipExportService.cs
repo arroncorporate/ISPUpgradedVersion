@@ -742,6 +742,86 @@ public sealed class GenerateSlipExportService : IGenerateSlipExportService
             ws.Row(r).Height = 18;
         }
 
+        r++;
+
+        // Spacer
+        ws.Cells[r, 1].Style.Border.Left.Style =
+            ExcelBorderStyle.Thin;
+
+        ws.Cells[r, 1].Style.Border.Left.Color.SetColor(
+            borderColor);
+
+        ws.Cells[r, 3].Style.Border.Right.Style =
+            ExcelBorderStyle.Thin;
+
+        ws.Cells[r, 3].Style.Border.Right.Color.SetColor(
+            borderColor);
+
+        r++;
+
+        // ============================================================
+        // DEDUCTIBLES
+        // ============================================================
+
+        ws.Cells[r, 1].Value = "15";
+
+        ws.Cells[r, 2, r, 3].Merge = true;
+
+        ws.Cells[r, 2].Value = "Deductibles";
+
+        XlFill(ws.Cells[r, 1, r, 3], sectionBg);
+
+        XlFont(ws.Cells[r, 1], black, true);
+        XlFont(ws.Cells[r, 2], black, true);
+
+        XlBorder(ws.Cells[r, 1], borderColor);
+        XlBorder(ws.Cells[r, 2, r, 3], borderColor);
+
+        ws.Cells[r, 1].Style.HorizontalAlignment =
+            ExcelHorizontalAlignment.Center;
+
+        ws.Cells[r, 2].Style.HorizontalAlignment =
+            ExcelHorizontalAlignment.Left;
+
+        r++;
+
+        if (model.Deductibles != null)
+        {
+            foreach (var ded in model.Deductibles)
+            {
+                ws.Cells[r, 1].Value = "";
+
+                ws.Cells[r, 2].Value = ded.Deductible ?? "";
+                ws.Cells[r, 3].Value = ded.DeductibleValue ?? "";
+
+                XlFont(ws.Cells[r, 2], black, false);
+                XlFont(ws.Cells[r, 3], black, false);
+
+                XlBorder(ws.Cells[r, 1], borderColor);
+                XlBorder(ws.Cells[r, 2], borderColor);
+                XlBorder(ws.Cells[r, 3], borderColor);
+
+                ws.Cells[r, 2, r, 3].Style.WrapText = true;
+
+                ws.Cells[r, 2, r, 3].Style.HorizontalAlignment =
+                    ExcelHorizontalAlignment.Left;
+
+                ws.Cells[r, 2, r, 3].Style.VerticalAlignment =
+                    ExcelVerticalAlignment.Top;
+
+                // Wrapped text in a normal (non-merged) cell: give the row room.
+                int valueLines = Math.Max(
+                    1,
+                    (int)Math.Ceiling((ded.DeductibleValue ?? "").Length / 55.0));
+                ws.Row(r).Height = Math.Max(18, valueLines * 15);
+
+                r++;
+            }
+        }
+
+
+        r--;
+
         // ============================================================
         // SHEET 1 FINAL FORMATTING
         // ============================================================
@@ -1533,9 +1613,22 @@ td { border:1px solid #dce4f0; padding:8px; vertical-align:top; }
             sb.Append("</div>");
         }
 
+        if (model.HasDeductibles)
+        {
+            sb.Append("<h2>7. DEDUCTIBLES</h2><table><thead><tr><th>Deductible</th><th>Deductible Value</th></tr></thead><tbody>");
+            foreach (var x in model.Deductibles)
+            {
+                sb.Append("<tr>");
+                AddTd(sb, x.Deductible);
+                AddTd(sb, x.DeductibleValue);
+                sb.Append("</tr>");
+            }
+            sb.Append("</tbody></table>");
+        }
+
         if (model.HasNotes)
         {
-            sb.Append("<h2>7. NOTES</h2><div>");
+            sb.Append("<h2>8. NOTES</h2><div>");
             sb.Append(WebUtility.HtmlEncode(model.Notes).Replace("\r\n", "<br/>").Replace("\n", "<br/>"));
             sb.Append("</div>");
         }
@@ -1692,9 +1785,24 @@ td { border:1px solid #dce4f0; padding:8px; vertical-align:top; }
             document.Add(new PdfParagraph(model.SpecialConditions, bodyFont));
         }
 
+        if (model.HasDeductibles)
+        {
+            AddPdfSectionHeader(document, "7. DEDUCTIBLES", titleFont);
+            var dt = new PdfPTable(2) { WidthPercentage = 100 };
+            dt.SetWidths(new[] { 30f, 70f });
+            dt.AddCell(PdfCell("Deductible", headerFont, Element.ALIGN_CENTER, new PdfBaseColor(7, 59, 194)));
+            dt.AddCell(PdfCell("Deductible Value", headerFont, Element.ALIGN_CENTER, new PdfBaseColor(7, 59, 194)));
+            foreach (var x in model.Deductibles)
+            {
+                AddPdfCell(dt, x.Deductible, bodyFont);
+                AddPdfCell(dt, x.DeductibleValue, bodyFont);
+            }
+            document.Add(dt);
+        }
+
         if (model.HasNotes)
         {
-            AddPdfSectionHeader(document, "7. NOTES", titleFont);
+            AddPdfSectionHeader(document, "8. NOTES", titleFont);
             document.Add(new PdfParagraph(model.Notes, bodyFont));
         }
 

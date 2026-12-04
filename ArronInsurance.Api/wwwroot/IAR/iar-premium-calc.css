@@ -704,3 +704,65 @@
 #btnAddonDeselectAll {
     background: #dc2626;
 }
+
+/* deductibles */
+.ded-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 34px;
+    gap: 10px;
+    align-items: start;
+    margin-bottom: 10px;
+}
+
+    .ded-row label {
+        display: block;
+        font-weight: 700;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .ded-row .ded-value {
+        min-height: 64px;
+        resize: vertical;
+    }
+
+.ded-remove {
+    margin-top: 22px;
+    height: 34px;
+    border: 1px solid #f1b5b5;
+    background: #fff5f5;
+    color: #c62828;
+    border-radius: 6px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+    .ded-remove:hover {
+        background: #ffe3e3;
+    }
+
+.ded-add-btn {
+    background: #0739b8;
+    color: #fff;
+    border: 0;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+    .ded-add-btn:hover {
+        background: #052f91;
+    }
+
+@media (max-width: 800px) {
+    .ded-row {
+        grid-template-columns: 1fr 34px;
+    }
+
+        .ded-row .ded-col-value {
+            grid-column: 1 / -1;
+            order: 3;
+        }
+}
