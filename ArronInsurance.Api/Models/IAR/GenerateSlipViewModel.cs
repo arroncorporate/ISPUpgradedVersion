@@ -26,6 +26,7 @@ public sealed class GenerateSlipViewModel
     public List<ClaimCompanyViewModel> ClaimCompanies { get; set; } = new();
     public List<AddonViewModel> Addons { get; set; } = new();
     public List<string> Clauses { get; set; } = new();
+    public List<DeductibleViewModel> Deductibles { get; set; } = new();
 
     public decimal TotalBuilding { get; set; }
     public decimal TotalPlantAndMachinery { get; set; }
@@ -37,6 +38,7 @@ public sealed class GenerateSlipViewModel
     public bool HasClaims => ClaimCompanies.Count > 0;
     public bool HasAddons => Addons.Count > 0;
     public bool HasClauses => Clauses.Count > 0;
+    public bool HasDeductibles => Deductibles.Count > 0;
     public bool HasSpecialConditions => !string.IsNullOrWhiteSpace(SpecialConditions);
     public bool HasNotes => !string.IsNullOrWhiteSpace(Notes);
 
@@ -84,6 +86,12 @@ public sealed class AddonViewModel
 {
     public string AddonName { get; set; } = "";
     public string AddonValue { get; set; } = "";
+}
+
+public sealed class DeductibleViewModel
+{
+    public string Deductible { get; set; } = "";
+    public string DeductibleValue { get; set; } = "";
 }
 
 public sealed class GenerateSlipMailRequest

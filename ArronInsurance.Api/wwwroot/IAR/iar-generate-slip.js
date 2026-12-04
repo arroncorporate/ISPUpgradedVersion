@@ -288,6 +288,25 @@
         clausesSection.hidden = clauses.length === 0;
         clausesBody.innerHTML = clauses.map(name => `<tr><td class="clause-name">${esc(name)}</td></tr>`).join('');
 
+        // -----------------------------
+        // DEDUCTIBLES
+        // -----------------------------
+        const deductibles = arr(pick(model, 'Deductibles', 'deductibles'))
+            .map(x => ({
+                name: String(pick(x, 'Deductible', 'deductible') || '').trim(),
+                value: String(pick(x, 'DeductibleValue', 'deductibleValue') || '').trim()
+            }))
+            .filter(x => x.name || x.value);
+        const deductiblesSection = document.getElementById('deductiblesSection');
+        if (deductiblesSection) {
+            deductiblesSection.hidden = false;
+            document.getElementById('deductiblesBody').innerHTML = deductibles.length
+                ? deductibles
+                    .map(x => `<tr><td class="left">${esc(x.name)}</td><td class="left pre-line">${esc(x.value)}</td></tr>`)
+                    .join('')
+                : '<tr><td colspan="2">No deductibles saved.</td></tr>';
+        }
+
         const specialConditions = pick(model, 'SpecialConditions', 'specialConditions');
         const notes = pick(model, 'Notes', 'notes');
         document.getElementById('specialText').textContent = specialConditions || 'No special conditions.';
