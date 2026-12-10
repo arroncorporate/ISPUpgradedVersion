@@ -125,3 +125,32 @@ public sealed class EngineeringAboveGenerateSlipMailRequest
     public string KeepExcel { get; set; } = "1";
     public string KeepPdf { get; set; } = "1";
 }
+
+// ---------------------------------------------------------------------------------------------
+//  ADD TO COMPARE: what each insurance company answered to the EAR RFQ (same shape as PEEI / Marine)
+// ---------------------------------------------------------------------------------------------
+public sealed class EngineeringAboveRfqDetailDto
+{
+    public string SectionCode { get; set; } = "";      // e.g. EAR_ADDON / EAR_CLAUSE / EAR_SPECIAL_CONDITION
+    public string ItemKey { get; set; } = "";          // ADDON_1, CLAUSE_2, SPECIAL_1 ...
+    public string ItemDescription { get; set; } = "";
+    public bool? Agreed { get; set; }                  // null = not answered
+    public string Remark { get; set; } = "";
+}
+
+public sealed class EngineeringAboveRfqCompanyDto
+{
+    public int CompanyId { get; set; }                 // Ins_CompanyId (the page resolves the name from /api/insurance-company-rfq/companies)
+    public string CompanyName { get; set; } = "";
+    public long AssignmentId { get; set; }
+    public long ResponseId { get; set; }               // 0 = no response yet
+    public string ResponseStatus { get; set; } = "";
+    public DateTime? SentDate { get; set; }
+    public DateTime? ResponseDate { get; set; }
+    public string RecipientEmails { get; set; } = "";
+    public string PremiumInclGst { get; set; } = "";
+    public string Capacity { get; set; } = "";
+    public string OverallRemark { get; set; } = "";
+    public Dictionary<string, string> Fields { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public List<EngineeringAboveRfqDetailDto> Details { get; set; } = new();
+}

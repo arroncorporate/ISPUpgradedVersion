@@ -1,0 +1,310 @@
+﻿/* SAT - Insurance Company Comparison page (add-to-compare.html). Styles copied from the IAR comparison page. */
+.compare-page {
+    padding: 24px;
+    max-width: 1600px;
+    margin: auto;
+}
+
+.compare-card {
+    background: #fff;
+    border: 1px solid #e1e5eb;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.compare-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+    .compare-heading h2 {
+        margin: 0;
+        color: #24344d;
+        font-size: 22px;
+    }
+
+.compare-meta {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+/* The company-name header row and the first (Particulars) column stay fixed;
+   only the rows underneath scroll. */
+.compare-scroll {
+    overflow: auto;
+    width: 100%;
+    max-height: 70vh;
+}
+
+.compare-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+}
+
+    .compare-table th,
+    .compare-table td {
+        box-sizing: border-box;
+        border-right: 1px solid #e5e7eb;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 12px 14px;
+        text-align: left;
+        vertical-align: top;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+        .compare-table th:first-child,
+        .compare-table td:first-child {
+            width: auto; /* real width comes from the <colgroup> (30% of the visible area) */
+            min-width: 260px;
+            position: sticky;
+            left: 0;
+            background: #f8fafc;
+            z-index: 1;
+        }
+
+        .compare-table th:not(:first-child),
+        .compare-table td:not(:first-child) {
+            width: auto; /* 3 company columns share the remaining 70%; more scroll sideways */
+            min-width: 220px;
+        }
+
+    .compare-table thead th {
+        background: #17365d;
+        color: white;
+        font-weight: 600;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        line-height: 1.4;
+        min-height: 48px;
+    }
+
+        .compare-table thead th:first-child {
+            background: #17365d;
+            z-index: 3;
+        }
+
+    .compare-table tr:first-child th {
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .compare-table th:first-child,
+    .compare-table td:first-child {
+        border-left: 1px solid #e5e7eb;
+    }
+
+.section-title {
+    background: #eaf0f7;
+    color: #17365d;
+    font-weight: 700;
+    padding: 13px;
+    margin-top: 22px;
+    border-left: 4px solid #17365d;
+}
+
+.item-name {
+    font-weight: 600;
+    color: #26364a;
+}
+
+.item-key {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.status-agreed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-not-agreed {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status-pending {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.status-remark {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.response-cell {
+    transition: background .2s ease;
+}
+
+    .response-cell.new-response {
+        background: #fff7cc;
+    }
+
+    .response-cell.agreed-cell {
+        background: #f0fdf4;
+    }
+
+    .response-cell.not-agreed-cell {
+        background: #fff1f2;
+    }
+
+.remark-text {
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+/* Keep insurer decision and remark on the same line */
+.response-inline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+
+    .response-inline .status {
+        margin: 0;
+        flex: 0 0 auto;
+    }
+
+    .response-inline .remark-text {
+        flex: 1 1 150px;
+        min-width: 0;
+    }
+
+.compare-table .response-cell {
+    min-width: 220px;
+}
+
+.summary-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: #17365d;
+}
+
+.overall-remark {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #475569;
+}
+
+.compare-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+.compare-btn {
+    border: 0;
+    border-radius: 6px;
+    padding: 10px 17px;
+    cursor: pointer;
+    background: #17365d;
+    color: white;
+}
+
+    .compare-btn.secondary {
+        background: #64748b;
+    }
+
+.loading,
+.empty-message {
+    padding: 30px;
+    text-align: center;
+    color: #64748b;
+}
+
+@media(max-width: 768px) {
+    .compare-page {
+        padding: 12px;
+    }
+
+    .compare-card {
+        padding: 12px;
+    }
+}
+
+/* ---------- Sum Insured & Premium of the quotation (shown once above the comparison) ---------- */
+.q-card {
+    background: #fff;
+    border: 1px solid #e1e5eb;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-top: 22px;
+}
+
+.q-title {
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #0b3cc1;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.q-field {
+    margin-bottom: 12px;
+}
+
+    .q-field label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+.q-value {
+    background: #f1f5f9;
+    border: 1px solid #d5dbe5;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #1f2937;
+    min-height: 40px;
+}
+
+    .q-value.q-strong {
+        font-weight: 700;
+    }
+
+.q-grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+@media(max-width: 768px) {
+    .q-grid2 {
+        grid-template-columns: 1fr;
+    }
+}

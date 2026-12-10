@@ -9,7 +9,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js"></script>
     <script src="/js/msal-config.js"></script>
-    <link rel="stylesheet" href="/SAT/sat-generate-slip.css?v=20261013-1">
+    <link rel="stylesheet" href="/SAT/sat-generate-slip.css?v=20261204-1">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
@@ -43,6 +43,8 @@
             <button class="sat-btn btn-blue" id="exportWord" type="button"><span aria-hidden="true">&#9635;</span> Export Word</button>
             <button class="sat-btn btn-red" id="exportPdf" type="button"><span aria-hidden="true">&#9635;</span> Export PDF</button>
             <button class="sat-btn btn-purple" id="openEmail" type="button"><span aria-hidden="true">&#9993;</span> Send Mail</button>
+            <button class="sat-btn btn-blue" id="openInsuranceCompanyButton" type="button"><span aria-hidden="true">&#9993;</span> Send to Insurance Company</button>
+            <button class="sat-btn btn-purple" id="addToCompareButton" type="button"><span aria-hidden="true">&#8644;</span> Add To Compare</button>
             <button type="button" id="connectMicrosoft365Button" class="sat-btn btn-save">
                 Connect Microsoft 365
             </button>
@@ -131,16 +133,53 @@ Adani Insurance.</textarea>
                     <div class="sat-mail-error" id="mailError" role="alert" hidden></div>
                     <footer class="sat-mail-footer">
                         <button class="sat-btn btn-blue" id="sendEmail" type="submit">Send Mail</button>
-                        
+
                         <button class="sat-btn secondary" id="cancelEmail" type="button">Cancel</button>
                     </footer>
                 </form>
             </section>
         </div>
+
+        <!-- SAT - Send to Insurance Company (company -> recipients -> mail via Microsoft 365 -> RFQ assignment) -->
+        <div class="sat-mail-overlay" id="insurerOverlay" hidden>
+            <section class="sat-mail-dialog sat-insurer-dialog" role="dialog" aria-modal="true" aria-labelledby="insurerTitle">
+                <header class="sat-mail-header">
+                    <div class="sat-mail-brand">
+                        <span aria-hidden="true">&#9993;</span>
+                        <div>
+                            <strong id="insurerTitle">Send to Insurance Company</strong>
+                            <div class="sat-insurer-sub">Share the SAT quotation with the selected insurer</div>
+                        </div>
+                    </div>
+                    <button class="sat-mail-close" id="closeInsurer" type="button" aria-label="Close">&times;</button>
+                </header>
+                <div class="sat-insurer-body">
+                    <div class="sat-insurer-field">
+                        <label for="insurerSelect">Insurance Company</label>
+                        <select id="insurerSelect">
+                            <option value="">Select Insurance Company</option>
+                        </select>
+                    </div>
+                    <div class="sat-insurer-recipient-head">
+                        <div>
+                            <label>Select Recipients</label>
+                            <p>Choose who should receive this RFQ</p>
+                        </div>
+                        <button type="button" id="insurerSelectAll">Select All</button>
+                    </div>
+                    <div id="insurerRecipients" class="sat-insurer-recipients">Select an insurance company first.</div>
+                    <div id="insurerMessage" class="sat-insurer-status" role="status"></div>
+                </div>
+                <footer class="sat-mail-footer">
+                    <button class="sat-btn btn-blue" id="sendInsurerRfq" type="button">Send RFQ</button>
+                    <button class="sat-btn secondary" id="cancelInsurer" type="button">Cancel</button>
+                </footer>
+            </section>
+        </div>
     </main>
     <script src="/js/dashboard.js?v=6"></script>
     <!--<script src="/js/menu.js"></script>-->
-    <script src="/SAT/generate-slip.js?v=20261013-2"></script>
+    <script src="/SAT/generate-slip.js?v=20261204-1"></script>
 
     <!-- Populated fresh by printSlip() in generate-slip.js on every click,
          isolated from the page's live state. Hidden on screen; shown exclusively

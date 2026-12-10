@@ -246,6 +246,7 @@
             if (!window.confirm('Do you want to generate a slip for this quotation?')) return;
             void generateSlip();
         });
+        $('addCompare').addEventListener('click', addToCompare);
         $('cancelQuotation').addEventListener('click', () => {
             window.location.assign(`/Marine/view-quotation?Info=${state.productId}`);
         });
@@ -1411,6 +1412,27 @@
         }
     }
 
+    // Opens the comparison page: what each insurance company answered for the RFQ sent from Generate Slip.
+    function addToCompare() {
+        if (state.quoteId === null || state.quotationId === null) {
+            showSaveMessage('Please save the quotation first before adding to compare.', false);
+            return;
+        }
+        if (!state.quotationLoaded) {
+            showSaveMessage('The saved quotation has not loaded successfully. Reload it before adding to compare.', false);
+            return;
+        }
+        if (state.hasUnsavedChanges &&
+            !window.confirm('You have unsaved changes. Open the comparison without saving them?')) return;
+
+        const query = new URLSearchParams({
+            Info: String(state.productId),
+            quoteId: String(state.quoteId),
+            quotationId: String(state.quotationId)
+        });
+        window.location.assign(`/Marine/AddToCompare.html?${query}`);
+    }
+
     async function generateSlip() {
         if (state.quoteId !== null && !state.quotationLoaded) {
             showSaveMessage('The saved quotation has not loaded successfully. Reload it before generating a slip.', false);
@@ -1642,6 +1664,8 @@
             : state.quoteId === null ? 'Save Quotation' : 'Update Quotation';
         saveButton.disabled = state.isSaving || quotationIsLoading;
         slipButton.disabled = state.isSaving || quotationIsLoading;
+        const compareButton = $('addCompare');
+        //if (compareButton) compareButton.end = state.isSaving || quotationIsLoading;
         document.querySelectorAll(
             '[data-open-dialog="locationDialog"], [data-open-dialog="locationViewDialog"], ' +
             '[data-open-dialog="claimDialog"], [data-open-dialog="claimViewDialog"]'

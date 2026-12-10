@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Marine Insurance Company Comparison</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/Marine/AddToCompare.css?v=20261209-7">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <img src="/Adani_Logo.png" height="100" alt="Adani Logo">
+        </div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <div id="dynamicMenu">
+            <a href="/Default.html" class="menu-item">Home</a>
+            <a href="/Marine/view-quotation" class="menu-item">View Marine Quotations</a>
+        </div>
+    </nav>
+
+    <div class="compare-page">
+        <div class="compare-card">
+            <div class="compare-heading">
+                <div>
+                    <h2>Marine &ndash; Insurance Company Comparison</h2>
+                    <div class="compare-meta" id="quoteInfo">Loading quotation details...</div>
+                </div>
+                <span id="responseSummary"></span>
+            </div>
+
+            <div id="comparisonContent" class="loading">Loading insurance company responses...</div>
+
+            <div class="compare-actions">
+                <button type="button" id="btnCompareBack" class="compare-btn secondary">Back</button>
+                <button type="button" id="btnCompareRefresh" class="compare-btn">Refresh</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/Marine/AddToCompare.js?v=20261209-7"></script>
+    <script src="/js/dashboard.js?v=5"></script>
+</body>
+</html>

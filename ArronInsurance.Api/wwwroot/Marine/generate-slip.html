@@ -54,6 +54,12 @@
             <button class="action-button pdf" type="button" data-action="export-pdf">
                 <span aria-hidden="true">&#9635;</span> Export PDF
             </button>
+            <button class="action-button qi-insured-btn" id="openSendToInsured" type="button">
+                <span aria-hidden="true">&#128101;</span> Send to Insured
+            </button>
+            <button class="action-button mail" id="openInsuranceCompanyButton" type="button">
+                <span aria-hidden="true">&#9993;</span> Send to Insurance Company
+            </button>
             <button class="action-button mail" id="openMail" type="button">
                 <span aria-hidden="true">&#9993;</span> Send
                 Mail
@@ -270,14 +276,58 @@ Adani Insurance</textarea>
                 </footer>
             </form>
         </section>
+
+        <!-- MARINE - Send to Insurance Company popup (company -> recipients -> mail via Microsoft 365 -> RFQ assignment).
+             Same popup as the PEEI slip. -->
+        <div id="insuranceCompanyOverlay" class="mail-overlay" hidden>
+            <div class="cgl-insurance-modal" id="insuranceCompanyPopup" role="dialog" aria-modal="true" aria-labelledby="insuranceCompanyTitle">
+                <header class="cgl-insurance-modal-header">
+                    <div class="cgl-insurance-modal-title">
+                        <span class="cgl-insurance-modal-icon">&#x2709;</span>
+                        <div>
+                            <h2 id="insuranceCompanyTitle">Send to Insurance Company</h2>
+                            <p>Share quotation details with the selected insurer</p>
+                        </div>
+                    </div>
+                    <button type="button" id="closeInsuranceCompanyPopup" class="cgl-insurance-close" aria-label="Close">&times;</button>
+                </header>
+
+                <div class="cgl-insurance-modal-body">
+                    <div class="cgl-insurance-field">
+                        <label for="insuranceCompanySelect">Insurance Company</label>
+                        <select id="insuranceCompanySelect">
+                            <option value="">Select Insurance Company</option>
+                        </select>
+                    </div>
+
+                    <div class="cgl-insurance-recipient-heading">
+                        <div>
+                            <label>Select Recipients</label>
+                            <p>Choose who should receive this RFQ</p>
+                        </div>
+                        <button type="button" id="insuranceCompanySelectAll">Select All</button>
+                    </div>
+
+                    <div id="insuranceCompanyRecipients" class="cgl-insurance-recipients">Select an insurance company first.</div>
+                    <div id="insuranceCompanyMessage" class="cgl-insurance-status" role="status"></div>
+                </div>
+
+                <footer class="cgl-insurance-modal-footer">
+                    <button type="button" id="sendToInsuranceCompanyButton" class="cgl-insurance-send-btn">
+                        <span>Send RFQ</span><span aria-hidden="true">&rarr;</span>
+                    </button>
+                    <button type="button" id="cancelInsuranceCompanyPopup" class="cgl-insurance-cancel-btn">Cancel</button>
+                </footer>
+            </div>
+        </div>
     </main>
 
     <!--<script src="/js/menu.js"></script>-->
     <script src="/js/dashboard.js?v=5"></script>
     <script src="/js/outlook-graph-config.js?v=20261013-graph2"></script>
     <script src="/js/outlook-draft.js?v=20261015-remove-hint1"></script>
-    <script src="/Marine/generate-slip.js?v=20261015-mail-fit1"></script>
-    
+    <script src="/Marine/generate-slip.js?v=20261209-insurer1"></script>
+
 </body>
 
 </html>

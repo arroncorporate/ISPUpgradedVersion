@@ -56,6 +56,28 @@ public sealed class EngineeringAboveGenerateSlipController : Controller
         return Ok(model);
     }
 
+    // Add To Compare page: the quotation as asked (clauses, add-ons, premium ...). Read only: does not mark the slip generated.
+    [HttpGet("CompareData")]
+    public async Task<IActionResult> CompareData(long quoteId, long quotationId, int productId = 0, CancellationToken ct = default)
+    {
+        if (quoteId <= 0 || quotationId <= 0)
+            return BadRequest(new { message = "quoteId and quotationId are required." });
+        var model = await _service.LoadForCompareAsync(quoteId, quotationId, productId, ct);
+        if (model == null) return NotFound(new { message = "No quotation record found." });
+        return Ok(model);
+    }
+
+    // Add To Compare page: every insurance company the EAR RFQ was sent to and what it answered
+    // (same JSON as /api/peei/rfq-comparison: { success, data: [ ... ] }).
+    [HttpGet("RfqComparison")]
+    public async Task<IActionResult> RfqComparison(long quoteId, long quotationId, CancellationToken ct = default)
+    {
+        if (quotationId <= 0)
+            return BadRequest(new { success = false, message = "A valid quotationId is required." });
+        var data = await _service.GetRfqComparisonAsync(quoteId, quotationId, ct);
+        return Ok(new { success = true, data });
+    }
+
     [HttpGet("email-recipients")]
     public async Task<IActionResult> SearchEmailRecipients(
         [FromQuery] string searchTerm, CancellationToken ct = default)

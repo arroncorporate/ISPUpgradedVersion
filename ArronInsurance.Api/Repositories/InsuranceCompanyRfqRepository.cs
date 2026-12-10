@@ -1,9 +1,9 @@
-
 using ArronInsurance.Api.DTOs;
 using ArronInsurance.Api.DTOs.InsuranceCompanyRfq;
 using IAR.MVC10.Data;
 using IAR.MVC10.Services.IAR;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Logging;
 using System.Data;
 namespace ArronInsurance.Api.Repositories
 {
@@ -13,11 +13,23 @@ namespace ArronInsurance.Api.Repositories
         private readonly IConfiguration _configuration;
         private readonly IIARRepository _iarRepository;
         private readonly ICglRepository _cglRepository;
-        public InsuranceCompanyRfqRepository(IConfiguration configuration, IIARRepository iarRepository, ICglRepository cglRepository)
+        private readonly ILogger<InsuranceCompanyRfqRepository> _logger;
+        private readonly ArronInsurance.Api.Peei.Services.IPEEIGenerateSlip_Service _peeiSlipService;
+        private readonly ArronInsurance.Api.Services.ISatService _satService;
+        public InsuranceCompanyRfqRepository(
+            IConfiguration configuration,
+            IIARRepository iarRepository,
+            ICglRepository cglRepository,
+            ILogger<InsuranceCompanyRfqRepository> logger,
+            ArronInsurance.Api.Peei.Services.IPEEIGenerateSlip_Service peeiSlipService,
+            ArronInsurance.Api.Services.ISatService satService)
         {
             _configuration = configuration;
             _iarRepository = iarRepository;
             _cglRepository = cglRepository;
+            _logger = logger;
+            _peeiSlipService = peeiSlipService;
+            _satService = satService;
         }
 
         private string ConnectionString =>
@@ -239,6 +251,8 @@ namespace ArronInsurance.Api.Repositories
 
             if (productCode != "CGL" &&
                 productCode != "IAR" &&
+                productCode != "PEEI" &&
+                productCode != "SAT" &&
                 productCode != "ALL")
                 throw new ArgumentException("Invalid product code.");
 
@@ -329,53 +343,110 @@ ORDER BY SentDate DESC;";
                     Status = item.Status
                 };
 
-                if (item.ProductCode == "CGL")
+                // One quotation that cannot be read must not take the whole list down:
+                // log it and keep the basic assignment row (PEEI / SAT rows are completed by the portal itself).
+                try
                 {
-                    var quote = await _cglRepository.GetQuoteAsync(
-      checked((int)item.QuoteId),
-      checked((int)item.QuotationId),
-      cancellationToken);
-
-                    if (quote != null)
+                    if (item.ProductCode == "CGL")
                     {
-                        dto = new InsuranceCompanyRfqDto
+                        var quote = await _cglRepository.GetQuoteAsync(
+          checked((int)item.QuoteId),
+          checked((int)item.QuotationId),
+          cancellationToken);
+
+                        if (quote != null)
                         {
-                            AssignmentId = item.AssignmentId,
-                            QuoteId = item.QuoteId,
-                            QuotationId = item.QuotationId,
-                            ProductCode = "CGL",
-                            SentDate = item.SentDate,
-                            Status = item.Status,
-                            QuoteNumber = quote.QuoteNumber ?? "",
-                            InsuredName = quote.InsuredName ?? "",
-                            Period = $"{quote.InceptionDate:dd-MMM-yyyy} to {quote.ExpiryDate:dd-MMM-yyyy}",
-                            SumInsured = quote.SumInsured.ToString("N2")
-                        };
+                            dto = new InsuranceCompanyRfqDto
+                            {
+                                AssignmentId = item.AssignmentId,
+                                QuoteId = item.QuoteId,
+                                QuotationId = item.QuotationId,
+                                ProductCode = "CGL",
+                                SentDate = item.SentDate,
+                                Status = item.Status,
+                                QuoteNumber = quote.QuoteNumber ?? "",
+                                InsuredName = quote.InsuredName ?? "",
+                                Period = $"{quote.InceptionDate:dd-MMM-yyyy} to {quote.ExpiryDate:dd-MMM-yyyy}",
+                                SumInsured = quote.SumInsured.ToString("N2")
+                            };
+                        }
+                    }
+                    else if (item.ProductCode == "IAR")
+                    {
+                        var iar = await _iarRepository.LoadAsync(
+                            item.QuotationId,
+                            item.QuoteId,
+                            cancellationToken);
+
+                        if (iar != null)
+                        {
+                            dto = new InsuranceCompanyRfqDto
+                            {
+                                AssignmentId = item.AssignmentId,
+                                QuoteId = item.QuoteId,
+                                QuotationId = item.QuotationId,
+                                ProductCode = "IAR",
+                                SentDate = item.SentDate,
+                                Status = item.Status,
+                                QuoteNumber = iar.UniqueNumber ?? "",
+                                InsuredName = iar.InsuredName ?? "",
+                                Period = $"{iar.InceptionDate} to {iar.ExpiryDate}",
+                                SumInsured = (iar.Locations?.Sum(x => x.TotalSumInsured) ?? 0m).ToString("N2")
+                            };
+                        }
+                    }
+                    else if (item.ProductCode == "PEEI")
+                    {
+                        var peei = await _peeiSlipService.GetSlipAsync(item.QuoteId, item.QuotationId);
+
+                        if (peei != null)
+                        {
+                            dto = new InsuranceCompanyRfqDto
+                            {
+                                AssignmentId = item.AssignmentId,
+                                QuoteId = item.QuoteId,
+                                QuotationId = item.QuotationId,
+                                ProductCode = "PEEI",
+                                SentDate = item.SentDate,
+                                Status = item.Status,
+                                QuoteNumber = peei.QuoteNumber ?? "",
+                                InsuredName = peei.InsuredName ?? "",
+                                Period = peei.PolicyPeriod ?? "",
+                                SumInsured = peei.SumInsured ?? ""
+                            };
+                        }
+                    }
+                    else if (item.ProductCode == "SAT")
+                    {
+                        // SAT keys only off QuotationId
+                        var sat = await _satService.GetQuotationAsync(item.QuotationId);
+
+                        if (sat != null)
+                        {
+                            dto = new InsuranceCompanyRfqDto
+                            {
+                                AssignmentId = item.AssignmentId,
+                                QuoteId = item.QuoteId,
+                                QuotationId = item.QuotationId,
+                                ProductCode = "SAT",
+                                SentDate = item.SentDate,
+                                Status = item.Status,
+                                QuoteNumber = sat.QuoteNumber ?? "",
+                                InsuredName = sat.InsuredName ?? "",
+                                Period = sat.PeriodFrom.HasValue && sat.PeriodTo.HasValue
+                                    ? $"{sat.PeriodFrom:dd-MMM-yyyy} to {sat.PeriodTo:dd-MMM-yyyy}"
+                                    : "",
+                                SumInsured = sat.SumInsured.ToString("N2")
+                            };
+                        }
                     }
                 }
-                else if (item.ProductCode == "IAR")
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    var iar = await _iarRepository.LoadAsync(
-                        item.QuotationId,
-                        item.QuoteId,
-                        cancellationToken);
-
-                    if (iar != null)
-                    {
-                        dto = new InsuranceCompanyRfqDto
-                        {
-                            AssignmentId = item.AssignmentId,
-                            QuoteId = item.QuoteId,
-                            QuotationId = item.QuotationId,
-                            ProductCode = "IAR",
-                            SentDate = item.SentDate,
-                            Status = item.Status,
-                            QuoteNumber = iar.UniqueNumber ?? "",
-                            InsuredName = iar.InsuredName ?? "",
-                            Period = $"{iar.InceptionDate} to {iar.ExpiryDate}",
-                            SumInsured = (iar.Locations?.Sum(x => x.TotalSumInsured) ?? 0m).ToString("N2")
-                        };
-                    }
+                    _logger.LogError(
+                        ex,
+                        "RFQ details could not be loaded for AssignmentId {AssignmentId} ({ProductCode}, QuoteId {QuoteId}, QuotationId {QuotationId}).",
+                        item.AssignmentId, item.ProductCode, item.QuoteId, item.QuotationId);
                 }
 
                 rfqs.Add(dto);
@@ -476,7 +547,7 @@ ORDER BY SentDate DESC;";
         //        }
 
 
-        public async Task<InsuranceCompanyRfqResponseSaveResultDto>SaveInsuranceCompanyRfqResponseAsync(long assignmentId,InsuranceCompanyRfqResponseSaveRequest request,int loginId,CancellationToken cancellationToken = default)
+        public async Task<InsuranceCompanyRfqResponseSaveResultDto> SaveInsuranceCompanyRfqResponseAsync(long assignmentId, InsuranceCompanyRfqResponseSaveRequest request, int loginId, CancellationToken cancellationToken = default)
         {
             if (assignmentId <= 0)
                 throw new ArgumentException("Invalid AssignmentId.");

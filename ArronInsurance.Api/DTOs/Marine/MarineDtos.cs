@@ -208,3 +208,32 @@ public sealed record MarineQuoteResponse(
     IReadOnlyList<IReadOnlyDictionary<string, object?>> Claims,
     IReadOnlyList<IReadOnlyDictionary<string, object?>> SpecialConditions,
     IReadOnlyList<MarineFreeformConditionDto> FreeformSpecialConditions);
+
+/// <summary>One item-wise answer of an insurer to the Marine RFQ (clause / special condition ...).</summary>
+public sealed class MarineRfqDetailDto
+{
+    public string SectionCode { get; set; } = "";      // e.g. MARINE_CLAUSE / MARINE_SPECIAL_CONDITION
+    public string ItemKey { get; set; } = "";          // CLAUSE_1, SPECIAL_1 ...
+    public string ItemDescription { get; set; } = "";
+    public bool? Agreed { get; set; }                  // null = not answered
+    public string Remark { get; set; } = "";
+}
+
+/// <summary>One insurance company column of the Marine Add To Compare page (same shape as the PEEI one).</summary>
+public sealed class MarineRfqCompanyDto
+{
+    public int CompanyId { get; set; }                 // Ins_CompanyId (the page resolves the name from /api/insurance-company-rfq/companies)
+    public string CompanyName { get; set; } = "";
+    public long AssignmentId { get; set; }
+    public long ResponseId { get; set; }               // 0 = no response yet
+    public string ResponseStatus { get; set; } = "";
+    public DateTime? SentDate { get; set; }
+    public DateTime? ResponseDate { get; set; }
+    public string RecipientEmails { get; set; } = "";
+    public string PremiumInclGst { get; set; } = "";
+    public string Capacity { get; set; } = "";
+    public string OverallRemark { get; set; } = "";
+    // every saved response field (PREMIUM_INCL_GST, CAPACITY, ... )
+    public Dictionary<string, string> Fields { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public List<MarineRfqDetailDto> Details { get; set; } = new();
+}

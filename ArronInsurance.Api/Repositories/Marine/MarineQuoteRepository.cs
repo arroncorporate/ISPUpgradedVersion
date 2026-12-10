@@ -266,6 +266,228 @@ public sealed class MarineQuoteRepository : IMarineQuoteRepository
             : null;
     }
 
+    // =====================================================================
+    //  ADD TO COMPARE PAGE  (insurer responses to the Marine RFQ)
+    //  Same tables as the PEEI comparison - the common insurance-company RFQ module (dbo schema):
+    //  RFQ_InsuranceCompany_Assignment -> _Response -> _Response_Detail / _Response_Field.
+    //  Nothing new is created; only the product filter differs (ProductCode like 'MARINE%').
+    //  One entry per insurance company; when several recipients of one company were mailed,
+    //  the answered assignment (latest response) is shown.
+    // =====================================================================
+    private const string RfqProductCodePattern = "MARINE%";
+
+    private sealed class RfqHeadRow
+    {
+        public long AssignmentId; public int CompanyId; public string Email = ""; public DateTime? SentDate;
+        public string AssignmentStatus = ""; public long ResponseId; public string ResponseStatus = "";
+        public DateTime? ResponseDate;
+    }
+
+    public async Task<IReadOnlyList<MarineRfqCompanyDto>> GetRfqComparisonAsync(
+        long quoteId,
+        long quotationId,
+        CancellationToken cancellationToken = default)
+    {
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken);
+
+        const string headSql = """
+            SELECT a.AssignmentId, a.Ins_CompanyId, a.RecipientEmail, a.SentDate, a.Status AS AssignmentStatus,
+                   r.ResponseId, r.ResponseStatus, r.CreatedDate AS ResponseCreated, r.UpdatedDate AS ResponseUpdated
+            FROM dbo.RFQ_InsuranceCompany_Assignment a
+            LEFT JOIN dbo.RFQ_InsuranceCompany_Response r ON r.AssignmentId = a.AssignmentId
+            WHERE (@Q = 0 OR a.QuoteId = @Q) AND a.QuotationId = @N AND a.ProductCode LIKE @P
+            ORDER BY a.Ins_CompanyId, a.SentDate DESC, a.AssignmentId DESC
+            """;
+
+        var rows = await RfqQueryAsync(
+            connection,
+            headSql,
+            parameters =>
+            {
+                parameters.Add("@Q", SqlDbType.BigInt).Value = quoteId;
+                parameters.Add("@N", SqlDbType.BigInt).Value = quotationId;
+                parameters.Add("@P", SqlDbType.NVarChar, 50).Value = RfqProductCodePattern;
+            },
+            reader => new RfqHeadRow
+            {
+                AssignmentId = RfqLong(reader, "AssignmentId"),
+                CompanyId = (int)RfqLong(reader, "Ins_CompanyId"),
+                Email = RfqString(reader, "RecipientEmail"),
+                SentDate = RfqDate(reader, "SentDate"),
+                AssignmentStatus = RfqString(reader, "AssignmentStatus"),
+                ResponseId = RfqLong(reader, "ResponseId"),
+                ResponseStatus = RfqString(reader, "ResponseStatus"),
+                ResponseDate = RfqDate(reader, "ResponseUpdated") ?? RfqDate(reader, "ResponseCreated")
+            },
+            cancellationToken);
+
+        var companies = new List<MarineRfqCompanyDto>();
+        foreach (var group in rows.GroupBy(x => x.CompanyId).OrderBy(x => x.Key))
+        {
+            var best = group.Where(x => x.ResponseId > 0).OrderByDescending(x => x.ResponseDate).FirstOrDefault()
+                ?? group.First();
+            companies.Add(new MarineRfqCompanyDto
+            {
+                CompanyId = group.Key,
+                AssignmentId = best.AssignmentId,
+                ResponseId = best.ResponseId,
+                ResponseStatus = best.ResponseId > 0 ? best.ResponseStatus : best.AssignmentStatus,
+                SentDate = group.Min(x => x.SentDate),
+                ResponseDate = best.ResponseId > 0 ? best.ResponseDate : null,
+                RecipientEmails = string.Join(", ", group.Select(x => x.Email)
+                    .Where(e => !string.IsNullOrWhiteSpace(e))
+                    .Distinct(StringComparer.OrdinalIgnoreCase))
+            });
+        }
+
+        var responseIds = companies.Where(c => c.ResponseId > 0).Select(c => c.ResponseId).Distinct().ToList();
+        if (responseIds.Count == 0)
+            return companies;
+
+        var inList = string.Join(",", responseIds.Select((_, index) => "@R" + index));
+        void BindIds(SqlParameterCollection parameters)
+        {
+            for (var index = 0; index < responseIds.Count; index++)
+                parameters.Add("@R" + index, SqlDbType.BigInt).Value = responseIds[index];
+        }
+
+        var details = await RfqQueryAsync(
+            connection,
+            $"""
+            SELECT ResponseId, SectionCode, ItemKey, ItemDescription, Agreed, Remark
+            FROM dbo.RFQ_InsuranceCompany_Response_Detail
+            WHERE ResponseId IN ({inList}) ORDER BY ResponseDetailId
+            """,
+            BindIds,
+            reader =>
+            {
+                var agreed = RfqOrdinal(reader, "Agreed");
+                return (ResponseId: RfqLong(reader, "ResponseId"),
+                    Item: new MarineRfqDetailDto
+                    {
+                        SectionCode = RfqString(reader, "SectionCode"),
+                        ItemKey = RfqString(reader, "ItemKey"),
+                        ItemDescription = RfqString(reader, "ItemDescription"),
+                        Agreed = agreed < 0 || reader.IsDBNull(agreed) ? null : Convert.ToBoolean(reader.GetValue(agreed)),
+                        Remark = RfqString(reader, "Remark")
+                    });
+            },
+            cancellationToken);
+
+        var fields = await RfqQueryAsync(
+            connection,
+            $"""
+            SELECT ResponseId, FieldCode, FieldValue
+            FROM dbo.RFQ_InsuranceCompany_Response_Field WHERE ResponseId IN ({inList})
+            """,
+            BindIds,
+            reader => (ResponseId: RfqLong(reader, "ResponseId"),
+                Code: RfqString(reader, "FieldCode").ToUpperInvariant(),
+                Value: RfqString(reader, "FieldValue")),
+            cancellationToken);
+
+        // The portal saves the Overall Remark on the response record itself (not as a response field).
+        // Read whichever "...Remark..." column the response table has, preferring one named "overall".
+        var headerRemarks = await RfqQueryAsync(
+            connection,
+            $"SELECT * FROM dbo.RFQ_InsuranceCompany_Response WHERE ResponseId IN ({inList})",
+            BindIds,
+            reader =>
+            {
+                var remark = "";
+                for (var pass = 0; pass < 2 && remark == ""; pass++)
+                {
+                    for (var index = 0; index < reader.FieldCount && remark == ""; index++)
+                    {
+                        var name = reader.GetName(index);
+                        var match = pass == 0
+                            ? name.Contains("overall", StringComparison.OrdinalIgnoreCase) &&
+                              name.Contains("remark", StringComparison.OrdinalIgnoreCase)
+                            : name.Contains("remark", StringComparison.OrdinalIgnoreCase);
+                        if (match && !reader.IsDBNull(index))
+                            remark = (Convert.ToString(reader.GetValue(index), CultureInfo.InvariantCulture) ?? "").Trim();
+                    }
+                }
+
+                return (ResponseId: RfqLong(reader, "ResponseId"), Remark: remark);
+            },
+            cancellationToken);
+
+        foreach (var company in companies.Where(x => x.ResponseId > 0))
+        {
+            company.Details = details.Where(d => d.ResponseId == company.ResponseId).Select(d => d.Item).ToList();
+            string Field(params string[] codes) =>
+                fields.Where(f => f.ResponseId == company.ResponseId && codes.Contains(f.Code))
+                    .Select(f => f.Value).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "";
+
+            company.PremiumInclGst = Field("PREMIUM_INCL_GST");
+            company.Capacity = Field("BAGIC_CAPACITY", "CAPACITY", "YOUR_CAPACITY");
+            var fieldRemark = Field("OVERALL_REMARK", "OVERALL_REMARKS");
+            if (!string.IsNullOrWhiteSpace(fieldRemark))
+                company.OverallRemark = fieldRemark;
+            if (string.IsNullOrWhiteSpace(company.OverallRemark))
+                company.OverallRemark = headerRemarks.Where(h => h.ResponseId == company.ResponseId)
+                    .Select(h => h.Remark).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "";
+            company.Fields = fields.Where(f => f.ResponseId == company.ResponseId)
+                .GroupBy(f => f.Code)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.Select(x => x.Value).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "",
+                    StringComparer.OrdinalIgnoreCase);
+        }
+
+        return companies;
+    }
+
+    private static async Task<List<T>> RfqQueryAsync<T>(
+        SqlConnection connection,
+        string sql,
+        Action<SqlParameterCollection> bind,
+        Func<SqlDataReader, T> map,
+        CancellationToken cancellationToken)
+    {
+        await using var command = new SqlCommand(sql, connection) { CommandTimeout = MarineReadCommandTimeoutSeconds };
+        bind(command.Parameters);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var list = new List<T>();
+        while (await reader.ReadAsync(cancellationToken))
+            list.Add(map(reader));
+        return list;
+    }
+
+    private static int RfqOrdinal(SqlDataReader reader, string name)
+    {
+        for (var index = 0; index < reader.FieldCount; index++)
+            if (string.Equals(reader.GetName(index), name, StringComparison.OrdinalIgnoreCase))
+                return index;
+        return -1;
+    }
+
+    private static string RfqString(SqlDataReader reader, string name)
+    {
+        var index = RfqOrdinal(reader, name);
+        return index < 0 || reader.IsDBNull(index)
+            ? ""
+            : Convert.ToString(reader.GetValue(index), CultureInfo.InvariantCulture)!.Trim();
+    }
+
+    private static long RfqLong(SqlDataReader reader, string name)
+    {
+        var index = RfqOrdinal(reader, name);
+        return index < 0 || reader.IsDBNull(index)
+            ? 0L
+            : Convert.ToInt64(reader.GetValue(index), CultureInfo.InvariantCulture);
+    }
+
+    private static DateTime? RfqDate(SqlDataReader reader, string name)
+    {
+        var index = RfqOrdinal(reader, name);
+        return index < 0 || reader.IsDBNull(index)
+            ? null
+            : Convert.ToDateTime(reader.GetValue(index), CultureInfo.InvariantCulture);
+    }
+
     public async Task<bool> DeleteQuoteAsync(
     long quoteId,
     CancellationToken cancellationToken = default)

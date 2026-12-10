@@ -1,5 +1,3 @@
-
-
 (function () {
     'use strict';
 
@@ -101,6 +99,8 @@
         $('exportWord').addEventListener('click', () => exportDocument('doc'));
         $('exportPdf').addEventListener('click', () => exportDocument('pdf'));
         $('openEmail').addEventListener('click', openEmailDialog);
+        bindInsurerDialog();
+        $('addToCompareButton').addEventListener('click', openComparison);
         $('closeEmail').addEventListener('click', closeEmailDialog);
         $('cancelEmail').addEventListener('click', closeEmailDialog);
         ['mailTo', 'mailCc'].forEach(id => {
@@ -767,6 +767,276 @@
     // DATA / REQUESTS
     // ═══════════════════════════════════════════════════════════════════
 
+    // =====================================================================
+    //  Add To Compare  - insurer responses side by side (SAT/add-to-compare.html)
+    // =====================================================================
+    function openComparison() {
+        window.location.assign(
+            `/SAT/add-to-compare.html?quoteId=${encodeURIComponent(quotationId)}` +
+            `&quotationId=${encodeURIComponent(quotationId)}&info=${encodeURIComponent(infoParam)}`);
+    }
+
+    // =====================================================================
+    //  Send to Insurance Company
+    //  1. pick insurance company + recipients   (GET /api/insurance-company-rfq/companies, .../{id}/recipients)
+    //  2. mail the Excel + PDF slip from the user's Microsoft 365 mailbox (Microsoft Graph)
+    //  3. record the RFQ assignment so it shows in the insurer portal    (POST /api/insurance-company-rfq/assign, productCode SAT)
+    // =====================================================================
+    function pickValue(obj, ...names) {
+        if (!obj || typeof obj !== 'object') return '';
+        for (const name of names) {
+            const key = Object.keys(obj).find(k => k.toLowerCase() === String(name).toLowerCase());
+            if (key && obj[key] !== null && obj[key] !== undefined) return obj[key];
+        }
+        return '';
+    }
+
+    function asList(result) {
+        if (Array.isArray(result)) return result;
+        if (!result) return [];
+        return result.data || result.items || result.companies || result.recipients || [];
+    }
+
+    function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => { const result = reader.result; resolve(result.substring(result.indexOf(',') + 1)); };
+            reader.onerror = () => reject(new Error('Unable to read attachment.'));
+            reader.readAsDataURL(blob);
+        });
+    }
+
+    async function fetchSlipFile(format) {
+        const response = await fetch(`/api/sat/slips/${quotationId}/export?format=${encodeURIComponent(format)}`, {
+            headers: { 'X-Login-Id': loginId, Authorization: `Bearer ${getJwtToken()}` },
+            cache: 'no-store'
+        });
+        if (!response.ok) {
+            const body = await response.json().catch(() => null);
+            throw new Error(body?.message || body?.title || `${format.toUpperCase()} export failed (${response.status}).`);
+        }
+        const blob = await response.blob();
+        if (!blob.size) throw new Error(`${format.toUpperCase()} export returned an empty file.`);
+        return {
+            name: getExportFileName(response, format),
+            contentType: format === 'xlsx'
+                ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                : 'application/pdf',
+            blob
+        };
+    }
+
+    // Uses the connected Microsoft 365 account; signs in (popup) when it is not connected yet.
+    async function getMailTokenWithSignIn() {
+        try {
+            return await getMicrosoft365AccessToken();
+        } catch (silentError) {
+            const { accessToken } = await connectMicrosoft365();
+            return accessToken;
+        }
+    }
+
+    function bindInsurerDialog() {
+        const overlay = $('insurerOverlay');
+        const select = $('insurerSelect');
+        const box = $('insurerRecipients');
+        const status = $('insurerMessage');
+        const sendButton = $('sendInsurerRfq');
+        if (!overlay || !select || !box || !sendButton) return;
+
+        let companiesLoaded = false;
+        const setStatus = text => { status.textContent = text || ''; };
+
+        function openDialog() {
+            loadCompanies();
+            overlay.hidden = false;
+        }
+
+        function closeDialog() {
+            overlay.hidden = true;
+        }
+
+        async function loadCompanies() {
+            if (companiesLoaded) return;
+            select.innerHTML = '<option value="">Loading insurance companies...</option>';
+            try {
+                const companies = asList(await request('/api/insurance-company-rfq/companies'));
+                select.innerHTML = '<option value="">Select Insurance Company</option>';
+                companies.forEach(company => {
+                    const id = pickValue(company, 'companyId');
+                    const name = pickValue(company, 'companyName');
+                    if (id === '' || !name) return;
+                    const option = document.createElement('option');
+                    option.value = String(id);
+                    option.textContent = String(name);
+                    select.appendChild(option);
+                });
+                if (select.options.length === 1) select.options[0].textContent = 'No insurance companies found.';
+                companiesLoaded = true;
+            } catch (error) {
+                console.error('SAT insurance company loading error:', error);
+                select.innerHTML = '<option value="">Unable to load insurance companies</option>';
+                setStatus(error.message);
+            }
+        }
+
+        async function loadRecipients() {
+            const companyId = select.value;
+            box.textContent = '';
+            setStatus('');
+            if (!companyId) { box.textContent = 'Select an insurance company first.'; return; }
+            box.textContent = 'Loading recipients...';
+            try {
+                const recipients = asList(await request(
+                    `/api/insurance-company-rfq/companies/${encodeURIComponent(companyId)}/recipients`));
+                box.replaceChildren();
+                if (!recipients.length) { box.textContent = 'No active recipients found for this company.'; return; }
+                recipients.forEach(recipient => {
+                    const recipientLoginId = pickValue(recipient, 'loginId');
+                    if (recipientLoginId === '' || recipientLoginId == null) return;
+                    const email = pickValue(recipient, 'email', 'loginEmail');
+                    const userName = pickValue(recipient, 'userName', 'loginName');
+
+                    const label = document.createElement('label');
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.className = 'sat-insurer-recipient';
+                    checkbox.value = String(recipientLoginId);
+                    checkbox.dataset.email = String(email || '');
+                    checkbox.dataset.loginPassword = String(pickValue(recipient, 'loginPassword') || '');
+                    checkbox.dataset.portalUrl = String(pickValue(recipient, 'portalUrl') || '');
+                    checkbox.dataset.loginName = String(userName || '');
+                    const text = document.createElement('span');
+                    text.textContent = `${userName || recipientLoginId} (${email || 'No email'})`;
+                    label.append(checkbox, text);
+                    box.appendChild(label);
+                });
+                if (!box.children.length) box.textContent = 'No valid recipient records found.';
+            } catch (error) {
+                console.error('SAT recipient loading error:', error);
+                box.textContent = 'Unable to load recipients.';
+                setStatus(error.message);
+            }
+        }
+
+        async function sendRfq() {
+            const companyId = Number(select.value || 0);
+            const selected = Array.from(box.querySelectorAll('.sat-insurer-recipient:checked'));
+            const recipientLoginIds = selected.map(cb => Number(cb.value));
+            const emails = selected.map(cb => String(cb.dataset.email || '').trim());
+
+            if (!companyId) { setStatus('Please select an insurance company.'); return; }
+            if (!selected.length || emails.some(email => !email)) {
+                setStatus('Please select valid recipients with email addresses.');
+                return;
+            }
+            if (!Number.isInteger(quotationId) || quotationId <= 0) { setStatus('Quotation ID is missing.'); return; }
+            if (!loginId || !getJwtToken()) { setStatus('Application session expired. Please login again.'); return; }
+
+            sendButton.disabled = true;
+            sendButton.textContent = 'Sending...';
+            try {
+                const accessToken = await getMailTokenWithSignIn();
+
+                const files = [await fetchSlipFile('xlsx'), await fetchSlipFile('pdf')];
+                const totalBytes = files.reduce((total, file) => total + file.blob.size, 0);
+                if (totalBytes > 2.5 * 1024 * 1024) throw new Error('Excel and PDF attachments exceed 2.5 MB.');
+                const attachments = [];
+                for (const file of files) {
+                    attachments.push({
+                        '@odata.type': '#microsoft.graph.fileAttachment',
+                        name: file.name,
+                        contentType: file.contentType,
+                        contentBytes: await blobToBase64(file.blob)
+                    });
+                }
+
+                const quoteNumber = slip?.quote?.quoteNumber || String(quotationId);
+                const portalUrl = selected[0].dataset.portalUrl || '';
+                const names = selected.map(cb => cb.dataset.loginName).filter(Boolean);
+                const passwords = selected.map(cb => cb.dataset.loginPassword).filter(Boolean);
+                const body =
+                    'Dear Insurance Company,\n\n' +
+                    'Please find attached the SAT (Stand-Alone Terrorism) quotation slip for your review.\n\n' +
+                    `Quote Number: ${quoteNumber}\n\n` +
+                    `Insurance Company Portal: ${portalUrl || 'Please contact Arron Insurance Brokers for the portal link.'}\n` +
+                    `Login ID(s): ${names.length ? names.join(', ') : 'Please contact Arron Insurance Brokers.'}\n` +
+                    `Login Password(s): ${passwords.length ? passwords.join(', ') : 'Please contact Arron Insurance Brokers.'}\n\n` +
+                    'Please log in to the portal to review the RFQ.\n\n' +
+                    'Regards,\nAdani Insurance ';
+
+                const graph = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: {
+                            subject: `SAT RFQ - ${quoteNumber}`,
+                            body: { contentType: 'Text', content: body },
+                            toRecipients: emails.map(address => ({ emailAddress: { address } })),
+                            attachments
+                        },
+                        saveToSentItems: true
+                    })
+                });
+                if (!graph.ok) {
+                    const detail = await graph.text();
+                    throw new Error(`Microsoft Graph sendMail failed (${graph.status}): ${detail.substring(0, 700)}`);
+                }
+
+                // SAT keys only off QuotationId, so QuoteId carries the same value.
+                const assign = await fetch('/api/insurance-company-rfq/assign', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Login-Id': loginId,
+                        Authorization: `Bearer ${getJwtToken()}`
+                    },
+                    body: JSON.stringify({
+                        quoteId: quotationId,
+                        quotationId,
+                        companyId,
+                        productCode: 'SAT',
+                        recipientLoginIds
+                    })
+                });
+                const assignResult = await assign.json().catch(() => ({}));
+                if (!assign.ok) {
+                    throw new Error(`Email sent, but assignment saving failed: ${assignResult.message || assign.status}`);
+                }
+
+                const okText = 'SAT RFQ email sent and assignment saved successfully.';
+                setStatus(okText);
+                if (window.Swal) {
+                    await Swal.fire({ icon: 'success', title: 'RFQ Sent Successfully', text: okText, confirmButtonColor: '#0739b8' });
+                } else {
+                    alert(okText);
+                }
+                closeDialog();
+            } catch (error) {
+                console.error('SAT Send RFQ error:', error);
+                setStatus(error.message || 'Unable to send SAT RFQ.');
+            } finally {
+                sendButton.disabled = false;
+                sendButton.textContent = 'Send RFQ';
+            }
+        }
+
+        $('openInsuranceCompanyButton').addEventListener('click', openDialog);
+        $('closeInsurer').addEventListener('click', closeDialog);
+        $('cancelInsurer').addEventListener('click', closeDialog);
+        overlay.addEventListener('click', event => { if (event.target === overlay) closeDialog(); });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !overlay.hidden) closeDialog();
+        });
+        select.addEventListener('change', loadRecipients);
+        $('insurerSelectAll').addEventListener('click', () => {
+            const boxes = box.querySelectorAll('.sat-insurer-recipient');
+            const all = boxes.length > 0 && Array.from(boxes).every(cb => cb.checked);
+            boxes.forEach(cb => { cb.checked = !all; });
+        });
+        sendButton.addEventListener('click', sendRfq);
+    }
+
     async function request(url, options = {}) {
         const token = getJwtToken();
         if (!token) {
@@ -941,4 +1211,4 @@
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         })[character]);
     }
-})(); 
+})();

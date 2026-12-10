@@ -185,6 +185,29 @@ public class SatController : ControllerBase
     }
 
     // ═══════════════════════════════════════════════════════════════════
+    // NEW — Add To Compare: insurer responses for this SAT RFQ
+    // Shape matches the IAR / PEEI comparison API:
+    //   { success, data: [ { companyId, responseId, premiumInclGst, capacity, overallRemark, fields{}, details[] } ] }
+    // ═══════════════════════════════════════════════════════════════════
+
+    [HttpGet("rfq-comparison")]
+    public async Task<IActionResult> RfqComparison([FromQuery] long quotationId)
+    {
+        if (quotationId <= 0)
+            return BadRequest(new { success = false, message = "quotationId is required." });
+
+        try
+        {
+            return Ok(new { success = true, data = await _satSlip.GetRfqComparisonAsync(quotationId) });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "SAT comparison failed for quotation {QuotationId}", quotationId);
+            return StatusCode(StatusCodes.Status500InternalServerError, new { success = false, message = ex.Message });
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
     // NEW — Generate Slip: email recipient search
     // ═══════════════════════════════════════════════════════════════════
 

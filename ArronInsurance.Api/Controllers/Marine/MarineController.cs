@@ -196,6 +196,25 @@ public sealed class MarineController : ControllerBase
         return true;
     }
 
+    /// <summary>
+    /// Add To Compare page: every insurance company the Marine RFQ was sent to and what it answered.
+    /// Same JSON as /api/peei/rfq-comparison, wrapped as { success, data: [ ... ] }.
+    /// </summary>
+    [HttpGet("rfq-comparison")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetRfqComparison(
+        [FromQuery] long quoteId,
+        [FromQuery] long quotationId,
+        CancellationToken cancellationToken)
+    {
+        if (quotationId <= 0)
+            return BadRequest(new { success = false, message = "A valid quotationId is required." });
+
+        var data = await _marineService.GetRfqComparisonAsync(quoteId, quotationId, cancellationToken);
+        return Ok(new { success = true, data });
+    }
+
     [HttpGet("view-marine-quotation/{quoteId:long}")]
     [ProducesResponseType<MarineQuoteResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

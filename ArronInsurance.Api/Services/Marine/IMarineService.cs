@@ -56,6 +56,12 @@ public interface IMarineService
         int locationId,
         CancellationToken cancellationToken = default);
 
+    // Add To Compare page: insurer responses of the Marine RFQ (one entry per insurance company)
+    Task<IReadOnlyList<MarineRfqCompanyDto>> GetRfqComparisonAsync(
+        long quoteId,
+        long quotationId,
+        CancellationToken cancellationToken = default);
+
     Task<bool> DeleteQuotationAsync(
         long quoteId,
         CancellationToken cancellationToken = default);

@@ -476,6 +476,98 @@
     background: #f5f6f8;
 }
 
+/* ── Send to Insurance Company dialog ────────────────────────────────────── */
+.sat-insurer-dialog {
+    width: min(650px, 100%);
+}
+
+.sat-insurer-sub {
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.sat-insurer-body {
+    padding: 22px 24px 10px;
+}
+
+.sat-insurer-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 18px;
+}
+
+    .sat-insurer-field label,
+    .sat-insurer-recipient-head label {
+        color: #374151;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .sat-insurer-field select {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        background: #fff;
+        color: #202938;
+        font: inherit;
+        font-size: 13px;
+    }
+
+.sat-insurer-recipient-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+    .sat-insurer-recipient-head p {
+        margin: 4px 0 0;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .sat-insurer-recipient-head button {
+        padding: 6px 12px;
+        border: 1px solid #0739b8;
+        border-radius: 5px;
+        background: #fff;
+        color: #0739b8;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+.sat-insurer-recipients {
+    min-height: 55px;
+    max-height: 170px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    background: #f8fafc;
+    font-size: 13px;
+}
+
+    .sat-insurer-recipients label {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 7px 0;
+    }
+
+.sat-insurer-status {
+    min-height: 16px;
+    margin-bottom: 12px;
+    color: #475569;
+    font-size: 12px;
+}
+
 /* ── Print: isolated, self-built print container ─────────────────────────────
    #satPrintRoot is populated fresh from data by printSlip() in JS every time
    it's used — it never depends on the live page's collapsed/hidden state. ─── */

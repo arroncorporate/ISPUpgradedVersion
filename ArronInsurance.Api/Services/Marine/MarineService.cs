@@ -161,6 +161,13 @@ public sealed class MarineService : IMarineService
         CancellationToken cancellationToken = default)
         => _quoteRepository.GetQuotationAsync(quoteId, quotationId, cancellationToken);
 
+    /// <summary>Insurer responses of the Marine RFQ (Add To Compare page).</summary>
+    public Task<IReadOnlyList<MarineRfqCompanyDto>> GetRfqComparisonAsync(
+        long quoteId,
+        long quotationId,
+        CancellationToken cancellationToken = default)
+        => _quoteRepository.GetRfqComparisonAsync(quoteId, quotationId, cancellationToken);
+
     public async Task<MarineSlipResponse?> GetSlipAsync(
         long quoteId,
         long quotationId,

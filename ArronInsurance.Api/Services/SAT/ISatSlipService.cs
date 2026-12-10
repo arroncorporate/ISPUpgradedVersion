@@ -12,4 +12,7 @@ namespace ArronInsurance.Api.Services;
 public interface ISatSlipService
 {
     Task<SatSlipResponse?> GetSlipAsync(long quotationId);
+
+    /// <summary>Add To Compare: insurer responses of the SAT RFQ (one entry per insurance company).</summary>
+    Task<IReadOnlyList<SatRfqComparisonCompanyDto>> GetRfqComparisonAsync(long quotationId);
 }

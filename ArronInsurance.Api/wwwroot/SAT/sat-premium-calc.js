@@ -899,12 +899,11 @@
             showMessage('Please save the quotation first before adding to compare.', false);
             return;
         }
-        try {
-            const res = await api(`/api/sat/compare/${state.quoteId}`, { method: 'POST' });
-            showMessage(res.message, res.success);
-        } catch (error) {
-            showMessage(error.message, false);
-        }
+        // Opens the comparison page: what each insurance company answered for the RFQ sent from Generate Slip.
+        const compareId = state.quotationId || state.quoteId;
+        window.location.assign(
+            `/SAT/AddToCompare.html?quoteId=${encodeURIComponent(compareId)}` +
+            `&quotationId=${encodeURIComponent(compareId)}&info=${encodeURIComponent(state.productId ?? '')}`);
     }
 
     async function placementSlip() {

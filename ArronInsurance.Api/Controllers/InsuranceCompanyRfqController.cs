@@ -1,5 +1,4 @@
-﻿
-using ArronInsurance.Api.DTOs;
+﻿using ArronInsurance.Api.DTOs;
 using ArronInsurance.Api.DTOs.InsuranceCompanyRfq;
 using ArronInsurance.Api.Repositories;
 using Microsoft.AspNetCore.Authorization;
@@ -178,13 +177,15 @@ namespace ArronInsurance.Api.Controllers
             productCode = productCode.Trim().ToUpperInvariant();
 
             if (productCode != "CGL" &&
-        productCode != "IAR" &&
-        productCode != "ALL")
+                productCode != "IAR" &&
+                productCode != "PEEI" &&
+                productCode != "SAT" &&
+                productCode != "ALL")
             {
                 return BadRequest(new
                 {
                     success = false,
-                    message = "Invalid product code. Allowed values: CGL, IAR, ALL."
+                    message = "Invalid product code. Allowed values: CGL, IAR, PEEI, SAT, ALL."
                 });
             }
             try
