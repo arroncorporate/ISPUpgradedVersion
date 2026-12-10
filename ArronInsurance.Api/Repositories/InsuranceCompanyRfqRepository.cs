@@ -1,10 +1,12 @@
 
 using ArronInsurance.Api.DTOs;
 using ArronInsurance.Api.DTOs.InsuranceCompanyRfq;
+using DocumentFormat.OpenXml.Drawing.Charts;
 using IAR.MVC10.Data;
 using IAR.MVC10.Services.IAR;
 using Microsoft.Data.SqlClient;
 using System.Data;
+using System.Net.NetworkInformation;
 namespace ArronInsurance.Api.Repositories
 {
     public sealed class InsuranceCompanyRfqRepository
@@ -268,7 +270,7 @@ namespace ArronInsurance.Api.Repositories
         ON M.Ins_CompanyId = A.Ins_CompanyId
     WHERE M.LoginId = @LoginId
       AND (@ProductCode = 'ALL' OR A.ProductCode = @ProductCode)
-      AND A.Status IN ('Sent', 'Responded')
+      AND A.Status IN ('Sent')
 )
 SELECT
     AssignmentId,
@@ -1260,5 +1262,182 @@ ORDER BY SentDate DESC;";
                 ? null
                 : Convert.ToString(result);
         }
+
+
+
+
+        public async Task<IReadOnlyList<InsuranceCompanySubmittedIarRfqDto>>
+            GetSubmittedIarRfqsAsync(
+                int loginId,
+                CancellationToken cancellationToken = default)
+        {
+            if (loginId <= 0)
+                throw new ArgumentException("Invalid LoginId.");
+
+            //    const string sql = @"
+            //SELECT
+            //    A.AssignmentId,
+            //    A.QuoteId,
+            //    A.QuotationId,
+            //    A.ProductCode,
+            //    A.SentDate,
+            //    R.ResponseId,
+            //    R.ResponseStatus
+            //FROM dbo.RFQ_InsuranceCompany_Assignment A
+            //INNER JOIN dbo.Insurance_Company_Login_Mapping M
+            //    ON M.Ins_CompanyId = A.Ins_CompanyId
+            //INNER JOIN dbo.RFQ_InsuranceCompany_Response R
+            //    ON R.AssignmentId = A.AssignmentId
+            //WHERE M.LoginId = @LoginId
+            //  AND A.ProductCode = 'IAR'
+            //  AND A.Status = 'Responded'
+            //  AND R.ResponseStatus = 'Submitted'
+
+            //ORDER BY A.SentDate DESC;";
+
+
+            const string sql = @" SELECT
+    A.AssignmentId,
+    A.QuoteId,
+    A.QuotationId,
+    A.ProductCode,
+    A.SentDate,
+    R.ResponseId,
+    R.ResponseStatus,
+    R.UpdatedDate AS SubmittedDate
+FROM dbo.RFQ_InsuranceCompany_Assignment A
+INNER JOIN dbo.Insurance_Company_Login_Mapping M
+    ON M.Ins_CompanyId = A.Ins_CompanyId
+INNER JOIN dbo.RFQ_InsuranceCompany_Response R
+    ON R.AssignmentId = A.AssignmentId
+WHERE M.LoginId = @LoginId
+  AND A.ProductCode = 'IAR'
+  AND A.Status = 'Responded'
+  AND R.ResponseStatus = 'Submitted'
+ORDER BY R.UpdatedDate DESC;";
+
+            var submitted = new List<InsuranceCompanySubmittedIarRfqDto>();
+
+            await using var connection = new SqlConnection(ConnectionString);
+            await connection.OpenAsync(cancellationToken);
+
+            var assignments = new List<(
+    long AssignmentId,
+    long QuoteId,
+    long QuotationId,
+    long ResponseId,
+    DateTime? SentDate,
+    DateTime? SubmittedDate,
+    string ResponseStatus
+)>();
+            //var assignments = new List<(
+            //    long AssignmentId,
+            //    long QuoteId,
+            //    long QuotationId,
+            //    long ResponseId,
+            //    DateTime? SentDate,
+            //    string ResponseStatus
+            //)>();
+
+            await using (var command = new SqlCommand(sql, connection))
+            {
+                command.Parameters.Add("@LoginId", SqlDbType.Int).Value = loginId;
+
+                await using var reader =
+                    await command.ExecuteReaderAsync(cancellationToken);
+
+                while (await reader.ReadAsync(cancellationToken))
+                {
+                    //assignments.Add((
+                    //    Convert.ToInt64(reader["AssignmentId"]),
+                    //    Convert.ToInt64(reader["QuoteId"]),
+                    //    Convert.ToInt64(reader["QuotationId"]),
+                    //    Convert.ToInt64(reader["ResponseId"]),
+                    //    reader["SentDate"] == DBNull.Value
+                    //        ? null
+                    //        : Convert.ToDateTime(reader["SentDate"]),
+                    //    Convert.ToString(reader["ResponseStatus"]) ?? "Submitted"
+                    //));
+
+                    assignments.Add((
+    Convert.ToInt64(reader["AssignmentId"]),
+    Convert.ToInt64(reader["QuoteId"]),
+    Convert.ToInt64(reader["QuotationId"]),
+    Convert.ToInt64(reader["ResponseId"]),
+    reader["SentDate"] == DBNull.Value
+        ? null
+        : Convert.ToDateTime(reader["SentDate"]),
+    reader["SubmittedDate"] == DBNull.Value
+        ? null
+        : Convert.ToDateTime(reader["SubmittedDate"]),
+    Convert.ToString(reader["ResponseStatus"]) ?? "Submitted"
+));
+                }
+            }
+
+            foreach (var item in assignments)
+            {
+                var iar = await _iarRepository.LoadAsync(
+                    item.QuotationId,
+                    item.QuoteId,
+                    cancellationToken);
+
+                if (iar == null)
+                    continue;
+
+                var response = await GetInsuranceCompanyRfqResponseAsync(
+                    item.AssignmentId,
+                    loginId,
+                    cancellationToken);
+
+                if (response == null)
+                    continue;
+
+                submitted.Add(new InsuranceCompanySubmittedIarRfqDto
+                {
+                    AssignmentId = item.AssignmentId,
+                    ResponseId = item.ResponseId,
+                    QuoteId = item.QuoteId,
+                    QuotationId = item.QuotationId,
+                    ProductCode = "IAR",
+
+                    QuoteNumber = iar.UniqueNumber ?? "",
+                    InsuredName = iar.InsuredName ?? "",
+                    Period = $"{iar.InceptionDate} to {iar.ExpiryDate}",
+                    SumInsured = (
+                        iar.Locations?.Sum(x => x.TotalSumInsured) ?? 0m
+                    ).ToString("N2"),
+
+                    //SentDate = item.SentDate,
+                    //ResponseStatus = response.ResponseStatus,
+                    //OverallRemark = response.OverallRemark,
+
+                    SentDate = item.SentDate,
+                    SubmittedDate = item.SubmittedDate,
+                    ResponseStatus = response.ResponseStatus,
+                    OverallRemark = response.OverallRemark,
+                    Details = response.Details,
+                    Fields = response.Fields
+                });
+            }
+
+            return submitted;
+        }
+
+
+
+
+
+
+
+
+
+
+
     }
+
+
+
+
+
 }

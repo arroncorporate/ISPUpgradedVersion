@@ -86,6 +86,7 @@
     // PORTAL NOTIFICATIONS
     // =========================================================
 
+
     async function loadNotifications() {
 
         const notificationList = $('notificationList');
@@ -112,68 +113,138 @@
             }
 
             // const notifications = Array.isArray(result.data)
-            //     ? result.data
+            //     ? result.data.filter(x => !(x.isRead ?? x.IsRead ?? false))
             //     : [];
 
             const notifications = Array.isArray(result.data)
-                ? result.data.filter(x => !(x.isRead ?? x.IsRead ?? false))
+                ? result.data
                 : [];
 
             const unreadCount = notifications.length;
 
-            // const notifications = Array.isArray(result.data)
-            //     ? result.data.filter(x => !(x.isRead ?? x.IsRead ?? false))
-            //     : [];
-
-            // const unreadCount = notifications.filter(
-            //     x => !(x.isRead ?? x.IsRead ?? false)
-            // ).length;
-
-            // notificationCount.textContent = unreadCount;
             notificationCount.textContent =
                 unreadCount > 99 ? '99+' : unreadCount;
 
             notificationCount.style.display =
                 unreadCount > 0 ? 'flex' : 'none';
-            // notificationCount.style.display =
-            //     unreadCount > 0 ? 'inline-block' : 'none';
 
             if (notifications.length === 0) {
-
                 notificationList.innerHTML =
                     '<div class="notification-empty">No notifications available.</div>';
-
                 return;
             }
-
 
             notificationList.innerHTML = notifications.map(item => {
 
                 const responseId = Number(item.responseId || item.ResponseId || 0);
+
                 const notificationId = Number(
                     item.notificationId || item.NotificationId || 0
                 );
 
                 const title =
-                    item.notificationTitle || item.NotificationTitle || 'Notification';
+                    item.notificationTitle ||
+                    item.NotificationTitle ||
+                    'Notification';
 
                 const message =
-                    item.notificationMessage || item.NotificationMessage || '';
+                    item.notificationMessage ||
+                    item.NotificationMessage ||
+                    '';
 
                 const isRead = item.isRead ?? item.IsRead ?? false;
 
-                const isIarResponse =
-                    responseId > 0 && message.toLowerCase().includes('iar');
+                // ==========================================
+                // QUERY NOTIFICATION - SEPARATE RENDERING
+                // ==========================================
 
+                const isQueryNotification =
+                    item.isQueryNotification === true ||
+                    item.IsQueryNotification === true ||
+                    /query/i.test(`${title} ${message}`);
+
+                if (isQueryNotification) {
+
+                    const insurer =
+                        item.insuranceCompanyName ||
+                        item.InsuranceCompanyName ||
+                        'Insurance Company';
+
+                    const product =
+                        item.productCode ||
+                        item.ProductCode ||
+                        '';
+
+                    const rfqNumber =
+                        item.rfqNumber ||
+                        item.RFQNumber ||
+                        item.quoteNumber ||
+                        item.QuoteNumber ||
+                        item.UniqueNumber ||
+                        '';
+
+                    const rfqUrl =
+                        item.rfqUrl ||
+                        item.RfqUrl ||
+                        item.originalRfqUrl ||
+                        item.OriginalRfqUrl ||
+                        '';
+
+                    return `
+                   <div class="notification-item ${isRead ? 'read' : 'unread'} query-notification"
+     data-notification-id="${notificationId}"
+     data-query-notification="true"
+     data-response-id="${responseId}"
+     data-rfq-url="${escAttr(rfqUrl)}">
+
+                        <button type="button"
+                                class="remove-notification"
+                                data-notification-id="${notificationId}"
+                                title="Remove from this view">
+                            &times;
+                        </button>
+
+                        <div class="notification-item-title">
+                            ${esc(title)}
+                        </div>
+
+                        <div class="notification-item-message">
+                            ${esc(insurer)}
+                        </div>
+
+                        <div class="notification-item-message">
+                            Product: ${esc(product)}
+                        </div>
+
+                        <div class="query-rfq-number">
+                            RFQ Number: ${esc(rfqNumber || 'Not available')}
+                        </div>
+
+                        <button type="button"
+                                class="small-btn open-query-management"
+                                data-response-id="${responseId}">
+                            Open Query Page
+                        </button>
+
+                    </div>
+                `;
+                }
+
+                // ==========================================
+                // EXISTING NORMAL NOTIFICATION LOGIC
+                // KEEPING IT UNCHANGED
+                // ==========================================
+
+                const isIarResponse =
+                    !isQueryNotification &&
+                    responseId > 0 &&
+                    message.toLowerCase().includes('iar');
 
                 const quoteId = Number(item.quoteId || item.QuoteId || 0);
-                const quotationId = Number(item.quotationId || item.QuotationId || 0);
 
-                // const rfqMatch = message.match(
-                //     /RFQ\s*(?:Number|No\.?)\s*:\s*([A-Za-z0-9\-\/]+)/i
-                // );
-
-                // const rfqNumber = rfqMatch ? rfqMatch[1] : "View Comparison";
+                const quotationId = Number(
+                    item.quotationId || item.QuotationId || 0
+                );
 
                 const rfqMatch = message.match(
                     /RFQ\s*Number\s*:\s*([^\s]+)/i
@@ -192,95 +263,47 @@
                         : "";
 
                 return `
-        <div class="notification-item ${isRead ? 'read' : 'unread'}"
-             data-notification-id="${notificationId}">
+                <div class="notification-item ${isRead ? 'read' : 'unread'}"
+                     data-notification-id="${notificationId}">
 
-<button type="button"
-    class="remove-notification"
-    data-notification-id="${notificationId}"
-    title="Remove from this view">
-    &times;
-</button>
+                    <button type="button"
+                            class="remove-notification"
+                            data-notification-id="${notificationId}"
+                            title="Remove from this view">
+                        &times;
+                    </button>
 
-            <div class="notification-item-title">
-                ${esc(title)}
-            </div>
+                    <div class="notification-item-title">
+                        ${esc(title)}
+                    </div>
 
-            <div class="notification-item-message">
-    ${esc(message)}
-</div>
+                    <div class="notification-item-message">
+                        ${esc(message)}
+                    </div>
 
-${isIarResponse && comparisonUrl ? `
-    <div style="margin-top:8px;">
-        <a href="${comparisonUrl}"
-           class="rfq-comparison-link"
-           style="color:#2563eb;font-weight:600;text-decoration:underline;">
-            RFQ Number: ${esc(rfqNumber)}
-        </a>
-    </div>
-` : ''}
+                    ${isIarResponse && comparisonUrl ? `
+                        <div style="margin-top:8px;">
+                            <a href="${comparisonUrl}"
+                               class="rfq-comparison-link"
+                               style="color:#2563eb;font-weight:600;text-decoration:underline;">
+                                RFQ Number: ${esc(rfqNumber)}
+                            </a>
+                        </div>
+                    ` : ''}
 
-            ${isIarResponse ? `
-              <button type="button"
-    class="small-btn download-iar-response"
-    data-response-id="${responseId}"
-    data-notification-id="${notificationId}">
-    Download Consolidated Excel
-</button>
-            ` : ''}
+                    ${isIarResponse ? `
+                        <button type="button"
+                                class="small-btn download-iar-response"
+                                data-response-id="${responseId}"
+                                data-notification-id="${notificationId}">
+                            Download Consolidated Excel
+                        </button>
+                    ` : ''}
 
-        </div>
-    `;
+                </div>
+            `;
 
             }).join('');
-
-
-    //         notificationList.innerHTML = notifications.map(item => {
-
-    //             const responseId = Number(item.responseId || item.ResponseId || 0);
-    //             const notificationId = Number(
-    //                 item.notificationId || item.NotificationId || 0
-    //             );
-
-    //             const isIarResponse =
-    //                 responseId > 0 &&
-    //                 (item.notificationMessage || item.NotificationMessage || '')
-    //                     .toLowerCase()
-    //                     .includes('iar');
-
-    //             const title =
-    //                 item.notificationTitle || item.NotificationTitle || 'Notification';
-
-    //             const message =
-    //                 item.notificationMessage || item.NotificationMessage || '';
-
-    //             const isRead = item.isRead ?? item.IsRead ?? false;
-
-    //             return `
-    //     <div class="notification-item ${isRead ? '' : 'unread'}"
-    //          data-notification-id="${notificationId}">
-
-    //         <div class="notification-item-title">
-    //             ${esc(title)}
-    //         </div>
-
-    //         <div class="notification-item-message">
-    //             ${esc(message)}
-    //         </div>
-
-    //         ${isIarResponse ? `
-    //             <button type="button"
-    //                 class="small-btn download-iar-response"
-    //                 data-response-id="${responseId}"
-    //                 data-notification-id="${notificationId}">
-    //                 Download Consolidated Excel
-    //             </button>
-    //         ` : ''}
-
-    //     </div>
-    // `;
-
-    //         }).join('');
 
         }
         catch (error) {
@@ -291,6 +314,224 @@ ${isIarResponse && comparisonUrl ? `
                 '<div class="notification-empty">Unable to load notifications.</div>';
         }
     }
+
+//     async function loadNotifications() { zh
+
+//         const notificationList = $('notificationList');
+//         const notificationCount = $('notificationCount');
+
+//         if (!notificationList || !notificationCount) {
+//             return;
+//         }
+
+//         try {
+
+//             notificationList.textContent = 'Loading notifications...';
+
+//             const response = await fetch('/api/portal/notifications', {
+//                 method: 'GET',
+//                 headers: getAuthHeaders(),
+//                 cache: 'no-store'
+//             });
+
+//             const result = await response.json();
+
+//             if (!response.ok || result.success === false) {
+//                 throw new Error(result.message || 'Unable to load notifications.');
+//             }
+
+//             // const notifications = Array.isArray(result.data)
+//             //     ? result.data
+//             //     : [];
+
+//             const notifications = Array.isArray(result.data)
+//                 ? result.data.filter(x => !(x.isRead ?? x.IsRead ?? false))
+//                 : [];
+
+//             const unreadCount = notifications.length;
+
+//             // const notifications = Array.isArray(result.data)
+//             //     ? result.data.filter(x => !(x.isRead ?? x.IsRead ?? false))
+//             //     : [];
+
+//             // const unreadCount = notifications.filter(
+//             //     x => !(x.isRead ?? x.IsRead ?? false)
+//             // ).length;
+
+//             // notificationCount.textContent = unreadCount;
+//             notificationCount.textContent =
+//                 unreadCount > 99 ? '99+' : unreadCount;
+
+//             notificationCount.style.display =
+//                 unreadCount > 0 ? 'flex' : 'none';
+//             // notificationCount.style.display =
+//             //     unreadCount > 0 ? 'inline-block' : 'none';
+
+//             if (notifications.length === 0) {
+
+//                 notificationList.innerHTML =
+//                     '<div class="notification-empty">No notifications available.</div>';
+
+//                 return;
+//             }
+
+
+//             notificationList.innerHTML = notifications.map(item => {
+
+//                 const responseId = Number(item.responseId || item.ResponseId || 0);
+//                 const notificationId = Number(
+//                     item.notificationId || item.NotificationId || 0
+//                 );
+
+//                 const title =
+//                     item.notificationTitle || item.NotificationTitle || 'Notification';
+
+//                 const message =
+//                     item.notificationMessage || item.NotificationMessage || '';
+
+//                 const isRead = item.isRead ?? item.IsRead ?? false;
+
+//                 const isQueryNotification =
+//                     /query/i.test(`${title} ${message}`);
+
+//                 // Query notifications are handled separately from IAR response/Excel notifications.
+//                 const isIarResponse =
+//                     !isQueryNotification && responseId > 0 && message.toLowerCase().includes('iar');
+
+
+//                 const quoteId = Number(item.quoteId || item.QuoteId || 0);
+//                 const quotationId = Number(item.quotationId || item.QuotationId || 0);
+
+//                 // const rfqMatch = message.match(
+//                 //     /RFQ\s*(?:Number|No\.?)\s*:\s*([A-Za-z0-9\-\/]+)/i
+//                 // );
+
+//                 // const rfqNumber = rfqMatch ? rfqMatch[1] : "View Comparison";
+
+//                 const rfqMatch = message.match(
+//                     /RFQ\s*Number\s*:\s*([^\s]+)/i
+//                 );
+
+//                 const rfqNumber = rfqMatch
+//                     ? rfqMatch[1].trim()
+//                     : "View Comparison";
+
+//                 console.log("Notification RFQ Number:", rfqNumber);
+//                 console.log("Notification Message:", message);
+
+//                 const comparisonUrl =
+//                     quoteId > 0 && quotationId > 0
+//                         ? `/IAR/AddToCompare.html?quoteId=${encodeURIComponent(quoteId)}&quotationId=${encodeURIComponent(quotationId)}`
+//                         : "";
+
+//                 const queryRfqUrl =
+//                     item.rfqUrl || item.RfqUrl ||
+//                     item.originalRfqUrl || item.OriginalRfqUrl ||
+//                     item.rfqLink || item.RfqLink || '';
+
+//                 return `
+//         <div class="notification-item ${isRead ? 'read' : 'unread'}"
+//              data-notification-id="${notificationId}"
+//              ${isQueryNotification ? `data-query-notification="true"
+//                  data-response-id="${responseId}"
+//                  data-rfq-url="${escAttr(queryRfqUrl)}"` : ''}>
+
+// <button type="button"
+//     class="remove-notification"
+//     data-notification-id="${notificationId}"
+//     title="Remove from this view">
+//     &times;
+// </button>
+
+//             <div class="notification-item-title">
+//                 ${esc(title)}
+//             </div>
+
+//             <div class="notification-item-message">
+//     ${esc(message)}
+// </div>
+
+// ${isIarResponse && comparisonUrl ? `
+//     <div style="margin-top:8px;">
+//         <a href="${comparisonUrl}"
+//            class="rfq-comparison-link"
+//            style="color:#2563eb;font-weight:600;text-decoration:underline;">
+//             RFQ Number: ${esc(rfqNumber)}
+//         </a>
+//     </div>
+// ` : ''}
+
+//             ${isIarResponse ? `
+//               <button type="button"
+//     class="small-btn download-iar-response"
+//     data-response-id="${responseId}"
+//     data-notification-id="${notificationId}">
+//     Download Consolidated Excel
+// </button>
+//             ` : ''}
+
+//         </div>
+//     `;
+
+//             }).join('');
+
+
+//     //         notificationList.innerHTML = notifications.map(item => {
+
+//     //             const responseId = Number(item.responseId || item.ResponseId || 0);
+//     //             const notificationId = Number(
+//     //                 item.notificationId || item.NotificationId || 0
+//     //             );
+
+//     //             const isIarResponse =
+//     //                 responseId > 0 &&
+//     //                 (item.notificationMessage || item.NotificationMessage || '')
+//     //                     .toLowerCase()
+//     //                     .includes('iar');
+
+//     //             const title =
+//     //                 item.notificationTitle || item.NotificationTitle || 'Notification';
+
+//     //             const message =
+//     //                 item.notificationMessage || item.NotificationMessage || '';
+
+//     //             const isRead = item.isRead ?? item.IsRead ?? false;
+
+//     //             return `
+//     //     <div class="notification-item ${isRead ? '' : 'unread'}"
+//     //          data-notification-id="${notificationId}">
+
+//     //         <div class="notification-item-title">
+//     //             ${esc(title)}
+//     //         </div>
+
+//     //         <div class="notification-item-message">
+//     //             ${esc(message)}
+//     //         </div>
+
+//     //         ${isIarResponse ? `
+//     //             <button type="button"
+//     //                 class="small-btn download-iar-response"
+//     //                 data-response-id="${responseId}"
+//     //                 data-notification-id="${notificationId}">
+//     //                 Download Consolidated Excel
+//     //             </button>
+//     //         ` : ''}
+
+//     //     </div>
+//     // `;
+
+//     //         }).join('');
+
+//         }
+//         catch (error) {
+
+//             console.error('Notification Error:', error);
+
+//             notificationList.innerHTML =
+//                 '<div class="notification-empty">Unable to load notifications.</div>';
+//         }
+//     }
 
     // $('notificationList')?.addEventListener('click', function (event) {
 
@@ -310,6 +551,52 @@ ${isIarResponse && comparisonUrl ? `
 
 
     $('notificationList')?.addEventListener('click', async function (event) {
+
+
+        const queryButton = event.target.closest('.open-query-management');
+
+        if (queryButton) {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const responseId = Number(
+                queryButton.dataset.responseId || 0
+            );
+
+            // Get notification ID from parent notification item
+            const notificationItem =
+                queryButton.closest('.notification-item');
+
+            const notificationId = Number(
+                notificationItem?.dataset.notificationId || 0
+            );
+
+            if (responseId > 0) {
+
+                try {
+
+                    // Mark query notification as read first
+                    if (notificationId > 0) {
+                        await markNotificationAsRead(notificationId);
+                    }
+
+                    // Open Query Management in the same tab
+                    window.location.href =
+                        `/QueryManagement.html?responseId=${encodeURIComponent(responseId)}`;
+
+                } catch (error) {
+
+                    console.error('Query notification read error:', error);
+                }
+
+            } else {
+                alert('Response ID is missing.');
+            }
+
+            return;
+        }
+
 
         // X BUTTON - REMOVE FROM UI ONLY
         const removeButton = event.target.closest('.remove-notification');
@@ -355,6 +642,21 @@ ${isIarResponse && comparisonUrl ? `
             return;
         }
 
+        // QUERY NOTIFICATION - open conversation; never download Excel for query alerts.
+        const queryNotification = event.target.closest('.notification-item[data-query-notification="true"]');
+        if (queryNotification && !event.target.closest('.remove-notification')) {
+            event.preventDefault();
+            const responseId = Number(queryNotification.dataset.responseId || 0);
+            const rfqUrl = queryNotification.dataset.rfqUrl || '';
+            const notificationId = Number(queryNotification.dataset.notificationId || 0);
+
+            if (notificationId > 0) {
+                await markNotificationAsRead(notificationId);
+            }
+            await openRfqQueryConversation(responseId, rfqUrl);
+            return;
+        }
+
         // DOWNLOAD EXCEL
         const downloadButton =
             event.target.closest('.download-iar-response');
@@ -397,6 +699,180 @@ ${isIarResponse && comparisonUrl ? `
 
 
 
+
+    // =========================================================
+    // COMMON RFQ QUERY CONVERSATION (ARRON PORTAL)
+    // Query notifications do not show or trigger Excel download.
+    // =========================================================
+
+    function ensureRfqQueryModal() {
+        let modal = $('rfqQueryModal');
+        if (modal) return modal;
+
+        modal = document.createElement('div');
+        modal.id = 'rfqQueryModal';
+        modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.6);padding:18px;align-items:center;justify-content:center;';
+        modal.innerHTML = `
+            <div style="background:#fff;width:min(700px,100%);max-height:90vh;overflow:auto;border-radius:12px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.25);">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb;padding-bottom:12px;">
+                    <h3 style="margin:0;color:#172554;">RFQ Query Conversation</h3>
+                    <button type="button" id="rfqQueryClose" aria-label="Close" style="border:0;background:none;font-size:26px;cursor:pointer;">&times;</button>
+                </div>
+                <div id="rfqQueryOriginalLink" style="margin:14px 0;"></div>
+                <div id="rfqQueryMessages" style="margin:12px 0;">Loading conversation...</div>
+                <label for="rfqQueryReplyText" style="display:block;font-weight:600;margin:12px 0 6px;">Your Response</label>
+                <textarea id="rfqQueryReplyText" rows="4" style="box-sizing:border-box;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px;" placeholder="Type your response..."></textarea>
+                <div id="rfqQueryError" style="color:#b91c1c;margin:8px 0;" role="alert"></div>
+                <button type="button" id="rfqQuerySendReply" class="small-btn">Send Response</button>
+            </div>`;
+        document.body.appendChild(modal);
+
+        $('rfqQueryClose').addEventListener('click', closeRfqQueryModal);
+        modal.addEventListener('click', event => {
+            if (event.target === modal) closeRfqQueryModal();
+        });
+        $('rfqQuerySendReply').addEventListener('click', sendRfqQueryReply);
+        return modal;
+    }
+
+    let activeRfqQueryId = null;
+    let activeRfqQueryResponseId = null;
+
+    function closeRfqQueryModal() {
+        const modal = $('rfqQueryModal');
+        if (modal) modal.style.display = 'none';
+        activeRfqQueryId = null;
+        activeRfqQueryResponseId = null;
+    }
+
+    function safeRfqHref(value) {
+        if (!value) return '';
+        try {
+            const url = new URL(value, window.location.origin);
+            if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+            return url.href;
+        } catch {
+            return '';
+        }
+    }
+
+    async function openRfqQueryConversation(responseId, rfqUrl) {
+        if (!responseId || responseId <= 0) {
+            alert('ResponseId is missing in this query notification.');
+            return;
+        }
+
+        activeRfqQueryResponseId = responseId;
+        activeRfqQueryId = null;
+
+        const modal = ensureRfqQueryModal();
+        const rfqLink = safeRfqHref(rfqUrl);
+        // $('rfqQueryOriginalLink').innerHTML = rfqLink
+        //     ? `<a href="${escAttr(rfqLink)}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:600;text-decoration:underline;">View Original RFQ</a>`
+        //     : '<span style="color:#b45309;">Original RFQ link was not supplied by the notification API.</span>';
+        $('rfqQueryMessages').textContent = 'Loading conversation...';
+        $('rfqQueryReplyText').value = '';
+        $('rfqQueryError').textContent = '';
+        modal.style.display = 'flex';
+
+        try {
+            const response = await fetch(
+                `/api/insurance-company-queries/responses/${encodeURIComponent(responseId)}`,
+                { method: 'GET', headers: getAuthHeaders({ 'X-Login-Id': String(state.userId) }), cache: 'no-store' }
+            );
+            const result = await response.json();
+            if (!response.ok || result.success === false) {
+                throw new Error(result.message || 'Unable to load query conversation.');
+            }
+
+            const data = result.data ?? result;
+            const queries = Array.isArray(data) ? data : (data.queries || data.items || []);
+            if (!queries.length) {
+                $('rfqQueryMessages').innerHTML = '<div class="notification-empty">No query conversation found.</div>';
+                return;
+            }
+
+            $('rfqQueryMessages').innerHTML = queries.map(query => {
+                const queryId = query.queryId ?? query.QueryId ?? query.id ?? query.Id;
+                const subject = query.subject ?? query.Subject ?? 'Query';
+                const messages = query.messages ?? query.Messages ?? [];
+                return `
+                    <section style="border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin:10px 0;">
+                        <div style="font-weight:700;color:#1e3a8a;margin-bottom:8px;">${esc(subject)}</div>
+                        ${messages.map(message => `
+                            <div style="background:#f8fafc;border-radius:7px;padding:10px;margin:7px 0;">
+                                <div style="font-size:12px;color:#64748b;margin-bottom:5px;">
+                                    ${esc(message.senderName ?? message.senderLoginId ?? message.SenderLoginId ?? 'User')}
+                                    ${esc(message.createdOn ?? message.CreatedOn ?? '')}
+                                </div>
+                                <div>${esc(message.message ?? message.Message ?? '')}</div>
+                            </div>
+                        `).join('')}
+                        <button type="button" class="small-btn" data-arron-query-select="${escAttr(queryId)}">Reply to this query</button>
+                    </section>`;
+            }).join('');
+
+            $('rfqQueryMessages').querySelectorAll('[data-arron-query-select]').forEach(button => {
+                button.addEventListener('click', () => {
+                    activeRfqQueryId = button.dataset.arronQuerySelect;
+                    $('rfqQueryReplyText').focus();
+                });
+            });
+
+            if (queries.length === 1) {
+                const q = queries[0];
+                activeRfqQueryId = q.queryId ?? q.QueryId ?? q.id ?? q.Id ?? null;
+            }
+        } catch (error) {
+            console.error('Load RFQ query conversation failed:', error);
+            $('rfqQueryMessages').textContent = '';
+            $('rfqQueryError').textContent = error.message || 'Unable to load query conversation.';
+        }
+    }
+
+    async function sendRfqQueryReply() {
+        const message = $('rfqQueryReplyText')?.value.trim();
+        const errorBox = $('rfqQueryError');
+        const button = $('rfqQuerySendReply');
+        if (!activeRfqQueryId) {
+            errorBox.textContent = 'Please select a query conversation before replying.';
+            return;
+        }
+        if (!message) {
+            errorBox.textContent = 'Please type your response.';
+            return;
+        }
+
+        try {
+            button.disabled = true;
+            errorBox.textContent = '';
+            const response = await fetch(
+                `/api/insurance-company-queries/${encodeURIComponent(activeRfqQueryId)}/messages`,
+                {
+                    method: 'POST',
+                    headers: getAuthHeaders({
+                        'Content-Type': 'application/json',
+                        'X-Login-Id': String(state.userId)
+                    }),
+                    body: JSON.stringify({ message })
+                }
+            );
+            const result = response.status === 204 ? null : await response.json();
+            if (!response.ok || result?.success === false) {
+                throw new Error(result?.message || 'Unable to send response.');
+            }
+
+            $('rfqQueryReplyText').value = '';
+            await openRfqQueryConversation(activeRfqQueryResponseId,
+                $('rfqQueryOriginalLink')?.querySelector('a')?.href || '');
+        } catch (error) {
+            console.error('Send RFQ query reply failed:', error);
+            errorBox.textContent = error.message || 'Unable to send response.';
+        } finally {
+            button.disabled = false;
+        }
+    }
+
     async function downloadIarConsolidatedExcel(responseId) {
 
         try {
@@ -438,9 +914,40 @@ ${isIarResponse && comparisonUrl ? `
     }
 
 
-
-
     async function markNotificationAsRead(notificationId) {
+        try {
+            const response = await fetch(
+                `/api/portal/notifications/${notificationId}/read`,
+                {
+                    method: 'PUT',
+                    headers: getAuthHeaders()
+                }
+            );
+
+            // Handle APIs that return 204 No Content
+            let result = null;
+
+            if (response.status !== 204) {
+                result = await response.json();
+            }
+
+            if (!response.ok || result?.success === false) {
+                throw new Error(
+                    result?.message || 'Unable to mark notification as read.'
+                );
+            }
+
+            await loadNotifications();
+            return true;
+
+        } catch (error) {
+            console.error('Mark notification as read error:', error);
+            alert(error.message);
+            return false;
+        }
+    }
+
+    async function markNotificationAsReadold(notificationId) {
 
         try {
 

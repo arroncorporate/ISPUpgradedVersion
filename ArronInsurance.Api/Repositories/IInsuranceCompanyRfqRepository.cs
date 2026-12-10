@@ -58,6 +58,16 @@ namespace ArronInsurance.Api.Repositories
             long assignmentId,
             int loginId,
             CancellationToken cancellationToken = default);
+
+
+
+        Task<IReadOnlyList<InsuranceCompanySubmittedIarRfqDto>>
+            GetSubmittedIarRfqsAsync(
+                int loginId,
+                CancellationToken cancellationToken = default);
+
     }
+
+
 
 }

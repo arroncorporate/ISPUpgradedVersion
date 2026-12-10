@@ -10,7 +10,20 @@ window.PortalConfig = Object.freeze({
           `/api/cgl/insurance-company/rfqs/${encodeURIComponent(assignmentId)}/response`,
       getCglResponse: assignmentId =>
           `/api/cgl/insurance-company/rfqs/${encodeURIComponent(assignmentId)}/response`,
-  },
-  loginUrl: "./login.html",
-  logoutUrl: null // Set this to the real server logout endpoint when available.
+
+      submittedIarRfqs: "/api/insurance-company-rfq/submitted-iar",
+
+      insuranceQueries: {
+          create: responseId =>
+              `/api/insurance-company-queries/responses/${encodeURIComponent(responseId)}`,
+          history: responseId =>
+              `/api/insurance-company-queries/responses/${encodeURIComponent(responseId)}`,
+          reply: queryId =>
+              `/api/insurance-company-queries/${encodeURIComponent(queryId)}/messages`
+      },
+    },
+  
+    // loginUrl: "./login.html",
+    loginUrl: "/AdminLogin.html",
+  logoutUrl: "" // Set this to the real server logout endpoint when available.
 });

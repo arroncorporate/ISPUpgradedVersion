@@ -365,7 +365,7 @@ builder.Services.AddScoped<IPortalNotificationService, PortalNotificationService
 // =====================================================
 builder.Services.AddScoped<IInsuranceCompanyRfqRepository, InsuranceCompanyRfqRepository>();
 //builder.Services.AddScoped<IInsuranceCompanyRfqRepository,InsuranceCompanyRfqRepositoryOld>();
-
+builder.Services.AddScoped<IInsuranceCompanyQueryRepository, InsuranceCompanyQueryRepository>();
 //=====================================================
 // =====================================================
 // ENCODING

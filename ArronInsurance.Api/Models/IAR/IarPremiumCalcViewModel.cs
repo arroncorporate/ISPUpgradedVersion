@@ -96,6 +96,10 @@ public sealed class IarPremiumCalcViewModel
     public List<IarClauseViewModel> AdditionalClauses { get; set; } = [];
     public List<string> SelectedClauseIds { get; set; } = [];
 
+    // Deductibles (table Fire_Deductible_Data). null = "not posted" so a save
+    // that does not carry deductibles never wipes the saved rows.
+    public List<IarDeductibleViewModel>? Deductibles { get; set; }
+
     public string SpecialConditions { get; set; } = "";
     public string Notes { get; set; } = "";
 
@@ -133,6 +137,13 @@ public sealed class IarAddonViewModel
     public decimal Premium { get; set; }
     public string? Amount { get; set; }
     public bool Selected { get; set; }
+}
+
+public sealed class IarDeductibleViewModel
+{
+    public long DeductibleId { get; set; }
+    public string Deductible { get; set; } = "";
+    public string DeductibleValue { get; set; } = "";
 }
 
 public sealed class IarClauseViewModel

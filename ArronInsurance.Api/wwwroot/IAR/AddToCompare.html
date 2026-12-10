@@ -303,10 +303,24 @@
             </div>
 
             <div class="compare-actions">
+                <!--<button type="button"
+            class="compare-btn secondary"
+            onclick="window.history.back()">
+        Back
+    </button>-->
+
                 <button type="button"
                         class="compare-btn secondary"
-                        onclick="window.history.back()">
-                    Back
+                        onclick="backToQuotation()">
+                    <i class="fa fa-arrow-left"></i>
+                    Back to Quotation
+                </button>
+
+                <button type="button"
+                        id="downloadComparisonExcelBtn"
+                        class="compare-btn"
+                        onclick="downloadComparisonExcel()">
+                    Download Excel
                 </button>
 
                 <button type="button"
@@ -328,6 +342,17 @@
             const quoteId = Number(params.get("quoteId") || 0);
             const quotationId = Number(params.get("quotationId") || 0);
 
+    window.backToQuotation = function () {
+
+        if (quoteId <= 0 || quotationId <= 0) {
+            alert("Invalid QuoteId or QuotationId.");
+            return;
+        }
+
+        const url = `/IAR/PremiumCalc.html?quoteId=${encodeURIComponent(quoteId)}&quotationId=${encodeURIComponent(quotationId)}&productId=0`;
+
+        window.location.href = url;
+    };
             const content = document.getElementById("comparisonContent");
 
             let previousResponseIds = new Set();
@@ -561,6 +586,182 @@
             //         </div>`;
             // }
 
+
+            function getCompanyFields(company) {
+                const fields = company.responseFields || company.ResponseFields ||
+                    company.fields || company.Fields || company.responseFieldValues ||
+                    company.ResponseFieldValues || [];
+                return Array.isArray(fields) ? fields : [];
+            }
+
+            function getFieldCode(field) {
+                return String(field.fieldCode ?? field.FieldCode ?? field.code ?? field.Code ?? "").trim();
+            }
+
+            function getFieldValue(field) {
+                return field.fieldValue ?? field.FieldValue ?? field.value ?? field.Value ?? "";
+            }
+
+            function humanizeFieldCode(code) {
+                const known = {
+                    OCCUPANCY: "Selected Occupancy",
+                    OCCUPANCYNAME: "Selected Occupancy",
+                    TOTALSI: "Total Sum Insured",
+                    TOTALSUMINSURED: "Total Sum Insured",
+                    FIRERATE: "Fire Rate / Per Mille",
+                    EQRATE: "Earthquake Rate / Per Mille",
+                    EARTHQUAKERATE: "Earthquake Rate / Per Mille",
+                    STFIRATE: "STFI Rate / Per Mille",
+                    STFiRATE: "STFI Rate / Per Mille",
+                    MBDRATE: "MBD Rate / Per Mille",
+                    MLOPRATE: "MLOP Rate / Per Mille",
+                    DISCOUNTPERCENT: "Discount (%)",
+                    DISCOUNTPERCENTAGE: "Discount (%)",
+                    FIREDISCOUNT: "Fire Discount (%)",
+                    GST: "GST (%)",
+                    GSTRATE: "GST Rate (%)",
+                    NETPREMIUM: "Net Premium",
+                    PREMIUMAFTERDISCOUNT: "Premium After Discount",
+                    PREMIUMINCLGST: "Premium Including GST",
+                    PREMIUMPAYABLE: "Premium Payable",
+                    KCLOADING: "KC Loading",
+                    KCLOADINGAMOUNT: "KC Loading Amount",
+                    TOTALSUMINSURED: "Total Sum Insured",
+                    MBDSUMINSURED: "MBD Sum Insured",
+                    FLOPSUMINSURED: "FLOP Sum Insured",
+                    MLOPSUMINSURED: "MLOP Sum Insured",
+                    FIRERATE: "Fire Rate / Per Mille",
+                    EQRATE: "Earthquake Rate / Per Mille",
+                    STFIRATE: "STFI Rate / Per Mille",
+                    MBDRATE: "MBD Rate / Per Mille",
+                    FLOPRATE: "FLOP Rate / Per Mille",
+                    MLOPRATE: "MLOP Rate / Per Mille",
+                    FIREBASEPREMIUM: "Fire Premium (Before Discount)",
+                    FIREDISCOUNTAMOUNT: "Fire Discount Amount",
+                    FIREPREMIUMAFTERDISCOUNT: "Fire Premium After Discount",
+                    EQCHECKED: "Earthquake Selected",
+                    EQPREMIUM: "Earthquake Premium",
+                    STFICHECKED: "STFI Selected",
+                    STFIPREMIUM: "STFI Premium",
+                    MBDCHECKED: "MBD Selected",
+                    MBDPREMIUM: "MBD Premium",
+                    FLOPPREMIUM: "FLOP Premium",
+                    MLOPCHECKED: "MLOP Selected",
+                    MLOPPREMIUM: "MLOP Premium",
+                    KCLOADINGCHECKED: "Kachcha Construction Loading Selected",
+                    KCLOADINGPERCENT: "KC Loading (%)",
+                    GSTRATE: "GST Rate (%)",
+                    ODDISCOUNT: "Fire Discount (%)",
+                    EQDISCOUNT: "Earthquake Discount (%)",
+                    STFIDISCOUNT: "STFI Discount (%)",
+                    MBDDISCOUNT: "MBD Discount (%)",
+                    MLOPDISCOUNT: "MLOP Discount (%)",
+                    IAROCCUPANCYNAME: "Selected Occupancy",
+                };
+                const key = code.replace(/[^a-z0-9]/gi, "").toUpperCase();
+                if (known[key]) return known[key];
+                return code.replace(/([a-z])([A-Z])/g, "$1 $2")
+                    .replace(/[_-]+/g, " ")
+                    .replace(/\b\w/g, c => c.toUpperCase());
+            }
+
+            function renderDetailedPremiumSummary(companies) {
+                const preferred = [
+                    "TOTALSUMINSURED", "MBDSUMINSURED", "FLOPSUMINSURED", "MLOPSUMINSURED",
+                    "FIRERATE", "FIREBASEPREMIUM", "ODDISCOUNT", "FIREDISCOUNTAMOUNT",
+                    "FIREPREMIUMAFTERDISCOUNT",
+                    "EQCHECKED", "EQRATE", "EQDISCOUNT", "EQPREMIUM",
+                    "STFICHECKED", "STFIRATE", "STFIDISCOUNT", "STFIPREMIUM",
+                    "MBDCHECKED", "MBDRATE", "MBDDISCOUNT", "MBDPREMIUM",
+                    "FLOPRATE", "FLOPPREMIUM",
+                    "MLOPCHECKED", "MLOPRATE", "MLOPDISCOUNT", "MLOPPREMIUM",
+                    "NETPREMIUM", "KCLOADINGCHECKED", "KCLOADINGPERCENT",
+                    "KCAMOUNT", "GSTRATE", "GSTAMOUNT", "PREMIUMPAYABLE"
+                ];
+
+                const aliases = {
+                    "TOTALSI": "TOTALSUMINSURED",
+                    "TOTALSUMINSURED": "TOTALSUMINSURED",
+                    "EQ_RATE": "EQRATE",
+                    "STFI_RATE": "STFIRATE",
+                    "MBD_RATE": "MBDRATE",
+                    "MLOP_RATE": "MLOPRATE",
+                    "FIRE_RATE": "FIRERATE",
+                    "FIRE_BASE_PREMIUM": "FIREBASEPREMIUM",
+                    "FIRE_DISCOUNT_AMOUNT": "FIREDISCOUNTAMOUNT",
+                    "FIRE_PREMIUM_AFTER_DISCOUNT": "FIREPREMIUMAFTERDISCOUNT",
+                    "EQ_CHECKED": "EQCHECKED",
+                    "EQ_PREMIUM": "EQPREMIUM",
+                    "STFI_CHECKED": "STFICHECKED",
+                    "STFI_PREMIUM": "STFIPREMIUM",
+                    "MBD_CHECKED": "MBDCHECKED",
+                    "MBD_PREMIUM": "MBDPREMIUM",
+                    "FLOP_PREMIUM": "FLOPPREMIUM",
+                    "MLOP_CHECKED": "MLOPCHECKED",
+                    "MLOP_PREMIUM": "MLOPPREMIUM",
+                    "KC_LOADING_CHECKED": "KCLOADINGCHECKED",
+                    "KC_LOADING_PERCENT": "KCLOADINGPERCENT",
+                    "KC_AMOUNT": "KCAMOUNT",
+                    "GST_RATE": "GSTRATE",
+                    "GST_AMOUNT": "GSTAMOUNT",
+                    "PREMIUM_PAYABLE": "PREMIUMPAYABLE",
+                    "OD_DISCOUNT": "ODDISCOUNT",
+                    "EQ_DISCOUNT": "EQDISCOUNT",
+                    "STFI_DISCOUNT": "STFIDISCOUNT",
+                    "MBD_DISCOUNT": "MBDDISCOUNT",
+                    "MLOP_DISCOUNT": "MLOPDISCOUNT",
+                    "NET_PREMIUM": "NETPREMIUM"
+                };
+
+                const rows = new Map();
+                companies.forEach(company => {
+                    getCompanyFields(company).forEach(field => {
+                        const rawCode = getFieldCode(field);
+                        if (!rawCode) return;
+                        // const normalized = rawCode.replace(/[^a-z0-9]/gi, "").toUpperCase();
+                        // const code = aliases[rawCode.toUpperCase()] || aliases[normalized] || normalized;
+                        const normalized = rawCode.replace(/[^a-z0-9]/gi, "").toUpperCase();
+
+                        // Hide Occupancy ID from comparison display
+                        if (normalized === "IAROCCUPANCYID") return;
+
+                        const code = aliases[rawCode.toUpperCase()] || aliases[normalized] || normalized;
+                        const value = getFieldValue(field);
+                        if (value === null || value === undefined || String(value).trim() === "") return;
+                        if (!rows.has(code)) rows.set(code, new Map());
+                        if (!rows.get(code).has(company)) rows.get(code).set(company, String(value));
+                    });
+                });
+
+                const ordered = Array.from(rows.entries()).sort((a, b) => {
+                    const ai = preferred.indexOf(a[0]);
+                    const bi = preferred.indexOf(b[0]);
+                    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+                });
+                if (!ordered.length) return "";
+
+                return `
+                    <div class="section-title">Premium Summary – Insurance Company Wise</div>
+                    <div class="compare-scroll">
+                        <table class="compare-table" style="min-width:${260 + companies.length * 240}px">
+                            <thead><tr><th>Particulars</th>
+                                ${companies.map(c => `<th>${escapeHtml(c.companyName)}</th>`).join("")}
+                            </tr></thead>
+                            <tbody>
+                                ${ordered.map(([code, values]) => `
+                                    <tr>
+                                        <td><strong>${escapeHtml(humanizeFieldCode(code))}</strong></td>
+                                        ${companies.map(company => {
+                                            if (!company.responseId) return `<td><span class="status status-pending">Awaiting Response</span></td>`;
+                                            return `<td>${escapeHtml(values.get(company) ?? "—")}</td>`;
+                                        }).join("")}
+                                    </tr>
+                                `).join("")}
+                            </tbody>
+                        </table>
+                    </div>`;
+            }
+
             function renderSummary(companies) {
                 return `
                     <div class="section-title">Premium & Capacity Comparison</div>
@@ -618,7 +819,33 @@
                     </div>`;
             }
 
+            // One comparison column per insurer. If duplicate assignments exist for
+            // the same company, prefer a submitted response over a pending assignment.
+            function deduplicateCompanyAssignments(companies) {
+                const grouped = new Map();
+                (companies || []).forEach(company => {
+                    const displayName = String(company.companyName ?? company.CompanyName ?? "").trim();
+                    const key = (displayName || String(company.companyId ?? company.CompanyId ?? "")).replace(/\s+/g, " ").toUpperCase();
+                    if (!key) return;
+                    const current = grouped.get(key);
+                    const currentHasResponse = current && Number(current.responseId || 0) > 0;
+                    const candidateHasResponse = Number(company.responseId || company.ResponseId || 0) > 0;
+                    const currentResponseId = Number(current?.responseId || current?.ResponseId || 0);
+                    const candidateResponseId = Number(company.responseId || company.ResponseId || 0);
+                    const currentAssignmentId = Number(current?.assignmentId || current?.AssignmentId || 0);
+                    const candidateAssignmentId = Number(company.assignmentId || company.AssignmentId || 0);
+                    if (!current ||
+                        (candidateHasResponse && !currentHasResponse) ||
+                        (candidateHasResponse === currentHasResponse && candidateResponseId > currentResponseId) ||
+                        (candidateHasResponse === currentHasResponse && candidateResponseId === currentResponseId && candidateAssignmentId > currentAssignmentId)) {
+                        grouped.set(key, company);
+                    }
+                });
+                return Array.from(grouped.values());
+            }
+
             function renderComparison(companies) {
+                companies = deduplicateCompanyAssignments(companies);
                 const newIds = new Set();
 
                 companies.forEach(company => {
@@ -653,6 +880,7 @@
                 const allItems = Array.from(allItemsMap.values());
 
                 const addonCodes = ["IAR_ADDON"];
+                const deductibleCodes = ["IAR_DEDUCTIBLE"];
                 const clauseCodes = ["IAR_CLAUSE"];
                 const specialCodes = ["IAR_SPECIAL_CONDITION"];
 
@@ -660,6 +888,7 @@
 
 
                 let html = renderSummary(companies);
+                html += renderDetailedPremiumSummary(companies);
 
                 addonCodes.forEach(code => {
                     html += renderSection(
@@ -669,6 +898,23 @@
                         allItems,
                         newIds
                     );
+                });
+
+                deductibleCodes.forEach(code => {
+                    const hasDeductibleRows = allItems.some(x => x.sectionCode === code);
+                    if (hasDeductibleRows) {
+                        html += renderSection(
+                            "Deductibles",
+                            code,
+                            companies,
+                            allItems,
+                            newIds
+                        );
+                    } else {
+                        html += `
+                            <div class="section-title">Deductibles</div>
+                            <div class="empty-message">No IAR_DEDUCTIBLE response details were returned by the API. Verify that deductible rows are saved during insurer submission and included in the comparison API.</div>`;
+                    }
                 });
 
                 clauseCodes.forEach(code => {
@@ -715,6 +961,67 @@
                 firstLoad = false;
             }
 
+
+            window.downloadComparisonExcel = async function () {
+                const button = document.getElementById("downloadComparisonExcelBtn");
+                if (quoteId <= 0 || quotationId <= 0) {
+                    alert("Invalid QuoteId or QuotationId.");
+                    return;
+                }
+
+                const originalText = button?.textContent || "Download Excel";
+                if (button) {
+                    button.disabled = true;
+                    button.textContent = "Preparing Excel...";
+                }
+
+                try {
+                    const response = await fetch(
+                        `/api/insurance-company-rfq/iar-comparison/download?quoteId=${encodeURIComponent(quoteId)}&quotationId=${encodeURIComponent(quotationId)}`,
+                        {
+                            method: "GET",
+                            headers: getAuthHeaders()
+                        }
+                    );
+
+                    if (!response.ok) {
+                        let message = "Unable to download comparison Excel.";
+                        try {
+                            const error = await response.json();
+                            message = error.message || message;
+                        } catch (_) {
+                            // Keep the default message if the API did not return JSON.
+                        }
+                        throw new Error(message);
+                    }
+
+                    const blob = await response.blob();
+                    const disposition = response.headers.get("Content-Disposition") || "";
+                    const fileNameMatch = disposition.match(/filename\*?=(?:UTF-8''|\")?([^;\"]+)/i);
+                    const fileName = fileNameMatch
+                        ? decodeURIComponent(fileNameMatch[1].replace(/\"/g, "").trim())
+                        : `IAR_Consolidated_Response_${quoteId}_${quotationId}.xlsx`;
+
+                    const objectUrl = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = objectUrl;
+                    link.download = fileName;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    URL.revokeObjectURL(objectUrl);
+                }
+                catch (error) {
+                    console.error("IAR comparison Excel download error:", error);
+                    alert(error.message || "Unable to download comparison Excel.");
+                }
+                finally {
+                    if (button) {
+                        button.disabled = false;
+                        button.textContent = originalText;
+                    }
+                }
+            };
 
             window.loadComparison = async function () {
 
