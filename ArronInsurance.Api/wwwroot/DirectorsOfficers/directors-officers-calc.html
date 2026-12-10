@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Directors &amp; Officers Policy - Calculation</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="directors-officers-calc.css?v=20261204-3">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <script src="../js/dashboard.js?v=6" defer></script>
+    <script src="directors-officers-calc.js?v=20261210-1" defer></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="../Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"><a href="../Default.html" class="menu-item active">Home</a></div>
+    </nav>
+
+    <div id="pageProgress" class="do-progress" role="status" aria-live="polite" hidden>
+        <div class="do-progress-card">
+            <span class="do-progress-spinner" aria-hidden="true"></span>
+            <strong id="pageProgressText">Loading quotation...</strong>
+        </div>
+    </div>
+
+    <main class="do-page">
+        <header class="page-header">
+            <div>
+                <h1 id="pageTitle">Directors &amp; Officers Policy</h1>
+                <p id="pageSubtitle">Request for quotation and calculation</p>
+            </div>
+        </header>
+
+        <div id="pageMessage" class="page-message" role="status" aria-live="polite" hidden></div>
+
+        <form id="calculationForm">
+            <div class="main-columns">
+                <div class="column">
+                    <section class="do-card">
+                        <div class="card-heading">
+                            <h2>1. Insured Details</h2>
+                            <p>Enter the insured and contact information.</p>
+                        </div>
+                        <div class="field-grid">
+                            <label class="field field-wide">
+                                <span>Name of Insured <b class="required">*</b></span>
+                                <input id="insuredName" name="insuredName" maxlength="300" autocomplete="off"
+                                    placeholder="Enter name of insured" required>
+                            </label>
+                            <label class="field field-wide">
+                                <span>Address <b class="required">*</b></span>
+                                <textarea id="insuredAddress" name="insuredAddress" rows="2" maxlength="4000"
+                                    placeholder="Enter registered address" required></textarea>
+                            </label>
+                            <label class="field">
+                                <span>Email Address</span>
+                                <input id="email" name="email" type="email" maxlength="100"
+                                    placeholder="name@example.com" autocomplete="email">
+                            </label>
+                            <label class="field">
+                                <span>Mobile Number</span>
+                                <input id="mobile" name="mobile" type="tel" inputmode="numeric" maxlength="10"
+                                    placeholder="Enter 10-digit mobile number" autocomplete="tel">
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="do-card">
+                        <div class="card-heading">
+                            <h2>2. Policy Details</h2>
+                            <p>Enter the insurer and requested policy period.</p>
+                        </div>
+                        <div class="field-grid">
+                            <label class="field field-wide">
+                                <span>Insurance Company <b class="required">*</b></span>
+                                <select id="insuranceCompany" name="insuranceCompany" required>
+                                    <option value="">Select Insurance Company</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>Type of Policy</span>
+                                <input id="policyType" name="policyType"
+                                    value="Directors &amp; Officers policy" readonly>
+                            </label>
+                            <label class="field">
+                                <span>Pending / Prior Date</span>
+                                <input id="pendingPriorDate" name="pendingPriorDate" type="date">
+                            </label>
+                            <label class="field">
+                                <span>Inception Date <b class="required">*</b></span>
+                                <input id="inceptionDate" name="inceptionDate" type="date" required>
+                            </label>
+                            <label class="field">
+                                <span>Expiry Date <b class="required">*</b></span>
+                                <input id="expiryDate" name="expiryDate" type="date" required>
+                            </label>
+                            <label class="field">
+                                <span>Additional Insured</span>
+                                <input id="additionalInsured" name="additionalInsured" maxlength="1000" value="TBA"
+                                    placeholder="Enter additional insured or TBA">
+                            </label>
+                            <label class="field">
+                                <span>Occupation</span>
+                                <input id="occupation" name="occupation" maxlength="1000"
+                                    placeholder="Various; refer to respective proposal forms">
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="do-card">
+                        <div class="card-heading">
+                            <h2>3. Territory, Jurisdiction and Deductibles</h2>
+                            <p>Enter requested territory, jurisdiction, and deductible terms.</p>
+                        </div>
+                        <div class="field-grid">
+                            <label class="field">
+                                <span>Territory</span>
+                                <input id="territory" name="territory"
+                                    value="Entity EPLI claims - India only and other claims worldwide">
+                            </label>
+                            <label class="field">
+                                <span>Jurisdiction</span>
+                                <input id="jurisdiction" name="jurisdiction"
+                                    value="Entity EPLI claims - India only and other claims worldwide">
+                            </label>
+                            <label class="field field-wide">
+                                <span>Deductibles</span>
+                                <textarea id="deductibles" name="deductibles" rows="3"></textarea>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="do-card">
+                        <div class="card-heading">
+                            <h2>4. Placement Details</h2>
+                            <p>Provide placement and intermediary information for the RFQ.</p>
+                        </div>
+                        <div class="field-grid">
+                            <label class="field">
+                                <span>Quote Capacity</span>
+                                <input id="quoteCapacity" name="quoteCapacity">
+                            </label>
+                            <label class="field">
+                                <span>Type of Placement</span>
+                                <select id="placementType" name="placementType">
+                                    <option value="">Select placement type</option>
+                                    <option>Treaty</option>
+                                    <option>Facultative</option>
+                                    <option>Both</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>Treaty Lead Reinsurer</span>
+                                <input id="treatyLeadReinsurer" name="treatyLeadReinsurer">
+                            </label>
+                            <label class="field">
+                                <span>Facultative Lead Reinsurer (if any)</span>
+                                <input id="facultativeLeadReinsurer" name="facultativeLeadReinsurer">
+                            </label>
+                            <label class="field field-wide">
+                                <span>RI Slip (for facultative placement)</span>
+                                <input id="riSlip" name="riSlip" type="text"
+                                    placeholder="To be submitted along with the quote">
+                            </label>
+                            <label class="field field-wide">
+                                <span>Intermediary Details</span>
+                                <textarea id="intermediaryDetails" name="intermediaryDetails" rows="2"
+                                    placeholder="Details may be provided subsequently"></textarea>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="do-card">
+                        <div class="card-heading">
+                            <h2>5. Sum Insured &amp; Premium</h2>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="premium-table">
+                                <tbody>
+                                    <tr>
+                                        <th scope="row">Primary Limit <b class="required">*</b></th>
+                                        <td class="premium-value-cell"><input id="primaryLimit" name="primaryLimit" type="number" min="0.01"
+                                            step="0.01" required></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Excess Limit</th>
+                                        <td class="premium-value-cell"><input id="excessLimit" name="excessLimit" type="text"></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Side A - Personal Asset Protection</th>
+                                        <td class="premium-value-cell"><input id="sideALimit" name="sideALimit" type="text"></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Side B - Company Indemnification</th>
+                                        <td class="premium-value-cell"><input id="sideBLimit" name="sideBLimit" type="text"></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Side C - Securities Claims</th>
+                                        <td class="premium-value-cell"><input id="sideCLimit" name="sideCLimit" type="text"></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Side D - Legal Representation Expenses</th>
+                                        <td class="premium-value-cell"><input id="sideDLimit" name="sideDLimit" type="text"></td>
+                                    </tr>
+                                    <tr class="premium-table-section">
+                                        <th colspan="2" scope="colgroup">Premium Details</th>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Net Premium</th>
+                                        <td><input id="premium" name="premium" type="number" min="0" step="0.01"
+                                            value="0" aria-label="Net premium"></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Total Premium</th>
+                                        <td><output id="totalPremium">0.00</output></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">
+                                            <label class="gst-option">
+                                                <input id="gstIncluded" name="gstIncluded" type="checkbox">
+                                                <span>Add GST @ 18%</span>
+                                            </label>
+                                        </th>
+                                        <td><output id="gstAmount">0.00</output></td>
+                                    </tr>
+                                    <tr class="premium-total-row">
+                                        <th scope="row">Gross Premium Payable</th>
+                                        <td><output id="premiumPayable">0.00</output></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                </div>
+
+                <div class="column">
+                    <section class="do-card">
+                        <div class="card-heading">
+                            <h2>6. Add-on Covers</h2>
+                            <p>Enter the requested limit or value for each policy-level add-on cover.</p>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="coverage-table selection-table addon-table">
+                                <tbody id="addonRows"></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="do-card">
+                        <div class="card-heading">
+                            <h2>7. Coverages and Extensions</h2>
+                            <p>Editable values will be reflected on the RFQ.</p>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="coverage-table selection-table">
+                                <tbody id="coverageRows"></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                </div>
+
+            </div>
+
+            <section class="do-card notes-card">
+                <div class="notes-heading">
+                    <h2>Notes</h2>
+                    <button id="toggleNotes" class="notes-toggle" type="button" aria-expanded="true"
+                        aria-controls="notesContent">-</button>
+                </div>
+                <div id="notesContent">
+                    <textarea id="notes" name="notes" rows="4" maxlength="4000" placeholder="Enter Notes..."
+                        aria-label="Notes"></textarea>
+                </div>
+            </section>
+
+            <section class="do-card action-card">
+                <div class="action-buttons">
+                    <button id="saveQuotation" class="action-button action-save" type="button">Save Quotation</button>
+                    <button id="generateSlip" class="action-button action-blue" type="button">Generate Slip</button>
+                    <button class="action-button action-disabled" type="button" disabled
+                        title="D&amp;O comparison is not available yet">Add To Compare</button>
+                    <button class="action-button action-disabled" type="button" disabled
+                        title="D&amp;O placement is not available yet">Placement Slip</button>
+                    <button id="cancelQuotation" class="action-button action-red" type="button">Cancel</button>
+                </div>
+                <div class="action-note"><span class="required">*</span> Required fields: Name of Insured, Address, Insurance Company, Inception Date, Expiry Date, and Primary Limit.</div>
+            </section>
+        </form>
+    </main>
+
+    <template id="optionRowTemplate">
+        <tr>
+            <td>
+                <label class="row-option">
+                    <input data-option-selected type="checkbox">
+                    <span data-option-name></span>
+                </label>
+            </td>
+            <td><input data-option-value type="text" maxlength="500" aria-label="Option value"></td>
+        </tr>
+    </template>
+</body>
+
+</html>

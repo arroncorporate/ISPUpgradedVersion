@@ -47,4 +47,11 @@ internal static class StoredProcedureNames
     public const string SP_SURETY_BOND_DOCUMENT_LIST_BY_QUOTE_ID = "C358413_imguru.SP_SuretyBond_Document_ListByQuoteId";
     public const string SP_SURETY_BOND_DOCUMENT_GET_BY_ID = "C358413_imguru.SP_SuretyBond_Document_GetById";
     public const string SP_SURETY_BOND_DOCUMENT_REMOVE = "C358413_imguru.SP_SuretyBond_Document_Remove";
+    public const string SP_DIRECTORS_OFFICERS_OPTION_LIST = "C358413_imguru.SP_DirectorsOfficers_Option_List";
+    public const string SP_DIRECTORS_OFFICERS_QUOTE_SAVE = "C358413_imguru.SP_DirectorsOfficers_Quote_Save";
+    public const string SP_DIRECTORS_OFFICERS_QUOTE_UPDATE = "C358413_imguru.SP_DirectorsOfficers_Quote_Update";
+    public const string SP_DIRECTORS_OFFICERS_QUOTE_GET_BY_ID = "C358413_imguru.SP_DirectorsOfficers_Quote_GetById";
+    public const string SP_DIRECTORS_OFFICERS_QUOTE_LIST = "C358413_imguru.SP_DirectorsOfficers_Quote_List";
+    public const string SP_DIRECTORS_OFFICERS_QUOTE_DELETE = "C358413_imguru.SP_DirectorsOfficers_Quote_Delete";
+    public const string SP_DIRECTORS_OFFICERS_QUOTE_MARK_GENERATED = "C358413_imguru.SP_DirectorsOfficers_Quote_MarkGenerated";
 }

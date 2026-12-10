@@ -53,10 +53,12 @@ using ArronInsurance.Api.Peei.Repositories;
 using ArronInsurance.Api.Repositories;
 using ArronInsurance.Api.Repositories.AllRisk;
 using ArronInsurance.Api.Repositories.Burglary;
+using ArronInsurance.Api.Repositories.DirectorsOfficers;
 using ArronInsurance.Api.Repositories.SuretyBond;
 using ArronInsurance.Api.Services;
 using ArronInsurance.Api.Services.AllRisk;
 using ArronInsurance.Api.Services.Burglary;
+using ArronInsurance.Api.Services.DirectorsOfficers;
 using ArronInsurance.Api.Services.SuretyBond;
 using IAR.MVC10.Data;
 using IAR.MVC10.Services.IAR;
@@ -263,6 +265,12 @@ builder.Services.AddScoped<ISuretyBondService, SuretyBondService>();
 builder.Services.AddScoped<SuretyBondFileStorageService>();
 builder.Services.AddScoped<SuretyBondDocumentService>();
 
+// =====================================================
+// DIRECTORS & OFFICERS
+// =====================================================
+builder.Services.AddScoped<IDirectorsOfficersRepository, DirectorsOfficersRepository>();
+builder.Services.AddScoped<IDirectorsOfficersService, DirectorsOfficersService>();
+builder.Services.AddScoped<DirectorsOfficersDocumentService>();
 // =====================================================
 // ENGINEERING ABOVE RISK
 // =====================================================
