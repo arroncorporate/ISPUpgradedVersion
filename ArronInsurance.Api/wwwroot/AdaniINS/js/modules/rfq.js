@@ -271,3 +271,95 @@ window.PortalRfq = {
         PortalRouter.navigate("product");
     }
 };
+
+
+
+
+window.PortalRfq.openSubmitted = async function (item) {
+
+    if (!item) {
+        throw new Error("Submitted RFQ data not found.");
+    }
+
+    const assignmentId = item.assignmentId ?? item.AssignmentId;
+    const quoteId = item.quoteId ?? item.QuoteId;
+    const quotationId = item.quotationId ?? item.QuotationId;
+
+    if (!assignmentId || !quoteId || !quotationId) {
+        throw new Error(
+            "AssignmentId, QuoteId or QuotationId is missing."
+        );
+    }
+
+    const submittedRecord = {
+        id: String(assignmentId),
+        assignmentId: assignmentId,
+        quoteId: quoteId,
+        quotationId: quotationId,
+        quoteNumber: item.quoteNumber || item.QuoteNumber || "",
+        received: item.sentDate || item.SentDate || "",
+        customer: item.insuredName || item.InsuredName || "",
+        product: "IAR",
+        period: item.period || item.Period || "",
+        sumInsured: item.sumInsured || item.SumInsured || "",
+        status: "Responded",
+        raw: item
+    };
+
+    const originalRecords = window.PortalRfq.records || [];
+
+    window.PortalRfq.records = [
+        ...originalRecords.filter(
+            x => String(x.id) !== String(assignmentId)
+        ),
+        submittedRecord
+    ];
+
+    try {
+        await window.PortalRfq.open(String(assignmentId));
+    } finally {
+        window.PortalRfq.records = originalRecords;
+    }
+};
+
+
+// Open an already submitted IAR RFQ using the existing RFQ detail screen.
+// Existing RFQ and CGL functionality remains unchanged.
+// window.PortalRfq.openSubmitted = async function (item) {
+
+//     if (!item || !item.assignmentId || !item.quoteId ||
+//         !item.quotationId) {
+//         throw new Error("Submitted RFQ identifiers are missing.");
+//     }
+
+//     const submittedRecord = {
+//         id: String(item.assignmentId),
+//         assignmentId: item.assignmentId,
+//         quoteId: item.quoteId,
+//         quotationId: item.quotationId,
+
+//         quoteNumber: item.quoteNumber || "",
+//         received: item.sentDate || "",
+//         customer: item.insuredName || "",
+//         product: "IAR",
+//         period: item.period || "",
+//         sumInsured: item.sumInsured || "",
+//         status: "Responded",
+
+//         raw: item
+//     };
+
+//     const originalRecords = window.PortalRfq.records;
+
+//     try {
+//         window.PortalRfq.records = [
+//             ...originalRecords,
+//             submittedRecord
+//         ];
+
+//         await window.PortalRfq.open(submittedRecord.id);
+
+//     } finally {
+//         window.PortalRfq.records = originalRecords;
+//     }
+// };

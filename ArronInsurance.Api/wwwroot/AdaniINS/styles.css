@@ -527,3 +527,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid #B9C8F6;outline-offset
         grid-template-columns: 1fr;
     }
 }
+
+/* IAR occupancy must remain a single-row dropdown, not an expanded listbox. */
+#iarOccupancySelect.iar-occupancy-select{display:block;height:38px;min-height:38px;max-height:38px;box-sizing:border-box;appearance:auto;-webkit-appearance:menulist;}
+
+/* IAR searchable occupancy picker: avoids the blank oversized native select popup. */
+.iar-occupancy-combo{position:relative;width:100%;max-width:520px;z-index:30}
+.iar-occupancy-combo input{display:block;width:100%;height:38px;box-sizing:border-box;padding:8px 34px 8px 11px;border:1px solid #b9c9db;border-radius:4px;background:#fff;color:#183b63;font:inherit;outline:none}
+.iar-occupancy-combo input:focus{border-color:#3478c8;box-shadow:0 0 0 2px rgba(52,120,200,.14)}
+.iar-occupancy-options{position:fixed;left:0;top:0;width:520px;max-height:260px;overflow-y:auto;overflow-x:hidden;background:#fff;border:1px solid #b9c9db;border-radius:5px;box-shadow:0 6px 18px rgba(20,45,75,.18);z-index:2147483000;padding:4px}
+.iar-occupancy-options[hidden]{display:none}
+.iar-occupancy-option{display:block;width:100%;padding:8px 10px;border:0;border-radius:3px;background:#fff;color:#183b63;text-align:left;font:inherit;cursor:pointer;white-space:normal}
+.iar-occupancy-option:hover,.iar-occupancy-option:focus{background:#eaf2ff;color:#123d70;outline:none}
+.iar-occupancy-empty{padding:10px;color:#68788a;font-size:13px}

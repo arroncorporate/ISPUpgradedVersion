@@ -99,6 +99,35 @@
       background: linear-gradient(110deg, #eeeaff 0%, #f8eaf2 100%);
       border: 1px solid #d4dff2;
     }
+
+
+      /* Submitted RFQ action buttons - apply from initial page load */
+      #submittedRows td.submitted-actions {
+          white-space: nowrap !important;
+          min-width: 310px;
+          vertical-align: middle;
+      }
+
+          #submittedRows td.submitted-actions .submitted-action-buttons {
+              display: flex !important;
+              flex-direction: row !important;
+              flex-wrap: nowrap !important;
+              align-items: center !important;
+              justify-content: flex-start;
+              gap: 6px;
+              width: max-content;
+          }
+
+              #submittedRows td.submitted-actions .submitted-action-buttons button {
+                  display: inline-flex !important;
+                  align-items: center;
+                  justify-content: center;
+                  flex: 0 0 auto !important;
+                  margin: 0 !important;
+                  white-space: nowrap !important;
+              }
+
+
   </style>
 </head>
 <body>
@@ -126,8 +155,8 @@
       <a href="#rfq" data-view="rfq">▤ <span>RFQ</span></a>
       <a href="#submitted" data-view="submitted">▣ <span>Submitted RFQ</span></a>
       <a href="#business">▦ <span>Business Details</span></a>
-      <a href="#appointment">▣ <span>Request for Appointment</span></a>
-      <a href="#communication">▰ <span>Other Communication</span></a>
+      <!--<a href="#appointment">▣ <span>Request for Appointment</span></a>
+      <a href="#communication">▰ <span>Other Communication</span></a>-->
     </nav>
   </aside>
 
@@ -289,6 +318,22 @@
                   </table>
               </div>
 
+              <div class="section-title">DEDUCTIBLES</div>
+              <div class="table-wrap">
+                  <table id="iarDeductiblesTable">
+                      <thead>
+                          <tr>
+                              <th>S.No.</th>
+                              <th>Deductible / Excess</th>
+                              <th>Original Quotation Value</th>
+                              <th>Agreed</th>
+                              <th>Remark</th>
+                          </tr>
+                      </thead>
+                      <tbody id="iarDeductiblesRows"></tbody>
+                  </table>
+              </div>
+
               <div class="section-title">CLAUSES</div>
               <div class="table-wrap">
                   <table>
@@ -347,6 +392,14 @@
                       <tbody id="annexureRows"></tbody>
                       <tfoot id="annexureFoot"></tfoot>
                   </table>
+              </div>
+              <div id="iarOccupancySection" class="panel-card" style="margin:12px 0;padding:12px;">
+                  <div class="section-title">OCCUPANCY</div>
+                  <label for="iarOccupancySelect" style="display:block;font-weight:600;margin-bottom:6px;">Select Occupancy</label>
+                  <select id="iarOccupancySelect" class="iar-discount-input iar-occupancy-select" size="1" style="display:block;min-width:280px;width:100%;max-width:520px;height:38px;">
+                      <option value="">Loading occupancy list...</option>
+                  </select>
+                  <small id="iarOccupancyStatus" class="muted" aria-live="polite"></small>
               </div>
               <div id="iarPremiumSummary" class="panel-card"></div>
           </section>

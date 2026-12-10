@@ -17,5 +17,12 @@
 
         public long QuoteId { get; set; }
         public long QuotationId { get; set; }
+
+        // Populated for query notifications; existing notification fields remain unchanged.
+        public bool IsQueryNotification { get; set; }
+        public string InsuranceCompanyName { get; set; } = string.Empty;
+        public string ProductCode { get; set; } = string.Empty;
+
+        public string RfqNumber { get; set; } = "";
     }
 }

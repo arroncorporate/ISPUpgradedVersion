@@ -631,6 +631,30 @@ public sealed class IARController : Controller
                 ModelState.AddModelError("", "Please select District.");
         }
     }
+
+
+
+    [HttpGet("/api/iar/occupancies")]
+    public async Task<IActionResult> ApiOccupancies(CancellationToken ct)
+    {
+        var model = new IarPremiumCalcViewModel();
+
+        await _repository.BindLookupsAsync(model, ct);
+
+        var occupancies = model.Occupancies
+            ?? new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+
+        var result = occupancies
+            .Where(x => !string.IsNullOrWhiteSpace(x.Value))
+            .Select(x => new
+            {
+                value = x.Value,
+                text = x.Text
+            })
+            .ToList();
+
+        return Ok(result);
+    }
 }
 
 
