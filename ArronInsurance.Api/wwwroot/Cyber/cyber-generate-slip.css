@@ -3,7 +3,7 @@
     box-sizing: border-box;
 }
 
-.nav { z-index: 1 !important; }
+.nav { z-index: 10000 !important; }
 .swal2-container { z-index: 2000001 !important; }
 
 .cyber-slip-progress {

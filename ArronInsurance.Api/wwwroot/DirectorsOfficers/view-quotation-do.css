@@ -3,6 +3,8 @@
     box-sizing: border-box;
 }
 
+.nav { z-index: 10000 !important; }
+
 .do-register-page {
     width: 80%;
     max-width: 1500px;
