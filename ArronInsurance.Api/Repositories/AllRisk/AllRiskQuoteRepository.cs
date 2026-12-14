@@ -922,7 +922,7 @@ public sealed class AllRiskQuoteRepository : IAllRiskQuoteRepository
 
         for (var attempt = 0; attempt < 10; attempt++)
         {
-            var suffix = Random.Shared.Next(0, 1_000_000).ToString("D6");
+            var suffix = Random.Shared.Next(0, 10_000).ToString("D4");
             var number = $"{DateTime.UtcNow:yy}{entitySegment[..Math.Min(entitySegment.Length, 10)]}" +
                 $"{companySegment[..Math.Min(companySegment.Length, 10)]}{productSegment}{suffix}";
             await using var command = new SqlCommand(
