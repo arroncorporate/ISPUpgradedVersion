@@ -1,21 +1,30 @@
+using ArronInsurance.Api.DTOs;
 using ArronInsurance.Api.DTOs.InsuranceCompanyRfq;
 using Microsoft.Data.SqlClient;
 using System.Data;
-
+using System.Net;
+using System.Net.Mail;
 namespace ArronInsurance.Api.Repositories;
 
 public sealed class InsuranceCompanyQueryRepository : IInsuranceCompanyQueryRepository
 {
     private readonly string _connectionString;
-
-    public InsuranceCompanyQueryRepository(IConfiguration configuration)
+    private readonly IConfiguration _configuration;
+    private readonly ILogger<InsuranceCompanyQueryRepository> _logger;
+    public InsuranceCompanyQueryRepository(
+     IConfiguration configuration,
+     ILogger<InsuranceCompanyQueryRepository> logger)
     {
+        _configuration = configuration;
+        _logger = logger;
+
         _connectionString = configuration.GetConnectionString("InsuranceDb")
             ?? throw new InvalidOperationException(
                 "InsuranceDb connection string is not configured.");
     }
 
-    public async Task<long> CreateQueryAsync(
+    public async Task<(long QueryId, long MessageId)> CreateQueryAsync(
+    //public async Task<long> CreateQueryAsync(
         long responseId,
         InsuranceCompanyQueryCreateRequest request,
         int loginId,
@@ -85,37 +94,109 @@ public sealed class InsuranceCompanyQueryRepository : IInsuranceCompanyQueryRepo
             if (string.IsNullOrWhiteSpace(productCode))
                 throw new InvalidOperationException("ProductCode is missing for this RFQ assignment.");
 
-            const string insertQuerySql = """
-                INSERT INTO dbo.RFQ_InsuranceCompany_Query
-                (
-                    AssignmentId, ResponseId, ProductCode,
-                    Subject, Status, CreatedByLoginId, CreatedByType
-                )
-                VALUES
-                (
-                    @AssignmentId, @ResponseId, @ProductCode,
-                    @Subject, 'Open', @LoginId, 'InsuranceCompany'
-                );
+            //const string insertQuerySql = """
+            //    INSERT INTO dbo.RFQ_InsuranceCompany_Query
+            //    (
+            //        AssignmentId, ResponseId, ProductCode,
+            //        Subject, Status, CreatedByLoginId, CreatedByType
+            //    )
+            //    VALUES
+            //    (
+            //        @AssignmentId, @ResponseId, @ProductCode,
+            //        @Subject, 'Open', @LoginId, 'InsuranceCompany'
+            //    );
 
-                SELECT CAST(SCOPE_IDENTITY() AS BIGINT);
-                """;
+            //    SELECT CAST(SCOPE_IDENTITY() AS BIGINT);
+            //    """;
+
+            //long queryId;
+            //await using (var command = new SqlCommand(insertQuerySql, connection, transaction))
+            //{
+            //    command.Parameters.Add("@AssignmentId", SqlDbType.BigInt).Value = assignmentId;
+            //    command.Parameters.Add("@ResponseId", SqlDbType.BigInt).Value = responseId;
+            //    command.Parameters.Add("@ProductCode", SqlDbType.NVarChar, 20).Value = productCode;
+            //    command.Parameters.Add("@Subject", SqlDbType.NVarChar, 250).Value = subject;
+            //    command.Parameters.Add("@LoginId", SqlDbType.Int).Value = loginId;
+
+            //    queryId = Convert.ToInt64(
+            //        await command.ExecuteScalarAsync(cancellationToken));
+            //}
 
             long queryId;
-            await using (var command = new SqlCommand(insertQuerySql, connection, transaction))
+
+            // Check whether an active conversation already exists
+            const string existingQuerySql = """
+    SELECT TOP (1) QueryId
+    FROM dbo.RFQ_InsuranceCompany_Query WITH (UPDLOCK, HOLDLOCK)
+    WHERE AssignmentId = @AssignmentId
+      AND ResponseId = @ResponseId
+      AND Status <> 'Closed'
+    ORDER BY CreatedDate DESC, QueryId DESC;
+    """;
+
+            await using (var command = new SqlCommand(existingQuerySql, connection, transaction))
             {
                 command.Parameters.Add("@AssignmentId", SqlDbType.BigInt).Value = assignmentId;
                 command.Parameters.Add("@ResponseId", SqlDbType.BigInt).Value = responseId;
-                command.Parameters.Add("@ProductCode", SqlDbType.NVarChar, 20).Value = productCode;
-                command.Parameters.Add("@Subject", SqlDbType.NVarChar, 250).Value = subject;
-                command.Parameters.Add("@LoginId", SqlDbType.Int).Value = loginId;
 
-                queryId = Convert.ToInt64(
-                    await command.ExecuteScalarAsync(cancellationToken));
+                var existingQueryId = await command.ExecuteScalarAsync(cancellationToken);
+
+                if (existingQueryId != null && existingQueryId != DBNull.Value)
+                {
+                    // Reuse existing conversation
+                    queryId = Convert.ToInt64(existingQueryId);
+
+                    const string updateQuerySql = """
+            UPDATE dbo.RFQ_InsuranceCompany_Query
+            SET Status = 'Open',
+                UpdatedDate = SYSUTCDATETIME()
+            WHERE QueryId = @QueryId;
+            """;
+
+                    await using var updateCommand =
+                        new SqlCommand(updateQuerySql, connection, transaction);
+
+                    updateCommand.Parameters.Add("@QueryId", SqlDbType.BigInt).Value = queryId;
+
+                    await updateCommand.ExecuteNonQueryAsync(cancellationToken);
+                }
+                else
+                {
+                    // Create a new conversation only when no active conversation exists
+                    const string insertQuerySql = """
+            INSERT INTO dbo.RFQ_InsuranceCompany_Query
+            (
+                AssignmentId, ResponseId, ProductCode,
+                Subject, Status, CreatedByLoginId, CreatedByType
+            )
+            VALUES
+            (
+                @AssignmentId, @ResponseId, @ProductCode,
+                @Subject, 'Open', @LoginId, 'InsuranceCompany'
+            );
+
+            SELECT CAST(SCOPE_IDENTITY() AS BIGINT);
+            """;
+
+                    await using var insertCommand =
+                        new SqlCommand(insertQuerySql, connection, transaction);
+
+                    insertCommand.Parameters.Add("@AssignmentId", SqlDbType.BigInt).Value = assignmentId;
+                    insertCommand.Parameters.Add("@ResponseId", SqlDbType.BigInt).Value = responseId;
+                    insertCommand.Parameters.Add("@ProductCode", SqlDbType.NVarChar, 20).Value = productCode;
+                    insertCommand.Parameters.Add("@Subject", SqlDbType.NVarChar, 250).Value = subject;
+                    insertCommand.Parameters.Add("@LoginId", SqlDbType.Int).Value = loginId;
+
+                    queryId = Convert.ToInt64(
+                        await insertCommand.ExecuteScalarAsync(cancellationToken));
+                }
             }
-
-            await InsertMessageAsync(
-                connection, transaction, queryId, loginId,
-                "InsuranceCompany", message, cancellationToken);
+            var messageId = await InsertMessageAsync(
+    connection, transaction, queryId, loginId,
+    "InsuranceCompany", message, cancellationToken);
+            //await InsertMessageAsync(
+            //    connection, transaction, queryId, loginId,
+            //    "InsuranceCompany", message, cancellationToken);
 
             if (originalSenderLoginId > 0)
             {
@@ -127,7 +208,8 @@ public sealed class InsuranceCompanyQueryRepository : IInsuranceCompanyQueryRepo
             }
 
             await transaction.CommitAsync(cancellationToken);
-            return queryId;
+            //return queryId;
+            return (queryId, messageId);
         }
         catch
         {
@@ -223,30 +305,98 @@ public sealed class InsuranceCompanyQueryRepository : IInsuranceCompanyQueryRepo
             ORDER BY CreatedDate, MessageId;
             """;
 
+        //foreach (var query in queries)
+        //{
+        //    await using var command = new SqlCommand(messagesSql, connection);
+        //    command.Parameters.Add("@QueryId", SqlDbType.BigInt).Value = query.QueryId;
+
+        //    await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        //    while (await reader.ReadAsync(cancellationToken))
+        //    {
+        //        query.Messages.Add(new InsuranceCompanyQueryMessageDto
+        //        {
+        //            MessageId = Convert.ToInt64(reader["MessageId"]),
+        //            QueryId = Convert.ToInt64(reader["QueryId"]),
+        //            SenderLoginId = Convert.ToInt32(reader["SenderLoginId"]),
+        //            SenderType = Convert.ToString(reader["SenderType"]) ?? "",
+        //            Message = Convert.ToString(reader["Message"]) ?? "",
+        //            CreatedDate = Convert.ToDateTime(reader["CreatedDate"])
+        //        });
+        //    }
+        //}
+
+        //return queries;
+
         foreach (var query in queries)
         {
-            await using var command = new SqlCommand(messagesSql, connection);
-            command.Parameters.Add("@QueryId", SqlDbType.BigInt).Value = query.QueryId;
-
-            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            while (await reader.ReadAsync(cancellationToken))
+            await using (var command = new SqlCommand(messagesSql, connection))
             {
-                query.Messages.Add(new InsuranceCompanyQueryMessageDto
+                command.Parameters.Add("@QueryId", SqlDbType.BigInt).Value = query.QueryId;
+
+                await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+
+                while (await reader.ReadAsync(cancellationToken))
                 {
-                    MessageId = Convert.ToInt64(reader["MessageId"]),
-                    QueryId = Convert.ToInt64(reader["QueryId"]),
-                    SenderLoginId = Convert.ToInt32(reader["SenderLoginId"]),
-                    SenderType = Convert.ToString(reader["SenderType"]) ?? "",
-                    Message = Convert.ToString(reader["Message"]) ?? "",
-                    CreatedDate = Convert.ToDateTime(reader["CreatedDate"])
-                });
+                    query.Messages.Add(new InsuranceCompanyQueryMessageDto
+                    {
+                        MessageId = Convert.ToInt64(reader["MessageId"]),
+                        QueryId = Convert.ToInt64(reader["QueryId"]),
+                        SenderLoginId = Convert.ToInt32(reader["SenderLoginId"]),
+                        SenderType = Convert.ToString(reader["SenderType"]) ?? "",
+                        Message = Convert.ToString(reader["Message"]) ?? "",
+                        CreatedDate = Convert.ToDateTime(reader["CreatedDate"])
+                    });
+                }
+            }
+
+            const string attachmentsSql = """
+                SELECT
+                    AttachmentId,
+                    MessageId,
+                    FileName,
+                    ContentType,
+                    FileSize,
+                    UploadedByLoginId,
+                    UploadedByType,
+                    CreatedDate
+                FROM dbo.RFQ_InsuranceCompany_Query_Attachment
+                WHERE MessageId = @MessageId
+                ORDER BY CreatedDate, AttachmentId;
+                """;
+
+            foreach (var messageDto in query.Messages)
+            {
+                await using var attachmentCommand =
+                    new SqlCommand(attachmentsSql, connection);
+
+                attachmentCommand.Parameters.Add("@MessageId", SqlDbType.BigInt)
+                    .Value = messageDto.MessageId;
+
+                await using var attachmentReader =
+                    await attachmentCommand.ExecuteReaderAsync(cancellationToken);
+
+                while (await attachmentReader.ReadAsync(cancellationToken))
+                {
+                    messageDto.Attachments.Add(new QueryAttachmentDto
+                    {
+                        AttachmentId = Convert.ToInt64(attachmentReader["AttachmentId"]),
+                        MessageId = Convert.ToInt64(attachmentReader["MessageId"]),
+                        FileName = Convert.ToString(attachmentReader["FileName"]) ?? "",
+                        ContentType = Convert.ToString(attachmentReader["ContentType"]) ?? "",
+                        FileSize = Convert.ToInt64(attachmentReader["FileSize"]),
+                        UploadedByLoginId = Convert.ToInt32(attachmentReader["UploadedByLoginId"]),
+                        UploadedByType = Convert.ToString(attachmentReader["UploadedByType"]) ?? "",
+                        CreatedDate = Convert.ToDateTime(attachmentReader["CreatedDate"])
+                    });
+                }
             }
         }
 
         return queries;
     }
 
-    public async Task<bool> ReplyAsync(
+    //public async Task<bool> ReplyAsync(
+    public async Task<long> ReplyAsync(
         long queryId,
         InsuranceCompanyQueryReplyRequest request,
         int loginId,
@@ -271,6 +421,7 @@ public sealed class InsuranceCompanyQueryRepository : IInsuranceCompanyQueryRepo
             const string verifySql = """
                 SELECT
                     Q.ResponseId,
+                    Q.Subject,
                     A.SentByLoginId,
                     A.Ins_CompanyId,
                     CASE
@@ -294,6 +445,7 @@ public sealed class InsuranceCompanyQueryRepository : IInsuranceCompanyQueryRepo
                 """;
 
             long responseId;
+            string querySubject;
             int originalSenderLoginId;
             int insuranceCompanyId;
             string senderType;
@@ -312,14 +464,18 @@ public sealed class InsuranceCompanyQueryRepository : IInsuranceCompanyQueryRepo
                     throw new UnauthorizedAccessException("You are not authorized to reply to this query.");
 
                 responseId = Convert.ToInt64(reader["ResponseId"]);
+                querySubject = Convert.ToString(reader["Subject"]) ?? "";
                 originalSenderLoginId = Convert.ToInt32(reader["SentByLoginId"]);
                 insuranceCompanyId = Convert.ToInt32(reader["Ins_CompanyId"]);
             }
 
-            await InsertMessageAsync(
-                connection, transaction, queryId, loginId,
-                senderType, message, cancellationToken);
+            //await InsertMessageAsync(
+            //    connection, transaction, queryId, loginId,
+            //    senderType, message, cancellationToken);
 
+            var messageId = await InsertMessageAsync(
+    connection, transaction, queryId, loginId,
+    senderType, message, cancellationToken);
             const string updateStatusSql = """
                 UPDATE dbo.RFQ_InsuranceCompany_Query
                 SET Status = @Status,
@@ -335,7 +491,7 @@ public sealed class InsuranceCompanyQueryRepository : IInsuranceCompanyQueryRepo
                 await command.ExecuteNonQueryAsync(cancellationToken);
             }
 
-            if (senderType == "Arron")
+            if (senderType == "Adani")
             {
                 // Notify all mapped logins of the assigned insurance company.
                 const string recipientsSql = """
@@ -371,8 +527,33 @@ public sealed class InsuranceCompanyQueryRepository : IInsuranceCompanyQueryRepo
                     cancellationToken);
             }
 
+            //await transaction.CommitAsync(cancellationToken);
+            //return true;
             await transaction.CommitAsync(cancellationToken);
-            return true;
+
+            // Send email only when Adani side replies.
+            if (senderType == "Arron")
+            {
+                try
+                {
+                    await SendAdaniReplyEmailAsync(
+                        insuranceCompanyId,
+                        responseId,
+                        querySubject,
+                        message,
+                        cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(
+                        ex,
+                        "Failed to send Adani reply email for QueryId {QueryId}",
+                        queryId);
+                }
+            }
+
+            return messageId;
+
         }
         catch
         {
@@ -380,6 +561,348 @@ public sealed class InsuranceCompanyQueryRepository : IInsuranceCompanyQueryRepo
             throw;
         }
     }
+
+
+    private async Task SendAdaniSmtpEmailAsync(
+        MailMessage mail,
+        CancellationToken cancellationToken)
+    {
+        using var smtp = new SmtpClient(
+            _configuration["Smtp:Host"] ?? "smtp.adani.com",
+            _configuration.GetValue<int>("Smtp:Port", 25))
+        {
+            EnableSsl = _configuration.GetValue<bool>("Smtp:EnableSsl", false),
+            UseDefaultCredentials = false,
+            DeliveryMethod = SmtpDeliveryMethod.Network,
+            Timeout = 30000
+        };
+
+        string username =
+            Environment.GetEnvironmentVariable("ARRON_SMTP_USERNAME")
+            ?? _configuration["Smtp:Username"] ?? "";
+
+        string password =
+            Environment.GetEnvironmentVariable("ARRON_SMTP_PASSWORD")
+            ?? _configuration["Smtp:Password"] ?? "";
+
+        if (!string.IsNullOrWhiteSpace(username) &&
+            !string.IsNullOrWhiteSpace(password))
+        {
+            smtp.Credentials = new NetworkCredential(username, password);
+        }
+        else
+        {
+            smtp.Credentials = null;
+        }
+
+        await smtp.SendMailAsync(mail, cancellationToken);
+    }
+
+    private async Task SendAdaniReplyEmailAsync(
+        int insuranceCompanyId,
+        long responseId,
+        string querySubject,
+        string replyMessage,
+        CancellationToken cancellationToken)
+    {
+        // Get mapped Insurance Company email addresses
+        var emailList = new List<string>();
+
+        using (var connection = new SqlConnection(_connectionString))
+        {
+            await connection.OpenAsync(cancellationToken);
+
+            using var command = new SqlCommand(@"
+            SELECT DISTINCT U.login_Email
+            FROM dbo.Insurance_Company_Login_Mapping M
+            INNER JOIN C358413_imguru.User_Login_master U
+                ON U.pk_LoginId = M.LoginId
+            INNER JOIN C358413_imguru.Insurance_Company_Master_New C
+                ON C.PK_CompanyID = M.Ins_CompanyId
+            WHERE M.Ins_CompanyId = @InsCompanyId
+              AND C.CompanyStatus = 1
+              AND U.login_status = 1
+              AND ISNULL(U.login_Email, '') <> ''",
+                connection);
+
+            command.Parameters.AddWithValue("@InsCompanyId", insuranceCompanyId);
+
+            using var reader = await command.ExecuteReaderAsync(cancellationToken);
+
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                emailList.Add(reader["login_Email"].ToString()!);
+            }
+        }
+
+        if (!emailList.Any())
+            return;
+
+        string username =
+            Environment.GetEnvironmentVariable("ARRON_SMTP_USERNAME")
+            ?? _configuration["Smtp:Username"] ?? "";
+
+        string password =
+            Environment.GetEnvironmentVariable("ARRON_SMTP_PASSWORD")
+            ?? _configuration["Smtp:Password"] ?? "";
+
+        using var mail = new MailMessage();
+
+        mail.From = new MailAddress(
+            _configuration["Smtp:FromEmail"] ?? username,
+            _configuration["Smtp:FromName"] ?? "Adani Insurance Portal");
+
+        foreach (var email in emailList)
+        {
+            mail.To.Add(email);
+        }
+
+        mail.Subject = $"Adani has replied - {querySubject}";
+        mail.IsBodyHtml = true;
+
+        mail.Body = @"
+    <!DOCTYPE html>
+    <html>
+    <body style='margin:0;padding:25px;background:#f4f6f9;
+                 font-family:Segoe UI,Arial,sans-serif;'>
+
+        <table width='100%' cellpadding='0' cellspacing='0'
+               style='max-width:680px;margin:auto;background:#ffffff;'>
+
+            <tr>
+                <td align='center'
+                    style='background:#063b70;color:#ffffff;
+                           padding:25px;font-size:26px;font-weight:bold;'>
+                    Adani Insurance Portal
+                </td>
+            </tr>
+
+            <tr>
+                <td style='padding:35px;color:#333333;'>
+
+                    <p style='font-size:16px;'>Dear Insurance Company Team,</p>
+
+                    <p style='font-size:16px;line-height:26px;'>
+                        Adani has replied to your query. Please log in to the
+                        Insurance Company Portal to review the response.
+                    </p>
+
+                    <table width='100%' cellpadding='10'
+                           style='border-collapse:collapse;font-size:15px;'>
+
+                        <tr>
+                            <td style='background:#f2f5f9;width:150px;'>
+                                <b>Response ID</b>
+                            </td>
+                            <td>" + responseId + @"</td>
+                        </tr>
+
+                        <tr>
+                            <td style='background:#f2f5f9;'>
+                                <b>Subject</b>
+                            </td>
+                            <td>" + WebUtility.HtmlEncode(querySubject) + @"</td>
+                        </tr>
+
+                        <tr>
+                            <td style='background:#f2f5f9;'>
+                                <b>Reply</b>
+                            </td>
+                            <td>" + WebUtility.HtmlEncode(replyMessage)
+                                    .Replace("\r\n", "<br/>")
+                                    .Replace("\n", "<br/>") + @"</td>
+                        </tr>
+
+                    </table>
+
+                    <p style='margin-top:30px;font-size:15px;'>
+                        Regards,<br/>
+                        <b>Adani Insurance Portal</b>
+                    </p>
+
+                </td>
+            </tr>
+
+            <tr>
+                <td align='center'
+                    style='background:#f2f2f2;padding:15px;
+                           color:#777777;font-size:12px;'>
+                    This is an automatically generated email.
+                    Please do not reply.
+                </td>
+            </tr>
+
+        </table>
+    </body>
+    </html>";
+        //Arron
+        using var smtp = new SmtpClient(
+            _configuration["Smtp:Host"] ?? "smtp.office365.com",
+            _configuration.GetValue<int>("Smtp:Port", 587))
+        {
+            EnableSsl = _configuration.GetValue<bool>("Smtp:EnableSsl", true),
+            UseDefaultCredentials = false,
+            Credentials = new NetworkCredential(username, password)
+        };
+
+        await smtp.SendMailAsync(mail); //Arron
+
+        //await SendAdaniSmtpEmailAsync(mail, cancellationToken); //Adani
+    }
+
+    public async Task<long> AddAttachmentAsync(
+        long messageId,
+        string fileName,
+        string storedFileName,
+        string filePath,
+        string contentType,
+        long fileSize,
+        int loginId,
+        CancellationToken cancellationToken = default)
+    {
+        if (messageId <= 0 || loginId <= 0)
+            throw new ArgumentException("Invalid MessageId or LoginId.");
+
+        if (string.IsNullOrWhiteSpace(fileName) ||
+            string.IsNullOrWhiteSpace(storedFileName) ||
+            string.IsNullOrWhiteSpace(filePath))
+            throw new ArgumentException("Attachment details are required.");
+
+        if (fileSize <= 0)
+            throw new ArgumentException("Invalid attachment size.");
+
+        const string sql = """
+        INSERT INTO dbo.RFQ_InsuranceCompany_Query_Attachment
+        (
+            MessageId,
+            FileName,
+            StoredFileName,
+            FilePath,
+            ContentType,
+            FileSize,
+            UploadedByLoginId,
+            UploadedByType
+        )
+        OUTPUT INSERTED.AttachmentId
+        SELECT
+            M.MessageId,
+            @FileName,
+            @StoredFileName,
+            @FilePath,
+            @ContentType,
+            @FileSize,
+            @LoginId,
+            CASE
+                WHEN A.SentByLoginId = @LoginId THEN 'Adani'
+                ELSE 'InsuranceCompany'
+            END
+        FROM dbo.RFQ_InsuranceCompany_Query_Message M
+        INNER JOIN dbo.RFQ_InsuranceCompany_Query Q
+            ON Q.QueryId = M.QueryId
+        INNER JOIN dbo.RFQ_InsuranceCompany_Assignment A
+            ON A.AssignmentId = Q.AssignmentId
+        WHERE M.MessageId = @MessageId
+          AND UPPER(LTRIM(RTRIM(Q.ProductCode))) =
+              UPPER(LTRIM(RTRIM(A.ProductCode)))
+          AND
+          (
+              A.SentByLoginId = @LoginId
+              OR EXISTS
+              (
+                  SELECT 1
+                  FROM dbo.Insurance_Company_Login_Mapping IC
+                  WHERE IC.Ins_CompanyId = A.Ins_CompanyId
+                    AND IC.LoginId = @LoginId
+              )
+          );
+        """;
+
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken);
+
+        await using var command = new SqlCommand(sql, connection);
+
+        command.Parameters.Add("@MessageId", SqlDbType.BigInt).Value = messageId;
+        command.Parameters.Add("@FileName", SqlDbType.NVarChar, 255).Value =
+            Path.GetFileName(fileName);
+        command.Parameters.Add("@StoredFileName", SqlDbType.NVarChar, 255).Value =
+            storedFileName;
+        command.Parameters.Add("@FilePath", SqlDbType.NVarChar, 1000).Value =
+            filePath;
+        command.Parameters.Add("@ContentType", SqlDbType.NVarChar, 150).Value =
+            string.IsNullOrWhiteSpace(contentType) ? DBNull.Value : contentType;
+        command.Parameters.Add("@FileSize", SqlDbType.BigInt).Value = fileSize;
+        command.Parameters.Add("@LoginId", SqlDbType.Int).Value = loginId;
+
+        var result = await command.ExecuteScalarAsync(cancellationToken);
+
+        if (result == null || result == DBNull.Value)
+            throw new UnauthorizedAccessException(
+                "You are not authorized to attach a file to this message.");
+
+        return Convert.ToInt64(result);
+    }
+
+
+    public async Task<(string FileName, string ContentType, string FilePath)?>
+        GetAttachmentForDownloadAsync(
+            long attachmentId,
+            int loginId,
+            CancellationToken cancellationToken = default)
+    {
+        if (attachmentId <= 0 || loginId <= 0)
+            throw new ArgumentException("Invalid AttachmentId or LoginId.");
+
+        const string sql = """
+        SELECT
+            AT.FileName,
+            AT.ContentType,
+            AT.FilePath
+        FROM dbo.RFQ_InsuranceCompany_Query_Attachment AT
+        INNER JOIN dbo.RFQ_InsuranceCompany_Query_Message M
+            ON M.MessageId = AT.MessageId
+        INNER JOIN dbo.RFQ_InsuranceCompany_Query Q
+            ON Q.QueryId = M.QueryId
+        INNER JOIN dbo.RFQ_InsuranceCompany_Assignment A
+            ON A.AssignmentId = Q.AssignmentId
+        WHERE AT.AttachmentId = @AttachmentId
+          AND UPPER(LTRIM(RTRIM(Q.ProductCode))) =
+              UPPER(LTRIM(RTRIM(A.ProductCode)))
+          AND
+          (
+              A.SentByLoginId = @LoginId
+              OR EXISTS
+              (
+                  SELECT 1
+                  FROM dbo.Insurance_Company_Login_Mapping IC
+                  WHERE IC.Ins_CompanyId = A.Ins_CompanyId
+                    AND IC.LoginId = @LoginId
+              )
+          );
+        """;
+
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken);
+
+        await using var command = new SqlCommand(sql, connection);
+
+        command.Parameters.Add("@AttachmentId", SqlDbType.BigInt).Value =
+            attachmentId;
+        command.Parameters.Add("@LoginId", SqlDbType.Int).Value = loginId;
+
+        await using var reader =
+            await command.ExecuteReaderAsync(cancellationToken);
+
+        if (!await reader.ReadAsync(cancellationToken))
+            return null;
+
+        return (
+            Convert.ToString(reader["FileName"]) ?? "",
+            Convert.ToString(reader["ContentType"]) ?? "application/octet-stream",
+            Convert.ToString(reader["FilePath"]) ?? ""
+        );
+    }
+
 
     private static void ValidateLoginAndResponse(long responseId, int loginId)
     {
@@ -395,7 +918,38 @@ public sealed class InsuranceCompanyQueryRepository : IInsuranceCompanyQueryRepo
             throw new ArgumentException("Message cannot exceed 4000 characters.");
     }
 
-    private static async Task InsertMessageAsync(
+
+    private static async Task<long> InsertMessageAsync(
+        SqlConnection connection,
+        SqlTransaction transaction,
+        long queryId,
+        int loginId,
+        string senderType,
+        string message,
+        CancellationToken cancellationToken)
+    {
+        const string sql = """
+        INSERT INTO dbo.RFQ_InsuranceCompany_Query_Message
+            (QueryId, SenderLoginId, SenderType, Message)
+        VALUES
+            (@QueryId, @LoginId, @SenderType, @Message);
+
+        SELECT CAST(SCOPE_IDENTITY() AS BIGINT);
+        """;
+
+        await using var command = new SqlCommand(sql, connection, transaction);
+
+        command.Parameters.Add("@QueryId", SqlDbType.BigInt).Value = queryId;
+        command.Parameters.Add("@LoginId", SqlDbType.Int).Value = loginId;
+        command.Parameters.Add("@SenderType", SqlDbType.NVarChar, 20).Value = senderType;
+        command.Parameters.Add("@Message", SqlDbType.NVarChar, 4000).Value = message;
+
+        return Convert.ToInt64(
+            await command.ExecuteScalarAsync(cancellationToken));
+    }
+
+
+    private static async Task InsertMessageAsyncOld(
         SqlConnection connection,
         SqlTransaction transaction,
         long queryId,
@@ -755,7 +1309,10 @@ public sealed class InsuranceCompanyQueryRepository : IInsuranceCompanyQueryRepo
                 CreatedByType = Convert.ToString(reader["CreatedByType"]) ?? "",
                 CreatedDate = Convert.ToDateTime(reader["CreatedDate"]),
 
-                QuoteId = Convert.ToInt64(reader["QuoteId"]),
+                QuoteId = Convert.ToInt64(reader["Quote" +
+                "" +
+                "" +
+                "Id"]),
                 QuotationId = Convert.ToInt64(reader["QuotationId"]),
 
                 InsuranceCompanyId = Convert.ToInt32(reader["InsuranceCompanyId"]),

@@ -381,6 +381,8 @@ builder.Services.AddSession(options =>
 });
 
 
+builder.Services.AddScoped<QueryAttachmentStorageService>();
+
 var app = builder.Build();
 
 

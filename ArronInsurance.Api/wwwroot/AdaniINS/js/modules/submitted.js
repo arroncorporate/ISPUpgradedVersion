@@ -4,6 +4,7 @@
 window.PortalSubmitted = {
     records: [],
     queryModalId: "insuranceQueryModal",
+    selectedQueryFiles: [],
 
     async load() {
         const body = document.getElementById("submittedRows");
@@ -161,6 +162,10 @@ window.PortalSubmitted = {
                         <label for="insuranceQueryMessage">Query</label>
                         <textarea id="insuranceQueryMessage" rows="4"
                             placeholder="Write your query here"></textarea>
+                        <label for="insuranceQueryFiles">Attach File</label>
+                        <input id="insuranceQueryFiles" type="file" multiple
+                            accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png">
+                        <div id="insuranceQuerySelectedFiles" class="query-selected-files"></div>
                         <button type="button" id="insuranceQuerySend" class="rfq-view-btn">
                             Send Query
                         </button>
@@ -200,7 +205,16 @@ window.PortalSubmitted = {
             .insurance-query-card h4{margin:0 0 6px;color:#1e3a8a}
             .insurance-query-message{background:#f8fafc;border-radius:7px;padding:10px;margin-top:8px}
             .insurance-query-message small{display:block;color:#64748b;margin-bottom:5px}
+            .query-message-attachments{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+            .query-message-attachment{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
+                padding:7px 10px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;font-size:13px}
+            .query-message-attachment button{border:0;border-radius:5px;padding:5px 9px;
+                background:#1d4ed8;color:#fff;font-weight:600}
             .insurance-query-error{color:#b91c1c;margin-top:10px}
+            .query-selected-files{display:flex;flex-direction:column;gap:7px;margin:-5px 0 14px}
+            .query-selected-file{display:flex;align-items:center;justify-content:space-between;gap:10px;
+                padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;font-size:13px}
+            .query-selected-file button{border:0;border-radius:5px;padding:4px 9px;background:#b91c1c;color:#fff}
             .insurance-query-reply-box{margin-top:18px;padding-top:14px;border-top:1px solid #e5e7eb}
             .submitted-actions{white-space:nowrap}
             .submitted-actions button{margin:2px}
@@ -218,6 +232,25 @@ window.PortalSubmitted = {
 
         document.getElementById("insuranceQuerySend").addEventListener("click", () => this.createQuery());
         document.getElementById("insuranceQueryReplySend").addEventListener("click", () => this.sendReply());
+        document.getElementById("insuranceQueryFiles").addEventListener("change", event => {
+            const picked = Array.from(event.target.files || []);
+            const allowed = /\.(pdf|xlsx?|docx?|jpe?g|png)$/i;
+            const invalid = picked.find(file => !allowed.test(file.name));
+            if (invalid) {
+                document.getElementById("insuranceQueryError").textContent = `File type not allowed: ${invalid.name}`;
+                event.target.value = "";
+                return;
+            }
+            if (this.selectedQueryFiles.length + picked.length > 5) {
+                document.getElementById("insuranceQueryError").textContent = "You can attach a maximum of 5 files.";
+                event.target.value = "";
+                return;
+            }
+            this.selectedQueryFiles.push(...picked);
+            event.target.value = "";
+            this.renderSelectedQueryFiles();
+            document.getElementById("insuranceQueryError").textContent = "";
+        });
         return modal;
     },
 
@@ -236,6 +269,9 @@ window.PortalSubmitted = {
         document.getElementById("insuranceQuerySubject").value = "";
         document.getElementById("insuranceQueryMessage").value = "";
         document.getElementById("insuranceQueryReply").value = "";
+        this.selectedQueryFiles = [];
+        document.getElementById("insuranceQueryFiles").value = "";
+        this.renderSelectedQueryFiles();
 
         form.hidden = mode !== "new";
         replyBox.hidden = true;
@@ -254,24 +290,69 @@ window.PortalSubmitted = {
         this.activeQueryId = null;
     },
 
+    renderSelectedQueryFiles() {
+        const container = document.getElementById("insuranceQuerySelectedFiles");
+        if (!container) return;
+        container.innerHTML = this.selectedQueryFiles.map((file, index) => {
+            const size = file.size >= 1024 * 1024
+                ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+                : `${(file.size / 1024).toFixed(1)} KB`;
+            return `<div class="query-selected-file">
+                <span>📎 ${this.escape(file.name)} <small>(${size})</small></span>
+                <button type="button" data-remove-query-file="${index}">X</button>
+            </div>`;
+        }).join("");
+        container.querySelectorAll("[data-remove-query-file]").forEach(button => {
+            button.addEventListener("click", () => {
+                this.selectedQueryFiles.splice(Number(button.dataset.removeQueryFile), 1);
+                this.renderSelectedQueryFiles();
+            });
+        });
+    },
+
+    async uploadQueryAttachments(messageId) {
+        if (!this.selectedQueryFiles.length) return;
+        const formData = new FormData();
+        formData.append("MessageId", messageId);
+        this.selectedQueryFiles.forEach(file => formData.append("Files", file));
+        const response = await fetch(
+            `${PortalConfig.apiBaseUrl}/api/insurance-company-queries/attachments/upload`,
+            { method: "POST", headers: PortalApi.headers(), body: formData }
+        );
+        if (!response.ok) {
+            const errorText = await response.text().catch(() => "");
+            throw new Error(errorText || `Attachment upload failed (HTTP ${response.status}).`);
+        }
+    },
+
     async createQuery() {
         const subject = document.getElementById("insuranceQuerySubject").value.trim();
         const message = document.getElementById("insuranceQueryMessage").value.trim();
         const errorBox = document.getElementById("insuranceQueryError");
         const button = document.getElementById("insuranceQuerySend");
-
         errorBox.textContent = "";
         if (!subject || !message) {
             errorBox.textContent = "Please enter both subject and query message.";
             return;
         }
-
         try {
             button.disabled = true;
             const url = this.getQueryEndpoints().create(this.activeResponseId);
             const result = await PortalApi.post(url, { subject, message });
             if (result?.success === false) throw new Error(result.message || "Unable to send query.");
 
+            if (this.selectedQueryFiles.length) {
+                const messageId = result?.messageId ?? result?.MessageId ??
+                    result?.data?.messageId ?? result?.data?.MessageId;
+                if (!messageId) {
+                    throw new Error("Query was created, but API did not return MessageId. Update CreateQuery API to return messageId before uploading attachments.");
+                }
+                await this.uploadQueryAttachments(messageId);
+            }
+
+            this.selectedQueryFiles = [];
+            document.getElementById("insuranceQueryFiles").value = "";
+            this.renderSelectedQueryFiles();
             PortalUtils.showMessage("Query submitted successfully.");
             document.getElementById("insuranceQueryForm").hidden = true;
             document.getElementById("insuranceQueryTitle").textContent = "Query History";
@@ -284,6 +365,58 @@ window.PortalSubmitted = {
         }
     },
 
+    renderMessageAttachments(attachments) {
+        if (!Array.isArray(attachments) || attachments.length === 0) return "";
+        return `
+            <div class="query-message-attachments">
+                ${attachments.map(file => {
+                    const attachmentId =
+                        file.attachmentId ?? file.AttachmentId ?? file.id ?? file.Id;
+                    const fileName = file.fileName ?? file.FileName ?? "Attachment";
+                    const fileSize = Number(file.fileSize ?? file.FileSize ?? 0);
+                    const sizeText = fileSize
+                        ? (fileSize >= 1024 * 1024
+                            ? `${(fileSize / (1024 * 1024)).toFixed(2)} MB`
+                            : `${(fileSize / 1024).toFixed(1)} KB`)
+                        : "";
+                    if (!attachmentId) {
+                        return `<span class="query-message-attachment">
+                            📎 ${this.escape(fileName)} ${sizeText ? `(${sizeText})` : ""}
+                        </span>`;
+                    }
+                    return `
+                        <div class="query-message-attachment">
+                            <span>📎 ${this.escape(fileName)} ${sizeText ? `(${sizeText})` : ""}</span>
+                            <button type="button"
+                                data-query-attachment-download="${this.escape(attachmentId)}"
+                                data-file-name="${this.escape(fileName)}">Download</button>
+                        </div>`;
+                }).join("")}
+            </div>`;
+    },
+
+    async downloadQueryAttachment(attachmentId, fileName) {
+        try {
+            const url = `${PortalConfig.apiBaseUrl}/api/insurance-company-queries/attachments/${encodeURIComponent(attachmentId)}/download`;
+            const response = await fetch(url, {
+                method: "GET",
+                headers: PortalApi.headers()
+            });
+            if (!response.ok) throw new Error(`Attachment download failed (HTTP ${response.status}).`);
+            const blob = await response.blob();
+            const objectUrl = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = objectUrl;
+            link.download = fileName || "Attachment";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(objectUrl);
+        } catch (error) {
+            console.error("Query attachment download failed:", error);
+            PortalUtils.showMessage(error.message || "Unable to download attachment.");
+        }
+    },
 
     async loadQueryHistory(responseId) {
         const conversation = document.getElementById("insuranceQueryConversation");
@@ -353,6 +486,10 @@ window.PortalSubmitted = {
                                 ${this.escape(
                         message.message ?? message.Message
                     )}
+
+                                ${this.renderMessageAttachments(
+                        message.attachments ?? message.Attachments ?? []
+                    )}
                             </div>
                         `;
                 }).join("")}
@@ -380,6 +517,16 @@ window.PortalSubmitted = {
                         replyBox.hidden = false;
 
                         document.getElementById("insuranceQueryReply").focus();
+                    });
+                });
+
+            conversation.querySelectorAll("[data-query-attachment-download]")
+                .forEach(button => {
+                    button.addEventListener("click", () => {
+                        this.downloadQueryAttachment(
+                            button.dataset.queryAttachmentDownload,
+                            button.dataset.fileName || "Attachment"
+                        );
                     });
                 });
 
