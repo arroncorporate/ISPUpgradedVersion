@@ -54,4 +54,13 @@ internal static class StoredProcedureNames
     public const string SP_DIRECTORS_OFFICERS_QUOTE_LIST = "C358413_imguru.SP_DirectorsOfficers_Quote_List";
     public const string SP_DIRECTORS_OFFICERS_QUOTE_DELETE = "C358413_imguru.SP_DirectorsOfficers_Quote_Delete";
     public const string SP_DIRECTORS_OFFICERS_QUOTE_MARK_GENERATED = "C358413_imguru.SP_DirectorsOfficers_Quote_MarkGenerated";
+    public const string SP_GETALL_CYBER_OPTION_MASTER = "C358413_imguru.SP_GetAll_Cyber_Option_Master";
+    public const string SP_SAVE_CYBER_QUOTATION_HEADER_MASTER = "C358413_imguru.SP_Save_Cyber_Quotation_Header_Master";
+    public const string SP_UPDATE_CYBER_QUOTATION_HEADER_MASTER = "C358413_imguru.SP_Update_Cyber_Quotation_Header_Master";
+    public const string SP_GET_CYBER_QUOTATION_HEADER_MASTER_BY_QUOTE_ID = "C358413_imguru.SP_Get_Cyber_Quotation_Header_Master_ByQuoteId";
+    public const string SP_GETALL_CYBER_QUOTATION_FOR_LIST = "C358413_imguru.SP_GetAll_Cyber_Quotation_ForList";
+    public const string SP_DELETE_CYBER_QUOTATION_HEADER_MASTER = "C358413_imguru.SP_Delete_Cyber_Quotation_Header_Master";
+    public const string SP_MARK_CYBER_QUOTATION_DETAIL_GENERATED = "C358413_imguru.SP_MarkCyber_Quotation_Detail_Generated";
+    public const string SP_SAVE_CYBER_REVENUE_FILE_METADATA = "C358413_imguru.SP_Save_Cyber_RevenueFile_Metadata";
+    public const string SP_DELETE_CYBER_REVENUE_FILE_METADATA = "C358413_imguru.SP_Delete_Cyber_RevenueFile_Metadata";
 }

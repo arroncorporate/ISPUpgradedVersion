@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Generate Cyber RFQ</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="cyber-generate-slip.css?v=20261208-2">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js" defer></script>
+    <script src="../js/outlook-graph-config.js" defer></script>
+    <script src="../js/dashboard.js?v=6" defer></script>
+    <script src="cyber-generate-slip.js?v=20261210-4" defer></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="../Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"><a href="../Default.html" class="menu-item active">Home</a></div>
+    </nav>
+
+    <div id="pageProgress" class="cyber-slip-progress" role="status" aria-live="polite">
+        <div class="cyber-slip-progress-card">
+            <span class="cyber-slip-progress-spinner" aria-hidden="true"></span>
+            <strong id="pageProgressText">Loading quotation...</strong>
+        </div>
+    </div>
+
+    <main class="cyber-slip-page">
+        <header class="cyber-slip-heading">
+            <div>
+                <h1>CYBER PROTECTOR POLICY RFQ</h1>
+                <p id="slipSubtitle">Review quotation details and prepare the RFQ pack.</p>
+            </div>
+            <a id="backToQuote" class="cyber-slip-button secondary" href="cyber-calc.html">
+                <span aria-hidden="true">&larr;</span> Back to Quotation
+            </a>
+        </header>
+
+        <div id="pageMessage" class="cyber-slip-message" role="status" aria-live="polite" hidden></div>
+
+        <div id="slipActions" class="cyber-slip-actions" aria-label="RFQ actions" hidden>
+            <button class="cyber-slip-button excel" type="button" data-export-format="xlsx">Export Excel</button>
+            <button class="cyber-slip-button word" type="button" data-export-format="doc">Export Word</button>
+            <button class="cyber-slip-button pdf" type="button" data-export-format="pdf">Export PDF</button>
+            <button id="openMail" class="cyber-slip-button mail" type="button">Send Mail</button>
+            <button id="connectMicrosoft365Button" class="cyber-slip-button connect" type="button">Connect Microsoft 365</button>
+            <button id="printSlip" class="cyber-slip-button print" type="button">Print Slip</button>
+        </div>
+
+        <section class="cyber-slip-section expanded" id="clientSection" hidden>
+            <button class="cyber-slip-section-head" type="button" aria-expanded="true" aria-controls="clientContent">
+                <span><b>1</b> CLIENT AND POLICY DETAILS</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="cyber-slip-section-content" id="clientContent"></div>
+        </section>
+
+        <section class="cyber-slip-section expanded" id="insuredSection" hidden>
+            <button class="cyber-slip-section-head" type="button" aria-expanded="true" aria-controls="insuredContent">
+                <span><b>2</b> INSURED DETAILS</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="cyber-slip-section-content" id="insuredContent"></div>
+        </section>
+
+        <section class="cyber-slip-section expanded" id="deductiblesSection" hidden>
+            <button class="cyber-slip-section-head" type="button" aria-expanded="true" aria-controls="deductiblesContent">
+                <span><b>3</b> DEDUCTIBLES</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="cyber-slip-section-content" id="deductiblesContent"></div>
+        </section>
+
+        <section class="cyber-slip-section expanded" id="mainSectionsSection" hidden>
+            <button class="cyber-slip-section-head" type="button" aria-expanded="true" aria-controls="mainSectionsContent">
+                <span><b>4</b> MAIN SECTIONS</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="cyber-slip-section-content" id="mainSectionsContent"></div>
+        </section>
+
+        <section class="cyber-slip-section expanded" id="coveragesSection" hidden>
+            <button class="cyber-slip-section-head" type="button" aria-expanded="true" aria-controls="coveragesContent">
+                <span><b>5</b> COVERAGES</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="cyber-slip-section-content" id="coveragesContent"></div>
+        </section>
+
+        <section class="cyber-slip-section expanded" id="requirementsSection" hidden>
+            <button class="cyber-slip-section-head" type="button" aria-expanded="true" aria-controls="requirementsContent">
+                <span><b>6</b> CYBER COVERAGE REQUIREMENTS</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="cyber-slip-section-content" id="requirementsContent"></div>
+        </section>
+
+        <section class="cyber-slip-section expanded" id="documentsSection" hidden>
+            <button class="cyber-slip-section-head" type="button" aria-expanded="true" aria-controls="documentsContent">
+                <span><b>7</b> SUPPORTING DOCUMENTS</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="cyber-slip-section-content" id="documentsContent"></div>
+        </section>
+
+        <section class="cyber-slip-section expanded" id="notesSection" hidden>
+            <button class="cyber-slip-section-head" type="button" aria-expanded="true" aria-controls="notesContent">
+                <span><b>8</b> NOTES</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="cyber-slip-section-content cyber-slip-notes" id="notesContent"></div>
+        </section>
+    </main>
+
+    <div class="cyber-mail-overlay" id="mailOverlay" hidden>
+        <section class="cyber-mail-dialog" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
+            <header class="cyber-mail-header">
+                <div class="cyber-mail-brand">
+                    <img src="../Adani_Logo.png" alt="">
+                    <strong id="mailTitle">Send Cyber RFQ</strong>
+                </div>
+                <button id="closeMail" type="button" aria-label="Close">&times;</button>
+            </header>
+            <form id="emailForm" novalidate>
+                <div class="cyber-mail-fields">
+                    <label for="mailTo">To <span>*</span></label>
+                    <div class="cyber-recipient-wrap">
+                        <input id="mailTo" type="text" maxlength="1000" autocomplete="off"
+                            placeholder="Search recipients or enter email addresses"
+                            aria-autocomplete="list" aria-expanded="false" aria-controls="mailToSuggestions">
+                        <div class="cyber-recipient-suggestions" id="mailToSuggestions" role="listbox" hidden></div>
+                        <small>Enter one or more addresses separated by commas or semicolons.</small>
+                    </div>
+                    <label for="mailCc">CC</label>
+                    <div class="cyber-recipient-wrap">
+                        <input id="mailCc" type="text" maxlength="1000" autocomplete="off"
+                            placeholder="Optional CC email address(es)"
+                            aria-autocomplete="list" aria-expanded="false" aria-controls="mailCcSuggestions">
+                        <div class="cyber-recipient-suggestions" id="mailCcSuggestions" role="listbox" hidden></div>
+                    </div>
+                    <label for="mailSubject">Subject <span>*</span></label>
+                    <input id="mailSubject" type="text" maxlength="255" required>
+                    <label for="mailMessage">Message</label>
+                    <textarea id="mailMessage" rows="6" maxlength="4000">Dear Sir/Madam,
+
+Please provide your quotation for the attached Cyber Protector RFQ.
+
+Kindly review the attached information and share your most competitive terms and conditions.
+
+Please let us know if you require any additional information.
+
+Regards,
+Adani Insurance</textarea>
+                    <label>Attachments <span>*</span></label>
+                    <div class="cyber-mail-attachments">
+                        <input id="attachExcel" type="checkbox" checked hidden>
+                        <input id="attachPdf" type="checkbox" checked hidden>
+                        <div id="mailAttachmentList" class="cyber-mail-attachment-list" aria-live="polite"></div>
+                    </div>
+                </div>
+                <div id="mailMessageStatus" class="cyber-mail-status" role="status" aria-live="polite" hidden></div>
+                <footer class="cyber-mail-footer">
+                    <button id="sendEmail" class="cyber-slip-button mail" type="submit">Send Mail</button>
+                    <button id="cancelMail" class="cyber-slip-button secondary" type="button">Cancel</button>
+                </footer>
+            </form>
+        </section>
+    </div>
+</body>
+
+</html>
