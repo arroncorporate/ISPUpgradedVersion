@@ -290,6 +290,15 @@ public sealed class CyberService : ICyberService
             throw new ArgumentException("Inception Date and Expiry Date are required.");
         if (request.ExpiryDate.Value.Date < request.InceptionDate.Value.Date)
             throw new ArgumentException("Expiry Date cannot be earlier than Inception Date.");
+        if (request.NetPremium is decimal netPremium)
+        {
+            if (decimal.Round(netPremium, 2) != netPremium)
+                throw new ArgumentException("Net Premium must have no more than 2 decimal places.");
+
+            var gstAmount = request.GstIncluded ? decimal.Round(netPremium * 0.18m, 2) : 0m;
+            if (netPremium + gstAmount > 99999999999999999.99m)
+                throw new ArgumentException("Gross Premium Payable exceeds the supported amount.");
+        }
         if (!string.IsNullOrWhiteSpace(request.LimitOfLiability) &&
             !System.Text.RegularExpressions.Regex.IsMatch(
                 request.LimitOfLiability.Trim(),

@@ -168,6 +168,13 @@
             ['Limit of Liability (Sum Insured) AoA:Aoy::1:1', quote.limitOfLiability],
             ['Claims', quote.claims]
         ]);
+        if (quote.grossPremiumPayable != null) {
+            const grossPremium = Number(quote.grossPremiumPayable);
+            appendRows('insuredContent', [[
+                'Gross Premium Payable',
+                Number.isFinite(grossPremium) ? grossPremium.toFixed(2) : '—'
+            ]]);
+        }
 
         const selections = new Map((quote.options || []).map(selection =>
             [Number(selection.optionId), selection]));
@@ -202,12 +209,17 @@
     function renderRows(containerId, rows) {
         const container = $(containerId);
         container.replaceChildren();
-        rows.forEach(([label, rawValue], index) => {
+        appendRows(container, rows);
+    }
+
+    function appendRows(containerOrId, rows) {
+        const container = typeof containerOrId === 'string' ? $(containerOrId) : containerOrId;
+        rows.forEach(([label, rawValue]) => {
             const row = document.createElement('div');
             row.className = 'cyber-slip-row';
             const number = document.createElement('span');
             number.className = 'cyber-slip-row-number';
-            number.textContent = String(index + 1);
+            number.textContent = String(container.children.length + 1);
             const heading = document.createElement('strong');
             heading.textContent = label;
             const value = document.createElement('span');

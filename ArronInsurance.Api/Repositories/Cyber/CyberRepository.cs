@@ -149,6 +149,11 @@ public sealed class CyberRepository : ICyberRepository
             row.RevenueFileName,
             row.RevenueFileContentType,
             row.RevenueFileSize,
+            row.NetPremium,
+            row.GstIncluded,
+            row.GstRate,
+            row.GstAmount,
+            row.GrossPremiumPayable,
             options);
     }
 
@@ -187,7 +192,8 @@ public sealed class CyberRepository : ICyberRepository
             row.LimitOfLiability,
             row.Status,
             row.GeneratedOn,
-            row.CreatedByName)).AsList();
+            row.CreatedByName,
+            row.GrossPremiumPayable)).AsList();
         return new CyberQuotationListPage(query.Page, query.PageSize, totalCount, quotations);
     }
 
@@ -364,6 +370,8 @@ public sealed class CyberRepository : ICyberRepository
         parameters.Add("@LimitOfLiability", EmptyToNull(request.LimitOfLiability), DbType.String, size: 500);
         parameters.Add("@Claims", EmptyToNull(request.Claims), DbType.String, size: 2000);
         parameters.Add("@Notes", EmptyToNull(request.Notes), DbType.String, size: 4000);
+        parameters.Add("@NetPremium", request.NetPremium, DbType.Decimal, precision: 19, scale: 2);
+        parameters.Add("@GstIncluded", request.GstIncluded, DbType.Boolean);
         parameters.Add("@OptionsXml", SerializeOptionsXml(request.Options), DbType.Xml);
         return parameters;
     }
@@ -417,7 +425,17 @@ public sealed class CyberRepository : ICyberRepository
         => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static CyberQuotationSaveResponse ToSaveResponse(SaveRow row)
-        => new(row.QuoteId, row.QuotationId, row.QuoteNumber, row.Status, Convert.ToBase64String(row.RowVersion));
+        => new(
+            row.QuoteId,
+            row.QuotationId,
+            row.QuoteNumber,
+            row.Status,
+            Convert.ToBase64String(row.RowVersion),
+            row.NetPremium,
+            row.GstIncluded,
+            row.GstRate,
+            row.GstAmount,
+            row.GrossPremiumPayable);
 
     private sealed record OptionRow(
         long OptionId,
@@ -433,7 +451,12 @@ public sealed class CyberRepository : ICyberRepository
         long QuotationId,
         string QuoteNumber,
         string Status,
-        byte[] RowVersion);
+        byte[] RowVersion,
+        decimal? NetPremium,
+        bool GstIncluded,
+        decimal GstRate,
+        decimal? GstAmount,
+        decimal? GrossPremiumPayable);
 
     private sealed record QuoteRow(
         long QuoteId,
@@ -462,7 +485,12 @@ public sealed class CyberRepository : ICyberRepository
         byte[] RowVersion,
         string? RevenueFileName,
         string? RevenueFileContentType,
-        long? RevenueFileSize);
+        long? RevenueFileSize,
+        decimal? NetPremium,
+        bool GstIncluded,
+        decimal GstRate,
+        decimal? GstAmount,
+        decimal? GrossPremiumPayable);
 
     private sealed class QuoteListRow
     {
@@ -477,6 +505,7 @@ public sealed class CyberRepository : ICyberRepository
         public DateTime? InceptionDate { get; set; }
         public DateTime? ExpiryDate { get; set; }
         public string? LimitOfLiability { get; set; }
+        public decimal? GrossPremiumPayable { get; set; }
         public string Status { get; set; } = string.Empty;
         public DateTime? CreatedOn { get; set; }
         public DateTime? GeneratedOn { get; set; }

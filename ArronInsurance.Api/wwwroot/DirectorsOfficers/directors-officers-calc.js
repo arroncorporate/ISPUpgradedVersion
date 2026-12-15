@@ -252,7 +252,6 @@
     function updatePremium() {
         const premium = readAmount($('premium').value);
         const gst = $('gstIncluded').checked ? Math.round((premium * gstRate / 100 + Number.EPSILON) * 100) / 100 : 0;
-        $('totalPremium').textContent = currency.format(premium);
         $('gstAmount').textContent = currency.format(gst);
         $('premiumPayable').textContent = currency.format(premium + gst);
     }

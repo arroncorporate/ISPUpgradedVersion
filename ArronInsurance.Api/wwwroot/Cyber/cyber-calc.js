@@ -37,6 +37,8 @@
         form.addEventListener('input', function (event) {
             if (event.target === formControl('limitOfLiability'))
                 state.limitOfLiabilityNeedsReview = false;
+            if (event.target === formControl('netPremium'))
+                updatePremiumSummary();
             markChanged();
         });
         form.addEventListener('change', function (event) {
@@ -46,6 +48,8 @@
                 updateRevenueFileControls();
                 return;
             }
+            if (event.target === formControl('gstIncluded'))
+                updatePremiumSummary();
             markChanged();
         });
         form.addEventListener('submit', function (event) {
@@ -88,6 +92,7 @@
                 }
                 await loadQuotation(quoteId, quotationId);
             }
+            updatePremiumSummary();
             state.ready = true;
             updateActionButtons();
         } catch (error) {
@@ -322,6 +327,9 @@
             }
             formControl(entry[1]).value = value;
         });
+        formControl('netPremium').value = quote.netPremium ?? '';
+        formControl('gstIncluded').checked = quote.gstIncluded !== false;
+        updatePremiumSummary();
         $('insuranceCompany').value = String(quote.insuranceCompanyId);
         formControl('inceptionDate').value = dateInputValue(quote.inceptionDate);
         formControl('expiryDate').value = dateInputValue(quote.expiryDate);
@@ -398,9 +406,32 @@
             limitOfLiability: value('limitOfLiability') || null,
             claims: value('claims') || null,
             notes: value('notes') || null,
+            netPremium: value('netPremium') === '' ? null : Number(value('netPremium')),
+            gstIncluded: formControl('gstIncluded').checked,
             options: selections,
             rowVersion: state.rowVersion
         };
+    }
+
+    function updatePremiumSummary() {
+        const netInput = formControl('netPremium');
+        const gstAmountOutput = $('gstAmount');
+        const grossPremiumOutput = $('grossPremiumPayable');
+        if (!netInput || !gstAmountOutput || !grossPremiumOutput) return;
+
+        const netPremium = Number(netInput.value);
+        if (netInput.value.trim() === '' || !Number.isFinite(netPremium)) {
+            gstAmountOutput.textContent = '';
+            grossPremiumOutput.textContent = '';
+            return;
+        }
+
+        const roundedNet = Math.round((netPremium + Number.EPSILON) * 100) / 100;
+        const gstAmount = formControl('gstIncluded').checked
+            ? Math.round((roundedNet * 0.18 + Number.EPSILON) * 100) / 100
+            : 0;
+        gstAmountOutput.textContent = gstAmount.toFixed(2);
+        grossPremiumOutput.textContent = (roundedNet + gstAmount).toFixed(2);
     }
 
     async function saveQuotation(showSuccess = true) {
@@ -428,6 +459,11 @@
             state.quoteNumber = result.quoteNumber;
             state.status = result.status;
             state.rowVersion = result.rowVersion;
+            if (result.netPremium != null)
+                formControl('netPremium').value = String(result.netPremium);
+            if (typeof result.gstIncluded === 'boolean')
+                formControl('gstIncluded').checked = result.gstIncluded;
+            updatePremiumSummary();
             updateQuoteHeading();
             updateQuotationUrl();
             updateActionButtons();

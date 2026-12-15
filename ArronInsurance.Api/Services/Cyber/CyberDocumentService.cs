@@ -341,6 +341,22 @@ public sealed class CyberDocumentService
         string insuranceCompanyName,
         IReadOnlyList<CyberOptionDto> catalog)
     {
+        var insuredDetails = new List<(string Label, string? Value)>
+        {
+            ("Business Activity of Insured", quote.BusinessActivity),
+            ("Territory", quote.Territory),
+            ("Jurisdiction", quote.Jurisdiction),
+            ("Turnover", quote.Turnover),
+            ("Trigger", quote.Trigger),
+            ("Defence", quote.Defence),
+            ("Limit of Liability (Sum Insured) AoA:Aoy::1:1", quote.LimitOfLiability),
+            ("Claims", quote.Claims)
+        };
+        if (quote.GrossPremiumPayable is not null)
+        {
+            insuredDetails.Add(("Gross Premium Payable", FormatPremium(quote.GrossPremiumPayable)));
+        }
+
         var sections = new List<SlipSection>
         {
             new("CLIENT AND POLICY DETAILS",
@@ -354,17 +370,7 @@ public sealed class CyberDocumentService
                 ("Policy Period", $"{FormatDate(quote.InceptionDate)} to {FormatDate(quote.ExpiryDate)}"),
                 ("Retroactive Date", FormatDate(quote.RetroactiveDate))
             ]),
-            new("INSURED DETAILS",
-            [
-                ("Business Activity of Insured", quote.BusinessActivity),
-                ("Territory", quote.Territory),
-                ("Jurisdiction", quote.Jurisdiction),
-                ("Turnover", quote.Turnover),
-                ("Trigger", quote.Trigger),
-                ("Defence", quote.Defence),
-                ("Limit of Liability (Sum Insured) AoA:Aoy::1:1", quote.LimitOfLiability),
-                ("Claims", quote.Claims)
-            ])
+            new("INSURED & PREMIUM DETAILS", insuredDetails)
         };
 
         foreach (var section in new[]
@@ -441,6 +447,9 @@ public sealed class CyberDocumentService
 
     private static string FormatDate(DateTime? value)
         => value?.ToString("dd-MMM-yyyy", CultureInfo.InvariantCulture) ?? "—";
+
+    private static string? FormatPremium(decimal? value)
+        => value?.ToString("0.00", CultureInfo.InvariantCulture);
 
     private static string FormatDate(DateTime value)
         => value.ToString("dd-MMM-yyyy", CultureInfo.InvariantCulture);

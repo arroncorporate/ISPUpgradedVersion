@@ -81,6 +81,11 @@ public sealed record CyberQuotationSaveRequest
     [StringLength(4000)]
     public string? Notes { get; init; }
 
+    [Range(typeof(decimal), "0", "99999999999999999.99")]
+    public decimal? NetPremium { get; init; }
+
+    public bool GstIncluded { get; init; } = true;
+
     [Required]
     public IReadOnlyList<CyberOptionSelection> Options { get; init; } = [];
 
@@ -115,6 +120,11 @@ public sealed record CyberQuotationDetails(
     string? RevenueFileName,
     string? RevenueFileContentType,
     long? RevenueFileSize,
+    decimal? NetPremium,
+    bool GstIncluded,
+    decimal GstRate,
+    decimal? GstAmount,
+    decimal? GrossPremiumPayable,
     IReadOnlyList<CyberOptionSelection> Options);
 
 public sealed record CyberQuotationListItem(
@@ -125,7 +135,8 @@ public sealed record CyberQuotationListItem(
     string? LimitOfLiability,
     string Status,
     DateTime? GeneratedOn,
-    string? CreatedByName);
+    string? CreatedByName,
+    decimal? GrossPremiumPayable);
 
 public sealed record CyberQuotationListPage(
     int Page,
@@ -138,7 +149,12 @@ public sealed record CyberQuotationSaveResponse(
     long QuotationId,
     string QuoteNumber,
     string Status,
-    string RowVersion);
+    string RowVersion,
+    decimal? NetPremium,
+    bool GstIncluded,
+    decimal GstRate,
+    decimal? GstAmount,
+    decimal? GrossPremiumPayable);
 
 public sealed record CyberRevenueFileMetadata(
     long QuoteId,

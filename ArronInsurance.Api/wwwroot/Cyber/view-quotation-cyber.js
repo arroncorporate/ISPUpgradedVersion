@@ -215,7 +215,7 @@
         body.replaceChildren();
         const labels = [
             'Sr. No.', 'Quote No.', 'Generate Date', 'Placement Date', 'Placement Time',
-            'Name of Insured', 'Limit of Liability (Sum Insured)', 'Created By',
+            'Name of Insured', 'Limit of Liability (Sum Insured)', 'Gross Premium Payable', 'Created By',
             'Status', 'Placement Status', 'Options'
         ];
         quotations.forEach((quote, index) => {
@@ -229,19 +229,23 @@
                 '-',
                 quote.insuredName,
                 quote.limitOfLiability || '-',
+                quote.grossPremiumPayable == null
+                    ? '-'
+                    : Number(quote.grossPremiumPayable).toFixed(2),
                 quote.createdByName || getCreatorName() || '-'
             ];
             values.forEach((value, cellIndex) => {
                 const cell = document.createElement('td');
                 cell.dataset.label = labels[cellIndex];
-                if (cellIndex < 5 || cellIndex === 6) cell.classList.add('cgl-cell-center');
+                if (cellIndex < 5 || cellIndex === 6 || cellIndex === 7)
+                    cell.classList.add('cgl-cell-center');
                 if (cellIndex === 5) cell.classList.add('cyber-register-insured');
                 cell.textContent = value ?? '';
                 row.appendChild(cell);
             });
 
             const statusCell = document.createElement('td');
-            statusCell.dataset.label = labels[8];
+            statusCell.dataset.label = labels[9];
             const badge = document.createElement('span');
             const generated = quote.status === 'Generated';
             badge.className = `cgl-badge ${generated ? 'cgl-status-ok' : 'cgl-status-pending'}`;
@@ -250,7 +254,7 @@
             row.appendChild(statusCell);
 
             const placementStatusCell = document.createElement('td');
-            placementStatusCell.dataset.label = labels[9];
+            placementStatusCell.dataset.label = labels[10];
             const placementStatus = document.createElement('span');
             placementStatus.className = 'cgl-badge cgl-status-pending';
             placementStatus.textContent = 'Pending';
@@ -258,7 +262,7 @@
             row.appendChild(placementStatusCell);
 
             const actionsCell = document.createElement('td');
-            actionsCell.dataset.label = labels[10];
+            actionsCell.dataset.label = labels[11];
             const actionGroup = document.createElement('div');
             actionGroup.className = 'cgl-actions';
             const quoteQuery = new URLSearchParams({

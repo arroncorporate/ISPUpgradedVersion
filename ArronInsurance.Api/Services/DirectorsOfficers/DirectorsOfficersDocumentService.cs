@@ -71,9 +71,6 @@ public sealed class DirectorsOfficersDocumentService
         AddExcelRow(worksheet, ref row, ref itemNumber, "C - Securities claim", quote.SideCLimit);
         AddExcelRow(worksheet, ref row, ref itemNumber, "D - Legal representation expenses", quote.SideDLimit);
 
-        AddExcelOptionRows(worksheet, ref row, ref itemNumber, quote, catalog, "Coverage");
-        AddExcelOptionRows(worksheet, ref row, ref itemNumber, quote, catalog, "AddOn");
-
         AddExcelSectionHeading(worksheet, ref row, "POLICY DETAILS");
         AddExcelRow(
             worksheet,
@@ -119,6 +116,9 @@ public sealed class DirectorsOfficersDocumentService
             ref itemNumber,
             "Intermediary - The policy will be placed through an intermediary. Details will be provided subsequently",
             quote.IntermediaryDetails);
+
+        AddExcelOptionRows(worksheet, ref row, ref itemNumber, quote, catalog, "Coverage");
+        AddExcelOptionRows(worksheet, ref row, ref itemNumber, quote, catalog, "AddOn");
 
         var lastRow = worksheet.LastRowUsed()?.RowNumber() ?? row;
         var content = worksheet.Range(1, 1, lastRow, 3);
