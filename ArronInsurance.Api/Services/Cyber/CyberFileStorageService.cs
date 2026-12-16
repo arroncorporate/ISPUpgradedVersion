@@ -9,13 +9,18 @@ public sealed class CyberFileStorageService
         new(StringComparer.OrdinalIgnoreCase) { ".xlsx", ".xls", ".csv", ".pdf" };
 
     private readonly string _rootPath;
+    private readonly string _legacyRootPath;
 
     public CyberFileStorageService(IWebHostEnvironment environment, IConfiguration configuration)
     {
-        var configuredPath = configuration["Cyber:RevenueStoragePath"];
-        _rootPath = Path.GetFullPath(string.IsNullOrWhiteSpace(configuredPath)
+        var legacyPath = configuration["Cyber:RevenueStoragePath"];
+        _legacyRootPath = Path.GetFullPath(string.IsNullOrWhiteSpace(legacyPath)
             ? Path.Combine(environment.ContentRootPath, "App_Data", "Cyber", "RevenueSchedules")
-            : configuredPath);
+            : legacyPath);
+        var sharedRoot = configuration["FileStorage:QueryAttachmentPath"];
+        _rootPath = Path.GetFullPath(!string.IsNullOrWhiteSpace(sharedRoot)
+            ? Path.Combine(environment.ContentRootPath, sharedRoot, "Cyber")
+            : _legacyRootPath);
     }
 
     public async Task<(string StorageKey, string ContentType)> SaveAsync(
@@ -75,31 +80,41 @@ public sealed class CyberFileStorageService
     }
 
     public FileStream OpenRead(string storageKey)
-        => new(
-            ResolvePath(storageKey),
+    {
+        var path = ResolvePath(storageKey);
+        if (!File.Exists(path))
+            path = ResolvePath(storageKey, _legacyRootPath);
+
+        return new FileStream(
+            path,
             FileMode.Open,
             FileAccess.Read,
             FileShare.Read,
             81920,
             FileOptions.Asynchronous | FileOptions.SequentialScan);
+    }
 
     public Task DeleteAsync(string storageKey)
     {
         var path = ResolvePath(storageKey);
         if (File.Exists(path))
             File.Delete(path);
+        var legacyPath = ResolvePath(storageKey, _legacyRootPath);
+        if (!string.Equals(path, legacyPath, StringComparison.OrdinalIgnoreCase) && File.Exists(legacyPath))
+            File.Delete(legacyPath);
         return Task.CompletedTask;
     }
 
-    private string ResolvePath(string storageKey)
+    private string ResolvePath(string storageKey, string? rootPath = null)
     {
         if (string.IsNullOrWhiteSpace(storageKey) || Path.IsPathRooted(storageKey))
             throw new InvalidOperationException("The stored Cyber revenue file key is invalid.");
 
-        var fullPath = Path.GetFullPath(Path.Combine(_rootPath, storageKey));
-        var rootPrefix = _rootPath.EndsWith(Path.DirectorySeparatorChar)
-            ? _rootPath
-            : _rootPath + Path.DirectorySeparatorChar;
+        var root = rootPath ?? _rootPath;
+        var fullPath = Path.GetFullPath(Path.Combine(root, storageKey));
+        var rootPrefix = root.EndsWith(Path.DirectorySeparatorChar)
+            ? root
+            : root + Path.DirectorySeparatorChar;
         if (!fullPath.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("The stored Cyber revenue file key is outside private storage.");
         return fullPath;
