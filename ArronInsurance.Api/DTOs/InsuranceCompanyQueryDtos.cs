@@ -19,6 +19,8 @@ public sealed class InsuranceCompanyQueryMessageDto
     public string SenderType { get; set; } = "";
     public string Message { get; set; } = "";
     public DateTime CreatedDate { get; set; }
+
+    public List<QueryAttachmentDto> Attachments { get; set; } = new();
 }
 
 public sealed class InsuranceCompanyQueryDto

@@ -104,19 +104,22 @@
             }
 
         .msg {
+            display: block;
+            height: auto;
+            min-height: 0;
             padding: 12px;
-            border-radius: 8px;
-            background: #f1f5f9;
             margin: 8px 0;
-            white-space: pre-wrap
+            background: #f1f5f9;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
         }
 
             .msg small {
                 display: block;
+                margin-bottom: 8px;
                 color: #64748b;
-                margin-bottom: 5px
+                font-size: 12px;
             }
-
         .actions {
             margin-top: 10px
         }
@@ -146,6 +149,51 @@
             color: #1757b8;
             font-weight: 600
         }
+
+
+        .message-attachments {
+            margin-top: 12px;
+            padding: 10px;
+            background: #ffffff;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+        }
+
+        .attachment-heading {
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        .attachment-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            border-radius: 6px;
+            background: #f8fafc;
+            margin-top: 5px;
+        }
+
+        .attachment-name {
+            flex: 1;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .attachment-size {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        #selectedAttachments {
+            margin: 8px 0 12px;
+        }
+
+        #selectedAttachments .attachment-item {
+            background: #f8fafc;
+        }
+
 
 
     </style>
@@ -200,6 +248,16 @@
             <div id="replyArea">
                 <label for="replyMessage"><b>Your Reply</b></label>
                 <textarea id="replyMessage" rows="4" maxlength="4000" placeholder="Type your response..."></textarea>
+                <label for="replyAttachment">
+                    <b>Attach File</b>
+                </label>
+
+                <input type="file"
+                       id="replyAttachment"
+                       multiple
+                       accept=".pdf,.xlsx,.xls,.doc,.docx,.jpg,.jpeg,.png" />
+
+                <div id="selectedAttachments"></div>
                 <button id="sendReply">Send Reply</button>
             </div>
         </section>
@@ -214,6 +272,13 @@
             let activeQueryId = 0;
             let activeResponseId = 0;
 
+            // Keeps selected files in memory until the upload succeeds.
+            let selectedReplyFiles = [];
+
+            // Prevents duplicate replies if the message saves but file upload fails.
+            let pendingReplyMessageId = 0;
+            let pendingReplyQueryId = 0;
+
             const apiBase = () => window.PortalConfig?.apiBaseUrl || "";
             const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
             async function request(url, options = {}) {
@@ -222,6 +287,46 @@
                 if (!response.ok || data.success === false) throw new Error(data.message || `HTTP ${response.status}`);
                 return data;
             }
+
+            // Attachment selection and preview list.
+            const replyAttachmentInput = document.getElementById("replyAttachment");
+
+            function renderSelectedAttachments() {
+                const container = document.getElementById("selectedAttachments");
+
+                container.innerHTML = selectedReplyFiles.map((file, index) => `
+                    <div class="attachment-item">
+                        <span>📎</span>
+                        <span class="attachment-name">${esc(file.name)}</span>
+                        <span class="attachment-size">${(file.size / 1024).toFixed(1)} KB</span>
+                        <button type="button" class="danger" data-remove-file="${index}">X</button>
+                    </div>
+                `).join("");
+
+                container.querySelectorAll("[data-remove-file]").forEach(button => {
+                    button.addEventListener("click", function () {
+                        const index = Number(this.dataset.removeFile);
+                        selectedReplyFiles.splice(index, 1);
+                        renderSelectedAttachments();
+                    });
+                });
+            }
+
+            replyAttachmentInput.addEventListener("change", function () {
+                const newFiles = Array.from(this.files || []);
+
+                if (selectedReplyFiles.length + newFiles.length > 5) {
+                    alert("Maximum 5 files are allowed per message.");
+                    this.value = "";
+                    return;
+                }
+
+                selectedReplyFiles.push(...newFiles);
+                renderSelectedAttachments();
+
+                // Reset the input so the same file can be selected again if needed.
+                this.value = "";
+            });
             function quoteUrl(product, quoteId, quotationId) {
                 const p = String(product || "").trim().toUpperCase(), q = Number(quoteId || 0), qt = Number(quotationId || 0);
                 if (!q || !qt) return "";
@@ -282,8 +387,117 @@
                     activeQueryId = queryId; activeResponseId = responseId;
                     document.getElementById("conversationTitle").textContent = q.subject || q.Subject || "Query Conversation";
                     document.getElementById("rfqMeta").innerHTML = `<b>Product:</b> ${esc(q.productCode || q.ProductCode || "")} &nbsp; | &nbsp; <b>Status:</b> ${esc(q.status || q.Status || "")}`;
+                    // const messages = q.messages || q.Messages || [];
+                    // document.getElementById("messages").innerHTML = messages.map(m => `<div class="msg"><small>${esc(m.senderType || m.SenderType || "User")} · ${esc(m.createdDate || m.CreatedDate || "")}</small>${esc(m.message || m.Message || "")}</div>`).join("");
+
                     const messages = q.messages || q.Messages || [];
-                    document.getElementById("messages").innerHTML = messages.map(m => `<div class="msg"><small>${esc(m.senderType || m.SenderType || "User")} · ${esc(m.createdDate || m.CreatedDate || "")}</small>${esc(m.message || m.Message || "")}</div>`).join("");
+
+                    document.getElementById("messages").innerHTML =
+                        messages.map(m => {
+
+                            const sender = m.senderType || m.SenderType || "User";
+                            const created = m.createdDate || m.CreatedDate || "";
+                            const message = m.message || m.Message || "";
+
+                            const attachments = m.attachments || m.Attachments || [];
+
+                            const attachmentHtml = attachments.length
+                                ? `
+                <div class="message-attachments">
+                    <div class="attachment-heading">
+                        <b>Attachments</b>
+                    </div>
+
+                    ${attachments.map(a => {
+                                    const fileName =
+                                        a.fileName || a.FileName || "Attachment";
+
+                                    const fileSize =
+                                        Number(a.fileSize || a.FileSize || 0);
+
+                                    const attachmentId =
+                                        Number(a.attachmentId || a.AttachmentId || 0);
+
+                                    return `
+                            <div class="attachment-item">
+                                <span>📎</span>
+                                <span class="attachment-name">
+                                    ${esc(fileName)}
+                                </span>
+                                <span class="attachment-size">
+                                    ${fileSize > 0
+                                            ? (fileSize / 1024).toFixed(1) + " KB"
+                                            : ""}
+                                </span>
+                                ${attachmentId > 0 ? `
+                                    <button type="button"
+                                            class="secondary"
+                                            data-download-attachment="${attachmentId}">
+                                        Download
+                                    </button>
+                                ` : ""}
+                            </div>
+                        `;
+                                }).join("")}
+                </div>
+            `
+                                : "";
+
+                            return `
+            <div class="msg">
+                <small>
+                    ${esc(sender)} · ${esc(created)}
+                </small>
+
+                <div>${esc(message)}</div>
+
+                ${attachmentHtml}
+            </div>
+        `;
+                        }).join("");
+
+                    // Download attachments through the authenticated API.
+                    document.querySelectorAll("[data-download-attachment]").forEach(button => {
+                        button.addEventListener("click", async function () {
+                            const attachmentId = Number(this.dataset.downloadAttachment);
+                            if (!attachmentId) return;
+
+                            try {
+                                this.disabled = true;
+
+                                const response = await fetch(
+                                    `${apiBase()}/api/insurance-company-queries/attachments/${attachmentId}/download`,
+                                    {
+                                        method: "GET",
+                                        headers: headers,
+                                        cache: "no-store"
+                                    }
+                                );
+
+                                if (!response.ok) {
+                                    const errorData = await response.json().catch(() => ({}));
+                                    throw new Error(errorData.message || "Unable to download attachment.");
+                                }
+
+                                const blob = await response.blob();
+                                const objectUrl = URL.createObjectURL(blob);
+                                const link = document.createElement("a");
+
+                                link.href = objectUrl;
+                                link.download = "Attachment";
+                                document.body.appendChild(link);
+                                link.click();
+                                link.remove();
+
+                                setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+                            } catch (e) {
+                                err.textContent = e.message;
+                            } finally {
+                                this.disabled = false;
+                            }
+                        });
+                    });
+
                     const closed = String(q.status || q.Status || "").toUpperCase() === "CLOSED";
                     document.getElementById("replyArea").hidden = closed;
                     panel.hidden = false; panel.scrollIntoView({ behavior: "smooth" });
@@ -301,19 +515,88 @@
             }
             document.getElementById("sendReply").addEventListener("click", async () => {
                 const message = document.getElementById("replyMessage").value.trim();
-                const err = document.getElementById("error"); err.textContent = "";
-                if (!activeQueryId || !message) { err.textContent = "Please enter a reply."; return; }
+                const err = document.getElementById("error");
                 const button = document.getElementById("sendReply");
+
+                err.textContent = "";
+
+                if (!activeQueryId) {
+                    err.textContent = "Please open a query conversation first.";
+                    return;
+                }
+
+                if (!message && selectedReplyFiles.length === 0 && !pendingReplyMessageId) {
+                    err.textContent = "Please enter a reply or select an attachment.";
+                    return;
+                }
+
                 try {
                     button.disabled = true;
-                    await request(`${apiBase()}/api/insurance-company-queries/${activeQueryId}/messages`, {
-                        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message })
-                    });
+
+                    // Save the reply only once. If file upload fails, the next click
+                    // retries the upload against the same MessageId instead of duplicating the reply.
+                    if (!pendingReplyMessageId || pendingReplyQueryId !== activeQueryId) {
+                        if (!message) {
+                            throw new Error("Please enter a reply.");
+                        }
+
+                        const replyResult = await request(
+                            `${apiBase()}/api/insurance-company-queries/${activeQueryId}/messages`,
+                            {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ message })
+                            }
+                        );
+
+                        pendingReplyMessageId = Number(
+                            replyResult.messageId || replyResult.MessageId || 0
+                        );
+                        pendingReplyQueryId = activeQueryId;
+
+                        if (!pendingReplyMessageId && selectedReplyFiles.length > 0) {
+                            throw new Error(
+                                "Reply was saved, but the API did not return MessageId. Attachments cannot be uploaded yet."
+                            );
+                        }
+                    }
+
+                    // Upload files after the reply message has been created.
+                    if (selectedReplyFiles.length > 0) {
+                        const formData = new FormData();
+                        formData.append("MessageId", String(pendingReplyMessageId));
+
+                        selectedReplyFiles.forEach(file => {
+                            formData.append("Files", file);
+                        });
+
+                        await request(
+                            `${apiBase()}/api/insurance-company-queries/attachments/upload`,
+                            {
+                                method: "POST",
+                                body: formData
+                            }
+                        );
+                    }
+
+                    // Clear the composer only after message and attachment upload succeed.
                     document.getElementById("replyMessage").value = "";
+                    selectedReplyFiles = [];
+                    renderSelectedAttachments();
+
+                    pendingReplyMessageId = 0;
+                    pendingReplyQueryId = 0;
+
                     await openConversation(activeQueryId, activeResponseId);
                     await loadQueries();
-                } catch (e) { err.textContent = e.message; } finally { button.disabled = false; }
+
+                } catch (e) {
+                    err.textContent = e.message;
+                } finally {
+                    button.disabled = false;
+                }
             });
+
             document.getElementById("refreshBtn").addEventListener("click", loadQueries);
             document.getElementById("hideConversation").addEventListener("click", () => document.getElementById("conversationPanel").hidden = true);
             loadQueries();

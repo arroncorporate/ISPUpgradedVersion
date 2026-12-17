@@ -41,4 +41,11 @@ namespace ArronInsurance.Api.DTOs.InsuranceCompanyRfq
             public string SumInsured { get; init; } = "";
         }
 
+
+    public sealed class QueryAttachmentUploadRequest
+    {
+        public long MessageId { get; set; }
+
+        public List<IFormFile> Files { get; set; } = new();
+    }
 }
