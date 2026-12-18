@@ -9,18 +9,10 @@ public sealed class CyberFileStorageService
         new(StringComparer.OrdinalIgnoreCase) { ".xlsx", ".xls", ".csv", ".pdf" };
 
     private readonly string _rootPath;
-    private readonly string _legacyRootPath;
 
-    public CyberFileStorageService(IWebHostEnvironment environment, IConfiguration configuration)
+    public CyberFileStorageService(IWebHostEnvironment environment)
     {
-        var legacyPath = configuration["Cyber:RevenueStoragePath"];
-        _legacyRootPath = Path.GetFullPath(string.IsNullOrWhiteSpace(legacyPath)
-            ? Path.Combine(environment.ContentRootPath, "App_Data", "Cyber", "RevenueSchedules")
-            : legacyPath);
-        var sharedRoot = configuration["FileStorage:QueryAttachmentPath"];
-        _rootPath = Path.GetFullPath(!string.IsNullOrWhiteSpace(sharedRoot)
-            ? Path.Combine(environment.ContentRootPath, sharedRoot, "Cyber")
-            : _legacyRootPath);
+        _rootPath = Path.GetFullPath(Path.Combine(environment.ContentRootPath, "Uploads", "Cyber"));
     }
 
     public async Task<(string StorageKey, string ContentType)> SaveAsync(
@@ -46,9 +38,9 @@ public sealed class CyberFileStorageService
             _ => throw new ArgumentException("The revenue schedule file type is not supported.")
         };
 
-        var storageKey = Path.Combine(quoteId.ToString(), $"{Guid.NewGuid():N}{extension.ToLowerInvariant()}");
+        var storageKey = $"{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
         var path = ResolvePath(storageKey);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        Directory.CreateDirectory(_rootPath);
         await using var output = new FileStream(
             path,
             FileMode.CreateNew,
@@ -80,41 +72,31 @@ public sealed class CyberFileStorageService
     }
 
     public FileStream OpenRead(string storageKey)
-    {
-        var path = ResolvePath(storageKey);
-        if (!File.Exists(path))
-            path = ResolvePath(storageKey, _legacyRootPath);
-
-        return new FileStream(
-            path,
+        => new(
+            ResolvePath(storageKey),
             FileMode.Open,
             FileAccess.Read,
             FileShare.Read,
             81920,
             FileOptions.Asynchronous | FileOptions.SequentialScan);
-    }
 
     public Task DeleteAsync(string storageKey)
     {
         var path = ResolvePath(storageKey);
         if (File.Exists(path))
             File.Delete(path);
-        var legacyPath = ResolvePath(storageKey, _legacyRootPath);
-        if (!string.Equals(path, legacyPath, StringComparison.OrdinalIgnoreCase) && File.Exists(legacyPath))
-            File.Delete(legacyPath);
         return Task.CompletedTask;
     }
 
-    private string ResolvePath(string storageKey, string? rootPath = null)
+    private string ResolvePath(string storageKey)
     {
         if (string.IsNullOrWhiteSpace(storageKey) || Path.IsPathRooted(storageKey))
             throw new InvalidOperationException("The stored Cyber revenue file key is invalid.");
 
-        var root = rootPath ?? _rootPath;
-        var fullPath = Path.GetFullPath(Path.Combine(root, storageKey));
-        var rootPrefix = root.EndsWith(Path.DirectorySeparatorChar)
-            ? root
-            : root + Path.DirectorySeparatorChar;
+        var fullPath = Path.GetFullPath(Path.Combine(_rootPath, storageKey));
+        var rootPrefix = _rootPath.EndsWith(Path.DirectorySeparatorChar)
+            ? _rootPath
+            : _rootPath + Path.DirectorySeparatorChar;
         if (!fullPath.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("The stored Cyber revenue file key is outside private storage.");
         return fullPath;
