@@ -1,0 +1,6 @@
+using System.Text.Json.Serialization;
+
+namespace IAR.MVC10.Models.FireIndustrial;
+public sealed class FireIndustrialQuotationListViewModel { public string SearchMode {get;set;}=""; public bool CombineFilters {get;set;} public int Month {get;set;} public int Year {get;set;}=DateTime.Today.Year; public string Name {get;set;}=""; public string GenerateDate {get;set;}=""; public int LocationId {get;set;} }
+public sealed class FireIndustrialQuotationRow { public long fire_QuoteId {get;set;} public long QuoteId {get=>fire_QuoteId;set=>fire_QuoteId=value;} [JsonPropertyName("fire_Cdate")] public DateTime? Fire_CDate {get;set;} public string fire_InsuredName {get;set;}=""; public string fire_Occupancy {get;set;}=""; public decimal? fire_PayablePremium {get;set;} public string login_FirstName {get;set;}=""; public bool? ps_isPrint {get;set;} public bool? ps_isTransfer {get;set;} public int TotalRow {get;set;} public string UniqueNumber {get;set;}=""; }
+public sealed class FireIndustrialQuotationDetailRow { public long fire_QuotationId {get;set;} public long QuotationId {get=>fire_QuotationId;set=>fire_QuotationId=value;} public string fire_InsuredName {get;set;}=""; public DateTime? fire_CDate {get;set;} public string Ins_companyName {get;set;}=""; public decimal? fire_PayablePremium {get;set;} }

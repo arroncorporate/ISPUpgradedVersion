@@ -1,0 +1,174 @@
+/* =============================================================================
+   wwwroot/CPM/cpm-generate-slip.css  v20261129-1
+   CPM Generate Slip — builds on cpm-premium-calc.css (cards, titles, tables,
+   totals box, colours #0739b8) and adds the Engineering slip's export buttons
+   and mail popup.
+   ============================================================================= */
+
+.slip-page { max-width: 1100px; }
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.slip-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.slip-header .cpm-title { margin: 0; }
+.slip-subtitle { margin: 4px 0 12px; color: #6b7280; font-size: 13px; }
+.slip-back {
+    padding: 6px 14px;
+    border: 1px solid #d5def4;
+    border-radius: 4px;
+    background: #fff;
+    color: #0739b8;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.slip-back:hover { background: #eff6ff; }
+
+/* ── Export / mail buttons (Engineering colours) ──────────────────────────── */
+.slip-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.slip-btn {
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 4px;
+    background: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.slip-btn:disabled { opacity: .6; cursor: wait; }
+.slip-btn.excel { color: #168443; border: 1px solid #91d5ad; }
+.slip-btn.word  { color: #073fc2; border: 1px solid #809ce4; }
+.slip-btn.pdf   { color: #c0392b; border: 1px solid #e2a9a3; }
+.slip-btn.mail  { color: #7224d2; border: 1px solid #c19bea; }
+.slip-btn.print { color: #fff; background: #0739b8; border: 1px solid #0739b8; }
+.slip-btn:not(.print):hover { background: #f9fafb; }
+
+/* ── Collapsible sections ────────────────────────────────────────────────── */
+.slip-toggle { display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+.slip-arrow { font-size: 14px; color: #6b7280; }
+.slip-section.collapsed .slip-content { display: none; }
+.slip-section.collapsed .cpm-section-title { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+
+/* ── RFQ particulars table ───────────────────────────────────────────────── */
+.slip-rfq { width: 100%; border-collapse: collapse; font-size: 13px; }
+.slip-rfq th { background: #0739b8; color: #fff; padding: 7px 9px; text-align: left; }
+.slip-rfq td { padding: 7px 9px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+.slip-rfq td:nth-child(2) { width: 34%; font-weight: 700; color: #374151; }
+.slip-rfq tr:nth-child(even) td { background: #f9fafb; }
+.slip-sr { width: 52px; text-align: center !important; }
+td.slip-sr { color: #6b7280; }
+
+/* ── Lists (clauses, special conditions, placement) ──────────────────────── */
+.slip-list { margin: 0; padding: 0; list-style: none; counter-reset: slip; }
+.slip-list > li {
+    counter-increment: slip;
+    position: relative;
+    padding: 8px 10px 8px 40px;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    margin-bottom: 6px;
+    background: #f9fafb;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+}
+.slip-list > li::before {
+    content: counter(slip);
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #0739b8;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 20px;
+}
+.slip-list.slip-bullets > li::before { content: "•"; background: none; color: #0739b8; font-size: 18px; line-height: 18px; }
+
+.slip-note { margin: 0 0 10px; font-size: 13px; color: #374151; white-space: pre-wrap; }
+.slip-empty { color: #9ca3af; font-style: italic; }
+.slip-wrap-table td { white-space: normal; overflow-wrap: break-word; }
+.slip-wrap-table td.cpm-num, .slip-wrap-table td.slip-nowrap, .slip-wrap-table td.cpm-claim-yr { white-space: nowrap; }
+.slip-annex-table { min-width: 1000px; }
+.slip-annex-table td:nth-child(6) { min-width: 220px; }
+.cpm-claim-table th.cpm-num, .cpm-claim-table td.cpm-num { text-align: right; }
+
+/* Premium rows reuse .cpm-total-row; small rate hint */
+.slip-hint { color: #6b7280; font-weight: 400; font-size: 12px; margin-left: 4px; }
+.cpm-total-row.slip-less strong { color: #b42318; }
+
+/* ── Mail popup (copied from Engineering generate-slip.css) ──────────────── */
+.mail-overlay[hidden], .mail-popup[hidden], .mail-suggestions[hidden], .mail-error[hidden] { display: none !important; }
+.mail-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 9999; }
+.mail-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 630px; max-width: 96vw; max-height: 92vh; overflow: visible; background: #fff; border-radius: 12px; box-shadow: 0 14px 38px rgba(0,0,0,.30); z-index: 10000; font-family: Arial,Helvetica,sans-serif; color: #111742; }
+.mail-popup form { margin: 0; }
+.mail-header { background: linear-gradient(90deg,#0637b8,#0639c8); color: #fff; padding: 16px 20px; border-radius: 12px 12px 0 0; display: flex; align-items: center; justify-content: space-between; }
+.mail-title { display: flex; align-items: center; gap: 12px; }
+.mail-title img { height: 32px; width: auto; background: #fff; border-radius: 6px; padding: 4px 8px; box-sizing: border-box; }
+.mail-title b { font-size: 18px; }
+.mail-close { border: 0; background: transparent; color: #fff; cursor: pointer; font-size: 28px; line-height: 1; }
+.mail-body { padding: 22px 26px; max-height: 66vh; overflow-y: auto; }
+.mail-row { display: grid; grid-template-columns: 100px minmax(0,1fr); gap: 12px; margin-bottom: 14px; align-items: start; }
+.mail-row > label { font-weight: 700; color: #444; padding-top: 10px; }
+.mail-row input[type=text], .mail-row textarea { width: 100%; box-sizing: border-box; border: 1px solid #cfcfcf; border-radius: 7px; padding: 9px 11px; font-size: 14px; background: #fff; color: #111742; }
+.mail-row input[type=text] { height: 43px; }
+.mail-row textarea { resize: vertical; min-height: 130px; line-height: 1.45; }
+.mail-recipient-wrap { position: relative; width: 100%; min-width: 0; }
+.mail-recipient-wrap small { display: block; margin-top: 5px; color: #6b7280; font-size: 11px; line-height: 1.45; }
+.mail-suggestions { position: absolute; top: calc(100% + 2px); left: 0; width: 100%; background: #fff; border: 1px solid #d5def5; border-radius: 7px; box-shadow: 0 8px 22px rgba(13,32,91,.14); z-index: 11000; max-height: 230px; overflow-y: auto; }
+.mail-suggestion { display: block; width: 100%; border: 0; border-bottom: 1px solid #edf2ff; padding: 10px 12px; cursor: pointer; text-align: left; font-size: 13px; color: #111742; background: #fff; box-sizing: border-box; }
+.mail-suggestion:last-child { border-bottom: 0; }
+.mail-suggestion:hover { background: #edf4ff; color: #0b3dcb; }
+.mail-suggestion strong, .mail-suggestion small { display: block; }
+.mail-suggestion small { margin-top: 2px; color: #6b7280; font-size: 11px; }
+.mail-attachment-list { display: flex; flex-direction: column; gap: 8px; padding-top: 3px; }
+.attachment-check { color: #0638bd; font-size: 14px; cursor: pointer; }
+.attachment-check input { margin-right: 7px; }
+.mail-error { color: #dc2626; font-size: 12px; margin-top: 10px; white-space: pre-wrap; }
+.mail-footer { background: #f5f5f5; padding: 14px 22px; text-align: right; border-radius: 0 0 12px 12px; }
+.send-mail-button, .cancel-mail-button { border: 0; padding: 10px 25px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 14px; }
+.send-mail-button { background: #0638bd; color: #fff; margin-right: 8px; }
+.send-mail-button:disabled { opacity: .7; cursor: wait; }
+.cancel-mail-button { background: #6c757d; color: #fff; }
+
+@media (max-width: 650px) {
+    .slip-actions .slip-btn { flex: 1 1 140px; }
+    .mail-popup { width: 96vw; }
+    .mail-row { grid-template-columns: 1fr; gap: 5px; }
+    .mail-row > label { padding-top: 0; }
+    .mail-body { padding: 18px; }
+}
+
+/* ── Print ───────────────────────────────────────────────────────────────── */
+@media print {
+    .topbar, .nav, footer, .slip-actions, .slip-back, .slip-arrow, #loadingBox,
+    .mail-overlay, .mail-popup, #mpHeaderRow, #mpNavRow { display: none !important; }
+    .page-body { background: #fff; padding: 0; }
+    .slip-page { max-width: none; padding: 0; }
+    .slip-section .slip-content { display: block !important; }
+    .cpm-card { break-inside: avoid; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ── Claim experience cards (one per company + consolidated) ─────────────── */
+.slip-claim-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.slip-claim-card { border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px; background: #fff; min-width: 0; }
+.slip-claim-title { color: #0739b8; font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 8px; }
+.slip-claim-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.slip-claim-table th { background: #eff6ff; color: #0739b8; padding: 6px 8px; text-align: center; white-space: nowrap; border-bottom: 1px solid #dbe4f3; }
+.slip-claim-table td { padding: 6px 8px; text-align: center; border-bottom: 1px solid #eef2f7; white-space: nowrap; }
+.slip-claim-table tfoot td { font-weight: 800; background: #eaf1ff; color: #0739b8; }
+
+/* Expiry policy download link (under Quotation Details) */
+.slip-expiry { margin: 10px 0 0; font-weight: 700; }
+.slip-expiry a { color: #1d4ed8; text-decoration: underline; }

@@ -1,0 +1,1 @@
+using IAR.MVC10.Models.Utilities; namespace IAR.MVC10.Services.FireIndustrial; public interface IFireIndustrialPrintPolicyService { Task<UtilitiesIndustrialPrintPolicyViewModel?> GetAsync(long quoteId,long quotationId,int productId,int locationId,CancellationToken ct); }

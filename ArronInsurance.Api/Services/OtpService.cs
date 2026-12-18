@@ -195,7 +195,7 @@ public class OtpService : IOtpService
         };
     }
 
-    private async Task SendOtpAsyncAdani(string email, string otp)
+    private async Task SendOtpAsyncAd(string email, string otp)
     {
         string username = Environment.GetEnvironmentVariable("ARRON_SMTP_USERNAME")
             ?? _config["Smtp:Username"] ?? "";

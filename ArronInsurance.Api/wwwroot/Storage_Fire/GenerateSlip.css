@@ -1,0 +1,1024 @@
+/* ============================================================
+   Storage Fire - Generate Slip
+   Design aligned with IAR/GenerateSlip.html.
+
+   Everything is scoped under .page (plus the mail popup classes) so the
+   shared master header / menu from /css/dashboard.css is left untouched.
+   ============================================================ */
+
+.page,
+.page * {
+    box-sizing: border-box;
+}
+
+.page {
+    max-width: 1500px;
+    margin: 20px auto 0;
+    padding: 0 14px 30px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #10184f;
+    background: #fff;
+}
+
+.page .hidden {
+    display: none !important;
+}
+
+.page .muted {
+    color: #65749b;
+    font-size: 14px;
+    margin: 12px 0 0;
+}
+
+/* ── GENERATE SLIP HEADER BAR ── */
+.page .header {
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    padding: 0 18px;
+    background: linear-gradient(90deg, #0637b8, #0639c8);
+    color: #fff;
+}
+
+.page .header b {
+    font-size: 27px;
+}
+
+.page .header span {
+    font-size: 15px;
+    font-weight: bold;
+    margin-left: 18px;
+}
+
+/* ── BACK BUTTON ── */
+.page .back {
+    display: inline-block;
+    background: #fff;
+    color: #0638bd;
+    border: 1px solid #d5def4;
+    border-radius: 5px;
+    padding: 9px 18px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.page .back:hover {
+    background: #f2f6ff;
+}
+
+/* ── ACTION BUTTONS ── */
+.page .actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 0 12px;
+}
+
+.export-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 22px;
+    border-radius: 5px;
+    background: #fff;
+    font: 700 15px Arial, Helvetica, sans-serif;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .12s ease, box-shadow .12s ease, transform .08s ease;
+}
+
+.export-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(16, 24, 79, .12);
+}
+
+.export-button:focus-visible {
+    outline: 3px solid rgba(7, 59, 194, .35);
+    outline-offset: 2px;
+}
+
+.export-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.page .actions .export-button.excel {
+    color: #168443;
+    border: 1px solid #91d5ad;
+}
+
+.page .actions .export-button.excel:hover:not(:disabled) {
+    background: #f1fbf5;
+}
+
+.page .actions .export-button.word {
+    color: #073fc2;
+    border: 1px solid #809ce4;
+}
+
+.page .actions .export-button.word:hover:not(:disabled) {
+    background: #f1f5ff;
+}
+
+.page .actions .export-button.pdf {
+    color: #c0272d;
+    border: 1px solid #e5a4a8;
+}
+
+.page .actions .export-button.pdf:hover:not(:disabled) {
+    background: #fff5f5;
+}
+
+.page .actions .export-button.mail {
+    color: #7224d2;
+    border: 1px solid #c19bea;
+}
+
+.page .actions .export-button.mail:hover:not(:disabled) {
+    background: #f8f2ff;
+}
+
+.page .actions .export-button.print {
+    background: #073bc2;
+    color: #fff;
+    border: 1px solid #073bc2;
+}
+
+.page .actions .export-button.print:hover:not(:disabled) {
+    background: #052fa0;
+}
+
+/* ── ALERT MESSAGE ── */
+.mvc-alert {
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+.mvc-alert[hidden] {
+    display: none;
+}
+
+.mvc-alert.success {
+    color: #166534;
+    background: #ecfdf5;
+    border: 1px solid #86efac;
+}
+
+.mvc-alert.error {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+}
+
+/* ── COLLAPSIBLE NUMBERED SECTIONS ── */
+.page .accordion {
+    border: 1px solid #dce4f3;
+    border-radius: 7px;
+    margin-top: 12px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.page .accordion-head {
+    width: 100%;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 16px;
+    margin: 0;
+    background: #fff;
+    border: 0;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+
+.page .accordion-head:focus-visible {
+    outline: 3px solid rgba(7, 59, 194, .35);
+    outline-offset: -3px;
+}
+
+.page .number {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #073bc2;
+    color: #fff;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.page .accordion-title {
+    color: #0738b7;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* Chevron: points up when open, down when closed */
+.page .chevron {
+    width: 36px;
+    height: 36px;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #073bc2;
+    transition: background-color .12s ease;
+}
+
+.page .chevron::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-left: 2px solid currentColor;
+    border-top: 2px solid currentColor;
+    transform: translateY(2px) rotate(45deg);
+    transition: transform .15s ease;
+}
+
+.page .accordion-head:hover .chevron {
+    background: #f2f7ff;
+}
+
+.page .accordion:not(.open) .chevron::before {
+    transform: translateY(-2px) rotate(225deg);
+}
+
+.page .accordion-body {
+    padding: 18px;
+    border-top: 1px solid #e0e6f0;
+}
+
+.page .accordion:not(.open) .accordion-body {
+    display: none;
+}
+
+.page .accordion-body.flush {
+    padding: 0;
+}
+
+/* ── RFQ ROWS ── */
+.page .rfq {
+    display: grid;
+    grid-template-columns: 65px 280px 1fr;
+    min-height: 48px;
+    border-bottom: 1px solid #e1e6ef;
+    font-size: 15px;
+}
+
+.page .rfq > b {
+    border-right: 1px solid #e1e6ef;
+}
+
+.page .rfq > strong.sum-insured-label {
+    line-height: 1.25;
+    white-space: normal;
+}
+
+.page .rfq > strong {
+    display: flex;
+    align-items: center;
+    padding: 10px 18px;
+    border-right: 1px solid #e1e6ef;
+}
+
+.page .rfq > span {
+    padding: 12px 18px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.page .pre-line {
+    white-space: pre-line;
+}
+
+.page .rfq-extra {
+    padding: 16px 14px 18px;
+}
+
+/* ── SECTION SUB-TITLES ── */
+.page .sub-title {
+    margin: 0 0 12px;
+    text-align: center;
+    color: #17399d;
+    font-size: 16px;
+    font-variant: small-caps;
+}
+
+.page .annex-content {
+    padding: 14px 14px 14px;
+}
+
+/* ── TABLES ── */
+.page .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.page .top-gap {
+    margin-top: 16px;
+}
+
+.page .slip-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.page .slip-table th {
+    padding: 12px 8px;
+    background: #f3f7fd;
+    color: #0a278d;
+    border: 1px solid #dce4f0;
+    text-align: center;
+    font-weight: bold;
+}
+
+.page .slip-table td {
+    padding: 12px 9px;
+    border: 1px solid #dce4f0;
+    text-align: center;
+    vertical-align: middle;
+    color: #111742;
+    overflow-wrap: anywhere;
+}
+
+.page .slip-table .left {
+    text-align: left;
+}
+
+.page .slip-table th.amount,
+.page .slip-table td.amount {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.page .slip-table tfoot th,
+.page .slip-table tfoot td {
+    background: #f5f8fc;
+    font-weight: bold;
+    padding: 14px 9px;
+}
+
+.page .annex-table {
+    min-width: 760px;
+}
+
+.page .annex-table th:nth-child(1) { width: 7%; }
+.page .annex-table th:nth-child(2) { width: 29%; }
+
+.page .annex-table .num {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.page .annex-table tbody td.total-col {
+    font-weight: bold;
+}
+
+/* Add-on covers */
+.page .addon-table th {
+    background: #f2f6fc;
+    color: #111b55;
+}
+
+.page .addon-table th:nth-child(1),
+.page .addon-table td:nth-child(1) {
+    width: 50%;
+}
+
+.page .addon-table td:nth-child(2) {
+    text-align: left;
+}
+
+/* ── CLAIM EXPERIENCE ── */
+.page .claim-content {
+    padding: 0 14px 16px;
+}
+
+.page .claim-description {
+    margin: 14px 0 0;
+    font-size: 14px;
+    color: #4f587f;
+}
+
+.page .claim-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 14px;
+    align-items: start;
+}
+
+.page .claim-cards:not(:empty) {
+    margin-top: 14px;
+}
+
+.page .claim-card {
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #dce4f0;
+    border-radius: 7px;
+    background: #fff;
+    overflow: auto;
+}
+
+.page .claim-card h3 {
+    margin: 0 0 10px;
+    padding: 2px 4px;
+    color: #123bb5;
+    font-size: 16px;
+}
+
+/* ── CLAUSES / EXTRA DESCRIPTIONS ── */
+.page .plain-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid #d8e2f0;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.page .plain-list:empty {
+    display: none;
+}
+
+.page .plain-list li {
+    padding: 12px 14px;
+    border-bottom: 1px solid #d8e2f0;
+    background: #fff;
+    color: #111742;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.page .plain-list li:last-child {
+    border-bottom: 0;
+}
+
+/* ── SPECIAL CONDITIONS / NOTES ── */
+.page .special-condition,
+.page .notes-box {
+    padding: 16px;
+    border: 1px solid #d8e2f0;
+    border-radius: 7px;
+    color: #111742;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.page .special-condition {
+    background: #f8fbff;
+}
+
+.page .notes-box {
+    background: #fff;
+}
+
+/* ── FOOTER ── */
+.page footer {
+    margin-top: 16px;
+    padding: 16px 0 8px;
+    text-align: center;
+    color: #777;
+    font-size: 12px;
+}
+
+/* ============================================================
+   SEND QUOTATION POPUP
+   ============================================================ */
+body.mail-open {
+    overflow: hidden;
+}
+
+.mail-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .58);
+    z-index: 99998;
+}
+
+.mail-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 640px;
+    max-width: calc(100vw - 30px);
+    max-height: calc(100vh - 30px);
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+    overflow: hidden;
+    z-index: 99999;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.mail-overlay[hidden],
+.mail-popup[hidden] {
+    display: none !important;
+}
+
+.mail-popup form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+}
+
+.mail-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: linear-gradient(90deg, #0637b8, #0639c8);
+    color: #fff;
+}
+
+.mail-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mail-title img {
+    height: 32px;
+    width: auto;
+    padding: 4px 8px;
+    background: #fff;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.mail-title b {
+    font-size: 18px;
+}
+
+.mail-close {
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.mail-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 22px 26px;
+}
+
+.mail-row {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 12px;
+    align-items: start;
+    margin-bottom: 14px;
+}
+
+.mail-row[hidden] {
+    display: none;
+}
+
+.mail-row > label {
+    padding-top: 10px;
+    font-weight: 700;
+    color: #444;
+}
+
+.mail-row input[type="text"],
+.mail-row textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #cfcfcf;
+    border-radius: 7px;
+    background: #fff;
+    font: 14px Arial, Helvetica, sans-serif;
+    box-sizing: border-box;
+}
+
+.mail-row input[type="text"] {
+    height: 43px;
+}
+
+.mail-row textarea {
+    min-height: 130px;
+    line-height: 1.45;
+    resize: vertical;
+}
+
+.mail-row input[type="text"]:focus,
+.mail-row textarea:focus {
+    outline: 2px solid rgba(6, 56, 189, .35);
+    border-color: #0638bd;
+}
+
+.mail-recipient-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.mail-recipient-wrap small {
+    display: block;
+    margin-top: 5px;
+    color: #6b7280;
+    font-size: 11px;
+}
+
+.mail-suggestions {
+    position: absolute;
+    top: calc(100% - 18px);
+    left: 0;
+    width: 100%;
+    max-height: 230px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #d5def5;
+    border-radius: 7px;
+    box-shadow: 0 8px 22px rgba(13, 32, 91, .14);
+    z-index: 11000;
+}
+
+.mail-suggestions[hidden] {
+    display: none;
+}
+
+.mail-suggestion {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid #edf2ff;
+    background: #fff;
+    color: #111742;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.mail-suggestion:last-child {
+    border-bottom: 0;
+}
+
+.mail-suggestion:hover,
+.mail-suggestion:focus-visible {
+    background: #edf4ff;
+    color: #0b3dcb;
+    outline: none;
+}
+
+.mail-suggestion strong,
+.mail-suggestion small {
+    display: block;
+}
+
+.mail-suggestion small {
+    margin-top: 2px;
+    color: #6b7280;
+    font-size: 11px;
+}
+
+.mail-attachment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 3px;
+}
+
+.attachment-check {
+    color: #0638bd;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.attachment-check input {
+    margin-right: 7px;
+}
+
+.mail-mode {
+    margin-top: 4px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    background: #f3f7fd;
+    color: #304b8b;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.mail-mode:empty {
+    display: none;
+}
+
+.mail-error {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.mail-error[hidden] {
+    display: none;
+}
+
+.mail-footer {
+    flex: 0 0 auto;
+    padding: 14px 22px;
+    background: #f5f5f5;
+    border-top: 1px solid #e5e7eb;
+    text-align: right;
+}
+
+.send-mail-button,
+.cancel-mail-button {
+    border: 0;
+    padding: 10px 25px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.send-mail-button {
+    background: #0638bd;
+    color: #fff;
+    margin-right: 8px;
+}
+
+.send-mail-button:disabled {
+    opacity: .7;
+    cursor: wait;
+}
+
+.cancel-mail-button {
+    background: #6c757d;
+    color: #fff;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1100px) {
+    .page .claim-cards {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .page .rfq {
+        grid-template-columns: 40px 200px 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    .page .header {
+        align-items: flex-start;
+        padding: 12px;
+    }
+
+    .page .actions {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 650px) {
+    .page .header span {
+        display: none;
+    }
+
+    .page .header b {
+        font-size: 20px;
+    }
+
+    .page .rfq {
+        grid-template-columns: 1fr;
+    }
+
+    .page .rfq > b {
+        display: none;
+    }
+
+    .page .rfq > strong {
+        border-right: 0;
+        padding-bottom: 0;
+        color: #0a278d;
+    }
+
+    .page .claim-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .mail-popup {
+        width: calc(100vw - 20px);
+        max-height: calc(100vh - 20px);
+    }
+
+    .mail-row {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .mail-row > label {
+        padding-top: 0;
+    }
+
+    .mail-body {
+        padding: 18px;
+    }
+
+    .mail-footer {
+        padding: 12px 18px;
+    }
+}
+
+'/* ============================================================
+   SEND MAIL - attachments + browse/upload (same as IAR)
+   ============================================================ */
+#mailPopup .mail-row.mail-attachments-row{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;margin-bottom:14px;align-items:start;}
+#mailPopup .mail-attachments-label{font-weight:700;color:#444;padding-top:9px;}
+#mailPopup .mail-attachments-content{display:flex;flex-direction:column;align-items:stretch;min-width:0;width:100%;}
+#mailPopup .mail-attachment-list{display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%;padding:0 0 0 18px;margin:0;}
+#mailPopup .mail-attachment-list .attachment-check{display:inline-flex;align-items:center;gap:7px;margin:0;color:#0638bd;white-space:nowrap;cursor:pointer;}
+#mailPopup .additional-document-upload{box-sizing:border-box;width:100%;max-width:500px;min-width:0;margin:12px auto 0;padding:12px;border:1px dashed #9aaec5;border-radius:8px;background:#f8fbff;text-align:center;}
+#mailPopup .additional-document-title{display:block;font-weight:600;margin-bottom:8px;text-align:center;}
+#mailPopup #additionalDocuments{display:block;width:fit-content;max-width:100%;box-sizing:border-box;margin:0 auto 8px;text-align:center;}
+#mailPopup .additional-document-help{display:block;color:#526579;line-height:1.4;}
+#mailPopup .additional-document-list{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0;margin-top:10px;font-size:13px;}
+#mailPopup .additional-document-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d5def0;border-radius:7px;background:#fff;text-align:left;}
+#mailPopup .additional-document-name{min-width:0;overflow-wrap:anywhere;color:#111742;}
+#mailPopup .additional-document-remove{flex:0 0 auto;border:0;border-radius:5px;padding:7px 10px;background:#fee2e2;color:#b91c1c;cursor:pointer;}
+@media(max-width:640px){#mailPopup .mail-row.mail-attachments-row{grid-template-columns:minmax(0,1fr);row-gap:6px;}#mailPopup .mail-attachments-label{padding-top:0;}#mailPopup .additional-document-upload{max-width:100%;}}
+
+/* ============================================================
+   PRINT / SAVE AS PDF
+   ============================================================ */
+@media print {
+    .topbar,
+    .nav,
+    .page .actions,
+    .page .back,
+    .page .chevron,
+    #message,
+    .mail-overlay,
+    .mail-popup {
+        display: none !important;
+    }
+
+    .page {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0;
+        font-size: 11px;
+        color: #000;
+    }
+
+    .page .header {
+        min-height: 0;
+        padding: 8px 14px;
+        background: #10184f !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page .header span {
+        display: none !important;
+    }
+
+    .page .accordion {
+        margin-top: 6px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .page #annexurePanel {
+        break-inside: auto;
+        page-break-inside: auto;
+    }
+
+    .page .accordion-head {
+        min-height: 0;
+        padding: 6px 12px;
+        background: #f3f7fd !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page .number {
+        background: #073bc2 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page .accordion-body,
+    .page .accordion:not(.open) .accordion-body {
+        display: block !important;
+        padding: 8px;
+    }
+
+    .page .accordion-body.flush {
+        padding: 0;
+    }
+
+    .page .rfq {
+        min-height: 0;
+        font-size: 10px;
+        grid-template-columns: 30px 190px 1fr;
+    }
+
+    .page .rfq > strong,
+    .page .rfq > span {
+        padding: 5px 8px;
+    }
+
+    .page .table-wrap {
+        overflow: visible !important;
+    }
+
+    .page .slip-table,
+    .page .annex-table {
+        min-width: 0;
+        font-size: 9px;
+    }
+
+    .page .slip-table th,
+    .page .slip-table td {
+        padding: 4px 4px;
+        font-size: 9px;
+    }
+
+    .page .slip-table th,
+    .page .slip-table tfoot th,
+    .page .slip-table tfoot td {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page .slip-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .page .plain-list li,
+    .page .special-condition,
+    .page .notes-box {
+        padding: 6px 8px;
+        font-size: 9px;
+    }
+
+    .page .special-condition {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page .claim-cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+
+    .page footer {
+        padding: 8px 0 0;
+    }
+}
+
+/* Utilities claim experience - aligned with IAR claim table layout */
+.page .claim-card .claim-company-title { margin: 0 0 10px; padding: 2px 4px; color: #123bb5; font-size: 16px; font-weight: 700; text-transform: uppercase; }
+.page .claim-table-wrap { width: 100%; overflow-x: auto; }
+.page .claim-table-wrap .claim-table { width: 100%; margin: 0; }
+.claim-table { margin-bottom: 0; }
+.claim-table th { background: #0638bd; color: #fff; text-align: center; }
+.claim-table td { text-align: center; }
+.claim-table .total-row td { font-weight: 700; background: #edf3fc; }
+
+/* Annexure A - 8 column table */
+.page .annex-table th, .page .annex-table td { white-space: nowrap; }
+.page .annex-table td:nth-child(2) { white-space: normal; min-width: 180px; }

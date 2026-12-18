@@ -164,6 +164,58 @@ namespace ArronInsurance.Api.Common
         private static readonly Dictionary<string, string> UrlMappings =
             new(StringComparer.OrdinalIgnoreCase)
             {
+                // Fire Non-Industrial
+                ["/Fire Risk Quote/NonIndustrial_Fire_PremiumCalc.aspx"] =
+                    "/Fire_NonIndustrial/PremiumCalc.html",
+
+                ["/Fire Risk Quote/View_NonIndustrial_Detail.aspx"] =
+                    "/Fire_NonIndustrial/View_Fire_NonIndustrial_Detail.html",
+
+                // Fire Industrial
+                ["/Fire Risk Quote/Industrial_Fire_PremiumCalc.aspx"] =
+                    "/Fire_Industrial/PremiumCalc.html",
+
+                ["/Fire Risk Quote/View_Industrial_Detail.aspx"] =
+                    "/Fire_Industrial/View_Fire_Industrial_Detail.html",
+
+                // Utilities Industrial
+                ["/Fire Risk Quote/Utilities_Industrial_PremiumCalc.aspx"] =
+                    "/Utilities/PremiumCalc.html",
+
+                ["/Fire Risk Quote/View_Utilities_Industrial_Detail.aspx"] =
+                    "/Utilities/View_Utilities_Industrial_Detail.html",
+
+                // Fire Storage
+                ["/Fire Risk Quote/Storage_Fire_PremiumCalc.aspx"] =
+                    "/Storage_Fire/PremiumCalc.html",
+
+                ["/Fire Risk Quote/View_Storage_Industrial_Detail.aspx"] =
+                    "/Storage_Fire/View_Storage_Fire_Detail.html",
+
+                // Tanks
+                ["/Fire Risk Quote/Tanks_Industrial_PremiumCalc.aspx"] =
+                     "/Tanks_Industrial/PremiumCalc.html",
+
+                ["/Fire Risk Quote/View_Tanks_Industrial_Detail.aspx"] =
+                 "/Tanks_Industrial/View_Tanks_Industrial_Detail.html",
+
+                // BSUS / BLUS
+                ["/Fire Risk Quote/Fire_SME_PremiumCalc.aspx"] =
+                 "/BSUS_BLUS/PremiumCalc.html",
+
+                ["/Fire Risk Quote/View_SME_Details.aspx"] =
+                 "/BSUS_BLUS/View_Details.html",
+
+                ["/Fire Risk Quote/Fire_SME_print_policy.aspx"] =
+                 "/BSUS_BLUS/GenerateSlip.html",
+
+                ["/Fire_Industrial/Fire_SME_print_policy.aspx"] =
+                 "/BSUS_BLUS/GenerateSlip.html",
+
+                ["/BSUS_BLUS/Fire_SME_print_policy.aspx"] =
+                 "/BSUS_BLUS/GenerateSlip.html",
+
+
                 ["/User_Master/User_Master.aspx"] =
                     "/Master/UserMaster.html",
 
@@ -221,6 +273,7 @@ namespace ArronInsurance.Api.Common
                 ["/Marine Insurance/Marine_GenerateSlip.aspx"] = "/Marine/generate-slip.html"
 ,
                 ["/Default.aspx"] = "/Default.html"
+
             };
 
 

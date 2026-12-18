@@ -1,0 +1,966 @@
+/* =============================================================================
+   wwwroot/MBD/mbd-premium-calc.css  v20261202-1
+   MBD Premium Calculator — same theme as CPM; action buttons match Engineering, A4-width centred layout.
+   Loaded after /css/dashboard.css.
+   ============================================================================= */
+
+/* ── A4 centred page wrapper (same as SAT .page-wrapper) ──────────────────── */
+.page-body {
+    display: flex;
+    justify-content: center;
+    background: #f3f4f6;
+    min-height: calc(100vh - 90px);
+    padding: 16px 12px 40px;
+}
+
+.mbd-page {
+    width: 100%;
+    max-width: 900px; /* A4-ish width, same as SAT */
+    background: #fff;
+    padding: 16px 24px 32px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #111827;
+    box-sizing: border-box;
+}
+
+    .mbd-page * {
+        box-sizing: border-box;
+    }
+
+/* ── Page title ───────────────────────────────────────────────────────────── */
+.mbd-title {
+    margin: 0 0 14px;
+    color: #0739b8;
+    font-size: 20px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+}
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+.mbd-card {
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.mbd-section-title {
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e5e7eb;
+    color: #0739b8;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.mbd-sub-heading {
+    margin: 0 0 8px;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+/* ── 12-column-ish row / col grid (like Bootstrap but minimal) ────────────── */
+.mbd-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+}
+
+.mbd-col-4 {
+    flex: 0 0 calc(33.333% - 11px);
+    min-width: 0;
+}
+
+.mbd-col-6 {
+    flex: 0 0 calc(50% - 8px);
+    min-width: 0;
+}
+
+.mbd-col-8 {
+    flex: 0 0 calc(66.666% - 5px);
+    min-width: 0;
+}
+
+.mbd-col-12 {
+    flex: 0 0 100%;
+    min-width: 0;
+}
+
+@media (max-width: 680px) {
+    .mbd-col-4,
+    .mbd-col-6,
+    .mbd-col-8 {
+        flex: 0 0 100%;
+    }
+}
+
+/* ── Labels & inputs ──────────────────────────────────────────────────────── */
+.mbd-label {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.mbd-req {
+    color: #dc2626;
+}
+
+.mbd-input,
+.mbd-textarea,
+.mbd-page select {
+    width: 100%;
+    min-height: 32px;
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #fff;
+    color: #111827;
+    font: inherit;
+    font-size: 13px;
+    transition: border-color .15s;
+}
+
+    .mbd-input:focus,
+    .mbd-textarea:focus,
+    .mbd-page select:focus {
+        outline: none;
+        border-color: #0739b8;
+        box-shadow: 0 0 0 2px rgba(7,57,184,.12);
+    }
+
+    .mbd-input.invalid,
+    .mbd-textarea.invalid,
+    .mbd-page select.invalid {
+        border-color: #dc2626;
+    }
+
+.mbd-textarea {
+    resize: vertical;
+}
+
+/* ── SAT-style multi-select company picker ────────────────────────────────── */
+.mbd-ms-wrapper {
+    position: relative;
+}
+
+.mbd-ms-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-height: 34px;
+    padding: 4px 28px 4px 6px; /* right padding for arrow */
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #fff;
+    cursor: text;
+    position: relative;
+    transition: border-color .15s;
+}
+
+    .mbd-ms-control:focus,
+    .mbd-ms-control:focus-within {
+        outline: none;
+        border-color: #0739b8;
+        box-shadow: 0 0 0 2px rgba(7,57,184,.12);
+    }
+
+.mbd-ms-chips {
+    display: contents;
+}
+/* chips flow inline with input */
+
+/* individual chip */
+.mbd-ms-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px 2px 8px;
+    border-radius: 999px;
+    background: #0739b8;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mbd-ms-chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mbd-ms-chip-remove {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,.8);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    padding: 0 1px;
+    flex-shrink: 0;
+}
+
+    .mbd-ms-chip-remove:hover {
+        color: #fff;
+    }
+
+/* text input inside control */
+.mbd-ms-input {
+    flex: 1;
+    min-width: 100px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    color: #111827;
+    padding: 2px 0;
+}
+
+    .mbd-ms-input::placeholder {
+        color: #9ca3af;
+    }
+
+/* dropdown arrow */
+.mbd-ms-arrow {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6b7280;
+    font-size: 11px;
+    pointer-events: none;
+    transition: transform .2s;
+}
+
+.mbd-ms-control[aria-expanded="true"] .mbd-ms-arrow {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+/* dropdown list */
+.mbd-ms-dropdown {
+    position: absolute;
+    z-index: 100;
+    left: 0;
+    right: 0;
+    top: calc(100% + 2px);
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    max-height: 230px;
+    overflow-y: auto;
+    box-shadow: 0 6px 16px rgba(0,0,0,.12);
+}
+
+.mbd-ms-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    color: #111827;
+    transition: background .1s;
+}
+
+    .mbd-ms-opt:hover {
+        background: #eff6ff;
+    }
+
+    .mbd-ms-opt[aria-selected="true"] {
+        background: #eff6ff;
+        color: #0739b8;
+        font-weight: 600;
+    }
+
+.mbd-ms-opt-check {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #cbd5e1;
+    border-radius: 3px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mbd-ms-opt[aria-selected="true"] .mbd-ms-opt-check {
+    background: #0739b8;
+    border-color: #0739b8;
+    color: #fff;
+    font-size: 10px;
+}
+
+.mbd-ms-loading,
+.mbd-ms-empty {
+    padding: 10px;
+    font-size: 13px;
+    color: #6b7280;
+    text-align: center;
+}
+
+/* ── Zone badge ───────────────────────────────────────────────────────────── */
+.mbd-zone-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0739b8;
+    min-width: 60px;
+    text-align: center;
+}
+
+/* ── Dynamic add rows (Hypothication / Additional Insured) ────────────────── */
+.mbd-dynamic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.mbd-dynamic-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+    .mbd-dynamic-row input {
+        flex: 1;
+    }
+
+.mbd-btn-remove {
+    background: #dc2626;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mbd-btn-add-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    border-radius: 4px;
+    background: #0739b8;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+    .mbd-btn-add-sm:hover {
+        background: #052fa0;
+    }
+
+/* ── Excel flow ───────────────────────────────────────────────────────────── */
+.mbd-excel-flow {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.mbd-excel-step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    flex: 1;
+    min-width: 240px;
+}
+
+.mbd-step-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #0739b8;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mbd-step-label {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 2px;
+}
+
+.mbd-step-hint {
+    font-size: 11px;
+    color: #6b7280;
+    margin: 0 0 6px;
+}
+
+.mbd-upload-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.mbd-file-input {
+    font-size: 12px;
+}
+
+/* ── Tables ───────────────────────────────────────────────────────────────── */
+.mbd-table-scroll {
+    overflow-x: auto;
+}
+
+.mbd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+    .mbd-table th {
+        background: #0739b8;
+        color: #fff;
+        padding: 7px 9px;
+        text-align: left;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+        .mbd-table th.mbd-num,
+        .mbd-table td.mbd-num {
+            text-align: right;
+        }
+
+    .mbd-table td {
+        padding: 6px 9px;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: middle;
+    }
+
+    .mbd-table tr:nth-child(even) td {
+        background: #f9fafb;
+    }
+
+    .mbd-table tr:hover td {
+        background: #eff6ff;
+    }
+
+.mbd-subtotal-row td {
+    font-weight: 700;
+    background: #f3f4f6 !important;
+    border-top: 2px solid #cbd5e1;
+}
+
+/* Add-on amount input inside table */
+.mbd-addon-amount {
+    width: 100px;
+    padding: 3px 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    font: inherit;
+    font-size: 12px;
+    text-align: right;
+}
+
+/* ── Premium calc section ─────────────────────────────────────────────────── */
+.mbd-calc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid #f3f4f6;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.mbd-chk-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+    .mbd-chk-label input[type="checkbox"] {
+        accent-color: #0739b8;
+        width: 14px;
+        height: 14px;
+    }
+
+.mbd-calc-fields {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: #374151;
+}
+
+.mbd-totals-box {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 10px 14px;
+}
+
+.mbd-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 13px;
+}
+
+    .mbd-total-row:last-child {
+        border-bottom: none;
+    }
+
+    .mbd-total-row.mbd-hl {
+        font-weight: 700;
+        color: #0739b8;
+    }
+
+    .mbd-total-row.mbd-grand {
+        font-size: 14px;
+        font-weight: 800;
+        color: #111827;
+        padding-top: 6px;
+    }
+
+    .mbd-total-row.mbd-short strong {
+        color: #d97706;
+    }
+
+/* ── Clauses / Excess checkboxes ──────────────────────────────────────────── */
+.mbd-clauses-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+}
+
+.mbd-clause-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 3px 0;
+}
+
+    .mbd-clause-item input[type="checkbox"] {
+        width: 13px;
+        height: 13px;
+        accent-color: #0739b8;
+    }
+
+.mbd-loading {
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+/* ── Annexure ─────────────────────────────────────────────────────────────── */
+.mbd-annexure-status {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #16a34a;
+    font-weight: 600;
+}
+
+/* ── Action buttons ───────────────────────────────────────────────────────── */
+.mbd-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+}
+
+.mbd-btn-primary {
+    padding: 7px 20px;
+    border-radius: 4px;
+    background: #0739b8;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+    .mbd-btn-primary:hover {
+        background: #052fa0;
+    }
+
+    .mbd-btn-primary:active {
+        background: #042690;
+    }
+
+.mbd-btn-secondary {
+    padding: 7px 20px;
+    border-radius: 4px;
+    background: #fff;
+    color: #0739b8;
+    border: 2px solid #0739b8;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+    .mbd-btn-secondary:hover {
+        background: #eff6ff;
+    }
+
+/* ── Toast message ────────────────────────────────────────────────────────── */
+.mbd-message {
+    padding: 9px 13px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+    .mbd-message.success {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    .mbd-message.error {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    .mbd-message.info {
+        background: #eff6ff;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+
+#message.mbd-message {
+    position: sticky; /* stays at the top of the scrollable ancestor */
+    top: 0;
+    z-index: 1000;
+    padding: 10px 16px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    display: block; /* overrides hidden=false JS toggle */
+}
+
+    /* Alternatively, use fixed positioning so it overlays above all content: */
+    /*
+#message.mbd-message {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 320px;
+    max-width: 80vw;
+    z-index: 9999;
+    padding: 10px 20px;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.18);
+    text-align: center;
+}
+*/
+
+    /* Colour variants */
+    #message.mbd-message.info {
+        background: #e0f2fe;
+        color: #0369a1;
+        border: 1px solid #bae6fd;
+    }
+
+    #message.mbd-message.success {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+    }
+
+    #message.mbd-message.error {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fca5a5;
+    }
+
+/* Brief flash animation so the user notices the message without scrolling */
+@keyframes mbd-flash {
+    0% {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#message.mbd-message.mbd-message-flash {
+    animation: mbd-flash 0.25s ease-out forwards;
+}
+/* ═══════════════════════════════════════════════════════════════════════
+   CLAIM EXPERIENCE SECTION  (Issue 2)
+══════════════════════════════════════════════════════════════════════ */
+
+/* Collapsible header */
+.mbd-collapse-header {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    gap: 10px;
+    padding: 2px 0 6px;
+}
+
+    .mbd-collapse-header:focus {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+.mbd-collapse-arrow {
+    font-size: 12px;
+    color: #6b7280;
+    transition: transform 0.15s;
+}
+
+/* Empty state */
+.mbd-claim-empty {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 13px;
+    padding: 20px 0;
+}
+
+/* Individual claim entry card */
+.mbd-claim-entry {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 14px;
+    background: #fafafa;
+}
+/* .mbd-claim-entry-header styles now defined below with blue branding */
+
+/* Claims table */
+.mbd-claim-table-wrap {
+    overflow-x: auto;
+    margin-top: 10px;
+}
+
+.mbd-claim-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+    .mbd-claim-table th {
+        background: #1e3899; /* matches .mbd-claim-entry-header — Issue 4 fix */
+        color: #fff;
+        padding: 8px 10px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .mbd-claim-table td {
+        padding: 6px 8px;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: middle;
+    }
+
+    .mbd-claim-table tr:hover td {
+        background: #f0f9ff;
+    }
+
+.mbd-claim-yr {
+    font-weight: 600;
+    white-space: nowrap;
+    color: #374151;
+}
+
+.mbd-claim-table input.mbd-input {
+    padding: 5px 7px;
+    font-size: 12px;
+    min-width: 90px;
+}
+
+/* Accordion header as button — reset browser button styles */
+button.mbd-collapse-header {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 2px 0 6px;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+    button.mbd-collapse-header:focus {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+/* ── Issue 4 FIX: Claim entry header — bright blue to match reference image ── */
+/* Reference shows a vivid royal-blue header (#1e3899 / #1a3ebf range),          */
+/* white bold title text, and an × close button in white.                        */
+.mbd-claim-entry-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1e3899;
+    color: #fff;
+    border-radius: 6px 6px 0 0;
+    margin: -14px -14px 14px -14px;
+    padding: 10px 16px;
+}
+
+.mbd-claim-entry-title {
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.mbd-claim-remove {
+    background: none;
+    border: none;
+    font-size: 22px;
+    color: #fff;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    opacity: 0.85;
+}
+
+    .mbd-claim-remove:hover {
+        opacity: 1;
+        color: #fff;
+    }
+
+/* ── Issue 2: Upload button spinner ────────────────────────────── */
+.mbd-spinner {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: mbd-spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+@keyframes mbd-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ── Issue 3: Invalid field highlight ───────────────────────────── */
+.mbd-input-invalid {
+    border-color: #ef4444 !important;
+    background: #fff5f5 !important;
+}
+
+.mbd-field-error {
+    display: block;
+    color: #ef4444;
+    font-size: 11px;
+    margin-top: 3px;
+    min-height: 14px;
+}
+
+/* ── Issue 4: Claim outstanding/incurred readonly cells ─────────── */
+.mbd-claim-table input[readonly] {
+    background: #f0f9ff !important;
+    color: #0369a1;
+    cursor: default;
+}
+
+/* ── Action bar — same buttons / colours as the Engineering (Above) page ──── */
+.mbd-actions {
+    gap: 12px;
+}
+
+.mbd-action-btn {
+    height: 40px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 4px;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+    .mbd-action-btn:hover:not(:disabled) {
+        filter: brightness(.93);
+    }
+
+    .mbd-action-btn:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+.mbd-btn-save   { background: #13a33a; }
+.mbd-btn-blue   { background: #143fc0; }
+.mbd-btn-purple { background: #a56ee0; }
+.mbd-btn-peach  { background: #f4925c; }
+.mbd-btn-red    { background: #d91e1e; }
+
+@media (max-width: 640px) {
+    .mbd-actions .mbd-action-btn {
+        flex: 1 1 140px;
+    }
+}
+
+/* ── Description grid (editable rows) + Excel preview ─────────────────────── */
+.mbd-risk-table { min-width: 760px; }
+.mbd-risk-table td { padding: 5px 4px; }
+.mbd-risk-table input { width: 100%; min-width: 0; }
+.mbd-risk-table [data-field="description"] { min-width: 190px; }
+.mbd-risk-table [data-field="details"] { min-width: 140px; }
+.mbd-risk-table [data-field="sumInsured"] { min-width: 110px; text-align: right; }
+.mbd-risk-table [data-field="rate"] { min-width: 70px; text-align: right; }
+#btnAddRiskRow { margin-top: 8px; }
+
+.mbd-overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); }
+.mbd-overlay[hidden] { display: none; }
+.mbd-modal { display: flex; flex-direction: column; width: 900px; max-width: 96vw; height: 86vh; border-radius: 10px; background: #fff; overflow: hidden; font-family: Arial, Helvetica, sans-serif; }
+.mbd-modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; background: #0739b8; color: #fff; }
+.mbd-modal-head b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mbd-modal-head button { border: 0; background: none; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+.mbd-modal-body { flex: 1; overflow: auto; padding: 12px; font-size: 13px; }
+.mbd-sheet { border-collapse: collapse; font-size: 12px; margin-bottom: 16px; }
+.mbd-sheet td { border: 1px solid #d1d5db; padding: 3px 6px; }

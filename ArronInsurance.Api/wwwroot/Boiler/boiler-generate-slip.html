@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Boiler Generate Slip</title>
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js"></script>
+    <script src="/js/msal-config.js?v=20261130-1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/Boiler/boiler-premium-calc.css?v=20261202-1">
+    <link rel="stylesheet" href="/Boiler/boiler-generate-slip.css?v=20261204-2">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"></div>
+    </nav>
+
+    <div class="page-body">
+        <main class="boiler-page slip-page" id="slipPage">
+
+            <!-- Header bar -->
+            <div class="slip-header">
+                <h1 class="boiler-title">Boiler — Generate Slip <span id="entityTitle"></span></h1>
+                <a class="slip-back" id="backBtnLink" href="/Boiler/boiler-quotation.html?Info=12">&larr;&nbsp; Back to Quotations</a>
+            </div>
+            <p class="slip-subtitle" id="slipTitle">Request for Quote for Renewal of Boiler & Pressure Plant Policy</p>
+
+            <div id="errorBox" class="boiler-message error" role="alert" hidden></div>
+            <div id="loadingBox" class="boiler-message info">Loading slip…</div>
+
+            <!-- Export / mail actions (old page: Print Receipt, Export to Excel, Export to Word) -->
+            <div class="slip-actions">
+                <button id="excelBtn" class="slip-btn excel" type="button">&#9635;&nbsp; Export Excel</button>
+                <button id="wordBtn" class="slip-btn word" type="button">&#9635;&nbsp; Export Word</button>
+                <button id="pdfBtn" class="slip-btn pdf" type="button">&#9635;&nbsp; Export PDF</button>
+                <button id="mailBtn" class="slip-btn mail" type="button">&#9993;&nbsp; Send Mail</button>
+                <button id="connectMicrosoft365Button" class="slip-btn mail" type="button">Connect Microsoft 365</button>
+                <button id="printBtn" class="slip-btn print" type="button">&#9113;&nbsp; Print Slip</button>
+            </div>
+
+            <!-- 1. QUOTATION DETAILS -->
+            <section class="boiler-card slip-section" id="basicSection">
+                <h2 class="boiler-section-title slip-toggle" data-section="basicSection">1. Quotation Details <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <table class="slip-rfq">
+                        <thead><tr><th class="slip-sr">Sr.</th><th>Particulars</th><th>Description</th></tr></thead>
+                        <tbody id="rfqBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 2. CATEGORY DETAIL (old print page: Category Detail grid) -->
+            <section class="boiler-card slip-section" id="categorySection">
+                <h2 class="boiler-section-title slip-toggle" data-section="categorySection">2. Category Detail <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <div class="boiler-table-scroll">
+                        <table class="boiler-table slip-wrap-table slip-cat-table">
+                            <thead>
+                                <tr>
+                                    <th class="slip-sr">Sr. No.</th><th>Type of Boiler</th><th>Reg No.</th><th>Year of Mfg</th>
+                                    <th>Cover</th><th class="boiler-num">Sum Insured</th><th class="boiler-num">Rate (&permil;)</th><th class="boiler-num">Premium</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categoryBody"></tbody>
+                            <tfoot>
+                                <tr class="boiler-subtotal-row">
+                                    <td colspan="7">Total</td>
+                                    <td class="boiler-num" id="catTotalPremium"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. ADD-ON COVERS -->
+            <section class="boiler-card slip-section" id="addonSection">
+                <h2 class="boiler-section-title slip-toggle" data-section="addonSection">3. Add-On Covers <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <div class="boiler-table-scroll">
+                        <table class="boiler-table">
+                            <thead><tr><th class="slip-sr">Sr.</th><th>Add-On Cover</th><th class="boiler-num">Sum Insured</th><th class="boiler-num">Rate</th><th class="boiler-num">Premium</th></tr></thead>
+                            <tbody id="addonsBody"></tbody>
+                            <tfoot>
+                                <tr class="boiler-subtotal-row"><td colspan="4">Total (TPL Premium)</td><td class="boiler-num" id="addonTotal"></td></tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. PREMIUM CALCULATION (old print page block) -->
+            <section class="boiler-card slip-section" id="premiumSection">
+                <h2 class="boiler-section-title slip-toggle" data-section="premiumSection">4. Premium Calculation <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <div class="boiler-totals-box" id="premiumBox"></div>
+                </div>
+            </section>
+
+            <!-- 5. CLAIMS DETAILS (same as MBD) -->
+            <section class="boiler-card slip-section" id="claimSection" hidden>
+                <h2 class="boiler-section-title slip-toggle" data-section="claimSection">5. Claims Details <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <div class="slip-claim-cards" id="claimCards"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer>Developed &amp; Maintained by Arron Technical | Copyright &copy; <span id="year"></span></footer>
+
+    <!-- Mail popup (same as CPM / Engineering) -->
+    <div id="mailOverlay" class="mail-overlay" aria-hidden="true" hidden></div>
+    <div id="mailPopup" class="mail-popup" role="dialog" aria-modal="true" aria-hidden="true" hidden>
+        <form id="mailForm" novalidate>
+            <div class="mail-header">
+                <div class="mail-title"><img src="/Adani_Logo.png" alt="Adani Logo"><b>Send Boiler Quotation</b></div>
+                <button type="button" class="mail-close" id="closeMail" aria-label="Close">&times;</button>
+            </div>
+            <div class="mail-body">
+                <div class="mail-row"><label for="mailTo">To *</label><div class="mail-recipient-wrap"><input id="mailTo" type="text" autocomplete="off" placeholder="Search by name, email or group" required><div id="acListTo" class="mail-suggestions" role="listbox" hidden></div><small>Search a group and select “Group: …” to add all matching recipients. Multiple addresses can be separated by comma or semicolon.</small></div></div>
+                <div class="mail-row"><label for="mailCc">CC</label><div class="mail-recipient-wrap"><input id="mailCc" type="text" autocomplete="off" placeholder="Optional CC recipients"><div id="acListCC" class="mail-suggestions" role="listbox" hidden></div></div></div>
+                <div class="mail-row"><label for="mailSubject">Subject *</label><input id="mailSubject" type="text" maxlength="200" required></div>
+                <div class="mail-row"><label for="mailBody">Message</label><textarea id="mailBody" rows="7"></textarea></div>
+                <div class="mail-row"><label>Attachments</label><div class="mail-attachment-list"><label class="attachment-check"><input id="keepExcel" type="checkbox" checked> &#128206; Attach Excel slip</label><label class="attachment-check"><input id="keepPdf" type="checkbox" checked> &#128206; Attach PDF slip</label></div></div>
+                <div id="mailError" class="mail-error" role="alert" hidden></div>
+            </div>
+            <div class="mail-footer">
+                <button type="submit" class="send-mail-button" id="sendMailBtn">Send Mail</button>
+                <button type="button" class="cancel-mail-button" id="cancelMail">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="/js/dashboard.js?v=6"></script>
+    <script src="/Boiler/boiler-generate-slip.js?v=20261204-3"></script>
+</body>
+</html>

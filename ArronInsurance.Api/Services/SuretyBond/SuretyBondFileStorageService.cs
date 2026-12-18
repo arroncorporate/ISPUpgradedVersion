@@ -11,19 +11,37 @@ public sealed class SuretyBondFileStorageService
     private readonly string _rootPath;
     private readonly string _legacyRootPath;
 
-    public SuretyBondFileStorageService(IWebHostEnvironment environment, IConfiguration configuration)
+
+    public SuretyBondFileStorageService(
+        IWebHostEnvironment environment,
+        IConfiguration configuration)
     {
         var legacyRoot = configuration["SuretyBond:DocumentStoragePath"];
-        _legacyRootPath = Path.GetFullPath(string.IsNullOrWhiteSpace(legacyRoot)
-            ? Path.Combine(environment.ContentRootPath, "App_Data", "SuretyBond", "SupportingDocuments")
-            : legacyRoot);
+
+        _legacyRootPath = Path.GetFullPath(
+            string.IsNullOrWhiteSpace(legacyRoot)
+                ? Path.Combine(environment.ContentRootPath, "App_Data", "SuretyBond", "SupportingDocuments")
+                : legacyRoot);
+
         var sharedRoot = configuration["FileStorage:QueryAttachmentPath"];
-        _rootPath = Path.GetFullPath(!string.IsNullOrWhiteSpace(sharedRoot)
-            ? Path.Combine(environment.ContentRootPath, sharedRoot, "SuretyBond")
-            : !string.IsNullOrWhiteSpace(legacyRoot)
-                ? legacyRoot
-                : Path.Combine(environment.ContentRootPath, "Uploads", "InsuranceCompanyQueries", "SuretyBond"));
+
+        _rootPath = Path.GetFullPath(
+            !string.IsNullOrWhiteSpace(sharedRoot)
+                ? Path.Combine(
+                    environment.ContentRootPath,
+                    sharedRoot,
+                    "..",
+                    "SuretyBond")
+                : !string.IsNullOrWhiteSpace(legacyRoot)
+                    ? legacyRoot
+                    : Path.Combine(
+                        environment.ContentRootPath,
+                        "Uploads",
+                        "SuretyBond"));
+
+        Directory.CreateDirectory(_rootPath);
     }
+
 
     public async Task<(string StorageKey, string ContentType)> SaveAsync(
         long quoteId,
