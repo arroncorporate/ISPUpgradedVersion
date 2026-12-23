@@ -1,0 +1,1420 @@
+.money-page,
+.money-page * {
+    box-sizing: border-box;
+}
+
+.money-page [hidden] {
+    display: none !important;
+}
+
+.money-progress[hidden] {
+    display: none !important;
+}
+
+.money-page {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 14px 24px 30px;
+    color: #172033;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.money-slip-page {
+    padding: 0 14px 30px;
+    color: #10184f;
+}
+
+.money-slip-heading {
+    display: flex;
+    min-height: 72px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 16px 0 0;
+    padding: 10px 22px;
+    background: #2a6ab1;
+    color: #fff;
+}
+
+.money-slip-heading-copy {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 14px;
+}
+
+.money-slip-heading-icon {
+    flex: 0 0 auto;
+    font-size: 28px;
+}
+
+.money-slip-heading-text {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 14px;
+}
+
+.money-slip-heading h1,
+.money-slip-heading p {
+    margin: 0;
+    color: #fff;
+}
+
+.money-slip-heading h1 {
+    flex: 0 0 auto;
+    font-size: 24px;
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+
+.money-slip-heading p {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.money-page-button {
+    display: inline-flex;
+    min-height: 42px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 18px;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    background: #fff;
+    font: 700 14px Arial, Helvetica, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.money-page-button:hover:not(:disabled) {
+    filter: brightness(.96);
+}
+
+.money-page-button:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+.money-page-button.secondary {
+    border-color: #d5def4;
+    color: #2a6ab1;
+}
+
+.money-page-button.secondary span:first-child {
+    margin-right: 7px;
+}
+
+.money-page-button.excel,
+.money-page-button.connect {
+    border-color: #91d5ad;
+    color: #168443;
+}
+
+.money-page-button.word {
+    border-color: #809ce4;
+    color: #073fc2;
+}
+
+.money-page-button.pdf {
+    border-color: #e2a9a3;
+    color: #c0392b;
+}
+
+.money-page-button.mail {
+    border-color: #c19bea;
+    color: #7224d2;
+}
+
+.money-page-button.print {
+    border-color: #2a6ab1;
+    background: #2a6ab1;
+    color: #fff;
+}
+
+.money-slip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 18px 0 12px;
+}
+
+.money-slip-card {
+    margin-top: 10px;
+}
+
+.money-slip-section {
+    overflow: hidden;
+    margin: 20px 0 0;
+    border: 1px solid #dce4f3;
+    border-radius: 7px;
+    background: #fff;
+}
+
+.money-slip-section-head {
+    display: flex;
+    width: 100%;
+    min-height: 54px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    border: 0;
+    background: #fff;
+    color: #10184f;
+    cursor: pointer;
+    text-align: left;
+    font: 800 16px Arial, Helvetica, sans-serif;
+}
+
+.money-slip-section-head > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    color: #0738b7;
+}
+
+.money-slip-section-head b {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background: #2a6ab1;
+    color: #fff;
+    font-size: 14px;
+}
+
+.money-slip-section-head[aria-expanded="false"] .money-section-arrow {
+    transform: rotate(180deg);
+}
+
+.money-section-arrow {
+    color: #2a6ab1;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.money-slip-section-content {
+    border-top: 1px solid #e0e6f0;
+}
+
+.money-slip-section-content[hidden],
+.money-slip-section.collapsed .money-slip-section-content {
+    display: none;
+}
+
+.money-slip-row {
+    display: grid;
+    min-height: 46px;
+    grid-template-columns: 64px minmax(180px, 280px) minmax(0, 1fr);
+    border-bottom: 1px solid #e1e6ef;
+    color: #10184f;
+    font-size: 14px;
+}
+
+.money-slip-row:last-child {
+    border-bottom: 0;
+}
+
+.money-slip-row-number {
+    display: grid;
+    place-items: center;
+    border-right: 1px solid #e1e6ef;
+}
+
+.money-slip-row strong {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    border-right: 1px solid #e1e6ef;
+    font-size: 13px;
+}
+
+.money-slip-row-value {
+    min-width: 0;
+    padding: 12px 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.money-slip-total {
+    background: #edf3fd;
+    color: #0739b8;
+    font-weight: 800;
+}
+
+.money-progress {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: grid;
+    place-items: center;
+    background: rgb(15 23 42 / 38%);
+}
+
+.money-progress-card {
+    display: flex;
+    min-width: 240px;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+}
+
+.money-progress-spinner {
+    width: 23px;
+    height: 23px;
+    flex: 0 0 23px;
+    border: 3px solid #d8e2f2;
+    border-top-color: #1551d7;
+    border-radius: 50%;
+    animation: money-spin .8s linear infinite;
+}
+
+@keyframes money-spin {
+    to { transform: rotate(360deg); }
+}
+
+.money-page-message {
+    margin: 12px 0;
+    padding: 11px 14px;
+    border: 1px solid #f1b6b6;
+    border-radius: 5px;
+    background: #fff4f4;
+    color: #a32020;
+    font-size: 13px;
+}
+
+.money-page-message.success {
+    border-color: #9bd5ae;
+    background: #f0fff4;
+    color: #166534;
+}
+
+.money-mail-overlay[hidden],
+.money-mail-error[hidden] {
+    display: none !important;
+}
+
+.money-mail-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100010;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 20px;
+    background: rgb(0 0 0 / 55%);
+}
+
+.money-mail-dialog {
+    width: min(620px, 100%);
+    max-height: min(90vh, 850px);
+    overflow: visible;
+    border-radius: 9px;
+    background: #fff;
+    box-shadow: 0 12px 32px #0000004d;
+    color: #202938;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.money-mail-header,
+.money-mail-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 20px;
+    background: #2a6ab1;
+    color: #fff;
+}
+
+.money-mail-header {
+    border-radius: 9px 9px 0 0;
+    font-size: 18px;
+}
+
+.money-mail-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.money-mail-brand img {
+    width: auto;
+    height: 32px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #fff;
+}
+
+.money-mail-header strong {
+    font-size: 17px;
+}
+
+.money-mail-header button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    font-size: 26px;
+    line-height: 1;
+}
+
+.money-mail-fields {
+    display: grid;
+    grid-template-columns: 94px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 22px 24px 10px;
+}
+
+.money-mail-fields > label,
+.money-mail-fields > span {
+    padding-top: 9px;
+    color: #444;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.money-mail-fields label > span,
+.money-mail-fields > span span {
+    color: #b42318;
+}
+
+.money-recipient-wrap {
+    position: relative;
+    min-width: 0;
+}
+
+.money-recipient-wrap > input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #c9ced6;
+    border-radius: 5px;
+    color: #202938;
+    font: 13px Arial, Helvetica, sans-serif;
+}
+
+.money-mail-fields input[type="text"],
+.money-mail-fields textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #c9ced6;
+    border-radius: 5px;
+    color: #202938;
+    font: 13px Arial, Helvetica, sans-serif;
+}
+
+.money-mail-fields input[type="text"] {
+    height: 38px;
+}
+
+.money-mail-fields textarea {
+    min-height: 140px;
+    resize: vertical;
+    line-height: 1.45;
+    white-space: pre-wrap;
+}
+
+.money-mail-fields input:focus,
+.money-mail-fields textarea:focus {
+    border-color: #3474d4;
+    outline: 3px solid #3474d41c;
+}
+
+.money-mail-fields small {
+    display: block;
+    margin-top: 5px;
+    color: #606b7a;
+    font-size: 12px;
+}
+
+.money-recipient-suggestions {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 3;
+    max-height: 230px;
+    overflow-y: auto;
+    border: 1px solid #bac7d8;
+    border-radius: 0 0 6px 6px;
+    background: #fff;
+    box-shadow: 0 8px 18px #172b4d24;
+}
+
+.money-recipient-suggestions[hidden] {
+    display: none;
+}
+
+.money-recipient-suggestion {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid #e8edf4;
+    background: #fff;
+    color: #163f86;
+    cursor: pointer;
+    text-align: left;
+    font: 13px Arial, Helvetica, sans-serif;
+}
+
+.money-recipient-suggestion:hover,
+.money-recipient-suggestion:focus-visible {
+    background: #eef4fc;
+    outline: none;
+}
+
+.money-recipient-suggestion small {
+    color: #606b7a;
+    font-size: 11px;
+}
+
+.money-mail-attachments {
+    min-width: 0;
+    padding-top: 1px;
+}
+
+.money-mail-attachment-list {
+    display: grid;
+    gap: 9px;
+}
+
+.money-mail-attachment-row {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 10px 5px 14px;
+    border: 1px solid #c6d6f5;
+    border-radius: 6px;
+    background: #f3f6fd;
+    color: #2453a5;
+    font-size: 14px;
+}
+
+.money-mail-attachment-icon {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    align-items: center;
+    justify-content: center;
+    color: #24539a;
+}
+
+.money-mail-attachment-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.money-mail-attachment-name {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.money-mail-attachment-remove {
+    display: inline-grid;
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    font: 700 22px/1 Arial, Helvetica, sans-serif;
+}
+
+.money-mail-attachment-remove:hover {
+    background: #e3eaf8;
+    color: #334155;
+}
+
+.money-mail-attachment-empty {
+    padding: 10px 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.money-mail-error {
+    margin: 0 20px 14px;
+    padding: 9px 11px;
+    border-radius: 5px;
+    background: #fff1f1;
+    color: #8a1c1c;
+    font-size: 13px;
+}
+
+.money-mail-footer {
+    justify-content: flex-end;
+    background: #f5f6f8;
+}
+
+.money-mail-footer .money-page-button {
+    min-width: 110px;
+    min-height: 38px;
+    padding: 0 20px;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.money-mail-footer .money-page-button.mail {
+    border-color: #2a6ab1;
+    background: #2a6ab1;
+    color: #fff;
+}
+
+.money-mail-footer .money-page-button.secondary {
+    border-color: #687385;
+    background: #687385;
+    color: #fff;
+}
+
+.money-mail-footer .money-page-button:disabled {
+    cursor: wait;
+    opacity: .65;
+}
+
+.money-mail-error {
+    line-height: 1.45;
+}
+
+@media (max-width: 700px) {
+    .money-mail-dialog {
+        max-height: calc(100vh - 24px);
+        overflow-y: auto;
+    }
+
+    .money-page {
+        padding: 12px;
+    }
+
+    .money-slip-page {
+        padding: 0 12px 24px;
+    }
+
+    .money-slip-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .money-slip-heading-text {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .money-slip-heading h1 {
+        font-size: 19px;
+    }
+
+    .money-slip-row {
+        grid-template-columns: 42px minmax(120px, 38%) minmax(0, 1fr);
+        font-size: 12px;
+    }
+
+    .money-slip-row strong,
+    .money-slip-row-value {
+        padding: 9px 8px;
+        font-size: 12px;
+    }
+
+    .money-slip-section-head {
+        padding: 0 10px;
+        font-size: 14px;
+    }
+
+    .money-slip-section-head > span:first-child {
+        gap: 9px;
+    }
+
+    .money-slip-actions {
+        justify-content: flex-start;
+    }
+
+    .money-mail-fields {
+        grid-template-columns: 1fr;
+        gap: 7px;
+        padding: 16px;
+    }
+
+    .money-mail-fields > label,
+    .money-mail-fields > span {
+        padding-top: 7px;
+    }
+
+    .money-mail-footer {
+        padding: 14px 16px;
+    }
+}
+
+@media (max-width: 900px) {
+    .money-slip-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .money-slip-heading-text {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+
+.money-register-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 18px 0 14px;
+}
+
+.money-register-filters label {
+    display: grid;
+    min-width: 160px;
+    flex: 1 1 210px;
+    gap: 6px;
+    color: #39465b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.money-register-filters input,
+.money-register-filters select {
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #c9ced6;
+    border-radius: 5px;
+    font: 13px Arial, Helvetica, sans-serif;
+}
+
+.money-register-wrap {
+    overflow-x: auto;
+    border: 1px solid #dfe5ee;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.money-register-table {
+    width: 100%;
+    min-width: 1120px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.money-register-table th,
+.money-register-table td {
+    padding: 9px 8px;
+    border-bottom: 1px solid #e1e7f0;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.money-register-table th {
+    background: #f3f6fb;
+    color: #26364d;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.money-register-table td {
+    color: #39465b;
+}
+
+.money-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.money-row-action {
+    min-height: 29px;
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #fff;
+    color: #1551b7;
+    cursor: pointer;
+    font: 700 11px Arial, Helvetica, sans-serif;
+}
+
+.money-row-action:hover:not(:disabled) {
+    background: #eef4fc;
+}
+
+.money-row-action:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+.money-status {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.money-status-generated {
+    background: #ecfdf5;
+    color: #166534;
+}
+
+.money-status-archived {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.money-status-pending {
+    background: #fff7e6;
+    color: #b45309;
+}
+
+.money-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.money-status::before {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.money-empty-state {
+    margin: 14px 0;
+    padding: 24px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    color: #526174;
+    text-align: center;
+}
+
+.money-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    color: #526174;
+    font-size: 13px;
+}
+
+.money-pagination > div {
+    display: flex;
+    gap: 8px;
+}
+
+.money-register-page {
+    width: 80%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 18px 0 30px;
+    color: #26364d;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.money-register-body {
+    background: #fff;
+}
+
+.money-register-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.money-register-title-group h1,
+.money-register-title-group p {
+    margin: 0;
+}
+
+.money-register-title-group h1 {
+    color: #0738b7;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+}
+
+.money-register-title-group p {
+    margin-top: 2px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.money-register-title-row > .money-page-button {
+    min-height: 36px;
+    padding: 9px 20px;
+    border-color: #103fc1;
+    background: #103fc1;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.money-register-filter-card,
+.money-register-card {
+    overflow: hidden;
+    border: 1px solid #e1e7f0;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(16 24 40 / 4%);
+}
+
+.money-register-filter-card {
+    margin-bottom: 18px;
+    padding: 16px;
+}
+
+.money-register-filter-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eef0f4;
+}
+
+.money-register-combine {
+    position: relative;
+    display: inline-flex;
+    min-width: 0;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+}
+
+.money-register-combine input {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+.money-register-combine > span:first-of-type {
+    position: relative;
+    padding-left: 42px;
+}
+
+.money-register-combine > span:first-of-type::before {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 34px;
+    height: 19px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    content: "";
+    transform: translateY(-50%);
+}
+
+.money-register-combine > span:first-of-type::after {
+    position: absolute;
+    top: 50%;
+    left: 2px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+    content: "";
+    transform: translateY(-50%);
+    transition: left .15s ease;
+}
+
+.money-register-combine input:checked + span::before {
+    background: #0739b8;
+}
+
+.money-register-combine input:checked + span::after {
+    left: 17px;
+}
+
+.money-register-combine input:focus-visible + span::before {
+    outline: 2px solid #0739b8;
+    outline-offset: 2px;
+}
+
+.money-register-combine input {
+    margin: 0;
+}
+
+.money-register-filter-head h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #0739b8;
+    font-size: 15px;
+}
+
+.money-register-filter-head svg {
+    width: 17px;
+    height: 17px;
+}
+
+.money-register-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.money-register-filter-option {
+    min-width: 0;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fafbfd;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.money-register-filter-option.selected {
+    border-color: #0739b8;
+    background: #eef3ff;
+}
+
+.money-register-filter-option-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+}
+
+.money-register-filter-option-head > input[type="radio"] {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    accent-color: #1551d7;
+}
+
+.money-register-filter-option-head label {
+    display: inline-flex;
+    min-width: 0;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 6px;
+    color: #1f2937;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.money-register-filter-option-head svg {
+    width: 15px;
+    height: 15px;
+    color: #0739b8;
+}
+
+.money-register-filter-option-body {
+    display: flex;
+    min-width: 0;
+    gap: 8px;
+}
+
+.money-register-filter-option-body input,
+.money-register-filter-option-body select {
+    width: 100%;
+    min-height: 34px;
+    padding: 7px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: #fff;
+    color: #111827;
+    font: 13px Arial, Helvetica, sans-serif;
+}
+
+.money-register-filter-option-body input:focus,
+.money-register-filter-option-body select:focus {
+    border-color: #0739b8;
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(7 57 184 / 12%);
+}
+
+.money-register-filter-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    grid-column: 2 / -1;
+}
+
+.money-register-filter-actions .money-page-button {
+    min-height: 38px;
+    padding: 9px 20px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.money-register-filter-actions .money-page-button:not(.secondary) {
+    border-color: #0739b8;
+    background: #0739b8;
+    color: #fff;
+}
+
+.money-register-card-header {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 16px;
+    background: linear-gradient(90deg, #0637b5, #0b45ca);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: .3px;
+}
+
+.money-register-card-header h2 {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+}
+
+.money-register-count {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 18%);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.money-register-card-body {
+    padding: 14px 16px 16px;
+}
+
+.money-register-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.money-register-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.money-register-table th,
+.money-register-table td {
+    min-width: 0;
+    padding: 8px 5px;
+    border: 1px solid #eef0f4;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    vertical-align: middle;
+    font-size: 12.5px;
+}
+
+.money-register-table th {
+    background: #0033a0;
+    color: #fff;
+    font-size: 11px;
+    line-height: 1.25;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.money-register-table td {
+    color: #26364d;
+}
+
+.money-register-table .money-register-cell-center {
+    text-align: center;
+}
+
+.money-register-table th:last-child,
+.money-register-table td:last-child {
+    text-align: center;
+}
+
+.money-register-table tbody tr:nth-child(even) {
+    background: #f7f9fc;
+}
+
+.money-register-table tbody tr:hover {
+    background: #f5f8ff;
+}
+
+.money-row-actions {
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 3px;
+}
+
+.money-row-action {
+    display: inline-flex;
+    width: 24px;
+    min-width: 24px;
+    height: 30px;
+    min-height: 30px;
+    flex: 0 0 24px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: #f3f4f6;
+    color: #4b5563;
+    cursor: pointer;
+}
+
+.money-row-action svg {
+    width: 15px;
+    height: 15px;
+}
+
+.money-row-action[data-action="edit"]:hover:not(:disabled) {
+    border-color: #c7d4ff;
+    background: #e8edff;
+    color: #0033a0;
+}
+
+.money-row-action[data-action="view"]:hover:not(:disabled),
+.money-row-action[data-action="slip"]:hover:not(:disabled) {
+    border-color: #ddc6ff;
+    background: #f2e9ff;
+    color: #5b19b8;
+}
+
+.money-row-action[data-action="archive"]:hover:not(:disabled) {
+    border-color: #f6c6c1;
+    background: #fdecec;
+    color: #c0392b;
+}
+
+.money-row-action:focus-visible {
+    outline: 2px solid #0739b8;
+    outline-offset: 2px;
+}
+
+.money-pagination {
+    margin-top: 14px;
+    padding: 12px 0;
+    border-top: 1px solid #e1e7f0;
+    background: #fff;
+}
+
+.money-pagination .money-page-button:disabled {
+    opacity: .55;
+}
+
+@media (max-width: 900px) {
+    .money-register-page {
+        width: 96%;
+    }
+}
+
+@media (max-width: 1100px) {
+    .money-register-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .money-register-filter-actions {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 640px) {
+    .money-register-page {
+        padding: 14px 0 24px;
+    }
+
+    .money-register-title-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .money-register-title-group h1 {
+        font-size: 20px;
+    }
+
+    .money-register-title-row > .money-page-button {
+        align-self: flex-start;
+    }
+
+    .money-register-filter-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .money-register-filter-actions {
+        justify-content: flex-end;
+    }
+
+    .money-register-card-header,
+    .money-register-card-body {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .money-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 720px) {
+    .money-register-wrap {
+        overflow: visible;
+    }
+
+    .money-register-table,
+    .money-register-table tbody,
+    .money-register-table tr,
+    .money-register-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .money-register-table thead {
+        display: none;
+    }
+
+    .money-register-table tbody tr {
+        margin-bottom: 12px;
+        overflow: hidden;
+        border: 1px solid #dce4f3;
+        border-radius: 6px;
+        background: #fff;
+    }
+
+    .money-register-table tbody tr td {
+        display: grid;
+        grid-template-columns: minmax(110px, 42%) minmax(0, 1fr);
+        gap: 8px;
+        padding: 8px 10px;
+        border: 0;
+        border-bottom: 1px solid #eef0f4;
+        text-align: left;
+        overflow-wrap: anywhere;
+        font-size: 12px;
+    }
+
+    .money-register-table tbody tr td::before {
+        content: attr(data-label);
+        color: #334155;
+        font-weight: 700;
+    }
+
+    .money-register-table tbody tr td:last-child {
+        border-bottom: 0;
+    }
+
+    .money-register-table tbody tr td:last-child .money-row-actions {
+        justify-content: flex-start;
+    }
+}
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    body > .topbar,
+    body > .nav,
+    .no-print,
+    .money-page-message {
+        display: none !important;
+    }
+
+    .money-page {
+        max-width: none;
+        padding: 0;
+    }
+
+    .money-slip-heading {
+        min-height: 0;
+        margin-top: 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    #backToQuote {
+        display: none;
+    }
+
+    .money-slip-section,
+    .money-slip-section.collapsed .money-slip-section-content {
+        break-inside: avoid;
+        display: block !important;
+    }
+
+    .money-slip-section-head {
+        pointer-events: none;
+    }
+
+    .money-slip-section-content {
+        display: block !important;
+    }
+}

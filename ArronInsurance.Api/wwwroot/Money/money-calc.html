@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Money Insurance - Calculation</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="money-calc.css?v=25">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <script src="../js/dashboard.js?v=6" defer></script>
+    <script src="money-calc.js?v=8" defer></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="../Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"><a href="../Default.html" class="menu-item">Home</a></div>
+    </nav>
+
+    <main class="money-page">
+        <header class="page-header">
+            <div>
+                <h1>Money Insurance Policy</h1>
+                <p>Quotation calculation</p>
+            </div>
+            <a id="moneyRegisterLink" class="money-register-link" href="view-quotation-money.html">Quotation Register</a>
+        </header>
+
+        <div id="pageProgress" class="money-progress" role="status" aria-live="polite"
+            aria-busy="false" hidden>
+            <div class="money-progress-card">
+                <span class="money-progress-spinner" aria-hidden="true"></span>
+                <strong id="pageProgressText">Loading...</strong>
+            </div>
+        </div>
+        <div id="pageMessage" class="money-page-message" role="status" aria-live="polite" hidden></div>
+
+        <form id="moneyCalculationForm" novalidate>
+            <div class="money-layout">
+                <div class="money-column money-left-column">
+                <section class="money-card money-client-card">
+                    <h2>1. Client Information</h2>
+                    <div class="money-field-grid">
+                        <label class="money-field">
+                            <span>Insured Name <b class="required">*</b></span>
+                            <input id="insuredName" name="insuredName" maxlength="300"
+                                autocomplete="organization" required>
+                        </label>
+                        <label class="money-field">
+                            <span>Co-Insured</span>
+                            <input id="coInsured" name="coInsured" maxlength="500">
+                        </label>
+                        <label class="money-field money-field-wide">
+                            <span>Insured Address <b class="required">*</b></span>
+                            <textarea id="insuredAddress" name="insuredAddress" rows="2" maxlength="4000"
+                                autocomplete="street-address" required></textarea>
+                        </label>
+                    </div>
+                </section>
+
+                <section class="money-card money-coverage-card">
+                    <h2>3. Coverage Details</h2>
+                        <div class="money-coverage-sections">
+                            <section class="money-coverage-item money-single-day"
+                                aria-labelledby="singleDayTitle">
+                                <div class="money-coverage-item-heading">
+                                    <h4 id="singleDayTitle">Single Day Cash Carrying Limit</h4>
+                                    <span class="money-coverage-context">Cash in Transit</span>
+                                </div>
+                                <div class="money-coverage-fields">
+                                    <label class="money-field money-coverage-address">
+                                        <span>Address</span>
+                                        <input id="singleDayAddress" name="singleDayAddress" maxlength="4000">
+                                    </label>
+                                    <label class="money-field money-coverage-sum">
+                                        <span>Sum Insured (₹) <b class="required">*</b></span>
+                                        <input id="singleDayLimit" name="singleDayLimit" type="number" min="0"
+                                            max="99999999999999999.99" step="0.01" inputmode="decimal" value="0" required>
+                                    </label>
+                                </div>
+                            </section>
+
+                            <section class="money-coverage-section" aria-labelledby="sectionOneTitle">
+                                <h3 id="sectionOneTitle">Section I</h3>
+                                <section class="money-coverage-item" aria-labelledby="cashInTransitTitle">
+                                    <div class="money-coverage-item-heading">
+                                        <h4 id="cashInTransitTitle">Cash in Transit</h4>
+                                    </div>
+                                    <div class="money-coverage-fields">
+                                        <label class="money-field money-coverage-address">
+                                            <span>Address</span>
+                                            <input id="cashInTransitAddress" name="cashInTransitAddress"
+                                                maxlength="4000">
+                                        </label>
+                                        <label class="money-field money-coverage-sum">
+                                            <span>Sum Insured (Annual Limit) (₹) <b class="required">*</b></span>
+                                            <input id="cashInTransitLimit" name="cashInTransitLimit" type="number" min="0"
+                                                max="99999999999999999.99" step="0.01" inputmode="decimal" value="0" required>
+                                        </label>
+                                    </div>
+                                </section>
+                            </section>
+
+                            <section class="money-coverage-section" aria-labelledby="sectionTwoTitle">
+                                <h3 id="sectionTwoTitle">Section II</h3>
+                                <section class="money-coverage-item" aria-labelledby="cashInSafeTitle">
+                                    <div class="money-coverage-item-heading">
+                                        <h4 id="cashInSafeTitle">Cash in Safe</h4>
+                                    </div>
+                                    <div class="money-coverage-fields">
+                                        <label class="money-field money-coverage-address">
+                                            <span>Address</span>
+                                            <input id="cashInSafeAddress" name="cashInSafeAddress" maxlength="4000">
+                                        </label>
+                                        <label class="money-field money-coverage-sum">
+                                            <span>Sum Insured (₹) <b class="required">*</b></span>
+                                            <input id="cashInSafeLimit" name="cashInSafeLimit" type="number" min="0"
+                                                max="99999999999999999.99" step="0.01" inputmode="decimal" value="0" required>
+                                        </label>
+                                    </div>
+                                </section>
+                                <section class="money-coverage-item" aria-labelledby="moneyInTillTitle">
+                                    <div class="money-coverage-item-heading">
+                                        <h4 id="moneyInTillTitle">Money in Till</h4>
+                                    </div>
+                                    <div class="money-coverage-fields">
+                                        <label class="money-field money-coverage-address">
+                                            <span>Address</span>
+                                            <input id="moneyInTillAddress" name="moneyInTillAddress" maxlength="4000">
+                                        </label>
+                                        <label class="money-field money-coverage-sum">
+                                            <span>Sum Insured (₹) <b class="required">*</b></span>
+                                            <input id="cashInTillLimit" name="cashInTillLimit" type="number" min="0"
+                                                max="99999999999999999.99" step="0.01" inputmode="decimal" value="0" required>
+                                        </label>
+                                    </div>
+                                </section>
+                            </section>
+                        </div>
+                </section>
+
+                <section class="money-card money-notes-card">
+                    <h2>Notes</h2>
+                    <label class="money-field" for="notes">
+                        <span class="visually-hidden">Notes</span>
+                        <textarea id="notes" name="notes" rows="3" maxlength="4000"
+                            placeholder="Enter notes..." aria-label="Notes"></textarea>
+                    </label>
+                </section>
+                </div>
+
+                <div class="money-column money-right-column">
+                <section class="money-card money-policy-card">
+                    <h2>2. Policy Details</h2>
+                    <div class="money-field-grid">
+                        <label class="money-field money-field-wide money-insurance-company-field">
+                            <span>Insurance Company <b class="required">*</b></span>
+                            <select id="insuranceCompany" name="insuranceCompany" required>
+                                <option value="">Select Insurance Company</option>
+                            </select>
+                            <span id="insuranceCompanyMessage" class="money-lookup-message" role="status"
+                                aria-live="polite" hidden></span>
+                        </label>
+                        <label class="money-field">
+                            <span>Inception Date <b class="required">*</b></span>
+                            <input id="inceptionDate" name="inceptionDate" type="date" required>
+                        </label>
+                        <label class="money-field">
+                            <span>Expiry Date <b class="required">*</b></span>
+                            <input id="expiryDate" name="expiryDate" type="date" required>
+                        </label>
+                        <label class="money-field">
+                            <span>Nature of Work <b class="required">*</b></span>
+                            <input id="natureOfWork" name="natureOfWork" maxlength="1000" required>
+                        </label>
+                        <label class="money-field">
+                            <span>Tolls Covered <b class="required">*</b></span>
+                            <input id="tollsCovered" name="tollsCovered" maxlength="2000" required>
+                        </label>
+                        <label class="money-field money-field-wide">
+                            <span>Location <b class="required">*</b></span>
+                            <input id="riskLocation" name="riskLocation" maxlength="4000" required>
+                        </label>
+                        <label class="money-field money-field-wide">
+                            <span>Add-on Covers</span>
+                            <textarea id="addOnCovers" name="addOnCovers" rows="2" maxlength="2000"
+                                placeholder="Enter add-on covers, e.g. SRCC, Terrorism"></textarea>
+                        </label>
+                        <div class="money-field money-field-wide">
+                            <label class="money-field" for="excess">
+                                <span>Excess</span>
+                                <input id="excess" name="excess" class="money-excess" type="text" maxlength="1000"
+                                    value="5% of claim amount subject to minimum ₹5,000 for each claim.">
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="money-card money-calculation-card">
+                        <h2>4. Sum Insured &amp; Premium Calculation</h2>
+                        <div class="money-table-wrap">
+                            <table class="money-premium-table">
+                                <colgroup>
+                                    <col class="money-premium-label-column">
+                                    <col class="money-premium-rate-column">
+                                    <col class="money-premium-amount-column">
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Coverage / Premium Component</th>
+                                        <th scope="col">Rate</th>
+                                        <th scope="col">Amount (₹)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="money-section-row">
+                                        <th colspan="3" scope="rowgroup">Sum Insured</th>
+                                    </tr>
+                                    <tr class="money-summary-row">
+                                        <th scope="row">Single Day Cash Carrying Limit</th>
+                                        <td></td>
+                                        <td><output id="singleDaySumInsured" aria-live="polite">₹0.00</output></td>
+                                    </tr>
+                                    <tr class="money-summary-row">
+                                        <th scope="row">Cash in Transit (Annual Limit)</th>
+                                        <td></td>
+                                        <td><output id="cashInTransitSumInsured" aria-live="polite">₹0.00</output></td>
+                                    </tr>
+                                    <tr class="money-summary-row">
+                                        <th scope="row">Cash in Safe</th>
+                                        <td></td>
+                                        <td><output id="cashInSafeSumInsured" aria-live="polite">₹0.00</output></td>
+                                    </tr>
+                                    <tr class="money-summary-row">
+                                        <th scope="row">Money in Till</th>
+                                        <td></td>
+                                        <td><output id="cashInTillSumInsured" aria-live="polite">₹0.00</output></td>
+                                    </tr>
+                                    <tr class="money-section-row">
+                                        <th colspan="3" scope="rowgroup">Premium Details</th>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Cash in Transit</th>
+                                        <td>
+                                            <label class="money-rate" for="cashInTransitRate">
+                                                <input id="cashInTransitRate" name="cashInTransitRate" type="number" min="0"
+                                                    max="9999.9999" step="0.0001" value="0" inputmode="decimal">
+                                                <span>per ₹1,000</span>
+                                            </label>
+                                        </td>
+                                        <td><output id="cashInTransitPremium" aria-live="polite">₹0.00</output></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">SRCC</th>
+                                        <td>
+                                            <label class="money-rate" for="srccRate">
+                                                <input id="srccRate" name="srccRate" type="number" min="0"
+                                                    max="9999.9999" step="0.0001" value="0" inputmode="decimal">
+                                                <span>per ₹1,000</span>
+                                            </label>
+                                        </td>
+                                        <td><output id="srccPremium" aria-live="polite">₹0.00</output></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Terrorism</th>
+                                        <td>
+                                            <label class="money-rate" for="terrorismRate">
+                                                <input id="terrorismRate" name="terrorismRate" type="number" min="0"
+                                                    max="9999.9999" step="0.0001" value="0" inputmode="decimal">
+                                                <span>per ₹1,000</span>
+                                            </label>
+                                        </td>
+                                        <td><output id="terrorismPremium" aria-live="polite">₹0.00</output></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Cash in Safe</th>
+                                        <td>
+                                            <label class="money-rate" for="cashInSafeRate">
+                                                <input id="cashInSafeRate" name="cashInSafeRate" type="number" min="0"
+                                                    max="100" step="0.0001" value="0" inputmode="decimal">
+                                                <span>%</span>
+                                            </label>
+                                        </td>
+                                        <td><output id="cashInSafePremium" aria-live="polite">₹0.00</output></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Cash in Till</th>
+                                        <td>
+                                            <label class="money-rate" for="cashInTillRate">
+                                                <input id="cashInTillRate" name="cashInTillRate" type="number" min="0"
+                                                    max="100" step="0.0001" value="0" inputmode="decimal">
+                                                <span>%</span>
+                                            </label>
+                                        </td>
+                                        <td><output id="cashInTillPremium" aria-live="polite">₹0.00</output></td>
+                                    </tr>
+                                    <tr class="money-total-row">
+                                        <th scope="row" colspan="2">Total Premium</th>
+                                        <td><output id="totalPremium" aria-live="polite">₹0.00</output></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row" colspan="2">Add GST @ 18%</th>
+                                        <td><output id="gstAmount" aria-live="polite">₹0.00</output></td>
+                                    </tr>
+                                    <tr class="money-net-row">
+                                        <th scope="row" colspan="2">Net Premium</th>
+                                        <td><output id="netPremium" aria-live="polite">₹0.00</output></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                </section>
+                </div>
+            </div>
+            <section class="money-card money-actions-card" aria-label="Quotation actions">
+                <div class="money-action-buttons">
+                    <button id="saveQuotation" class="money-action-button money-action-save" type="button">
+                        Save Quotation
+                    </button>
+                    <button id="generateSlip" class="money-action-button money-action-blue" type="button">
+                        Generate Slip
+                    </button>
+                    <button class="money-action-button money-action-disabled" type="button" disabled
+                        title="Money comparison is not available yet">Add To Compare</button>
+                    <button class="money-action-button money-action-disabled" type="button" disabled
+                        title="Money placement slip is not available yet">Placement Slip</button>
+                    <button id="cancelQuotation" class="money-action-button money-action-red" type="button">
+                        Cancel
+                    </button>
+                </div>
+                <div class="money-required-note"><span class="required">*</span> Required fields</div>
+            </section>
+        </form>
+    </main>
+</body>
+
+</html>

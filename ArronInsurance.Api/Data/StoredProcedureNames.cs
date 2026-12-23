@@ -60,6 +60,12 @@ internal static class StoredProcedureNames
     public const string SP_FIDELITY_QUOTATION_LIST = "C358413_imguru.SP_Fidelity_Quotation_List";
     public const string SP_FIDELITY_QUOTATION_MARK_GENERATED = "C358413_imguru.SP_Fidelity_Quotation_MarkGenerated";
     public const string SP_FIDELITY_QUOTATION_ARCHIVE = "C358413_imguru.SP_Fidelity_Quotation_Archive";
+    public const string SP_MONEY_QUOTATION_SAVE = "C358413_imguru.SP_Money_Quotation_Save";
+    public const string SP_MONEY_QUOTATION_UPDATE = "C358413_imguru.SP_Money_Quotation_Update";
+    public const string SP_MONEY_QUOTATION_GET_BY_ID = "C358413_imguru.SP_Money_Quotation_GetById";
+    public const string SP_MONEY_QUOTATION_LIST = "C358413_imguru.SP_Money_Quotation_List";
+    public const string SP_MONEY_QUOTATION_ARCHIVE = "C358413_imguru.SP_Money_Quotation_Archive";
+    public const string SP_MONEY_QUOTATION_MARK_GENERATED = "C358413_imguru.SP_Money_Quotation_MarkGenerated";
     public const string SP_GETALL_CYBER_OPTION_MASTER = "C358413_imguru.SP_GetAll_Cyber_Option_Master";
     public const string SP_SAVE_CYBER_QUOTATION_HEADER_MASTER = "C358413_imguru.SP_Save_Cyber_Quotation_Header_Master";
     public const string SP_UPDATE_CYBER_QUOTATION_HEADER_MASTER = "C358413_imguru.SP_Update_Cyber_Quotation_Header_Master";
