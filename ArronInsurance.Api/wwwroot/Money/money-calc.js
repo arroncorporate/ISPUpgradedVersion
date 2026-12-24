@@ -14,9 +14,6 @@
             window.location.pathname + (query ? '?' + query : '') + window.location.hash);
     }
 
-    const registerLink = document.getElementById('moneyRegisterLink');
-    if (registerLink) registerLink.href = 'view-quotation-money.html';
-
     const state = {
         quoteId: null,
         quotationId: null,
