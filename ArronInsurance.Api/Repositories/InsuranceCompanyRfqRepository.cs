@@ -241,6 +241,10 @@ namespace ArronInsurance.Api.Repositories
 
             if (productCode != "CGL" &&
                 productCode != "IAR" &&
+                productCode != "EAR" &&
+                productCode != "PEEI" &&
+                productCode != "MARINE" &&
+                productCode != "SAT" &&
                 productCode != "ALL")
                 throw new ArgumentException("Invalid product code.");
 
@@ -478,7 +482,7 @@ ORDER BY SentDate DESC;";
         //        }
 
 
-        public async Task<InsuranceCompanyRfqResponseSaveResultDto>SaveInsuranceCompanyRfqResponseAsync(long assignmentId,InsuranceCompanyRfqResponseSaveRequest request,int loginId,CancellationToken cancellationToken = default)
+        public async Task<InsuranceCompanyRfqResponseSaveResultDto> SaveInsuranceCompanyRfqResponseAsync(long assignmentId, InsuranceCompanyRfqResponseSaveRequest request, int loginId, CancellationToken cancellationToken = default)
         {
             if (assignmentId <= 0)
                 throw new ArgumentException("Invalid AssignmentId.");
@@ -818,7 +822,18 @@ ORDER BY SentDate DESC;";
                     await command.ExecuteNonQueryAsync(cancellationToken);
                 }
 
-                foreach (var field in request.Fields)
+                var responseFields = request.Fields
+                    .Where(field => !string.Equals(
+                        field.FieldCode.Trim(),
+                        "OVERALL_REMARK",
+                        StringComparison.OrdinalIgnoreCase))
+                    .Append(new InsuranceCompanyRfqResponseFieldDto
+                    {
+                        FieldCode = "OVERALL_REMARK",
+                        FieldValue = request.OverallRemark
+                    });
+
+                foreach (var field in responseFields)
                 {
                     const string insertFieldSql = @"
                 INSERT INTO dbo.RFQ_InsuranceCompany_Response_Field
@@ -960,7 +975,13 @@ ORDER BY SentDate DESC;";
             R.ResponseId,
             R.AssignmentId,
             R.ResponseStatus,
-            IR.OverallRemark
+            COALESCE(
+                IR.OverallRemark,
+                (SELECT TOP (1) FieldValue
+                 FROM dbo.RFQ_InsuranceCompany_Response_Field
+                 WHERE ResponseId = R.ResponseId
+                   AND FieldCode = 'OVERALL_REMARK')
+            ) AS OverallRemark
         FROM dbo.RFQ_InsuranceCompany_Response R
         INNER JOIN dbo.RFQ_InsuranceCompany_Assignment A
             ON A.AssignmentId = R.AssignmentId
@@ -1311,7 +1332,7 @@ INNER JOIN dbo.Insurance_Company_Login_Mapping M
 INNER JOIN dbo.RFQ_InsuranceCompany_Response R
     ON R.AssignmentId = A.AssignmentId
 WHERE M.LoginId = @LoginId
-  AND A.ProductCode = 'IAR'
+  AND A.ProductCode IN ('IAR', 'EAR')
   AND A.Status = 'Responded'
   AND R.ResponseStatus = 'Submitted'
 ORDER BY R.UpdatedDate DESC;";
@@ -1325,19 +1346,12 @@ ORDER BY R.UpdatedDate DESC;";
     long AssignmentId,
     long QuoteId,
     long QuotationId,
+    string ProductCode,
     long ResponseId,
     DateTime? SentDate,
     DateTime? SubmittedDate,
     string ResponseStatus
 )>();
-            //var assignments = new List<(
-            //    long AssignmentId,
-            //    long QuoteId,
-            //    long QuotationId,
-            //    long ResponseId,
-            //    DateTime? SentDate,
-            //    string ResponseStatus
-            //)>();
 
             await using (var command = new SqlCommand(sql, connection))
             {
@@ -1348,21 +1362,11 @@ ORDER BY R.UpdatedDate DESC;";
 
                 while (await reader.ReadAsync(cancellationToken))
                 {
-                    //assignments.Add((
-                    //    Convert.ToInt64(reader["AssignmentId"]),
-                    //    Convert.ToInt64(reader["QuoteId"]),
-                    //    Convert.ToInt64(reader["QuotationId"]),
-                    //    Convert.ToInt64(reader["ResponseId"]),
-                    //    reader["SentDate"] == DBNull.Value
-                    //        ? null
-                    //        : Convert.ToDateTime(reader["SentDate"]),
-                    //    Convert.ToString(reader["ResponseStatus"]) ?? "Submitted"
-                    //));
-
                     assignments.Add((
     Convert.ToInt64(reader["AssignmentId"]),
     Convert.ToInt64(reader["QuoteId"]),
     Convert.ToInt64(reader["QuotationId"]),
+    Convert.ToString(reader["ProductCode"]) ?? "IAR",
     Convert.ToInt64(reader["ResponseId"]),
     reader["SentDate"] == DBNull.Value
         ? null
@@ -1377,20 +1381,67 @@ ORDER BY R.UpdatedDate DESC;";
 
             foreach (var item in assignments)
             {
-                var iar = await _iarRepository.LoadAsync(
-                    item.QuotationId,
-                    item.QuoteId,
-                    cancellationToken);
-
-                if (iar == null)
-                    continue;
-
                 var response = await GetInsuranceCompanyRfqResponseAsync(
                     item.AssignmentId,
                     loginId,
                     cancellationToken);
 
                 if (response == null)
+                    continue;
+
+                if (string.Equals(item.ProductCode, "EAR", StringComparison.OrdinalIgnoreCase))
+                {
+                    string earQuoteNumber = "";
+                    string earInsuredName = "";
+                    string earPeriod = "";
+                    decimal earSumInsured = 0m;
+
+                    const string earSql = "EXEC [C358413_imguru].[SP_Get_Ear_Engineering_Above_Risk_Desc_Detail_ByQouteID_QuotationID] @QuoteId, @QuotationId";
+                    await using (var earCmd = new SqlCommand(earSql, connection))
+                    {
+                        earCmd.Parameters.Add("@QuoteId", SqlDbType.BigInt).Value = item.QuoteId;
+                        earCmd.Parameters.Add("@QuotationId", SqlDbType.BigInt).Value = item.QuotationId;
+                        await using var earReader = await earCmd.ExecuteReaderAsync(cancellationToken);
+                        if (await earReader.ReadAsync(cancellationToken))
+                        {
+                            earQuoteNumber = earReader["UniqueNumber"] == DBNull.Value ? "" : Convert.ToString(earReader["UniqueNumber"]) ?? "";
+                            earInsuredName = earReader["Ear_NameofInsured"] == DBNull.Value ? "" : Convert.ToString(earReader["Ear_NameofInsured"]) ?? "";
+                            var sDate = earReader["Ear_Policy_SDate"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(earReader["Ear_Policy_SDate"]);
+                            var eDate = earReader["Ear_Policy_EDate"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(earReader["Ear_Policy_EDate"]);
+                            if (sDate.HasValue && eDate.HasValue)
+                                earPeriod = $"{sDate.Value:dd-MMM-yyyy} to {eDate.Value:dd-MMM-yyyy}";
+                            if (earReader["Ear_Project_Cost"] != DBNull.Value)
+                                decimal.TryParse(Convert.ToString(earReader["Ear_Project_Cost"]), out earSumInsured);
+                        }
+                    }
+
+                    submitted.Add(new InsuranceCompanySubmittedIarRfqDto
+                    {
+                        AssignmentId = item.AssignmentId,
+                        ResponseId = item.ResponseId,
+                        QuoteId = item.QuoteId,
+                        QuotationId = item.QuotationId,
+                        ProductCode = "EAR",
+                        QuoteNumber = earQuoteNumber,
+                        InsuredName = earInsuredName,
+                        Period = earPeriod,
+                        SumInsured = earSumInsured.ToString("N2"),
+                        SentDate = item.SentDate,
+                        SubmittedDate = item.SubmittedDate,
+                        ResponseStatus = response.ResponseStatus,
+                        OverallRemark = response.OverallRemark,
+                        Details = response.Details,
+                        Fields = response.Fields
+                    });
+                    continue;
+                }
+
+                var iar = await _iarRepository.LoadAsync(
+                    item.QuotationId,
+                    item.QuoteId,
+                    cancellationToken);
+
+                if (iar == null)
                     continue;
 
                 submitted.Add(new InsuranceCompanySubmittedIarRfqDto
@@ -1408,10 +1459,6 @@ ORDER BY R.UpdatedDate DESC;";
                         iar.Locations?.Sum(x => x.TotalSumInsured) ?? 0m
                     ).ToString("N2"),
 
-                    //SentDate = item.SentDate,
-                    //ResponseStatus = response.ResponseStatus,
-                    //OverallRemark = response.OverallRemark,
-
                     SentDate = item.SentDate,
                     SubmittedDate = item.SubmittedDate,
                     ResponseStatus = response.ResponseStatus,
@@ -1423,21 +1470,5 @@ ORDER BY R.UpdatedDate DESC;";
 
             return submitted;
         }
-
-
-
-
-
-
-
-
-
-
-
     }
-
-
-
-
-
 }

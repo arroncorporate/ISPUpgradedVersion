@@ -190,6 +190,8 @@ public sealed class CARAddonViewModel
     public string AddonName  { get; set; } = "";
     public bool   Checked    { get; set; }
     public string AddonValue { get; set; } = "";
+
+    public string? DefaultValue { get; set; }
 }
 
 public sealed class CARClauseViewModel
@@ -198,6 +200,8 @@ public sealed class CARClauseViewModel
     public string ClauseName  { get; set; } = "";
     public bool   Checked     { get; set; }
     public string ClauseValue { get; set; } = "";
+
+    public string? DefaultValue { get; set; }
 }
 
 // ──────────────────────────────────────────────────────────────────────────────

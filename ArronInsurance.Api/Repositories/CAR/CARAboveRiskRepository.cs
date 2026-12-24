@@ -49,91 +49,46 @@ public sealed class CARAboveRiskRepository : ICARAboveRiskRepository
         await using var db = Conn;
         await db.OpenAsync(ct);
 
-        // Add-ons
-        var addonRows = new List<IDictionary<string, object>>();
-        var addonSps = new[]
-        {
-            "[C358413_imguru].[SP_Get_CAR_Risk_Desc_Above_Addon_Master]",
-            "[C358413_imguru].[SP_Get_CAR_Above_Addon_Master]",
-        };
-        foreach (var sp in addonSps)
-        {
-            try
-            {
-                addonRows = (await db.QueryAsync<dynamic>(new CommandDefinition(
-                    sp, commandType: CommandType.StoredProcedure, cancellationToken: ct)))
-                    .Select(x => (IDictionary<string, object>)x).ToList();
-                if (addonRows.Count > 0) break;
-            }
-            catch { }
-        }
-        if (addonRows.Count == 0)
-        {
-            var addonTables = new[]
-            {
-                "SELECT * FROM [C358413_imguru].[CAR_Risk_Desc_Above_Addon_Master] ORDER BY CAR_AboveAddonId",
-                "SELECT * FROM [C358413_imguru].[CAR_Above_Addon_Master] ORDER BY 1",
-            };
-            foreach (var sql in addonTables)
-            {
-                try
-                {
-                    addonRows = (await db.QueryAsync<dynamic>(new CommandDefinition(sql, cancellationToken: ct)))
-                        .Select(x => (IDictionary<string, object>)x).ToList();
-                    if (addonRows.Count > 0) break;
-                }
-                catch { }
-            }
-        }
+        // Add-ons - Read DefaultValue directly from CAR master table
+        var addonRows = (await db.QueryAsync<dynamic>(
+            new CommandDefinition(@"
+        SELECT
+            CAR_AboveAddonId,
+            CAR_AddonName,
+            CAR_DefaultValue
+        FROM [C358413_imguru].[CAR_Risk_Desc_Above_Addon_Master]
+        WHERE CAR_AddonStatus = 1
+        ORDER BY CAR_AboveAddonId",
+                cancellationToken: ct)))
+            .Select(x => (IDictionary<string, object>)x)
+            .ToList();
+
         model.Addons = addonRows.Select(x => new CARAddonViewModel
         {
-            AddonId = FirstLong(x, "CAR_AboveAddonId", "CAR_AddonId", "PK_AddonId", "AddonId", "Id"),
-            AddonName = FirstStr(x, "CAR_AddonName", "AddonName", "Name")
+            AddonId = FirstLong(x, "CAR_AboveAddonId"),
+            AddonName = FirstStr(x, "CAR_AddonName"),
+            DefaultValue = GetString(x, "CAR_DefaultValue")
         }).Where(x => x.AddonId > 0).ToList();
+        // Clauses - Read DefaultValue directly from CAR master table
+        var clauseRows = (await db.QueryAsync<dynamic>(
+            new CommandDefinition(@"
+        SELECT
+            CAR_ClauseId,
+            CAR_ClauseName,
+            CAR_DefaultValue
+        FROM [C358413_imguru].[CAR_Above_Clauses_master]
+        WHERE CAR_Status = 1
+        ORDER BY CAR_ClauseId",
+                cancellationToken: ct)))
+            .Select(x => (IDictionary<string, object>)x)
+            .ToList();
 
-        // Clauses
-        var clauseRows = new List<IDictionary<string, object>>();
-        var clauseSps = new[]
-        {
-            "[C358413_imguru].[SP_Get_CAR_Above_Clauses_master]",
-            "[C358413_imguru].[SP_Get_Ear_Engineering_Above_Clauses_master]",
-            "[dbo].[SP_Get_Ear_Engineering_Above_Clauses_master]",
-        };
-        foreach (var sp in clauseSps)
-        {
-            try
-            {
-                clauseRows = (await db.QueryAsync<dynamic>(new CommandDefinition(
-                    sp, commandType: CommandType.StoredProcedure, cancellationToken: ct)))
-                    .Select(x => (IDictionary<string, object>)x).ToList();
-                if (clauseRows.Count > 0) break;
-            }
-            catch { }
-        }
-        if (clauseRows.Count == 0)
-        {
-            var clauseTables = new[]
-            {
-                "SELECT * FROM [C358413_imguru].[CAR_Above_Clauses_master] ORDER BY CAR_ClauseId",
-                "SELECT * FROM [C358413_imguru].[Ear_Engineering_Above_Clauses_master] ORDER BY Ear_ClauseId",
-            };
-            foreach (var sql in clauseTables)
-            {
-                try
-                {
-                    clauseRows = (await db.QueryAsync<dynamic>(new CommandDefinition(sql, cancellationToken: ct)))
-                        .Select(x => (IDictionary<string, object>)x).ToList();
-                    if (clauseRows.Count > 0) break;
-                }
-                catch { }
-            }
-        }
         model.Clauses = clauseRows.Select(x => new CARClauseViewModel
         {
-            ClauseId = FirstLong(x, "CAR_ClauseId", "Ear_ClauseId", "PK_ClauseId", "ClauseId", "Id"),
-            ClauseName = FirstStr(x, "CAR_ClauseName", "Ear_ClauseName", "ClauseName", "Name")
+            ClauseId = FirstLong(x, "CAR_ClauseId"),
+            ClauseName = FirstStr(x, "CAR_ClauseName"),
+            DefaultValue = GetString(x, "CAR_DefaultValue")
         }).Where(x => x.ClauseId > 0).ToList();
-
         // Deductibles
         try
         {

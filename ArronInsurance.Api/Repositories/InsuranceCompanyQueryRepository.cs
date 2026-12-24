@@ -736,18 +736,18 @@ public sealed class InsuranceCompanyQueryRepository : IInsuranceCompanyQueryRepo
     </body>
     </html>";
         //Arron
-        //using var smtp = new SmtpClient(
-        //    _configuration["Smtp:Host"] ?? "smtp.office365.com",
-        //    _configuration.GetValue<int>("Smtp:Port", 587))
-        //{
-        //    EnableSsl = _configuration.GetValue<bool>("Smtp:EnableSsl", true),
-        //    UseDefaultCredentials = false,
-        //    Credentials = new NetworkCredential(username, password)
-        //};
+        using var smtp = new SmtpClient(
+            _configuration["Smtp:Host"] ?? "smtp.office365.com",
+            _configuration.GetValue<int>("Smtp:Port", 587))
+        {
+            EnableSsl = _configuration.GetValue<bool>("Smtp:EnableSsl", true),
+            UseDefaultCredentials = false,
+            Credentials = new NetworkCredential(username, password)
+        };
 
-        //await smtp.SendMailAsync(mail); //Arron
+        await smtp.SendMailAsync(mail); //Arron
 
-        await SendAdaniSmtpEmailAsync(mail, cancellationToken); //Adani
+        //await SendAdaniSmtpEmailAsync(mail, cancellationToken); //Adani
     }
 
     public async Task<long> AddAttachmentAsync(

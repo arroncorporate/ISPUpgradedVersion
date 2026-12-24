@@ -23,8 +23,8 @@ public sealed partial class PackageService : IPackageService
     {
         _repo = repo;
         _configuration = configuration;
-        // Outside wwwroot: client files are only served through the authorised API
-        _fileFolder = Path.Combine(env.ContentRootPath, "App_Data", "OfficePackageFiles");
+        // Same location style as CPM and MBD uploads: wwwroot/Uploads/<module>
+        _fileFolder = Path.Combine(env.WebRootPath, "Uploads", "OfficePackage");
     }
 
     public async Task<PackageMastersDto> GetMastersAsync(CancellationToken ct)

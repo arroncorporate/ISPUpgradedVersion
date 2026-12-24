@@ -32,7 +32,8 @@ window.ProductRegistry = {
             PortalRouter.navigate("rfqDetail");
         }
     },
-  CGL: ProductCGL
-  // Example future registrations:
-  // EAR: ProductEAR, MARINE: ProductMarine, SAT: ProductSAT, PEEI: ProductPEEI
+    CGL: ProductCGL,
+    EAR: ProductEAR,
+    // Example future registrations:
+    // MARINE: ProductMarine, SAT: ProductSAT
 };

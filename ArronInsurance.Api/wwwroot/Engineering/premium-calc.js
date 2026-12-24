@@ -996,6 +996,17 @@
 
     }
 
+    // Add To Compare: opens the Insurance Company Comparison page (insurer responses side by side) for the saved quotation.
+    function addToCompare() {
+        var i = ids();
+        if (i.quoteId <= 0 || i.quotationId <= 0) { warn('Please save the quotation first before adding it to compare.'); return; }
+        var token = sessionStorage.getItem('authToken') || localStorage.getItem('authToken');
+        if (!token) { alert('JWT token missing. Please log in again.'); location.replace('/AdminLogin.html'); return; }
+        location.href = '/Engineering/AddToCompare.html?' + new URLSearchParams({
+            Info: i.productId, quoteId: i.quoteId, quotationId: i.quotationId, productId: i.productId
+        });
+    }
+
     /* ------------------------------------------------------------------ */
     /* load masters (+ existing quotation when editing)                   */
     /* ------------------------------------------------------------------ */
@@ -1192,6 +1203,7 @@
         el('btnSave').addEventListener('click', function () { persist(false); });
         el('BtnUpdate').addEventListener('click', function () { persist(true); });
         el('btnSlip').addEventListener('click', generateSlip);
+        el('btnAddToCompare').addEventListener('click', addToCompare);
         el('earForm').addEventListener('submit', function (e) { e.preventDefault(); });
 
         setText('year', new Date().getFullYear());

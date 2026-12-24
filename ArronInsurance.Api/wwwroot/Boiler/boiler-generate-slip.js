@@ -234,10 +234,13 @@
     const recipientCache = new Map(), recipientRequests = new Map(); let recipientTimer = null;
     const pick = (obj, ...keys) => { for (const k of keys) { if (obj && obj[k] != null && String(obj[k]).trim() !== '') return String(obj[k]); } return ''; };
     const boxFor = input => $(input.id === 'mailTo' ? 'acListTo' : 'acListCC');
-    function appendRecipients(input, addresses) {
+    // Remembers which group each To address was picked from (manual/individual picks are sent separately), same as IAR.
+    const selectedRecipientGroup = new Map();
+    function appendRecipients(input, addresses, groupName) {
         const pieces = input.value.split(/[;,]/); pieces.pop();
         const unique = new Map();
         [...pieces.map(x => x.trim()).filter(Boolean), ...addresses].forEach(a => { const v = String(a || '').trim(); if (v) unique.set(v.toLowerCase(), v); });
+        if (input.id === 'mailTo') (addresses || []).forEach(a => { const v = String(a || '').trim().toLowerCase(); if (v) selectedRecipientGroup.set(v, groupName ? 'group:' + String(groupName).toLowerCase() : 'individual:' + v); });
         input.value = unique.size ? [...unique.values()].join('; ') + '; ' : '';
         const box = boxFor(input); box.hidden = true; box.replaceChildren(); input.focus();
     }
@@ -246,13 +249,13 @@
         const list = (rows || []).map(x => ({ email: pick(x, 'emailAddress', 'EmailAddress', 'email').trim(), group: pick(x, 'groupName', 'GroupName', 'group').trim(), name: pick(x, 'displayName', 'DisplayName', 'name').trim() })).filter(x => x.email);
         const groups = new Map();
         list.forEach(x => { if (!x.group) return; const k = x.group.toLowerCase(); if (!groups.has(k)) groups.set(k, { name: x.group, emails: new Map() }); groups.get(k).emails.set(x.email.toLowerCase(), x.email); });
-        const addOption = (title, detail, emails, isGroup) => {
+        const addOption = (title, detail, emails, isGroup, groupName) => {
             const b = document.createElement('button'); b.type = 'button'; b.className = 'mail-suggestion' + (isGroup ? ' mail-group-suggestion' : ''); b.setAttribute('role', 'option');
             const s = document.createElement('strong'); s.textContent = title; b.appendChild(s);
             const sm = document.createElement('small'); sm.textContent = detail; b.appendChild(sm);
-            b.addEventListener('click', () => appendRecipients(input, emails)); box.appendChild(b);
+            b.addEventListener('click', () => appendRecipients(input, emails, isGroup ? groupName : '')); box.appendChild(b);
         };
-        groups.forEach(g => addOption('Group: ' + g.name, g.emails.size + ' email recipient(s) — select to add all', [...g.emails.values()], true));
+        groups.forEach(g => addOption('Group: ' + g.name, g.emails.size + ' email recipient(s) — select to add all', [...g.emails.values()], true, g.name));
         const seen = new Map(); list.forEach(x => { if (!seen.has(x.email.toLowerCase())) seen.set(x.email.toLowerCase(), x); });
         seen.forEach(x => addOption(x.name ? `${x.name} <${x.email}>` : x.email, x.group || 'Email recipient', [x.email], false));
         box.hidden = box.childElementCount === 0;
@@ -339,6 +342,8 @@
         reader.readAsDataURL(blob);
     });
 
+    const mailUpload = window.createMailUpload();
+
     $('mailForm').addEventListener('submit', async e => {
         e.preventDefault(); setMailError('');
         const emailRe = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
@@ -353,7 +358,7 @@
         if (dup.length) { setMailError(`${dup.join(', ')} ${dup.length === 1 ? 'is' : 'are'} already present in To. Please remove from CC.`); $('mailCc').focus(); return; }
         if (!subject) { setMailError('Please enter the email subject.'); $('mailSubject').focus(); return; }
         const keepExcel = $('keepExcel').checked, keepPdf = $('keepPdf').checked;
-        if (!keepExcel && !keepPdf) { setMailError('Select at least one attachment (Excel or PDF).'); return; }
+        if (!keepExcel && !keepPdf && !mailUpload.files().length) { setMailError('Select Excel, PDF, or at least one additional document to attach.'); return; }
 
         const btn = $('sendMailBtn'); btn.disabled = true; btn.textContent = 'Sending Email...';
         try {
@@ -361,28 +366,67 @@
             const files = [];
             if (keepExcel) files.push({ ...(await fetchExport('ExportExcel')), contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
             if (keepPdf) files.push({ ...(await fetchExport('ExportPdf')), contentType: 'application/pdf' });
+            files.push(...mailUpload.files());
             if (files.reduce((t, f) => t + f.blob.size, 0) > 2.5 * 1024 * 1024)
                 throw new Error('The selected attachments exceed 2.5 MB in total. Select one attachment or reduce the file size.');
 
             const attachments = [];
             for (const f of files) attachments.push({ '@odata.type': '#microsoft.graph.fileAttachment', name: f.name, contentType: f.contentType, contentBytes: await blobToBase64(f.blob) });
 
-            const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
-                method: 'POST',
-                headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    message: {
-                        subject, body: { contentType: 'Text', content: body },
-                        toRecipients: toEmails.map(address => ({ emailAddress: { address } })),
-                        ccRecipients: ccEmails.map(address => ({ emailAddress: { address } })),
-                        attachments
-                    },
-                    saveToSentItems: true
-                })
+            // Send To recipients group-wise so each group sees only its own members (same as IAR).
+            // Manually typed addresses and individual picks each get their own message.
+            // CC recipients are added to each message's CC field and also get one separate [CC Copy] email
+            // that lists all To addresses in its body.
+            const currentTo = new Set(toEmails.map(a => a.toLowerCase()));
+            const safeCcEmails = [...new Set(ccEmails.filter(a => !currentTo.has(a.toLowerCase())))];
+            const recipientBatches = new Map();
+            toEmails.forEach(address => {
+                const normalized = address.toLowerCase();
+                const batchKey = selectedRecipientGroup.get(normalized) || 'individual:' + normalized;
+                if (!recipientBatches.has(batchKey)) recipientBatches.set(batchKey, []);
+                const batch = recipientBatches.get(batchKey);
+                if (!batch.some(x => x.toLowerCase() === normalized)) batch.push(address);
             });
-            if (!response.ok) throw new Error(`Microsoft 365 email sending failed (${response.status}): ${(await response.text()).substring(0, 500)}`);
+
+            const sendGraphMessage = async message => {
+                const response = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message, saveToSentItems: true })
+                });
+                if (!response.ok) throw new Error(`Microsoft 365 email sending failed (${response.status}): ${(await response.text().catch(() => '')).substring(0, 500)}`);
+            };
+
+            let sentToMessages = 0;
+            for (const batchEmails of recipientBatches.values()) {
+                await sendGraphMessage({
+                    subject,
+                    body: { contentType: 'Text', content: body },
+                    toRecipients: batchEmails.map(address => ({ emailAddress: { address } })),
+                    ccRecipients: safeCcEmails.map(address => ({ emailAddress: { address } })),
+                    bccRecipients: [],
+                    attachments
+                });
+                sentToMessages++;
+            }
+
+            if (safeCcEmails.length) {
+                const ccBody = `${body.trim()}\n\nTo Recipients Summary:\n${toEmails.join('\n')}`;
+                await sendGraphMessage({
+                    subject: `${subject} — To Recipients Summary`,
+                    body: { contentType: 'Text', content: ccBody },
+                    toRecipients: safeCcEmails.map(address => ({ emailAddress: { address } })),
+                    ccRecipients: [],
+                    bccRecipients: [],
+                    attachments
+                });
+            }
+
             closeMail();
-            notify('success', 'Email sent successfully from your connected Microsoft 365 account.');
+            selectedRecipientGroup.clear();
+            const sentText = `Boiler email sent in ${sentToMessages} group/individual message(s).` + (safeCcEmails.length ? ' CC recipients also received a separate To-recipients summary.' : '');
+            if (window.Swal) await window.Swal.fire({ icon: 'success', title: 'Mail Sent!', text: sentText, confirmButtonColor: '#0739b8' });
+            else alert(sentText);
         } catch (err) {
             console.error('Boiler slip email error:', err);
             setMailError(err.message || 'Unable to send email.');

@@ -196,7 +196,7 @@
       <button type="button" class="iar-btn btn-save" id="btnSave">Save Quotation</button>
       <button type="button" class="iar-btn btn-save" id="BtnUpdate" style="display:none">Update Quotation</button>
       <button type="button" class="iar-btn btn-blue" id="btnSlip">Generate Slip</button>
-      <button type="button" class="iar-btn btn-purple" id="btnAddToCompare" disabled title="Not wired yet">Add to Compare</button>
+      <button type="button" class="iar-btn btn-purple" id="btnAddToCompare">Add to Compare</button>
       <button type="button" class="iar-btn btn-peach" id="btnPlacementSlip" disabled title="Not wired yet">Placement Slip</button>
       <button type="button" class="iar-btn btn-red" id="btnCancelQuotation">Cancel</button>
     </div>
@@ -313,7 +313,7 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="/js/dashboard.js?v=5"></script>
-<script src="/Engineering/premium-calc.js?v=20261013-3"></script>
-<script>document.getElementById("btnCancelQuotation").addEventListener("click",function(){window.location.href="/Default.html";});</script>
+<script src="/Engineering/premium-calc.js?v=20261218-compare1"></script>
+<script>const cancelQuotationButton = document.getElementById("btnCancelQuotation"); if (cancelQuotationButton) cancelQuotationButton.addEventListener("click",function(){window.location.href="/Default.html";});</script>
 </body>
 </html>

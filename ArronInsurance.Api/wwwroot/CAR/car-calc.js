@@ -815,14 +815,21 @@
     function renderAddons(preChecked) {
         var host = el('carAddonBody');
         if (!S.masters.addons.length) { host.innerHTML = '<div class="ear-empty">No add-on covers available.</div>'; return; }
-        host.innerHTML = gridHtml(['Add-On Covers', ''], S.masters.addons.map(function (a) {
+        host.innerHTML = bulkToolbarHtml('addon') + gridHtml(['Add-On Covers', ''], S.masters.addons.map(function (a) {
             var id = addonId(a), nm = addonName(a);
-            var ck = (preChecked && preChecked[id]) || asBool(pick(a, 'addonChecked', 'checked', 'Checked'));
-            var val = pick(a, 'addonValue', 'AddonValue', 'Car_Addon_Value') || '';
+            // Fresh form: select all add-ons by default. Edit mode: respect saved selections exactly.
+            var ck = preChecked === undefined ? true : !!preChecked[String(id)];
+            // var val = pick(a, 'addonValue', 'AddonValue', 'Car_Addon_Value') || '';
+            var val = pick(a, 'addonValue', 'AddonValue', 'Car_Addon_Value');
+
+            if (val === undefined || val === null || val === '') {
+                val = pick(a, 'defaultValue', 'DefaultValue') || '';
+            }
             return '<tr><td class="chk"><input type="checkbox" class="chk-addon" data-id="' + esc(id) + '"' + (ck ? ' checked' : '') + '></td>' +
                 '<td>' + esc(nm) + '</td>' +
                 '<td class="val"><input type="text" class="val-addon" data-id="' + esc(id) + '" value="' + esc(val) + '"></td></tr>';
         }).join(''));
+        updateBulkCount(host, 'addon');
     }
     // Picks the clause id from every possible column name variant.
     // SSMS confirmed: master table = CAR_Above_Clauses_master,
@@ -833,17 +840,43 @@
     function clauseName(c) {
         return pick(c, 'CAR_ClauseName', 'clauseName', 'ClauseName', 'Ear_ClauseName', 'name', 'Name') || '';
     }
-    function renderClauses() {
+    function renderClauses(preChecked) {
         var host = el('carClauseBody');
         if (!S.masters.clauses.length) { host.innerHTML = '<div class="ear-empty">No clauses available.</div>'; return; }
-        host.innerHTML = gridHtml(['Clauses', ''], S.masters.clauses.map(function (c) {
+        host.innerHTML = bulkToolbarHtml('clause') + gridHtml(['Clauses', ''], S.masters.clauses.map(function (c) {
             var id = clauseId(c), nm = clauseName(c);
-            var ck = asBool(pick(c, 'clauseChecked', 'checked', 'Checked', 'isChecked', 'IsChecked', 'selected', 'Selected'));
-            var val = pick(c, 'clauseValue', 'ClauseValue', 'Car_Clause_Value') || '';
+            // Fresh form: select all clauses by default. Edit mode: respect saved selections exactly.
+            var ck = preChecked === undefined ? true : !!preChecked[String(id)];
+            // var val = pick(c, 'clauseValue', 'ClauseValue', 'Car_Clause_Value') || '';
+            var val = pick(c, 'clauseValue', 'ClauseValue', 'Car_Clause_Value');
+
+            if (val === undefined || val === null || val === '') {
+                val = pick(c, 'defaultValue', 'DefaultValue') || '';
+            } var val = pick(c, 'clauseValue', 'ClauseValue', 'Car_Clause_Value');
+
+            if (val === undefined || val === null || val === '') {
+                val = pick(c, 'defaultValue', 'DefaultValue') || '';
+            }
             return '<tr><td class="chk"><input type="checkbox" class="chk-clause" data-id="' + esc(id) + '"' + (ck ? ' checked' : '') + '></td>' +
                 '<td>' + esc(nm) + '</td>' +
                 '<td class="val"><input type="text" class="val-clause" data-id="' + esc(id) + '" value="' + esc(val) + '"></td></tr>';
         }).join(''));
+        updateBulkCount(host, 'clause');
+    }
+    function bulkToolbarHtml(type) {
+        var label = type === 'addon' ? 'Add-On Covers' : 'Clauses';
+        return '<div class="car-bulk-toolbar" style="display:flex;align-items:center;gap:6px;margin:0 0 8px;">' +
+            '<span style="font-size:12px;color:#64748b;margin-right:2px;">' + label + '</span>' +
+            '<button type="button" data-bulk-select="' + type + '" style="border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:2px 9px;font-size:11px;line-height:18px;cursor:pointer;">All</button>' +
+            '<button type="button" data-bulk-clear="' + type + '" style="border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:2px 9px;font-size:11px;line-height:18px;cursor:pointer;">None</button>' +
+            '<span data-bulk-count="' + type + '" style="font-size:11px;color:#64748b;margin-left:3px;"></span></div>';
+    }
+    function updateBulkCount(host, type) {
+        if (!host) return;
+        var boxes = host.querySelectorAll(type === 'addon' ? '.chk-addon' : '.chk-clause');
+        var selected = host.querySelectorAll((type === 'addon' ? '.chk-addon' : '.chk-clause') + ':checked').length;
+        var count = host.querySelector('[data-bulk-count="' + type + '"]');
+        if (count) count.textContent = selected + ' / ' + boxes.length + ' selected';
     }
     // savedDeductibles is an optional Set/array of names that were previously checked.
     // When undefined (initial load from masters), every deductible is checked by default
@@ -1230,17 +1263,21 @@
                 }
             });
             renderAddons(chosenAddons);
-            var savedClauses = pick(m, 'clauses', 'Clauses') || [];
+            var savedClauses = pick(m, 'clauses', 'Clauses') || [], chosenClauses = {};
             savedClauses.forEach(function (c) {
                 // Use clauseId() helper on both sides so all column-name variants are covered
                 var cid = clauseId(c) || pick(c, 'clauseId', 'ClauseId');
+                var isChecked = asBool(pick(c, 'checked', 'Checked', 'clauseChecked'));
+                if (isChecked && cid != null && String(cid) !== '' && String(cid) !== '0') {
+                    chosenClauses[String(cid)] = true;
+                }
                 var master = S.masters.clauses.find(function (x) { return String(clauseId(x)) === String(cid); });
                 if (master) {
-                    master.checked = asBool(pick(c, 'checked', 'Checked', 'clauseChecked'));
+                    master.checked = isChecked;
                     master.clauseValue = pick(c, 'clauseValue', 'ClauseValue', 'Car_Clause_Value', 'CAR_Clause_Value') || '';
                 }
             });
-            renderClauses();
+            renderClauses(chosenClauses);
             // Deductibles: the API now returns savedDeductibleNames — the list of
             // deductible names that were actually checked when the quotation was last saved.
             // null means "all checked" (legacy / new form); an array (even empty) means
@@ -1327,6 +1364,23 @@
             var b = e.target.closest('.ear-icon-btn'); if (!b) return;
             var rows = el('grdHypotication').querySelectorAll('.hypo-row');
             if (rows.length > 1) b.closest('.hypo-row').remove(); else b.closest('.hypo-row').querySelector('input').value = '';
+        });
+        document.addEventListener('click', function (e) {
+            var selectBtn = e.target.closest('[data-bulk-select]');
+            var clearBtn = e.target.closest('[data-bulk-clear]');
+            var btn = selectBtn || clearBtn;
+            if (!btn) return;
+            var type = btn.getAttribute(selectBtn ? 'data-bulk-select' : 'data-bulk-clear');
+            var host = el(type === 'addon' ? 'carAddonBody' : 'carClauseBody');
+            if (!host) return;
+            host.querySelectorAll(type === 'addon' ? '.chk-addon' : '.chk-clause').forEach(function (box) { box.checked = !!selectBtn; });
+            updateBulkCount(host, type);
+        });
+        ['carAddonBody', 'carClauseBody'].forEach(function (hostId) {
+            el(hostId).addEventListener('change', function (e) {
+                if (e.target.matches('.chk-addon')) updateBulkCount(el(hostId), 'addon');
+                if (e.target.matches('.chk-clause')) updateBulkCount(el(hostId), 'clause');
+            });
         });
         document.querySelectorAll('.accordion-head').forEach(function (h) { h.addEventListener('click', function () { toggleSection(h.dataset.acc); }); });
         el('btnAddSpecial').addEventListener('click', function () { var r = noteRow(''); r.querySelector('textarea').placeholder = 'Enter Special Condition'; el('rptSpecialConditions').appendChild(r); });

@@ -17,6 +17,11 @@ public interface IEngineeringAboveGenerateSlipService
     Task<EngineeringAboveGenerateSlipViewModel?> LoadAsync(long quoteId, long quotationId, int productId, CancellationToken ct);
     Task SendMailAsync(EngineeringAboveGenerateSlipMailRequest request, EngineeringAboveGenerateSlipViewModel model, byte[]? excelBytes, byte[]? pdfBytes, CancellationToken ct);
     Task<IReadOnlyList<ArronInsurance.Api.Models.Common.EmailRecipientViewModel>> SearchEmailRecipientsAsync(string searchTerm, CancellationToken ct);
+
+    // Add To Compare page: the quotation as asked (read only - does NOT mark the slip as generated)
+    Task<EngineeringAboveGenerateSlipViewModel?> LoadForCompareAsync(long quoteId, long quotationId, int productId, CancellationToken ct);
+    // Add To Compare page: insurer responses of the EAR RFQ (one entry per insurance company)
+    Task<IReadOnlyList<EngineeringAboveRfqCompanyDto>> GetRfqComparisonAsync(long quoteId, long quotationId, CancellationToken ct);
 }
 
 public sealed class EngineeringAboveGenerateSlipService : IEngineeringAboveGenerateSlipService
@@ -46,6 +51,16 @@ public sealed class EngineeringAboveGenerateSlipService : IEngineeringAboveGener
         await _repository.MarkGeneratedAsync(quotationId, ct);
         return model;
     }
+
+    public Task<EngineeringAboveGenerateSlipViewModel?> LoadForCompareAsync(
+        long quoteId, long quotationId, int productId, CancellationToken ct)
+        => quoteId <= 0 || quotationId <= 0
+            ? Task.FromResult<EngineeringAboveGenerateSlipViewModel?>(null)
+            : _repository.GetAsync(quoteId, quotationId, productId, ct);
+
+    public Task<IReadOnlyList<EngineeringAboveRfqCompanyDto>> GetRfqComparisonAsync(
+        long quoteId, long quotationId, CancellationToken ct)
+        => _repository.GetRfqComparisonAsync(quoteId, quotationId, ct);
 
     public Task<IReadOnlyList<ArronInsurance.Api.Models.Common.EmailRecipientViewModel>> SearchEmailRecipientsAsync(
         string searchTerm, CancellationToken ct)
