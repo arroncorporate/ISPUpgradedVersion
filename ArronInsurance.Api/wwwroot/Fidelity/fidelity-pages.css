@@ -1,0 +1,848 @@
+.fidelity-register-header {
+    align-items: flex-end;
+}
+
+.fidelity-register-page {
+    width: 80%;
+    max-width: 1500px;
+}
+
+.fidelity-register-page .fidelity-quotes-table th,
+.fidelity-register-page .fidelity-quotes-table td {
+    padding: 8px 5px;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+}
+
+.fidelity-register-page .fidelity-quotes-table th {
+    font-size: 11px;
+    line-height: 1.25;
+}
+
+.fidelity-register-page .fidelity-quotes-table .fidelity-register-insured {
+    min-width: 0;
+}
+
+.fidelity-register-page .fidelity-quote-number {
+    color: #0738b7;
+    text-decoration: none;
+}
+
+.fidelity-register-page .fidelity-quote-number:hover {
+    text-decoration: underline;
+}
+
+.fidelity-register-page .cgl-actions {
+    justify-content: center;
+    gap: 3px;
+}
+
+.fidelity-register-page .cgl-icon-btn:disabled {
+    cursor: not-allowed;
+    opacity: .45;
+}
+
+@media (max-width: 900px) {
+    .fidelity-register-page {
+        width: 94%;
+    }
+
+    .fidelity-register-page .fidelity-quotes-table th,
+    .fidelity-register-page .fidelity-quotes-table td {
+        padding-right: 3px;
+        padding-left: 3px;
+    }
+
+    .fidelity-register-page .fidelity-quotes-table th {
+        font-size: 10px;
+    }
+}
+
+.fidelity-link-button {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid #1551d7;
+    border-radius: 5px;
+    background: #1551d7;
+    color: #fff;
+    font: 700 13px Arial, Helvetica, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.fidelity-link-button:hover:not(:disabled) {
+    background: #0e3fae;
+}
+
+.fidelity-link-button:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.fidelity-search-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.fidelity-search-form .field {
+    flex: 1 1 320px;
+}
+
+.fidelity-search-button,
+.fidelity-page-button,
+.fidelity-secondary-link {
+    border-color: #cbd5e1;
+    background: #64748b;
+}
+
+.fidelity-search-button:hover:not(:disabled),
+.fidelity-page-button:hover:not(:disabled),
+.fidelity-secondary-link:hover:not(:disabled) {
+    background: #475569;
+}
+
+.fidelity-register-wrap {
+    overflow-x: auto;
+}
+
+.fidelity-register-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.fidelity-register-table th,
+.fidelity-register-table td {
+    padding: 10px 9px;
+    border-bottom: 1px solid #e1e7f0;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.fidelity-register-table th {
+    background: #f7f9fc;
+    color: #26364d;
+    font-weight: 700;
+}
+
+.fidelity-register-table td {
+    color: #39465b;
+}
+
+.fidelity-register-table .fidelity-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.fidelity-register-table .fidelity-row-actions .fidelity-link-button {
+    min-height: 32px;
+    padding: 6px 9px;
+    font-size: 12px;
+}
+
+.fidelity-pagination,
+.fidelity-slip-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.fidelity-register-table .status-draft,
+.fidelity-register-table .status-generated {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.fidelity-register-table .status-draft {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.fidelity-register-table .status-generated {
+    background: #ecfdf5;
+    color: #166534;
+}
+
+.fidelity-slip-page {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 14px 30px;
+    color: #10184f;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.fidelity-slip-actions[hidden],
+.fidelity-slip-section[hidden] {
+    display: none !important;
+}
+
+.fidelity-slip-heading {
+    display: flex;
+    min-height: 72px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 16px 0 0;
+    padding: 10px 22px;
+    background: #2a6ab1;
+    color: #fff;
+}
+
+.fidelity-slip-heading-copy {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 14px;
+}
+
+.fidelity-slip-heading-icon {
+    flex: 0 0 auto;
+    font-size: 28px;
+}
+
+.fidelity-slip-heading-text {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 14px;
+}
+
+.fidelity-slip-heading h1,
+.fidelity-slip-heading p {
+    margin: 0;
+    color: #fff;
+}
+
+.fidelity-slip-heading h1 {
+    font-size: 24px;
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+
+.fidelity-slip-heading p {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.fidelity-slip-button {
+    display: inline-flex;
+    min-height: 42px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 18px;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    background: #fff;
+    font: 700 14px Arial, Helvetica, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.fidelity-slip-button:hover {
+    filter: brightness(.97);
+}
+
+.fidelity-slip-button:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.fidelity-slip-button.secondary {
+    border-color: #d5def4;
+    color: #2a6ab1;
+}
+
+.fidelity-slip-button.excel,
+.fidelity-slip-button.connect {
+    border-color: #91d5ad;
+    color: #168443;
+}
+
+.fidelity-slip-button.word {
+    border-color: #809ce4;
+    color: #073fc2;
+}
+
+.fidelity-slip-button.pdf {
+    border-color: #e2a9a3;
+    color: #c0392b;
+}
+
+.fidelity-slip-button.mail {
+    border-color: #c19bea;
+    color: #7224d2;
+}
+
+.fidelity-slip-button.print {
+    border-color: #2a6ab1;
+    background: #2a6ab1;
+    color: #fff;
+}
+
+.fidelity-slip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 18px 0 12px;
+}
+
+.fidelity-mail-overlay[hidden],
+.fidelity-mail-error[hidden] {
+    display: none !important;
+}
+
+.fidelity-mail-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100010;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 20px;
+    background: rgb(0 0 0 / 55%);
+}
+
+.fidelity-mail-dialog {
+    width: min(620px, 100%);
+    max-height: min(90vh, 850px);
+    overflow: visible;
+    border-radius: 9px;
+    background: #fff;
+    box-shadow: 0 12px 32px #0000004d;
+    color: #202938;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.fidelity-mail-header,
+.fidelity-mail-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 20px;
+    background: #2a6ab1;
+    color: #fff;
+}
+
+.fidelity-mail-header {
+    border-radius: 9px 9px 0 0;
+    font-size: 18px;
+}
+
+.fidelity-mail-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.fidelity-mail-brand img {
+    width: auto;
+    height: 32px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #fff;
+}
+
+.fidelity-mail-header strong {
+    font-size: 17px;
+}
+
+.fidelity-mail-header button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    font-size: 26px;
+    line-height: 1;
+}
+
+.fidelity-mail-fields {
+    display: grid;
+    grid-template-columns: 94px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 22px 24px 10px;
+}
+
+.fidelity-mail-fields > label,
+.fidelity-mail-fields > span {
+    padding-top: 9px;
+    color: #444;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.fidelity-mail-fields label > span {
+    color: #b42318;
+}
+
+.fidelity-recipient-wrap {
+    position: relative;
+    min-width: 0;
+}
+
+.fidelity-recipient-wrap > input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #c9ced6;
+    border-radius: 5px;
+    color: #202938;
+    font: 13px Arial, Helvetica, sans-serif;
+}
+
+.fidelity-mail-fields input[type="text"],
+.fidelity-mail-fields textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #c9ced6;
+    border-radius: 5px;
+    color: #202938;
+    font: 13px Arial, Helvetica, sans-serif;
+}
+
+.fidelity-mail-fields input[type="text"] {
+    height: 38px;
+}
+
+.fidelity-mail-fields textarea {
+    min-height: 140px;
+    resize: vertical;
+    line-height: 1.45;
+    white-space: pre-wrap;
+}
+
+.fidelity-mail-fields input:focus,
+.fidelity-mail-fields textarea:focus {
+    border-color: #3474d4;
+    outline: 3px solid #3474d41c;
+}
+
+.fidelity-mail-fields small {
+    display: block;
+    margin-top: 5px;
+    color: #606b7a;
+    font-size: 12px;
+}
+
+.fidelity-recipient-suggestions {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 3;
+    max-height: 230px;
+    overflow-y: auto;
+    border: 1px solid #bac7d8;
+    border-radius: 0 0 6px 6px;
+    background: #fff;
+    box-shadow: 0 8px 18px #172b4d24;
+}
+
+.fidelity-recipient-suggestions[hidden] {
+    display: none;
+}
+
+.fidelity-recipient-suggestion {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid #e8edf4;
+    background: #fff;
+    color: #163f86;
+    cursor: pointer;
+    text-align: left;
+    font: 13px Arial, Helvetica, sans-serif;
+}
+
+.fidelity-recipient-suggestion:hover,
+.fidelity-recipient-suggestion:focus-visible {
+    background: #eef4fc;
+    outline: none;
+}
+
+.fidelity-recipient-suggestion small {
+    color: #606b7a;
+    font-size: 11px;
+}
+
+.fidelity-mail-attachments {
+    min-width: 0;
+    padding-top: 1px;
+}
+
+.fidelity-mail-attachment-list {
+    display: grid;
+    gap: 9px;
+}
+
+.fidelity-mail-attachment-row {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 10px 5px 14px;
+    border: 1px solid #c6d6f5;
+    border-radius: 6px;
+    background: #f3f6fd;
+    color: #2453a5;
+    font-size: 14px;
+}
+
+.fidelity-mail-attachment-icon {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    align-items: center;
+    justify-content: center;
+    color: #24539a;
+}
+
+.fidelity-mail-attachment-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.fidelity-mail-attachment-name {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.fidelity-mail-attachment-remove {
+    display: inline-grid;
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    font: 700 22px/1 Arial, Helvetica, sans-serif;
+}
+
+.fidelity-mail-attachment-remove:hover {
+    background: #e3eaf8;
+    color: #334155;
+}
+
+.fidelity-mail-attachment-empty {
+    padding: 10px 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.fidelity-mail-error {
+    margin: 0 20px 14px;
+    padding: 9px 11px;
+    border-radius: 5px;
+    background: #fff1f1;
+    color: #8a1c1c;
+    font-size: 13px;
+}
+
+.fidelity-mail-error[hidden] {
+    display: none;
+}
+
+.fidelity-mail-footer {
+    justify-content: flex-end;
+    background: #f5f6f8;
+}
+
+.fidelity-mail-footer .fidelity-slip-button {
+    min-width: 110px;
+    min-height: 38px;
+    padding: 0 20px;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.fidelity-mail-footer .fidelity-slip-button.mail {
+    border-color: #2a6ab1;
+    background: #2a6ab1;
+    color: #fff;
+}
+
+.fidelity-mail-footer .fidelity-slip-button.secondary {
+    border-color: #687385;
+    background: #687385;
+    color: #fff;
+}
+
+.fidelity-mail-footer .fidelity-slip-button:disabled {
+    cursor: wait;
+    opacity: .65;
+}
+
+@media (max-width: 720px) {
+    .fidelity-mail-dialog {
+        max-height: calc(100vh - 24px);
+        overflow-y: auto;
+    }
+
+    .fidelity-mail-fields {
+        grid-template-columns: 1fr;
+        gap: 7px;
+        padding: 16px;
+    }
+
+    .fidelity-mail-fields > label {
+        padding-top: 7px;
+    }
+
+    .fidelity-mail-footer {
+        padding: 14px 16px;
+    }
+}
+
+.fidelity-slip-section {
+    overflow: hidden;
+    margin: 12px 0 0;
+    border: 1px solid #dce4f3;
+    border-radius: 7px;
+    background: #fff;
+}
+
+.fidelity-slip-section-head {
+    display: flex;
+    width: 100%;
+    min-height: 54px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    border: 0;
+    background: #fff;
+    color: #10184f;
+    cursor: pointer;
+    text-align: left;
+    font: 800 16px Arial, Helvetica, sans-serif;
+}
+
+.fidelity-slip-section-head > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    color: #0738b7;
+}
+
+.fidelity-slip-section-head b {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background: #2a6ab1;
+    color: #fff;
+    font-size: 14px;
+}
+
+.fidelity-slip-section-head[aria-expanded="false"] .section-arrow {
+    transform: rotate(180deg);
+}
+
+.fidelity-slip-section .section-arrow {
+    color: #2a6ab1;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.fidelity-slip-section-content {
+    border-top: 1px solid #e0e6f0;
+}
+
+.fidelity-slip-section-content[hidden],
+.fidelity-slip-section.collapsed .fidelity-slip-section-content {
+    display: none;
+}
+
+.fidelity-slip-row {
+    display: grid;
+    min-height: 46px;
+    grid-template-columns: 64px minmax(180px, 280px) minmax(0, 1fr);
+    border-bottom: 1px solid #e1e6ef;
+    color: #10184f;
+    font-size: 14px;
+}
+
+.fidelity-slip-row:last-child {
+    border-bottom: 0;
+}
+
+.fidelity-slip-row-number {
+    display: grid;
+    place-items: center;
+    border-right: 1px solid #e1e6ef;
+}
+
+.fidelity-slip-row strong {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    border-right: 1px solid #e1e6ef;
+    font-size: 13px;
+}
+
+.fidelity-slip-row-value {
+    min-width: 0;
+    padding: 12px 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.fidelity-slip-total {
+    background: #edf3fd;
+    color: #0739b8;
+    font-weight: 800;
+}
+
+.fidelity-slip-notes {
+    padding: 15px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+@media (max-width: 900px) {
+    .fidelity-slip-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .fidelity-slip-heading-text {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+
+@media (max-width: 640px) {
+    .fidelity-slip-page {
+        padding: 0 12px 24px;
+    }
+
+    .fidelity-slip-heading {
+        padding: 14px;
+    }
+
+    .fidelity-slip-heading h1 {
+        font-size: 19px;
+    }
+
+    .fidelity-slip-row {
+        grid-template-columns: 42px minmax(120px, 38%) minmax(0, 1fr);
+        font-size: 12px;
+    }
+
+    .fidelity-slip-row strong,
+    .fidelity-slip-row-value {
+        padding: 9px 8px;
+        font-size: 12px;
+    }
+
+    .fidelity-slip-actions {
+        justify-content: flex-start;
+    }
+
+    .fidelity-mail-fields > label {
+        padding-top: 7px;
+    }
+
+    .fidelity-slip-section-head {
+        padding: 0 10px;
+        font-size: 14px;
+    }
+
+    .fidelity-slip-section-head > span:first-child {
+        gap: 9px;
+    }
+}
+
+@media (max-width: 600px) {
+    .fidelity-register-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .fidelity-search-form,
+    .fidelity-pagination {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+}
+
+@media print {
+    body {
+        background: #fff !important;
+    }
+
+    .no-print,
+    .topbar,
+    .nav {
+        display: none !important;
+    }
+
+    .fidelity-page {
+        max-width: none;
+        padding: 0;
+    }
+
+    .fidelity-slip-heading {
+        min-height: 0;
+        margin-top: 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    #backToQuote {
+        display: none;
+    }
+
+    .fidelity-slip-section,
+    .fidelity-slip-section.collapsed .fidelity-slip-section-content {
+        break-inside: avoid;
+        display: block !important;
+    }
+
+    .fidelity-slip-section-head {
+        pointer-events: none;
+    }
+
+    .fidelity-slip-section-content {
+        display: block !important;
+    }
+}

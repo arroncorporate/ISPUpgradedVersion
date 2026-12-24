@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Generate D&amp;O RFQ</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="directors-officers-generate-slip.css?v=20261214-1">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js" defer></script>
+    <script src="../js/outlook-graph-config.js" defer></script>
+    <script src="../js/dashboard.js?v=6" defer></script>
+    <script src="directors-officers-generate-slip.js?v=20261210-2" defer></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="../Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"><a href="../Default.html" class="menu-item active">Home</a></div>
+    </nav>
+
+    <div id="pageProgress" class="do-slip-progress" role="status" aria-live="polite" hidden>
+        <div class="do-slip-progress-card">
+            <span class="do-slip-progress-spinner" aria-hidden="true"></span>
+            <strong id="pageProgressText">Loading...</strong>
+        </div>
+    </div>
+
+    <main class="do-slip-page">
+        <header class="do-slip-heading">
+            <h1>DIRECTORS &amp; OFFICERS POLICY RFQ</h1>
+            <a id="backToQuote" class="do-slip-button secondary" href="directors-officers-calc.html">
+                <span aria-hidden="true">&larr;</span> Back to Quotation
+            </a>
+        </header>
+
+        <div id="pageMessage" class="do-slip-message" role="status" aria-live="polite" hidden></div>
+
+        <div id="slipActions" class="do-slip-actions" hidden>
+            <button class="do-slip-button excel" type="button" data-export-format="xlsx"><span aria-hidden="true">&#9635;</span> Export Excel</button>
+            <button class="do-slip-button word" type="button" data-export-format="doc"><span aria-hidden="true">&#9635;</span> Export Word</button>
+            <button class="do-slip-button pdf" type="button" data-export-format="pdf"><span aria-hidden="true">&#9635;</span> Export PDF</button>
+            <button id="openMail" class="do-slip-button mail" type="button"><span aria-hidden="true">&#9993;</span> Send Mail</button>
+            <button id="connectMicrosoft365Button" class="do-slip-button connect" type="button">Connect Microsoft 365</button>
+            <button id="printSlip" class="do-slip-button print" type="button"><span aria-hidden="true">&#9635;</span> Print Slip</button>
+        </div>
+
+        <section class="do-slip-section expanded" id="insuredSection">
+            <button class="do-slip-section-head" type="button" aria-expanded="true" aria-controls="insuredContent">
+                <span><b>1</b> INSURED AND POLICY DETAILS</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="do-slip-section-content" id="insuredContent"></div>
+        </section>
+
+        <section class="do-slip-section expanded" id="termsSection">
+            <button class="do-slip-section-head" type="button" aria-expanded="true" aria-controls="termsContent">
+                <span><b>2</b> TERRITORY, JURISDICTION AND DEDUCTIBLES</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="do-slip-section-content" id="termsContent"></div>
+        </section>
+
+        <section class="do-slip-section expanded" id="limitsSection">
+            <button class="do-slip-section-head" type="button" aria-expanded="true" aria-controls="limitsContent">
+                <span><b>3</b> LIMITS AND PREMIUM</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="do-slip-section-content" id="limitsContent"></div>
+        </section>
+
+        <section class="do-slip-section expanded" id="placementSection">
+            <button class="do-slip-section-head" type="button" aria-expanded="true" aria-controls="placementContent">
+                <span><b>4</b> PLACEMENT DETAILS</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="do-slip-section-content" id="placementContent"></div>
+        </section>
+
+        <section class="do-slip-section expanded" id="addonSection" hidden>
+            <button class="do-slip-section-head" type="button" aria-expanded="true" aria-controls="addonContent">
+                <span><b>5</b> ADD-ON COVERS</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="do-slip-section-content" id="addonContent"></div>
+        </section>
+
+        <section class="do-slip-section expanded" id="coverageSection" hidden>
+            <button class="do-slip-section-head" type="button" aria-expanded="true" aria-controls="coverageContent">
+                <span><b>6</b> COVERAGES AND EXTENSIONS</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="do-slip-section-content" id="coverageContent"></div>
+        </section>
+
+        <section class="do-slip-section expanded" id="notesSection" hidden>
+            <button class="do-slip-section-head" type="button" aria-expanded="true" aria-controls="notesContent">
+                <span><b>7</b> NOTES</span><span class="section-arrow" aria-hidden="true">⌃</span>
+            </button>
+            <div class="do-slip-section-content" id="notesContent"></div>
+        </section>
+    </main>
+
+    <div class="do-slip-mail-overlay" id="mailOverlay" hidden>
+        <section class="do-slip-mail-dialog" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
+            <header class="do-slip-mail-header">
+                <div class="do-slip-mail-brand">
+                    <img src="../Adani_Logo.png" alt="">
+                    <strong id="mailTitle">Send D&amp;O RFQ</strong>
+                </div>
+                <button id="closeMail" type="button" aria-label="Close">&times;</button>
+            </header>
+            <form id="emailForm" novalidate>
+                <div class="do-slip-mail-fields">
+                    <label for="mailTo">To <span>*</span></label>
+                    <div class="do-slip-mail-recipient-wrap">
+                        <input id="mailTo" type="text" maxlength="1000" autocomplete="off"
+                               placeholder="Search group or enter email addresses"
+                               aria-autocomplete="list" aria-expanded="false" aria-controls="mailToSuggestions">
+                        <div class="do-slip-mail-suggestions" id="mailToSuggestions" role="listbox" hidden></div>
+                        <small>Search a group name to add its email addresses, or enter recipients separated by commas or semicolons.</small>
+                    </div>
+                    <label for="mailCc">CC</label>
+                    <div class="do-slip-mail-recipient-wrap">
+                        <input id="mailCc" type="text" maxlength="1000" autocomplete="off"
+                               placeholder="Search group or enter email addresses"
+                               aria-autocomplete="list" aria-expanded="false" aria-controls="mailCcSuggestions">
+                        <div class="do-slip-mail-suggestions" id="mailCcSuggestions" role="listbox" hidden></div>
+                    </div>
+                    <label for="mailSubject">Subject <span>*</span></label>
+                    <input id="mailSubject" type="text" maxlength="255" required>
+                    <label for="mailMessage">Message</label>
+                    <textarea id="mailMessage" rows="6" maxlength="4000">Dear Sir/Madam,
+
+We request you to kindly provide your quotation for the Directors &amp; Officers (D&amp;O) Policy based on the enclosed information and documents.
+
+Kindly review the attached information and share your most competitive terms and conditions, including:
+
+- Scope of coverage
+- Premium
+- Deductibles
+- Key terms, conditions, warranties, and exclusions
+
+Should you require any additional information or clarification, please let us know.
+
+We appreciate receiving your quotation at your earliest.</textarea>
+                    <label>Attachments <span>*</span></label>
+                    <div class="do-slip-mail-attachments">
+                        <input type="checkbox" id="attachExcel" checked hidden>
+                        <input type="checkbox" id="attachPdf" checked hidden>
+                        <div id="mailAttachmentList" class="do-slip-attachment-list" aria-live="polite"></div>
+                    </div>
+                </div>
+                <div id="mailMessageStatus" class="do-slip-mail-status" role="status" aria-live="polite" hidden></div>
+                <footer class="do-slip-mail-footer">
+                    <button id="sendEmail" class="do-slip-button mail" type="submit">Send Mail</button>
+                    <button id="cancelMail" class="do-slip-button secondary" type="button">Cancel</button>
+                </footer>
+            </form>
+        </section>
+    </div>
+</body>
+
+</html>

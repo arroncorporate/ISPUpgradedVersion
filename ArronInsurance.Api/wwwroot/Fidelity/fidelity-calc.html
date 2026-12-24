@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fidelity Guarantee - Calculation</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="fidelity-calc.css?v=22">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <script src="../js/dashboard.js?v=6" defer></script>
+    <script src="fidelity-calc.js?v=17" defer></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="../Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"><a href="../Default.html" class="menu-item">Home</a></div>
+    </nav>
+
+    <div id="pageProgress" class="fidelity-progress" role="status" aria-live="polite" aria-busy="false" hidden>
+        <div class="fidelity-progress-card">
+            <span class="fidelity-progress-spinner" aria-hidden="true"></span>
+            <strong id="pageProgressText">Loading quotation...</strong>
+        </div>
+    </div>
+
+    <main class="fidelity-page">
+        <header class="page-header">
+            <div>
+                <h1>Fidelity Guarantee Insurance</h1>
+                <p>Quotation calculation</p>
+            </div>
+        </header>
+
+        <div id="pageMessage" class="page-message" role="status" aria-live="polite" hidden></div>
+
+        <form id="fidelityCalculationForm" novalidate>
+            <div class="main-columns">
+                <div class="column">
+                    <section class="fidelity-card">
+                        <h2>1. Client Information</h2>
+                        <div class="field-grid">
+                            <label class="field field-wide">
+                                <span>Name of the Insured <b class="required">*</b></span>
+                                <input id="insuredName" name="insuredName" maxlength="300" autocomplete="organization"
+                                    required>
+                            </label>
+                            <label class="field">
+                                <span>Insured Address <b class="required">*</b></span>
+                                <textarea id="insuredAddress" name="insuredAddress" rows="2" maxlength="2000"
+                                    autocomplete="street-address" required></textarea>
+                            </label>
+                            <label class="field">
+                                <span>Location to Be Covered <b class="required">*</b></span>
+                                <textarea id="coveredLocation" name="coveredLocation" rows="2" maxlength="2000"
+                                    required></textarea>
+                            </label>
+                            <label class="field">
+                                <span>Email Address</span>
+                                <input id="emailAddress" name="emailAddress" type="email" maxlength="100"
+                                    autocomplete="email">
+                            </label>
+                            <label class="field">
+                                <span>Mobile Number</span>
+                                <input id="mobileNumber" name="mobileNumber" type="tel" inputmode="numeric"
+                                    maxlength="10" pattern="[0-9]{10}" autocomplete="tel">
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="fidelity-card">
+                        <h2>2. Policy Details</h2>
+                        <div class="field-grid">
+                            <label class="field">
+                                <span>Insurance Company <b class="required">*</b></span>
+                                <select id="insuranceCompany" name="insuranceCompany" required>
+                                    <option value="">Select Insurance Company</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>Previous Policy Number</span>
+                                <input id="previousPolicyNumber" name="previousPolicyNumber" maxlength="100"
+                                    value="Fresh Policy">
+                            </label>
+                            <label class="field">
+                                <span>Inception Date <b class="required">*</b></span>
+                                <input id="inceptionDate" name="inceptionDate" type="date" required>
+                            </label>
+                            <label class="field">
+                                <span>Expiry Date <b class="required">*</b></span>
+                                <input id="expiryDate" name="expiryDate" type="date" required>
+                            </label>
+                            <label class="field">
+                                <span>Type of Policy <b class="required">*</b></span>
+                                <input id="policyType" name="policyType" maxlength="200"
+                                    value="Standard Fidelity Policy" required>
+                            </label>
+                            <label class="field">
+                                <span>Category of Employees to Be Covered <b class="required">*</b></span>
+                                <input id="employeeCategory" name="employeeCategory" maxlength="500" required>
+                            </label>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="column">
+                    <section class="fidelity-card">
+                        <h2>3. Coverage Details</h2>
+                        <div class="field-grid">
+                            <label class="field">
+                                <span>Number of Employees <b class="required">*</b></span>
+                                <input id="employeeCount" name="employeeCount" type="number" min="1" max="2147483647"
+                                    step="1" inputmode="numeric" required>
+                            </label>
+                            <label class="field">
+                                <span>Per Person Sum Insured (Rs.) <b class="required">*</b></span>
+                                <input id="perPersonSumInsured" name="perPersonSumInsured" type="number" min="0.01"
+                                    max="999999999999999" step="0.01" inputmode="decimal" required>
+                            </label>
+                            <label class="field field-wide">
+                                <span>Excess</span>
+                                <textarea id="excess" name="excess" rows="2"
+                                    maxlength="500">5% of claim amount subject to min of Rs. 10,000/-</textarea>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="fidelity-card">
+                        <h2>4. Sum Insured &amp; Premium Calculation</h2>
+                        <div class="table-wrap premium-calculation-wrap">
+                            <table class="premium-table" aria-label="Sum insured and premium details">
+                                <colgroup>
+                                    <col class="premium-label-column">
+                                    <col class="premium-rate-column">
+                                    <col class="premium-value-column">
+                                </colgroup>
+                                <tbody>
+                                    <tr>
+                                        <th scope="row" colspan="2">Total Sum Insured</th>
+                                        <td><output id="totalSumInsured" aria-live="polite"></output></td>
+                                    </tr>
+                                    <tr class="premium-table-section">
+                                        <th colspan="3" scope="colgroup">Premium Details</th>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Basic Premium</th>
+                                        <td>
+                                            <label class="rate-input" for="basicPremiumRate">
+                                                <span class="visually-hidden">Rate per ₹1,000</span>
+                                                <input id="basicPremiumRate" name="basicPremiumRate" type="number"
+                                                    min="0" max="9999.9999" step="0.0001" value="1" inputmode="decimal">
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <output id="basicPremium"></output>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Discount</th>
+                                        <td>
+                                            <label class="rate-input rate-input-percent" for="discountRate">
+                                                <span class="visually-hidden">Discount percentage</span>
+                                                <input id="discountRate" name="discountRate" type="number" min="0"
+                                                    max="100" step="0.01" value="0" inputmode="decimal">
+                                                <span aria-hidden="true">%</span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <output id="discountAmount"></output>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Gross Premium</th>
+                                        <td></td>
+                                        <td><output id="grossPremium"></output></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Add GST @ 18%</th>
+                                        <td></td>
+                                        <td><output id="gstAmount"></output></td>
+                                    </tr>
+                                    <tr class="premium-total-row">
+                                        <th scope="row">Net Payable Premium</th>
+                                        <td></td>
+                                        <td><output id="netPayablePremium" aria-live="polite"></output></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <section class="fidelity-card fidelity-notes-card">
+                <div class="fidelity-notes-heading">
+                    <h2>Notes</h2>
+                    <button id="toggleNotes" class="fidelity-notes-toggle" type="button" aria-expanded="true"
+                        aria-controls="notesContent">-</button>
+                </div>
+                <div id="notesContent">
+                    <textarea id="notes" name="notes" rows="4" maxlength="4000" placeholder="Enter Notes..."
+                        aria-label="Notes"></textarea>
+                </div>
+            </section>
+
+            <section class="fidelity-card fidelity-actions-card" aria-label="Quotation actions">
+                <div class="fidelity-action-buttons">
+                    <button id="saveQuotation" class="action-button fidelity-action-save" type="button">Save
+                        Quotation</button>
+                    <button id="generateSlip" class="action-button fidelity-action-blue" type="button" disabled>Generate
+                        Slip</button>
+                    <button class="action-button fidelity-action-disabled" type="button" disabled
+                        title="Fidelity comparison is not available yet">Add To Compare</button>
+                    <button class="action-button fidelity-action-disabled" type="button" disabled
+                        title="Fidelity placement slip is not available yet">Placement Slip</button>
+                    <button id="cancelQuotation" class="action-button fidelity-action-red" type="button">Cancel</button>
+                </div>
+                <div class="fidelity-action-note"><span class="required">*</span> Required fields</div>
+            </section>
+        </form>
+    </main>
+</body>
+
+</html>

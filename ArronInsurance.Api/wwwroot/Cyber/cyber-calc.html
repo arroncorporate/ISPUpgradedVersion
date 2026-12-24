@@ -1,0 +1,245 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cyber Protector - Calculation</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="cyber-calc.css?v=20261214-6">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <script src="../js/dashboard.js?v=6" defer></script>
+    <script src="cyber-calc.js?v=20261214-2" defer></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="../Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"><a href="../Default.html" class="menu-item active">Home</a></div>
+    </nav>
+
+    <div id="cyberPageLoader" class="cyber-page-loader" role="status" aria-live="polite"
+        aria-label="Loading">
+        <span class="cyber-page-loader-spinner" aria-hidden="true"></span>
+        <span id="cyberPageLoaderText">Loading Cyber policy data...</span>
+    </div>
+
+    <main class="cyber-page">
+        <header class="page-header">
+            <div>
+                <h1 id="pageTitle">Cyber Protector Policy</h1>
+                <p id="pageSubtitle">Request for quotation and calculation</p>
+            </div>
+        </header>
+
+        <form id="cyberCalculationForm" aria-busy="true" novalidate>
+            <p id="pageMessage" class="cyber-message" role="alert" hidden></p>
+            <div class="main-columns">
+                <div class="column">
+                    <section class="cyber-card cyber-client-card">
+                        <h2>1. Client Information</h2>
+                        <div class="client-information-grid">
+                            <label class="field field-wide">
+                                <span>Insured Name <b class="required">*</b></span>
+                                <input id="insuredName" name="insuredName" maxlength="300"
+                                    autocomplete="organization" placeholder="Enter insured name" required>
+                            </label>
+                            <label class="field field-wide">
+                                <span>Insured Address <b class="required">*</b></span>
+                                <textarea id="insuredAddress" name="insuredAddress" rows="2" maxlength="4000"
+                                    autocomplete="street-address" placeholder="Enter insured address" required></textarea>
+                            </label>
+                            <label class="field">
+                                <span>Email Address <b class="required">*</b></span>
+                                <input id="email" name="email" type="email" maxlength="100"
+                                    placeholder="name@example.com" required>
+                            </label>
+                            <label class="field">
+                                <span>Mobile Number <b class="required">*</b></span>
+                                <input id="mobile" name="mobile" type="tel" inputmode="numeric" maxlength="10"
+                                    pattern="[0-9]{10}" placeholder="Enter 10-digit mobile number" required>
+                            </label>
+                        </div>
+                    </section>
+
+            <section class="cyber-card cyber-insured-card">
+                <h2>2. Insured &amp; Premium Details</h2>
+                <div class="insured-grid">
+                    <label class="form-field">
+                        <span>Business Activity of Insured</span>
+                        <input name="businessActivity" type="text" maxlength="1000"
+                            placeholder="Enter business activity">
+                    </label>
+                    <label class="form-field">
+                        <span>Territory</span>
+                        <input name="territory" type="text" maxlength="2000" placeholder="Enter territory">
+                    </label>
+                    <label class="form-field">
+                        <span>Jurisdiction</span>
+                        <input name="jurisdiction" type="text" maxlength="2000" placeholder="Enter jurisdiction">
+                    </label>
+                    <label class="form-field">
+                        <span>Turnover</span>
+                        <input name="turnover" type="text" maxlength="200" placeholder="Enter annual turnover">
+                    </label>
+                    <label class="form-field">
+                        <span>Trigger</span>
+                        <input name="trigger" type="text" maxlength="200" placeholder="Enter trigger">
+                    </label>
+                    <label class="form-field">
+                        <span>Defence</span>
+                        <input name="defence" type="text" maxlength="500" placeholder="Enter defence">
+                    </label>
+                    <label class="form-field">
+                        <span>Limit of Liability (Sum Insured) AoA:Aoy::1:1</span>
+                        <input name="limitOfLiability" type="number" min="0" max="999999999999999.9999"
+                            step="0.0001" inputmode="decimal"
+                            placeholder="Enter sum insured (numeric value only)">
+                    </label>
+                    <label class="form-field">
+                        <span>Claims</span>
+                        <input name="claims" type="text" maxlength="2000" placeholder="e.g. Nil - 1st Renewal">
+                    </label>
+                </div>
+                <div class="table-scroll insured-premium-table">
+                    <table class="submission-table premium-table">
+                        <tbody>
+                            <tr>
+                                <th scope="row"><label for="netPremium">Net Premium</label></th>
+                                <td>
+                                    <input id="netPremium" name="netPremium" type="number" min="0"
+                                        max="99999999999999999.99" step="0.01" inputmode="decimal"
+                                        aria-label="Net Premium">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <label class="premium-gst-toggle" for="gstIncluded">
+                                        <input id="gstIncluded" name="gstIncluded" type="checkbox" checked>
+                                        <span>Add GST @ 18%</span>
+                                    </label>
+                                </th>
+                                <td><output id="gstAmount" aria-live="polite"></output></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Gross Premium Payable</th>
+                                <td><output id="grossPremiumPayable" aria-live="polite"></output></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="cyber-card cyber-policy-card">
+                <h2>3. Policy Details</h2>
+                <p class="card-description">Enter the insurer and the requested policy dates.</p>
+                <div class="insured-grid">
+                    <label class="form-field field-wide">
+                        <span>Insurance Company <b class="required">*</b></span>
+                        <select id="insuranceCompany" name="insuranceCompany" required>
+                            <option value="">Select</option>
+                        </select>
+                    </label>
+                    <label class="form-field">
+                        <span>Inception Date <b class="required">*</b></span>
+                        <input id="inceptionDate" name="inceptionDate" type="date" required>
+                    </label>
+                    <label class="form-field">
+                        <span>Expiry Date <b class="required">*</b></span>
+                        <input id="expiryDate" name="expiryDate" type="date" required>
+                    </label>
+                    <label class="form-field">
+                        <span>Retroactive Date</span>
+                        <input name="retroactiveDate" type="date">
+                    </label>
+                </div>
+            </section>
+
+                    <section class="cyber-card cyber-revenue-card">
+                        <h2>6. Revenue / Turnover Schedule</h2>
+                        <div class="revenue-upload">
+                            <div>
+                                <strong>Revenue / turnover schedule</strong>
+                                <p>Choose a file; it uploads when you save or update. Accepted formats: Excel, CSV and PDF.</p>
+                            </div>
+                            <label class="upload-control" for="revenueFile">
+                                <span aria-hidden="true">&#8593;</span> Choose file
+                                <input id="revenueFile" name="revenueFile" type="file" accept=".xlsx,.xls,.csv,.pdf">
+                            </label>
+                            <span id="revenueFileName" class="upload-file-name" aria-live="polite">No file selected</span>
+                            <button id="downloadRevenueFile" class="cyber-action-button cyber-action-blue"
+                                type="button" hidden>Download</button>
+                            <button id="deleteRevenueFile" class="cyber-action-button cyber-action-red"
+                                type="button" hidden>Remove</button>
+                        </div>
+                    </section>
+
+
+        <section class="cyber-card cyber-coverage-card">
+                        <h2>7. Coverage</h2>
+                        <div class="table-scroll">
+                            <table class="submission-table coverage-table">
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                </div>
+
+                <div class="column">
+            <section class="cyber-card cyber-deductibles-card">
+                <h2>4. Deductibles</h2>
+                <div class="table-scroll">
+                    <table class="submission-table deductible-table">
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="cyber-card cyber-main-sections-card">
+                <h2>5. Main Sections</h2>
+                <div class="table-scroll">
+                    <table class="submission-table main-section-table">
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="cyber-card cyber-requirements-card">
+                <h2>8. Cyber Coverage Requirements</h2>
+                <div class="cyber-checkbox-list"></div>
+            </section>
+                </div>
+            </div>
+
+            <section class="cyber-card cyber-notes-card">
+                <h2>Notes</h2>
+                <textarea id="notes" name="notes" rows="2" maxlength="4000"
+                    placeholder="Enter Notes..." aria-label="Notes"></textarea>
+            </section>
+
+            <section class="cyber-card cyber-action-card">
+                <div class="cyber-action-buttons">
+                    <button id="saveQuotation" class="cyber-action-button cyber-action-save" type="button">Save Quotation</button>
+                    <button id="generateSlip" class="cyber-action-button cyber-action-blue" type="button">Generate Slip</button>
+                    <button class="cyber-action-button cyber-action-disabled" type="button" disabled
+                        title="Cyber comparison is not available yet">Add To Compare</button>
+                    <button class="cyber-action-button cyber-action-disabled" type="button" disabled
+                        title="Cyber placement is not available yet">Placement Slip</button>
+                    <button id="cancelQuotation" class="cyber-action-button cyber-action-red" type="button">Cancel</button>
+                </div>
+                <div class="cyber-action-note"><span class="required">*</span> Required fields</div>
+            </section>
+
+        </form>
+
+    </main>
+</body>
+
+</html>
