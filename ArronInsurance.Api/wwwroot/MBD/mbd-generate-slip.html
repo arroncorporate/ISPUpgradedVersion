@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MBD Generate Slip</title>
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js"></script>
+    <script src="/js/msal-config.js?v=20261130-1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/MBD/mbd-premium-calc.css?v=20261202-1">
+    <link rel="stylesheet" href="/MBD/mbd-generate-slip.css?v=20261215-1">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"></div>
+    </nav>
+
+    <div class="page-body">
+        <main class="mbd-page slip-page" id="slipPage">
+
+            <!-- Header bar -->
+            <div class="slip-header">
+                <h1 class="mbd-title">MBD — Generate Slip <span id="entityTitle"></span></h1>
+                <a class="slip-back" id="backBtnLink" href="/MBD/mbd-quotation.html?Info=10">&larr;&nbsp; Back to Quotations</a>
+            </div>
+            <p class="slip-subtitle" id="slipTitle">Request for Quote for Renewal of Machinery Breakdown Policy</p>
+
+            <div id="errorBox" class="mbd-message error" role="alert" hidden></div>
+            <div id="loadingBox" class="mbd-message info">Loading slip…</div>
+
+            <!-- Export / mail actions (old page: Print Receipt, Export to Excel, Export to Word) -->
+            <div class="slip-actions">
+                <button id="excelBtn" class="slip-btn excel" type="button">&#9635;&nbsp; Export Excel</button>
+                <button id="wordBtn" class="slip-btn word" type="button">&#9635;&nbsp; Export Word</button>
+                <button id="pdfBtn" class="slip-btn pdf" type="button">&#9635;&nbsp; Export PDF</button>
+                <button id="mailBtn" class="slip-btn mail" type="button">&#9993;&nbsp; Send Mail</button>
+                <button id="connectMicrosoft365Button" class="slip-btn mail" type="button">Connect Microsoft 365</button>
+                <button id="printBtn" class="slip-btn print" type="button">&#9113;&nbsp; Print Slip</button>
+            </div>
+
+            <!-- 1. QUOTATION DETAILS -->
+            <section class="mbd-card slip-section" id="basicSection">
+                <h2 class="mbd-section-title slip-toggle" data-section="basicSection">1. Quotation Details <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <table class="slip-rfq">
+                        <thead><tr><th class="slip-sr">Sr.</th><th>Particulars</th><th>Description</th></tr></thead>
+                        <tbody id="rfqBody"></tbody>
+                    </table>
+                    <p class="slip-note slip-expiry" id="expiryPolicy" hidden></p>
+                </div>
+            </section>
+
+            <!-- Excel file uploaded on the premium calculator (not numbered) -->
+            <section class="mbd-card slip-section" id="fileSection" hidden>
+                <h2 class="mbd-section-title slip-toggle" data-section="fileSection">Attached Excel File <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <p class="slip-note" id="fileInfo"></p>
+                    <button id="filePreviewBtn" class="slip-btn excel" type="button" hidden>Preview</button>
+                </div>
+            </section>
+
+            <!-- 2. DESCRIPTION & PREMIUM (old slip: Category section) -->
+            <section class="mbd-card slip-section" id="riskSection">
+                <h2 class="mbd-section-title slip-toggle" data-section="riskSection">2. Description &amp; Premium <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <div class="mbd-table-scroll">
+                        <table class="mbd-table slip-wrap-table">
+                            <thead>
+                                <tr>
+                                    <th class="slip-sr">Sr. No.</th><th>Description</th><th>Details</th>
+                                    <th class="mbd-num">Value / Sum Insured</th><th>Risk Code</th>
+                                    <th class="mbd-num">Rate (%)</th><th class="mbd-num">Premium</th>
+                                </tr>
+                            </thead>
+                            <tbody id="riskBody"></tbody>
+                            <tfoot>
+                                <tr class="mbd-subtotal-row">
+                                    <td colspan="3">Total</td>
+                                    <td class="mbd-num" id="riskTotalValue"></td><td></td><td></td>
+                                    <td class="mbd-num" id="riskTotalPremium"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. ADD-ON COVERS -->
+            <section class="mbd-card slip-section" id="addonSection">
+                <h2 class="mbd-section-title slip-toggle" data-section="addonSection">3. Add-On Covers <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <div class="mbd-table-scroll">
+                        <table class="mbd-table">
+                            <thead><tr><th class="slip-sr">Sr.</th><th>Add-On Cover</th><th class="mbd-num">Sum Insured</th><th class="mbd-num">Rate (%)</th><th class="mbd-num">Premium</th></tr></thead>
+                            <tbody id="addonsBody"></tbody>
+                            <tfoot>
+                                <tr class="mbd-subtotal-row"><td colspan="4">Total</td><td class="mbd-num" id="addonTotal"></td></tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. PREMIUM BREAKDOWN -->
+            <section class="mbd-card slip-section" id="premiumSection">
+                <h2 class="mbd-section-title slip-toggle" data-section="premiumSection">4. Premium Breakdown <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <div class="mbd-totals-box" id="premiumBox"></div>
+                </div>
+            </section>
+
+            <!-- 5. EXCESS -->
+            <section class="mbd-card slip-section" id="excessSection">
+                <h2 class="mbd-section-title slip-toggle" data-section="excessSection">5. Excess <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content"><p class="slip-block" id="excessText"></p></div>
+            </section>
+
+            <!-- 6. COVERAGE -->
+            <section class="mbd-card slip-section" id="coverageSection">
+                <h2 class="mbd-section-title slip-toggle" data-section="coverageSection">6. Coverage <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content"><p class="slip-block" id="coverageText"></p></div>
+            </section>
+
+            <!-- 7. ALL OTHER TERMS -->
+            <section class="mbd-card slip-section" id="termsSection">
+                <h2 class="mbd-section-title slip-toggle" data-section="termsSection">7. All Other Terms / Conditions / Exclusions <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content"><p class="slip-block" id="termsText"></p></div>
+            </section>
+
+            <!-- 8. CLAIM EXPERIENCE -->
+            <section class="mbd-card slip-section" id="claimSection">
+                <h2 class="mbd-section-title slip-toggle" data-section="claimSection">8. MBD Claim Experience <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <div class="slip-claim-cards" id="claimCards"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer>Developed &amp; Maintained by Arron Technical | Copyright &copy; <span id="year"></span></footer>
+
+    <!-- Uploaded Excel preview popup -->
+    <div id="filePvOverlay" class="fpv-overlay" hidden></div>
+    <div id="filePvPopup" class="fpv-popup" role="dialog" aria-modal="true" hidden>
+        <div class="fpv-head"><span id="filePvTitle">Attached Excel Preview</span><button id="filePvClose" type="button" aria-label="Close">&times;</button></div>
+        <div id="filePreview" class="fpv-body"></div>
+    </div>
+
+    <!-- Mail popup (same as CPM / Engineering) -->
+    <div id="mailOverlay" class="mail-overlay" aria-hidden="true" hidden></div>
+    <div id="mailPopup" class="mail-popup" role="dialog" aria-modal="true" aria-hidden="true" hidden>
+        <form id="mailForm" novalidate>
+            <div class="mail-header">
+                <div class="mail-title"><img src="/Adani_Logo.png" alt="Adani Logo"><b>Send MBD Quotation</b></div>
+                <button type="button" class="mail-close" id="closeMail" aria-label="Close">&times;</button>
+            </div>
+            <div class="mail-body">
+                <div class="mail-row"><label for="mailTo">To *</label><div class="mail-recipient-wrap"><input id="mailTo" type="text" autocomplete="off" placeholder="Search by name, email or group" required><div id="acListTo" class="mail-suggestions" role="listbox" hidden></div><small>Search a group and select “Group: …” to add all matching recipients. Multiple addresses can be separated by comma or semicolon.</small></div></div>
+                <div class="mail-row"><label for="mailCc">CC</label><div class="mail-recipient-wrap"><input id="mailCc" type="text" autocomplete="off" placeholder="Optional CC recipients"><div id="acListCC" class="mail-suggestions" role="listbox" hidden></div></div></div>
+                <div class="mail-row"><label for="mailSubject">Subject *</label><input id="mailSubject" type="text" maxlength="200" required></div>
+                <div class="mail-row"><label for="mailBody">Message</label><textarea id="mailBody" rows="7"></textarea></div>
+                <div class="mail-row"><label>Attachments</label><div class="mail-attachment-list"><label class="attachment-check"><input id="keepExcel" type="checkbox" checked> &#128206; Attach Excel slip</label><label class="attachment-check"><input id="keepPdf" type="checkbox" checked> &#128206; Attach PDF slip</label></div></div>
+                <div id="mailError" class="mail-error" role="alert" hidden></div>
+            </div>
+            <div class="mail-footer">
+                <button type="submit" class="send-mail-button" id="sendMailBtn">Send Mail</button>
+                <button type="button" class="cancel-mail-button" id="cancelMail">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="/js/dashboard.js?v=6"></script>
+    <script src="/js/mail-upload.js?v=20261218-1"></script>
+    <script src="/MBD/mbd-generate-slip.js?v=20261218-1"></script>
+</body>
+</html>

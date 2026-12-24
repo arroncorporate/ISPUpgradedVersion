@@ -17,6 +17,9 @@ public interface IEngineeringAboveGenerateSlipRepository
     Task MarkGeneratedAsync(long quotationId, CancellationToken ct);
     Task<IReadOnlyDictionary<int, string>> GetStateNamesAsync(CancellationToken ct);
     Task<IReadOnlyList<ArronInsurance.Api.Models.Common.EmailRecipientViewModel>> SearchEmailRecipientsAsync(string searchTerm, CancellationToken ct);
+
+    // add to compare page: insurer responses of the EAR RFQ (one entry per insurance company)
+    Task<IReadOnlyList<EngineeringAboveRfqCompanyDto>> GetRfqComparisonAsync(long quoteId, long quotationId, CancellationToken ct);
 }
 
 public sealed class EngineeringAboveGenerateSlipRepository : IEngineeringAboveGenerateSlipRepository
@@ -261,6 +264,184 @@ ORDER BY Details_Policy_ID", new { QuoteId = quoteId, QuotationId = quotationId 
         return model;
     }
 
+    // =====================================================================
+    //  ADD TO COMPARE PAGE  (insurer responses to the EAR RFQ)
+    //  Same existing tables the PEEI / Marine comparison reads (common insurance-company RFQ module, dbo schema):
+    //  RFQ_InsuranceCompany_Assignment -> _Response -> _Response_Detail / _Response_Field.
+    //  Nothing is created in the database; only the product filter differs.
+    //  One entry per insurance company; when several recipients of one company were mailed,
+    //  the answered assignment (latest response) is shown.
+    // =====================================================================
+    private const string RfqProductCodeLikeA = "EAR%";
+    private const string RfqProductCodeLikeB = "ENGINEERING%";
+
+    public async Task<IReadOnlyList<EngineeringAboveRfqCompanyDto>> GetRfqComparisonAsync(
+        long quoteId, long quotationId, CancellationToken ct)
+    {
+        await using var db = Connection;
+        await db.OpenAsync(ct);
+
+        var headRows = (await db.QueryAsync<dynamic>(new CommandDefinition(@"
+SELECT a.AssignmentId, a.Ins_CompanyId, a.RecipientEmail, a.SentDate, a.Status AS AssignmentStatus,
+       COALESCE(NULLIF(LTRIM(RTRIM(c.CompanyName)), ''), 'Insurance Company') AS CompanyName,
+       r.ResponseId, r.ResponseStatus, r.CreatedDate AS ResponseCreated, r.UpdatedDate AS ResponseUpdated
+FROM dbo.RFQ_InsuranceCompany_Assignment a
+LEFT JOIN dbo.RFQ_InsuranceCompany_Response r
+  ON r.AssignmentId = a.AssignmentId
+LEFT JOIN C358413_imguru.Insurance_Company_Master_New c ON c.PK_CompanyID = a.Ins_CompanyId
+WHERE ((@QuoteId > 0 AND a.QuoteId = @QuoteId)
+       OR (@QuoteId = 0 AND a.QuotationId = @QuotationId))
+  AND (a.ProductCode LIKE @LikeA OR a.ProductCode LIKE @LikeB)
+ORDER BY a.Ins_CompanyId, a.SentDate DESC, a.AssignmentId DESC",
+           new { QuoteId = quoteId, QuotationId = quotationId, LikeA = RfqProductCodeLikeA, LikeB = RfqProductCodeLikeB },
+           cancellationToken: ct))).ToList();
+
+        var heads = headRows.Select(row =>
+        {
+            var d = (IDictionary<string, object?>)row;   // typed (not dynamic) so LINQ / TryGetValue / ToDictionary compile
+            return new
+            {
+                AssignmentId = GetLong(d, "AssignmentId"),
+                CompanyId = (int)GetLong(d, "Ins_CompanyId"),
+                CompanyName = GetString(d, "CompanyName").Trim(),
+                Email = GetString(d, "RecipientEmail").Trim(),
+                SentDate = GetDate(d, "SentDate"),
+                AssignmentStatus = GetString(d, "AssignmentStatus"),
+                ResponseId = GetLong(d, "ResponseId"),
+                ResponseStatus = GetString(d, "ResponseStatus"),
+                ResponseDate = GetDate(d, "ResponseUpdated") ?? GetDate(d, "ResponseCreated")
+            };
+        }).ToList();
+
+        var companies = new List<EngineeringAboveRfqCompanyDto>();
+        foreach (var group in heads.GroupBy(x => x.CompanyId).OrderBy(x => x.Key))
+        {
+            // Show what the insurer saved most recently, whatever status the portal stored it under
+            // (it used to be limited to ResponseStatus = 'Submitted', so a saved response could look unanswered).
+            var best = group.Where(x => x.ResponseId > 0)
+                           .OrderByDescending(x => x.ResponseDate)
+                           .ThenByDescending(x => x.ResponseId)
+                           .FirstOrDefault()
+                       ?? group.First();
+            companies.Add(new EngineeringAboveRfqCompanyDto
+            {
+                CompanyId = group.Key,
+                CompanyName = group.Select(x => x.CompanyName).FirstOrDefault(name => !string.IsNullOrWhiteSpace(name))
+                    ?? $"Insurance Company {group.Key}",
+                AssignmentId = best.AssignmentId,
+                ResponseId = best.ResponseId,
+                ResponseStatus = best.ResponseId > 0 ? best.ResponseStatus : best.AssignmentStatus,
+                SentDate = group.Min(x => x.SentDate),
+                ResponseDate = best.ResponseId > 0 ? best.ResponseDate : null,
+                RecipientEmails = string.Join(", ", group.Select(x => x.Email)
+                    .Where(e => !string.IsNullOrWhiteSpace(e)).Distinct(StringComparer.OrdinalIgnoreCase))
+            });
+        }
+
+        var responseIds = companies.Where(c => c.ResponseId > 0).Select(c => c.ResponseId).Distinct().ToList();
+        var allResponseIds = heads.Where(h => h.ResponseId > 0).Select(h => h.ResponseId).Distinct().ToList();
+        if (allResponseIds.Count == 0)
+            return companies;
+
+        var detailRows = await db.QueryAsync<dynamic>(new CommandDefinition(@"
+SELECT ResponseId, SectionCode, ItemKey, ItemDescription, Agreed, Remark
+FROM dbo.RFQ_InsuranceCompany_Response_Detail
+WHERE ResponseId IN @Ids ORDER BY ResponseDetailId",
+            new { Ids = responseIds }, cancellationToken: ct));
+
+        var fieldRows = await db.QueryAsync<dynamic>(new CommandDefinition(@"
+SELECT ResponseId, FieldCode, FieldValue
+FROM dbo.RFQ_InsuranceCompany_Response_Field
+WHERE ResponseId IN @Ids",
+            new { Ids = allResponseIds }, cancellationToken: ct));
+
+        var responseRows = await db.QueryAsync<dynamic>(new CommandDefinition(@"
+SELECT * FROM dbo.RFQ_InsuranceCompany_Response WHERE ResponseId IN @Ids",
+            new { Ids = allResponseIds }, cancellationToken: ct));
+
+        var details = detailRows.Select(row =>
+        {
+            var d = (IDictionary<string, object?>)row;   // typed (not dynamic) so LINQ / TryGetValue / ToDictionary compile
+            bool? agreed = null;
+            if (d.TryGetValue("Agreed", out var a) && a != null && a != DBNull.Value)
+                agreed = Convert.ToBoolean(a);
+            return (ResponseId: GetLong(d, "ResponseId"), Item: new EngineeringAboveRfqDetailDto
+            {
+                SectionCode = GetString(d, "SectionCode"),
+                ItemKey = GetString(d, "ItemKey"),
+                ItemDescription = GetString(d, "ItemDescription"),
+                Agreed = agreed,
+                Remark = GetString(d, "Remark")
+            });
+        }).ToList();
+
+        var fields = fieldRows.Select(row =>
+        {
+            var d = (IDictionary<string, object?>)row;   // typed (not dynamic) so LINQ / TryGetValue / ToDictionary compile
+            return (ResponseId: GetLong(d, "ResponseId"),
+                Code: GetString(d, "FieldCode").Trim().ToUpperInvariant(),
+                Value: GetString(d, "FieldValue"));
+        }).ToList();
+
+        var headerRemarks = responseRows.Select(row =>
+        {
+            var d = (IDictionary<string, object?>)row;   // typed (not dynamic) so LINQ / TryGetValue / ToDictionary compile
+            string remark = "";
+            foreach (var pass in new[] { 0, 1 })
+            {
+                foreach (var kv in d)
+                {
+                    if (remark != "" || kv.Value == null || kv.Value == DBNull.Value) continue;
+                    var name = kv.Key;
+                    var match = pass == 0
+                        ? name.Contains("overall", StringComparison.OrdinalIgnoreCase) && name.Contains("remark", StringComparison.OrdinalIgnoreCase)
+                        : name.Contains("remark", StringComparison.OrdinalIgnoreCase);
+                    if (match) remark = (Convert.ToString(kv.Value) ?? "").Trim();
+                }
+            }
+            return (ResponseId: GetLong(d, "ResponseId"), Remark: remark);
+        }).ToList();
+
+        foreach (var company in companies.Where(x => x.ResponseId > 0))
+        {
+            company.Details = details.Where(d => d.ResponseId == company.ResponseId).Select(d => d.Item).ToList();
+
+            string Field(params string[] codes) =>
+                fields.Where(f => f.ResponseId == company.ResponseId && codes.Contains(f.Code))
+                    .Select(f => f.Value).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "";
+
+            company.PremiumInclGst = Field("PREMIUM_INCL_GST");
+            company.Capacity = Field("BAGIC_CAPACITY", "CAPACITY", "YOUR_CAPACITY");
+
+            var companyResponseIds = heads
+                .Where(h => h.CompanyId == company.CompanyId && h.ResponseId > 0)
+                .OrderByDescending(h => h.ResponseDate)
+                .ThenByDescending(h => h.ResponseId)
+                .Select(h => h.ResponseId)
+                .Distinct()
+                .ToList();
+            var remarkField = companyResponseIds
+                .SelectMany(responseId => fields.Where(f => f.ResponseId == responseId &&
+                    f.Code.Contains("OVERALL", StringComparison.OrdinalIgnoreCase) &&
+                    f.Code.Contains("REMARK", StringComparison.OrdinalIgnoreCase)))
+                .FirstOrDefault();
+            var hasRemarkField = remarkField.ResponseId > 0;
+            var headerRemark = companyResponseIds
+                .Select(responseId => headerRemarks.FirstOrDefault(h => h.ResponseId == responseId).Remark)
+                .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? "";
+            company.OverallRemark = hasRemarkField
+                ? remarkField.Value
+                : headerRemark;
+            company.Fields = fields.Where(f => f.ResponseId == company.ResponseId)
+                .GroupBy(f => f.Code)
+                .ToDictionary(g => g.Key,
+                    g => g.Select(x => x.Value).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "",
+                    StringComparer.OrdinalIgnoreCase);
+        }
+
+        return companies;
+    }
+
     public async Task MarkGeneratedAsync(long quotationId, CancellationToken ct)
     {
         await using var db = Connection;
@@ -351,6 +532,12 @@ END, t.name;";
     {
         if (!row.TryGetValue(key, out var value) || value == null || value == DBNull.Value) return 0m;
         return decimal.TryParse(Convert.ToString(value), out var d) ? d : 0m;
+    }
+
+    private static long GetLong(IDictionary<string, object?> row, string key)
+    {
+        if (!row.TryGetValue(key, out var value) || value == null || value == DBNull.Value) return 0L;
+        return long.TryParse(Convert.ToString(value), out var l) ? l : 0L;
     }
 
     private static int GetInt(IDictionary<string, object?> row, string key)

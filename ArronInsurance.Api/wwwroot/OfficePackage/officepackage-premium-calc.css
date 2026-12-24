@@ -1,0 +1,1056 @@
+/* =============================================================================
+   wwwroot/OfficePackage/officepackage-premium-calc.css
+   CPM Premium Calculator — matches SAT theme, A4-width centred layout.
+   Loaded after /css/dashboard.css.
+   ============================================================================= */
+
+/* ── A4 centred page wrapper (same as SAT .page-wrapper) ──────────────────── */
+.page-body {
+    display: flex;
+    justify-content: center;
+    background: #f3f4f6;
+    min-height: calc(100vh - 90px);
+    padding: 16px 12px 40px;
+}
+
+.cpm-page {
+    width: 100%;
+    max-width: 900px; /* same width as CPM */
+    background: #fff;
+    padding: 16px 24px 32px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #111827;
+    box-sizing: border-box;
+}
+
+    .cpm-page * {
+        box-sizing: border-box;
+    }
+
+/* ── Page title ───────────────────────────────────────────────────────────── */
+.cpm-title {
+    margin: 0 0 14px;
+    color: #0739b8;
+    font-size: 20px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+}
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+.cpm-card {
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.cpm-section-title {
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e5e7eb;
+    color: #0739b8;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.cpm-sub-heading {
+    margin: 0 0 8px;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+/* ── 12-column-ish row / col grid (like Bootstrap but minimal) ────────────── */
+.cpm-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+}
+
+.cpm-col-4 {
+    flex: 0 0 calc(33.333% - 11px);
+    min-width: 0;
+}
+
+.cpm-col-6 {
+    flex: 0 0 calc(50% - 8px);
+    min-width: 0;
+}
+
+.cpm-col-8 {
+    flex: 0 0 calc(66.666% - 5px);
+    min-width: 0;
+}
+
+.cpm-col-12 {
+    flex: 0 0 100%;
+    min-width: 0;
+}
+
+@media (max-width: 680px) {
+    .cpm-col-4,
+    .cpm-col-6,
+    .cpm-col-8 {
+        flex: 0 0 100%;
+    }
+}
+
+/* ── Labels & inputs ──────────────────────────────────────────────────────── */
+.cpm-label {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.cpm-req {
+    color: #dc2626;
+}
+
+.cpm-input,
+.cpm-textarea,
+.cpm-page select {
+    width: 100%;
+    min-height: 32px;
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #fff;
+    color: #111827;
+    font: inherit;
+    font-size: 13px;
+    transition: border-color .15s;
+}
+
+    .cpm-input:focus,
+    .cpm-textarea:focus,
+    .cpm-page select:focus {
+        outline: none;
+        border-color: #0739b8;
+        box-shadow: 0 0 0 2px rgba(7,57,184,.12);
+    }
+
+    .cpm-input.invalid,
+    .cpm-textarea.invalid,
+    .cpm-page select.invalid {
+        border-color: #dc2626;
+    }
+
+.cpm-textarea {
+    resize: vertical;
+}
+
+/* ── SAT-style multi-select company picker ────────────────────────────────── */
+.cpm-ms-wrapper {
+    position: relative;
+}
+
+.cpm-ms-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-height: 34px;
+    padding: 4px 28px 4px 6px; /* right padding for arrow */
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #fff;
+    cursor: text;
+    position: relative;
+    transition: border-color .15s;
+}
+
+    .cpm-ms-control:focus,
+    .cpm-ms-control:focus-within {
+        outline: none;
+        border-color: #0739b8;
+        box-shadow: 0 0 0 2px rgba(7,57,184,.12);
+    }
+
+.cpm-ms-chips {
+    display: contents;
+}
+/* chips flow inline with input */
+
+/* individual chip */
+.cpm-ms-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px 2px 8px;
+    border-radius: 999px;
+    background: #0739b8;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cpm-ms-chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cpm-ms-chip-remove {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,.8);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    padding: 0 1px;
+    flex-shrink: 0;
+}
+
+    .cpm-ms-chip-remove:hover {
+        color: #fff;
+    }
+
+/* text input inside control */
+.cpm-ms-input {
+    flex: 1;
+    min-width: 100px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    color: #111827;
+    padding: 2px 0;
+}
+
+    .cpm-ms-input::placeholder {
+        color: #9ca3af;
+    }
+
+/* dropdown arrow */
+.cpm-ms-arrow {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6b7280;
+    font-size: 11px;
+    pointer-events: none;
+    transition: transform .2s;
+}
+
+.cpm-ms-control[aria-expanded="true"] .cpm-ms-arrow {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+/* dropdown list */
+.cpm-ms-dropdown {
+    position: absolute;
+    z-index: 100;
+    left: 0;
+    right: 0;
+    top: calc(100% + 2px);
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    max-height: 230px;
+    overflow-y: auto;
+    box-shadow: 0 6px 16px rgba(0,0,0,.12);
+}
+
+.cpm-ms-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    color: #111827;
+    transition: background .1s;
+}
+
+    .cpm-ms-opt:hover {
+        background: #eff6ff;
+    }
+
+    .cpm-ms-opt[aria-selected="true"] {
+        background: #eff6ff;
+        color: #0739b8;
+        font-weight: 600;
+    }
+
+.cpm-ms-opt-check {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #cbd5e1;
+    border-radius: 3px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cpm-ms-opt[aria-selected="true"] .cpm-ms-opt-check {
+    background: #0739b8;
+    border-color: #0739b8;
+    color: #fff;
+    font-size: 10px;
+}
+
+.cpm-ms-loading,
+.cpm-ms-empty {
+    padding: 10px;
+    font-size: 13px;
+    color: #6b7280;
+    text-align: center;
+}
+
+/* ── Zone badge ───────────────────────────────────────────────────────────── */
+.cpm-zone-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0739b8;
+    min-width: 60px;
+    text-align: center;
+}
+
+/* ── Dynamic add rows (Hypothication / Additional Insured) ────────────────── */
+.cpm-dynamic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.cpm-dynamic-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+    .cpm-dynamic-row input {
+        flex: 1;
+    }
+
+.cpm-btn-remove {
+    background: #dc2626;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.cpm-btn-add-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    border-radius: 4px;
+    background: #0739b8;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+    .cpm-btn-add-sm:hover {
+        background: #052fa0;
+    }
+
+/* ── Excel flow ───────────────────────────────────────────────────────────── */
+.cpm-excel-flow {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.cpm-excel-step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    flex: 1;
+    min-width: 240px;
+}
+
+.cpm-step-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #0739b8;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.cpm-step-label {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 2px;
+}
+
+.cpm-step-hint {
+    font-size: 11px;
+    color: #6b7280;
+    margin: 0 0 6px;
+}
+
+.cpm-upload-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.cpm-file-input {
+    font-size: 12px;
+}
+
+/* ── Tables ───────────────────────────────────────────────────────────────── */
+.cpm-table-scroll {
+    overflow-x: auto;
+}
+
+.cpm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+    .cpm-table th {
+        background: #0739b8;
+        color: #fff;
+        padding: 7px 9px;
+        text-align: left;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+        .cpm-table th.cpm-num,
+        .cpm-table td.cpm-num {
+            text-align: right;
+        }
+
+    .cpm-table td {
+        padding: 6px 9px;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: middle;
+    }
+
+    .cpm-table tr:nth-child(even) td {
+        background: #f9fafb;
+    }
+
+    .cpm-table tr:hover td {
+        background: #eff6ff;
+    }
+
+.cpm-subtotal-row td {
+    font-weight: 700;
+    background: #f3f4f6 !important;
+    border-top: 2px solid #cbd5e1;
+}
+
+/* Add-on amount input inside table */
+.cpm-addon-amount {
+    width: 100px;
+    padding: 3px 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    font: inherit;
+    font-size: 12px;
+    text-align: right;
+}
+
+/* ── Premium calc section ─────────────────────────────────────────────────── */
+.cpm-calc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid #f3f4f6;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.cpm-chk-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+    .cpm-chk-label input[type="checkbox"] {
+        accent-color: #0739b8;
+        width: 14px;
+        height: 14px;
+    }
+
+.cpm-calc-fields {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: #374151;
+}
+
+.cpm-totals-box {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 10px 14px;
+}
+
+.cpm-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 13px;
+}
+
+    .cpm-total-row:last-child {
+        border-bottom: none;
+    }
+
+    .cpm-total-row.cpm-hl {
+        font-weight: 700;
+        color: #0739b8;
+    }
+
+    .cpm-total-row.cpm-grand {
+        font-size: 14px;
+        font-weight: 800;
+        color: #111827;
+        padding-top: 6px;
+    }
+
+    .cpm-total-row.cpm-short strong {
+        color: #d97706;
+    }
+
+/* ── Clauses / Excess checkboxes ──────────────────────────────────────────── */
+.cpm-clauses-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+}
+
+.cpm-clause-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 3px 0;
+}
+
+    .cpm-clause-item input[type="checkbox"] {
+        width: 13px;
+        height: 13px;
+        accent-color: #0739b8;
+    }
+
+.cpm-loading {
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+/* ── Annexure ─────────────────────────────────────────────────────────────── */
+.cpm-annexure-status {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #16a34a;
+    font-weight: 600;
+}
+
+/* ── Action buttons ───────────────────────────────────────────────────────── */
+.cpm-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+}
+
+.cpm-btn-primary {
+    padding: 7px 20px;
+    border-radius: 4px;
+    background: #0739b8;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+    .cpm-btn-primary:hover {
+        background: #052fa0;
+    }
+
+    .cpm-btn-primary:active {
+        background: #042690;
+    }
+
+.cpm-btn-secondary {
+    padding: 7px 20px;
+    border-radius: 4px;
+    background: #fff;
+    color: #0739b8;
+    border: 2px solid #0739b8;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+    .cpm-btn-secondary:hover {
+        background: #eff6ff;
+    }
+
+/* ── Toast message ────────────────────────────────────────────────────────── */
+.cpm-message {
+    padding: 9px 13px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+    .cpm-message.success {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    .cpm-message.error {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    .cpm-message.info {
+        background: #eff6ff;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+
+#message.cpm-message {
+    position: sticky; /* stays at the top of the scrollable ancestor */
+    top: 0;
+    z-index: 1000;
+    padding: 10px 16px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    display: block; /* overrides hidden=false JS toggle */
+}
+
+    /* Alternatively, use fixed positioning so it overlays above all content: */
+    /*
+#message.cpm-message {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 320px;
+    max-width: 80vw;
+    z-index: 9999;
+    padding: 10px 20px;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.18);
+    text-align: center;
+}
+*/
+
+    /* Colour variants */
+    #message.cpm-message.info {
+        background: #e0f2fe;
+        color: #0369a1;
+        border: 1px solid #bae6fd;
+    }
+
+    #message.cpm-message.success {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+    }
+
+    #message.cpm-message.error {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fca5a5;
+    }
+
+/* Brief flash animation so the user notices the message without scrolling */
+@keyframes cpm-flash {
+    0% {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#message.cpm-message.cpm-message-flash {
+    animation: cpm-flash 0.25s ease-out forwards;
+}
+/* ═══════════════════════════════════════════════════════════════════════
+   CLAIM EXPERIENCE SECTION  (Issue 2)
+══════════════════════════════════════════════════════════════════════ */
+
+/* Collapsible header */
+.cpm-collapse-header {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    gap: 10px;
+    padding: 2px 0 6px;
+}
+
+    .cpm-collapse-header:focus {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+.cpm-collapse-arrow {
+    font-size: 12px;
+    color: #6b7280;
+    transition: transform 0.15s;
+}
+
+/* Empty state */
+.cpm-claim-empty {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 13px;
+    padding: 20px 0;
+}
+
+/* Individual claim entry card */
+.cpm-claim-entry {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 14px;
+    background: #fafafa;
+}
+/* .cpm-claim-entry-header styles now defined below with blue branding */
+
+/* Claims table */
+.cpm-claim-table-wrap {
+    overflow-x: auto;
+    margin-top: 10px;
+}
+
+.cpm-claim-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+    .cpm-claim-table th {
+        background: #1e3899; /* matches .cpm-claim-entry-header — Issue 4 fix */
+        color: #fff;
+        padding: 8px 10px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .cpm-claim-table td {
+        padding: 6px 8px;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: middle;
+    }
+
+    .cpm-claim-table tr:hover td {
+        background: #f0f9ff;
+    }
+
+.cpm-claim-yr {
+    font-weight: 600;
+    white-space: nowrap;
+    color: #374151;
+}
+
+.cpm-claim-table input.cpm-input {
+    padding: 5px 7px;
+    font-size: 12px;
+    min-width: 90px;
+}
+
+/* Accordion header as button — reset browser button styles */
+button.cpm-collapse-header {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 2px 0 6px;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+    button.cpm-collapse-header:focus {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+/* ── Issue 4 FIX: Claim entry header — bright blue to match reference image ── */
+/* Reference shows a vivid royal-blue header (#1e3899 / #1a3ebf range),          */
+/* white bold title text, and an × close button in white.                        */
+.cpm-claim-entry-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1e3899;
+    color: #fff;
+    border-radius: 6px 6px 0 0;
+    margin: -14px -14px 14px -14px;
+    padding: 10px 16px;
+}
+
+.cpm-claim-entry-title {
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.cpm-claim-remove {
+    background: none;
+    border: none;
+    font-size: 22px;
+    color: #fff;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    opacity: 0.85;
+}
+
+    .cpm-claim-remove:hover {
+        opacity: 1;
+        color: #fff;
+    }
+
+/* ── Issue 2: Upload button spinner ────────────────────────────── */
+.cpm-spinner {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: cpm-spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+@keyframes cpm-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ── Issue 3: Invalid field highlight ───────────────────────────── */
+.cpm-input-invalid {
+    border-color: #ef4444 !important;
+    background: #fff5f5 !important;
+}
+
+.cpm-field-error {
+    display: block;
+    color: #ef4444;
+    font-size: 11px;
+    margin-top: 3px;
+    min-height: 14px;
+}
+
+/* ── Issue 4: Claim outstanding/incurred readonly cells ─────────── */
+.cpm-claim-table input[readonly] {
+    background: #f0f9ff !important;
+    color: #0369a1;
+    cursor: default;
+}
+
+/* ── Action buttons — same size / colours as MBD and Boiler ─────────────── */
+.cpm-actions {
+    gap: 12px;
+}
+
+.cpm-action-btn {
+    height: 40px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 4px;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+    .cpm-action-btn:hover:not(:disabled) {
+        filter: brightness(.93);
+    }
+
+    .cpm-action-btn:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+.cpm-btn-save  { background: #13a33a; }
+.cpm-btn-blue  { background: #143fc0; }
+.cpm-btn-purple { background: #a56ee0; }
+.cpm-btn-peach { background: #f4925c; }
+.cpm-btn-red   { background: #d91e1e; }
+
+@media (max-width: 640px) {
+    .cpm-actions .cpm-action-btn {
+        flex: 1 1 140px;
+    }
+}
+/* =============================================================================
+   Office Package / Household additions
+   Only what CPM's stylesheets do not already provide. Same palette (#0739b8).
+   ============================================================================= */
+.pkg-demo { margin: 0 0 12px; padding: 7px 12px; border: 1px solid #bfdbfe; border-radius: 4px; background: #eff6ff; color: #1e40af; font-size: 12px; }
+
+.pkg-section { margin-bottom: 14px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fafafa; }
+.pkg-section-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; border-radius: 7px 7px 0 0; background: #1e3899; color: #fff; font-size: 13px; font-weight: 700; text-transform: uppercase; }
+.pkg-section-head button { border: 0; background: none; color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+.pkg-section-body { padding: 12px 14px; }
+
+.pkg-col-2 { flex: 0 0 calc(18% - 11px); min-width: 0; }
+.pkg-col-5 { flex: 0 0 calc(41% - 11px); min-width: 0; }
+@media (max-width: 680px) { .pkg-col-2, .pkg-col-5 { flex: 0 0 100%; } }
+
+.pkg-upload { margin: 12px 0; }
+.pkg-btn-sm { padding: 4px 12px; font-size: 12px; }
+.pkg-link { border: 0; background: none; color: #dc2626; font-size: 12px; cursor: pointer; text-decoration: underline; }
+
+.pkg-items { table-layout: fixed; min-width: 760px; margin-bottom: 8px; }
+.pkg-items td { padding: 5px 4px; }
+.pkg-items th { padding: 7px 5px; white-space: normal; }
+.pkg-items th:nth-child(1) { width: 29%; }
+.pkg-items th:nth-child(2) { width: 18%; }
+.pkg-items th:nth-child(3) { width: 12%; }
+.pkg-items th:nth-child(4) { width: 11%; }
+.pkg-items th:nth-child(5) { width: 11%; }
+.pkg-items th:nth-child(6) { width: 13%; }
+.pkg-items th:nth-child(7) { width: 6%; }
+.pkg-items .cpm-input { font-size: 12px; padding: 5px; min-width: 0; }
+.pkg-items td.cpm-num { overflow-wrap: anywhere; }
+.cpm-input.pkg-n { text-align: right; }
+
+.pkg-section-total { margin-top: 8px; text-align: right; color: #0739b8; font-size: 13px; font-weight: 700; }
+.pkg-spacer { flex: 1; }
+
+.cpm-page [hidden], .pkg-overlay[hidden] { display: none !important; }
+
+.pkg-overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); }
+.pkg-modal { display: flex; flex-direction: column; width: 900px; max-width: 96vw; height: 86vh; border-radius: 10px; background: #fff; overflow: hidden; }
+.pkg-modal-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #0739b8; color: #fff; }
+.pkg-modal-head b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pkg-modal-head span { margin-left: auto; font-size: 12px; opacity: .85; white-space: nowrap; }
+.pkg-modal-head button { border: 0; background: none; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+.pkg-modal-body { flex: 1; overflow: auto; padding: 12px; font-size: 13px; }
+.pkg-modal-body iframe { width: 100%; height: 100%; border: 0; }
+.pkg-sheet { border-collapse: collapse; font-size: 12px; margin-bottom: 16px; }
+.pkg-sheet td { border: 1px solid #d1d5db; padding: 3px 6px; }
+
+/* ── Risk entry form and grid ───────────────────────────────────────────── */
+.pkg-entry { margin-bottom: 14px; padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fafafa; scroll-margin-top: 10px; }
+.pkg-col-num { flex: 1 1 130px; min-width: 0; }
+.cpm-input[readonly].pkg-n { background: #f3f4f6; }
+.pkg-entry-actions { display: flex; gap: 8px; margin-top: 10px; }
+.pkg-grid { font-size: 11.5px; }
+.pkg-grid th { padding: 7px 6px; white-space: normal; }
+.pkg-grid td { padding: 6px; vertical-align: top; border: 1px solid #e5e7eb; }
+.pkg-grid td.cpm-num { white-space: nowrap; }
+.pkg-grid td.pkg-detail { min-width: 160px; overflow-wrap: anywhere; }
+.pkg-grid small { display: block; margin-top: 2px; color: #6b7280; font-size: 10.5px; }
+.pkg-total-si td { font-weight: 700; background: #f3f4f6; }
+.pkg-peril td { color: #374151; }
+.pkg-file { padding: 0; border: 0; background: none; color: #0739b8; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; overflow-wrap: anywhere; }
+.pkg-actions { white-space: nowrap; }
+.pkg-actions button { display: inline-flex; vertical-align: middle; margin-left: 3px; }
+.pkg-edit { align-items: center; justify-content: center; width: 26px; height: 26px; border: 1px solid #0739b8; border-radius: 4px; background: #fff; color: #0739b8; cursor: pointer; }
+
+/* ── Product preview switch ─────────────────────────────────────────────── */
+.pkg-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; background: #eff6ff; border-bottom: 1px solid #bfdbfe; color: #1e40af; font-size: 12px; }
+.pkg-switch a { padding: 3px 12px; border: 1px solid #0739b8; border-radius: 4px; color: #0739b8; font-weight: 700; text-decoration: none; }
+.pkg-switch a.on { background: #0739b8; color: #fff; }
+.pkg-col-wide { flex: 2 1 240px; min-width: 0; }
+.pkg-geo { margin-top: 12px; }
+.pkg-grid { font-size: 12px; }
+.pkg-th-text { width: 28%; }
+.pkg-addon-text { width: 100%; min-height: 44px; font-size: 12px; }
+#eLocation { min-height: 38px; }
+#btnNewRisk { margin-top: 6px; }
+.pkg-grid small { white-space: pre-line; }
+.pkg-field { margin-bottom: 10px; text-align: left; }
+.pkg-field .cpm-chk-label { margin-right: 18px; }
+
+/* ── Collapsible Add-On Covers / Clauses (as the CPM slip sections) ─────── */
+.pkg-toggle { display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+.pkg-arrow { font-size: 14px; color: #6b7280; }
+.pkg-collapsed .pkg-collapse { display: none; }
+.pkg-collapsed .pkg-toggle { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+/* Clauses one below another */
+.pkg-clauses { display: flex; flex-direction: column; gap: 6px; }
+.pkg-clauses .cpm-clause-item { align-items: flex-start; cursor: pointer; }
+.pkg-clauses .cpm-clause-item input { margin-top: 2px; flex: none; }
+
+/* ── 20-section entry grid ──────────────────────────────────────────────── */
+.pkg-entry-grid { table-layout: fixed; min-width: 820px; font-size: 11.5px; }
+.pkg-entry-grid th { padding: 7px 5px; }
+.pkg-entry-grid td { padding: 4px; }
+.pkg-entry-grid .pkg-actions button { width: 22px; height: 22px; margin: 0; }
+.pkg-entry-grid .pkg-cell { min-height: 28px; min-width: 0; padding: 4px 5px; font-size: 11.5px; }
+.pkg-entry-grid textarea.pkg-cell { min-height: 36px; }
+.pkg-entry-grid textarea.pkg-loc { min-height: 28px; margin-top: 4px; }
+.pkg-entry-grid td.cpm-num { overflow-wrap: anywhere; white-space: normal; }
+.pkg-entry-grid tr.pkg-start td { border-top: 2px solid #c9d8f0; }
+.pkg-attach { display: inline-block; padding: 3px 7px; border: 1px dashed #0739b8; border-radius: 4px; color: #0739b8; font-size: 11px; cursor: pointer; white-space: nowrap; }
+.pkg-attach:focus-within { outline: 2px solid #0739b8; }
+.pkg-add-line { display: block; margin-top: 4px; padding: 0; border: 0; background: none; color: #0739b8; font-size: 11px; cursor: pointer; }
+.pkg-entry-grid .pkg-link { display: block; padding: 0; font-size: 10.5px; }
+.pkg-geo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.pkg-geo-row label { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+.pkg-geo-row select.pkg-cell { width: 170px; }
+.pkg-entry-grid .cpm-chk-label { font-size: 11.5px; }

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Boiler &amp; Pressure Plant Premium Calculation</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <!-- Boiler stylesheet (CPM / MBD theme, Engineering action-button colours) -->
+    <link rel="stylesheet" href="/Boiler/boiler-premium-calc.css?v=20261204-2">
+    <link rel="stylesheet" href="/css/company-picker.css?v=1">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"></div>
+    </nav>
+
+    <div class="page-body">
+        <main class="boiler-page">
+            <h1 class="boiler-title">Boiler &amp; Pressure Plant Insurance</h1>
+            <p class="boiler-quote-no" id="quoteNumberLine" hidden>Quote No: <strong id="quoteNumber"></strong></p>
+
+            <form id="premiumForm" novalidate>
+
+                <!-- ═══ SECTION 1 — CLIENT INFORMATION (CPM flow) ═══ -->
+                <section class="boiler-card">
+                    <h2 class="boiler-section-title">1. Client Information</h2>
+
+                    <div class="boiler-row">
+                        <div class="boiler-col-4">
+                            <label class="boiler-label" for="entity">Entity <span class="boiler-req">*</span></label>
+                            <select class="boiler-input" id="entity" required>
+                                <option value="">-- Select Entity --</option>
+                            </select>
+                        </div>
+                        <div class="boiler-col-8">
+                            <label class="boiler-label">Company Code(s)</label>
+                            <div class="boiler-ms-wrapper">
+                                <div id="companyControl" class="boiler-ms-control" tabindex="0"
+                                     role="combobox" aria-expanded="false" aria-haspopup="listbox"
+                                     aria-owns="companyOptions" aria-label="Select company codes">
+                                    <div id="companyChips" class="boiler-ms-chips"></div>
+                                    <input id="companySearch" class="boiler-ms-input" type="text"
+                                           placeholder="Search Company Code / Name…"
+                                           autocomplete="off" aria-autocomplete="list"
+                                           aria-controls="companyOptions">
+                                    <span class="boiler-ms-arrow">▾</span>
+                                </div>
+                                <div id="companyOptions" class="boiler-ms-dropdown" role="listbox"
+                                     aria-label="Company options" hidden></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="boiler-row" style="margin-top:10px">
+                        <div class="boiler-col-12">
+                            <label class="boiler-label" for="insuredName">Insured Name</label>
+                            <input class="boiler-input" id="insuredName" readonly
+                                   placeholder="Auto-filled from entity / company">
+                        </div>
+                    </div>
+
+                    <div class="boiler-row" style="margin-top:10px">
+                        <div class="boiler-col-12">
+                            <label class="boiler-label" for="clientAddress">Insured Address <span class="boiler-req">*</span></label>
+                            <textarea class="boiler-textarea" id="clientAddress" rows="2" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="boiler-row" style="margin-top:10px">
+                        <div class="boiler-col-6">
+                            <label class="boiler-label" for="mobileNo">Mobile Number <span class="boiler-req">*</span></label>
+                            <input class="boiler-input" id="mobileNo" inputmode="numeric" maxlength="10"
+                                   placeholder="10-digit mobile number">
+                            <span class="boiler-field-error" id="mobileNoErr"></span>
+                        </div>
+                        <div class="boiler-col-6">
+                            <label class="boiler-label" for="emailId">Email Address <span class="boiler-req">*</span></label>
+                            <input class="boiler-input" id="emailId" type="email" placeholder="email@example.com">
+                            <span class="boiler-field-error" id="emailIdErr"></span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- ═══ SECTION 2 — POLICY DETAILS (old Boiler page fields) ═══ -->
+                <section class="boiler-card">
+                    <h2 class="boiler-section-title">2. Policy Details</h2>
+                    <div class="boiler-row">
+                        <div class="boiler-col-6">
+                            <div class="boiler-row">
+                                <div class="boiler-col-6">
+                                    <label class="boiler-label" for="inceptionDate">Inception Date <span class="boiler-req">*</span></label>
+                                    <input class="boiler-input" id="inceptionDate" type="date" required>
+                                </div>
+                                <div class="boiler-col-6">
+                                    <label class="boiler-label" for="expiryDate">Expiry Date <span class="boiler-req">*</span></label>
+                                    <input class="boiler-input" id="expiryDate" type="date" required>
+                                </div>
+                            </div>
+                            <div class="boiler-row" style="margin-top:10px">
+                                <div class="boiler-col-12">
+                                    <label class="boiler-label" for="insuranceCompany">Insurance Company <span class="boiler-req">*</span></label>
+                                    <select class="boiler-input" id="insuranceCompany" required>
+                                        <option value="">Select</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="boiler-row" style="margin-top:10px">
+                                <div class="boiler-col-6">
+                                    <label class="boiler-label" for="previousPolicyNo">Previous Policy No.</label>
+                                    <input class="boiler-input" id="previousPolicyNo" maxlength="200">
+                                </div>
+                                <div class="boiler-col-6">
+                                    <label class="boiler-label" for="previousPolicyDate">Previous Policy Expiry Date</label>
+                                    <input class="boiler-input" id="previousPolicyDate" type="date">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="boiler-col-6">
+                            <div style="margin-bottom:10px">
+                                <label class="boiler-label" for="coverAt">Property Cover At</label>
+                                <textarea class="boiler-textarea" id="coverAt" rows="3"></textarea>
+                            </div>
+                            <div>
+                                <label class="boiler-label" for="boilerDescription">Description of Boiler</label>
+                                <input class="boiler-input" id="boilerDescription">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══ SECTION 3 — ADD CATEGORY (old "Add to Category List") ═══ -->
+                <section class="boiler-card">
+                    <h2 class="boiler-section-title">3. Boiler Category &amp; Premium Calculation</h2>
+
+                    <div class="boiler-add-category">
+                        <div class="boiler-row">
+                            <div class="boiler-col-12">
+                                <label class="boiler-label" for="categoryDescription">Type of Boiler (Project Description) <span class="boiler-req">*</span></label>
+                                <input class="boiler-input" id="categoryDescription" list="descriptionList"
+                                       autocomplete="off" placeholder="Start typing and pick a description…">
+                                <datalist id="descriptionList"></datalist>
+                            </div>
+                        </div>
+                        <div class="boiler-rate-line" id="categoryRates" hidden>
+                            <span>Boiler Premium Rate: <strong id="categoryBasicRate">0</strong></span>
+                            <span>Stipulated Age For Basic rate: <strong id="categoryStipulatedRate">0</strong></span>
+                        </div>
+                        <div class="boiler-row" style="margin-top:10px">
+                            <div class="boiler-col-4">
+                                <label class="boiler-label" for="categoryRegNo">Reg No. <span class="boiler-req">*</span></label>
+                                <input class="boiler-input" id="categoryRegNo" maxlength="200">
+                            </div>
+                            <div class="boiler-col-4">
+                                <label class="boiler-label" for="categoryMfgYear">Year of Mfg</label>
+                                <select class="boiler-input" id="categoryMfgYear"></select>
+                            </div>
+                            <div class="boiler-col-4 boiler-add-btn-col">
+                                <button type="button" id="btnAddCategory" class="boiler-btn-primary">+ Add to Category List</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="categoryTableWrapper" hidden>
+                        <div class="boiler-table-scroll">
+                            <table class="boiler-table boiler-category-table">
+                                <thead>
+                                    <tr>
+                                        <th>Index</th>
+                                        <th>Type of Boiler</th>
+                                        <th>Cover</th>
+                                        <th class="boiler-num">Sum Insured (₹)</th>
+                                        <th class="boiler-num">Rate (‰)</th>
+                                        <th class="boiler-num">Premium (₹)</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categoryTableBody"></tbody>
+                                <tfoot>
+                                    <tr class="boiler-subtotal-row">
+                                        <td colspan="5"><strong>Total</strong></td>
+                                        <td class="boiler-num" id="subtotalCategoryPremium">0.00</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    <p class="boiler-empty-hint" id="categoryEmpty">No boilers added yet. Add a boiler to the category list above.</p>
+                </section>
+
+                <!-- ═══ SECTION 4 — ADD-ON COVERS ═══ -->
+                <section class="boiler-card">
+                    <h2 class="boiler-section-title">4. Add-On Covers</h2>
+                    <div class="boiler-table-scroll">
+                        <table class="boiler-table">
+                            <thead>
+                                <tr>
+                                    <th>Select</th>
+                                    <th>Add-On Name</th>
+                                    <th class="boiler-num">Sum Insured (₹)</th>
+                                    <th class="boiler-num">Rate</th>
+                                    <th class="boiler-num">Premium (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="addonTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ═══ SECTION 5 — PREMIUM SUMMARY (old PremiumCalculation) ═══ -->
+                <section class="boiler-card">
+                    <h2 class="boiler-section-title">5. Premium Calculation Summary</h2>
+                    <div class="boiler-row">
+                        <div class="boiler-col-6">
+                            <div style="display:flex; align-items:center; gap:10px">
+                                <label class="boiler-label" for="discount" style="margin:0; white-space:nowrap">Discount %</label>
+                                <input class="boiler-input" id="discount" type="number"
+                                       min="0" max="100" step="0.01" value="0" style="max-width:100px">
+                            </div>
+                        </div>
+                        <div class="boiler-col-6">
+                            <div class="boiler-totals-box">
+                                <div class="boiler-total-row"><span>Total Premium</span>                     <strong id="categoryPremium">0.00</strong></div>
+                                <div class="boiler-total-row"><span>Premium For TPL (Add-Ons)</span>         <strong id="tplPremium">0.00</strong></div>
+                                <div class="boiler-total-row boiler-hl"><span>Total</span>                   <strong id="totalPremium">0.00</strong></div>
+                                <div class="boiler-total-row"><span id="discountLabel">Discount (0%)</span>  <strong id="discountAmount">0.00</strong></div>
+                                <div class="boiler-total-row boiler-hl"><span>Premium After Discount</span>  <strong id="afterDiscount">0.00</strong></div>
+                                <div class="boiler-total-row"><span id="gstLabel">GST (18%)</span>           <strong id="gstAmount">0.00</strong></div>
+                                <div class="boiler-total-row boiler-grand"><span>Premium Payable</span>      <strong id="premiumPayable">0.00</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══ SECTION 6 — CLAIMS DETAILS (same as MBD / CPM) ═══ -->
+                <section class="boiler-card" id="claimSection">
+                    <button type="button" class="boiler-collapse-header" id="claimCollapseBtn"
+                            aria-expanded="false" aria-controls="claimCollapseBody">
+                        <span class="boiler-section-title" style="margin:0;flex:1;text-align:left;font-size:inherit;font-weight:inherit;color:inherit">
+                            6. Claims Details <span style="font-weight:400;font-size:13px">(optional)</span>
+                        </span>
+                        <span class="boiler-collapse-arrow" id="claimCollapseArrow">▶</span>
+                    </button>
+                    <div id="claimCollapseBody" hidden>
+                        <div style="margin-top:16px">
+                            <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+                                <button type="button" id="btnAddClaim" class="boiler-btn-secondary">+ Add Claim Record</button>
+                            </div>
+                            <div id="claimEntriesList"></div>
+                            <div id="claimEmptyState" class="boiler-claim-empty">
+                                No claim records added. Click "+ Add Claim Record" to start.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="boiler-actions">
+                    <!-- Same buttons / colours as the MBD / Engineering pages -->
+                    <button type="button" id="btnSave" class="boiler-action-btn boiler-btn-save">Save Quotation</button>
+                    <button type="button" id="btnUpdate" class="boiler-action-btn boiler-btn-save" hidden>Update Quotation</button>
+                    <button type="button" id="btnSlip" class="boiler-action-btn boiler-btn-blue" disabled title="Save the quotation first">Generate Slip</button>
+                    <button type="button" id="btnAddToCompare" class="boiler-action-btn boiler-btn-purple" disabled title="Not wired yet">Add to Compare</button>
+                    <button type="button" id="btnPlacementSlip" class="boiler-action-btn boiler-btn-peach" disabled title="Not wired yet">Placement Slip</button>
+                    <button type="button" id="btnCancelQuotation" class="boiler-action-btn boiler-btn-red">Cancel</button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <!-- Popup alerts — same library the CGL / Surety Bond / MBD pages use -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/dashboard.js?v=6"></script>
+    <script src="/Boiler/boiler-premium-calc.js?v=20261204-2-p1"></script>
+</body>
+</html>

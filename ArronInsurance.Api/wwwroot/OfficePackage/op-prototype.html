@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Office Package - Prototype</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="op-prototype.css">
+</head>
+<body>
+<header>
+  <h1>Office Package Policy <small>Prototype with dummy data (no backend)</small></h1>
+  <div class="modes">
+    <button id="m-exp">Expand all</button>
+    <button id="m-col">Collapse all</button>
+  </div>
+</header>
+<div class="wrap" id="root">
+  <div class="stepper" id="stepper"></div>
+  <div class="layout">
+    <div id="main"></div>
+    <aside class="side card" id="side"></aside>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="op-prototype.js"></script>
+</body>
+</html>

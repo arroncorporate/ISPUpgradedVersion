@@ -1,0 +1,282 @@
+/* ===== Storage Fire Premium Calc — design taken from IAR_PremiumCalc.aspx ===== */
+.iar-page, .iar-page * { box-sizing: border-box; }
+.iar-page { width: 100%; padding: 10px 14px 24px; font-family: Arial, Helvetica, sans-serif; background: #fff; color: #111827; font-size: 13px; }
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 10px; }
+.iar-page .iar-title { font-size: 26px; font-weight: 800; color: #0739b8; margin: 0; text-transform: uppercase; }
+.top-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; color: #475569; font-size: 12px; }
+#quoteBadge { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 3px; padding: 4px 10px; color: #0739b8; font-weight: 700; }
+
+/* layout: the quotation form is full width; it splits 55/45 only while the location or claim panel is open */
+.iar-page .iar-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.iar-page .iar-layout.side-open { grid-template-columns: minmax(0, 1.08fr) minmax(480px, .92fr); }
+.iar-page .iar-layout > * { min-width: 0; }
+.iar-page .side-panel { display: none; }
+.iar-page .iar-layout.side-open .side-panel { display: block; position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; }
+.iar-page .iar-card { background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 2px 9px rgba(15,23,42,.06); }
+.iar-page .iar-section { border-bottom: 1px solid #e5e7eb; }
+.iar-page .iar-section-title { font-size: 15px; font-weight: 800; color: #0739b8; padding: 11px 14px 7px; text-transform: uppercase; }
+.iar-page .iar-grid { display: grid; gap: 10px; padding: 5px 14px 14px; }
+.iar-page .iar-grid-2 { grid-template-columns: 1fr 1fr; }
+.iar-page .iar-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.iar-page .span-all { grid-column: 1 / -1; }
+.iar-page .iar-field { min-width: 0; }
+.iar-page .iar-field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+.iar-page .req { color: #e11d48; }
+.iar-page .iar-ids { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+.iar-page .iar-input, .iar-page .iar-select, .iar-page .iar-textarea {
+  width: 100%; height: 34px; border: 1px solid #d8dee8; border-radius: 4px; padding: 7px 9px;
+  background: #fff; font: inherit; font-size: 13px; color: #111827; outline: none; }
+.iar-page .iar-textarea { height: 66px; resize: vertical; }
+.iar-page .iar-input:focus, .iar-page .iar-select:focus, .iar-page .iar-textarea:focus,
+.iar-page .premium-input:focus, .iar-page .sum-amount:focus, .iar-page .claim-form-table input:focus {
+  border-color: #0739b8; box-shadow: 0 0 0 2px rgba(7,57,184,.08); }
+.iar-page .iar-input[readonly] { background: #f1f5f9; color: #334155; }
+
+/* coverage + action plus buttons */
+.iar-page .coverage-textarea { width: 100%; min-height: 70px; resize: vertical; display: block; }
+.iar-page .coverage-action-row { width: 100%; display: flex; justify-content: flex-end; align-items: center; gap: 18px; margin-top: 8px; flex-wrap: wrap; }
+.iar-page .coverage-action-item { display: flex; align-items: center; justify-content: flex-end; gap: 6px; white-space: nowrap; }
+.iar-page .coverage-action-label { font-size: 13px; font-weight: 600; color: #123b91; line-height: 26px; }
+.iar-page .coverage-plus { width: 26px; height: 26px; min-width: 26px; border: 0; border-radius: 4px; background: #0b45c5; color: #fff; font-size: 19px; font-weight: bold; line-height: 26px; text-align: center; padding: 0; cursor: pointer; }
+.iar-page .coverage-plus:hover { background: #083a9f; }
+
+/* premium grid: Label | Sum Insured | Discount | Rate | Premium */
+.iar-page .premium-wrap { padding: 2px 14px 12px; width: 100%; min-width: 0; overflow: hidden; }
+.iar-page .premium-slabs { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 18px; margin: 0 0 8px; padding: 0 4px; }
+.iar-page .premium-option { display: inline-flex; align-items: center; gap: 5px; min-height: 18px; font-size: 11px; line-height: 13px; font-weight: 700; color: #333; white-space: nowrap; cursor: pointer; }
+.iar-page .premium-option input { width: 13px; height: 13px; margin: 0; }
+.iar-page .premium-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) repeat(4, minmax(0, 1fr)); column-gap: 8px; align-items: center; width: 100%; min-width: 0; }
+.iar-page .premium-grid > * { min-width: 0; }
+.iar-page .grid-head { min-height: 28px; display: flex; align-items: center; justify-content: center; background: #2A6AB1; color: #fff; font-weight: bold; text-align: center; font-size: 11px; line-height: 12px; padding: 4px 5px; }
+.iar-page .grid-label { text-align: right; color: #2A6AB1; font-weight: bold; font-size: 11px; line-height: 13px; padding: 5px 8px 5px 0; overflow-wrap: anywhere; }
+.iar-page .grid-cell { text-align: right; font-size: 11px; line-height: 13px; padding: 5px 6px; color: #222; overflow-wrap: anywhere; }
+.iar-page .row-line { border-bottom: 1px solid #2A6AB1; }
+.iar-page .row-check { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; max-width: 100%; white-space: normal; text-align: right; cursor: pointer; font-weight: bold; }
+.iar-page .row-check input { width: 13px; height: 13px; margin: 0; flex: 0 0 13px; }
+.iar-page .premium-input { display: block; width: 100%; min-width: 0; height: 25px; text-align: right; border: 1px solid #ccc; border-radius: 3px; padding: 2px 5px; font: inherit; font-size: 11px; background: #fff; outline: none; }
+.iar-page .premium-input[readonly] { border-color: transparent; background: transparent; }
+.iar-page .val-strong { font-weight: 700; }
+.iar-page .summary-row { padding-top: 6px; padding-bottom: 6px; }
+.iar-page .span3 { grid-column: span 3; }
+.iar-page .span4 { grid-column: span 4; }
+.iar-page .premium-payable { border-top: 3px double #2A6AB1; border-bottom: 3px double #2A6AB1; font-weight: bold; }
+
+/* accordion */
+.iar-page .accordion { border-top: 1px solid #e5e7eb; }
+.iar-page .accordion-head { height: 38px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; color: #0a3da9; font-size: 13px; font-weight: 800; cursor: pointer; user-select: none; text-transform: none; }
+.iar-page .accordion-head:hover { background: #f4f7ff; }
+.iar-page .accordion-body { padding: 8px 15px 12px; background: #fafcff; }
+.iar-page .clause-section-label { font-weight: 700; color: #0637b5; margin: 4px 0 6px; }
+.iar-page .inline-add { display: grid; grid-template-columns: minmax(160px, 2fr) minmax(120px, 1fr) auto; gap: 8px; margin: 4px 0 10px; }
+.iar-page .addon-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 520px; }
+.iar-page .addon-table th { background: #0739b8; color: #fff; padding: 7px 6px; font-size: 11px; text-align: left; }
+.iar-page .addon-table td { border: 1px solid #e2e8f0; padding: 5px 6px; vertical-align: middle; }
+.iar-page .addon-table td input:not([type=checkbox]) { width: 100%; height: 27px; border: 1px solid #dce2ec; border-radius: 3px; padding: 3px 6px; text-align: right; font: inherit; }
+
+/* note + buttons */
+.iar-page .note { margin: 10px 14px; background: #fffaf0; border: 1px solid #f3ead7; padding: 9px 12px; font-size: 12px; }
+.iar-page .note ul { margin: 0; padding-left: 18px; line-height: 1.7; }
+.iar-page .iar-actions { display: flex; gap: 10px; padding: 0 14px 14px; flex-wrap: wrap; }
+.iar-page .iar-btn { display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 4px; padding: 9px 17px; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.iar-page .iar-btn:hover { filter: brightness(.95); }
+.iar-page .iar-btn:disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
+.iar-page .btn-save { background: #13a33a; } .iar-page .btn-blue { background: #143fc0; } .iar-page .btn-purple { background: #5b19b8; }
+.iar-page .btn-orange { background: #f25b17; } .iar-page .btn-red { background: #d81919; }
+
+/* right cards: insured details / claim details */
+.iar-page .location-header { position: relative; height: 42px; background: linear-gradient(90deg, #0637b5, #0b45ca); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 15px; font-weight: 800; }
+.iar-page .location-count-badge { font-size: 14px; font-weight: normal; }
+.iar-page .close-icon { position: absolute; right: 18px; top: 50%; width: 28px; height: 28px; transform: translateY(-50%); cursor: pointer; }
+.iar-page .close-icon::before, .iar-page .close-icon::after { content: ""; position: absolute; top: 13px; left: 2px; width: 28px; height: 3px; background: #fff; border-radius: 2px; }
+.iar-page .close-icon::before { transform: rotate(45deg); }
+.iar-page .close-icon::after { transform: rotate(-45deg); }
+.iar-page .close-icon:hover { opacity: .75; }
+.iar-page .location-body { padding: 14px; min-width: 0; }
+.iar-page .location-nav { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 8px; }
+.iar-page .location-count { font-size: 12px; color: #0637b5; font-weight: 800; margin-right: 4px; }
+.iar-page .nav-btn { width: 31px; height: 30px; border: 1px solid #dbe2eb; background: #fff; color: #0739b8; border-radius: 4px; font-weight: 800; font-size: 16px; cursor: pointer; }
+.iar-page .location-top { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.iar-page .location-top .wide { grid-column: 1 / -1; }
+.iar-page .loc-zone { display: inline-block; padding: 7px 0; font-weight: 700; }
+
+.iar-page .sum-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+.iar-page .sum-table th { background: #0739b8; color: #fff; padding: 7px 5px; text-align: center; font-size: 11px; }
+.iar-page .sum-table td { border: 1px solid #e2e8f0; padding: 5px; }
+.iar-page .sum-table td:first-child { text-align: center; width: 48px; }
+.iar-page .sum-table td:nth-child(2) { font-weight: 700; width: 120px; }
+.iar-page .sum-desc { width: 100%; height: 29px; border: 0; padding: 4px; font: inherit; font-size: 12px; outline: none; }
+.iar-page .sum-amount { width: 100%; height: 29px; border: 1px solid #dce2ec; border-radius: 3px; text-align: right; padding: 4px 7px; font: inherit; outline: none; }
+.iar-page .location-actions { display: flex; justify-content: center; gap: 18px; padding: 16px 0 2px; }
+.iar-page .loc-save { background: #0739b8; min-width: 135px; }
+.iar-page .loc-cancel { background: #777; min-width: 105px; }
+.iar-page .validation { color: #d71920; font-size: 12px; margin-top: 5px; font-weight: 700; min-height: 16px; }
+
+.iar-page .claim-form-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 620px; }
+.iar-page .claim-form-table th { padding: 9px 10px; border: 1px solid #d0d8ee; background: #eef2fb; color: #0638bd; text-align: left; }
+.iar-page .claim-form-table td { padding: 7px 8px; border: 1px solid #d0d8ee; }
+.iar-page .claim-form-table td:first-child { font-weight: 600; color: #333; }
+.iar-page .claim-form-table input { width: 100%; height: 34px; border: 1px solid #ccc; border-radius: 5px; padding: 4px 8px; font: inherit; font-size: 13px; outline: none; }
+.iar-page .claim-form-table input[readonly] { background: #f3f4f6; }
+
+/* saved grids */
+.iar-page .location-grid-card { margin-top: 6px; }
+.iar-page .grid-scroll-wrap { overflow-x: auto; width: 100%; }
+.iar-page .location-grid { width: 100%; border-collapse: collapse; }
+.iar-page .grid-header-row th { background: #0033a0; color: #fff; padding: 8px; font-size: 14px; white-space: nowrap; text-align: left; }
+.iar-page .location-grid td { padding: 8px; font-size: 14px; border-bottom: 1px solid #e0e0e0; white-space: nowrap; }
+.iar-page .location-grid tbody tr:nth-child(even) { background: #f7f9fc; }
+.iar-page .location-grid td.num { text-align: right; }
+.iar-page .grid-empty-row td { text-align: center; padding: 20px; color: #888; }
+.iar-page .grid-action { border: 0; background: none; margin-right: 8px; padding: 0; font-size: 13px; cursor: pointer; text-decoration: none; }
+.iar-page .grid-action.edit { color: #0033a0; }
+.iar-page .grid-action.delete { color: #c0392b; }
+.iar-page .grid-action:hover { text-decoration: underline; }
+
+.iar-page .notice { margin: 0 0 12px; padding: 10px 12px; border-radius: 4px; font-weight: 700; }
+.iar-page .notice.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.iar-page .notice.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+.iar-page .notice.info { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+@media (max-width: 1100px) {
+  .iar-page .iar-layout.side-open { grid-template-columns: minmax(0, 1fr); }
+  .iar-page .iar-layout.side-open .side-panel { position: static; max-height: none; overflow: visible; }
+}
+@media (max-width: 700px) {
+  .iar-page .iar-grid-2, .iar-page .iar-grid-3, .iar-page .location-top { grid-template-columns: 1fr; }
+  .iar-page .iar-title { font-size: 21px; }
+  .title-row { flex-direction: column; align-items: flex-start; }
+  .top-meta { align-items: flex-start; }
+  .iar-page .iar-actions { flex-direction: column; }
+  .iar-page .iar-btn { width: 100%; }
+  .iar-page .premium-grid { column-gap: 4px; grid-template-columns: minmax(0, 1.35fr) repeat(4, minmax(0, 1fr)); }
+  .iar-page .grid-head, .iar-page .grid-label, .iar-page .grid-cell { font-size: 9px; padding-left: 3px; padding-right: 3px; }
+  .iar-page .inline-add { grid-template-columns: 1fr; }
+}
+
+/* IAR-aligned client information controls */
+#ddlListedEntityMaster, #ddlListedCompanyCode, #InsuranceCompanyId { width: 100%; }
+.select2-container { width: 100% !important; }
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple {
+  min-height: 40px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px;
+}
+.select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 28px; }
+.select2-container--default .select2-selection--single .select2-selection__arrow { height: 38px; }
+.validation { display: block; color: #b42318; font-size: 12px; margin-top: 4px; }
+
+
+/* Lookup and validation styling aligned with IAR */
+.validation { display:block; color:#b42318; font-size:12px; margin-top:4px; min-height:0; }
+.validation:empty { display:none; }
+input.is-invalid, select.is-invalid, textarea.is-invalid { border-color:#b42318 !important; box-shadow:0 0 0 1px #b42318; }
+.select2-container { width:100% !important; }
+.select2-container .select2-selection--single,
+.select2-container .select2-selection--multiple { min-height:39px; border:1px solid #cbd5e1; border-radius:6px; }
+.select2-container--default .select2-selection--single .select2-selection__rendered { line-height:37px; }
+.select2-container--default .select2-selection--single .select2-selection__arrow { height:37px; }
+.clause-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; padding:10px 0; }
+.clause-option { display:flex; align-items:flex-start; gap:8px; font-size:13px; line-height:1.4; padding:8px 10px; border:1px solid #e2e8f0; border-radius:6px; background:#fff; }
+.clause-option input { margin-top:2px; flex:0 0 auto; }
+.empty-lookup { color:#64748b; font-size:13px; margin:8px 0; }
+@media (max-width:700px) { .clause-options { grid-template-columns:1fr; } }
+
+
+/* ===== Location-wise form and Claim form (panel design) ===== */
+.iar-page .location-card { margin-bottom: 14px; }
+.iar-page .location-card .location-body { padding: 12px 14px 16px; }
+.iar-page .loc-block { border: 1px solid #dbe3f3; border-radius: 6px; margin: 0 0 12px; padding: 10px 12px 12px; background: #fcfdff; min-width: 0; }
+.iar-page .loc-block > legend { padding: 0 8px; font-size: 12px; font-weight: 800; color: #0739b8; text-transform: uppercase; letter-spacing: .3px; }
+.iar-page .location-top { gap: 10px 12px; }
+.iar-page .location-top .iar-field > label { margin-bottom: 4px; }
+.iar-page .location-nav { padding-bottom: 8px; border-bottom: 1px solid #e5e7eb; margin-bottom: 12px; }
+.iar-page .nav-btn:hover { background: #eef2ff; }
+.iar-page .sum-table { margin-top: 0; }
+.iar-page .sum-table .sum-total td { background: #eef2fb; font-weight: 800; }
+.iar-page .sum-table td.num { text-align: right; padding-right: 10px; }
+.iar-page .sum-table .sum-desc { border: 1px solid #dce2ec; border-radius: 3px; }
+.iar-page .location-premium-grid .premium-input { height: 27px; }
+.iar-page .location-premium-grid .grid-cell { font-size: 12px; }
+.iar-page .location-premium-grid .grid-label { font-size: 11px; }
+.iar-page .flop-fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 8px 6px; background: #f1f6fd; border-radius: 4px; margin: 4px 0; }
+.iar-page .flop-fields label { font-size: 11px; font-weight: 700; color: #2A6AB1; display: block; }
+.iar-page .flop-fields .premium-input { text-align: left; margin-top: 3px; height: 28px; }
+.iar-page .flop-fields.is-off { opacity: .45; pointer-events: none; }
+.iar-page .location-actions { gap: 14px; padding: 14px 0 0; }
+.iar-page .claim-details-card .claim-form-table { min-width: 560px; }
+.iar-page .claim-form-table th { font-size: 12px; }
+.iar-page .claim-form-table td:first-child { white-space: nowrap; }
+.iar-page .premium-hint { margin: 0 4px 8px; font-size: 11px; color: #64748b; }
+
+/* saved lists sit under the form, full width */
+.iar-page .list-card { margin-top: 14px; }
+.iar-page .list-card .location-body { padding: 0; }
+.iar-page .location-grid td.num, .iar-page .location-grid th.num { text-align: right; }
+.iar-page .location-grid td { font-size: 13px; }
+.iar-page .grid-header-row th { font-size: 13px; }
+.iar-page .addon-table .grid-empty-row td { text-align: center; color: #888; padding: 16px; }
+
+/* Select2 inside the side panel */
+.iar-page .location-card .select2-container--default .select2-selection--single { min-height: 36px; padding: 3px 6px; }
+.iar-page .location-card .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 28px; }
+.iar-page .location-card .select2-container--default .select2-selection--single .select2-selection__arrow { height: 34px; }
+
+/* Add-on covers layout aligned with the IAR reference screenshot. */
+.iar-page .addon-cover-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; row-gap:8px; padding:8px 4px 12px; }
+.iar-page .addon-cover-row { display:grid; grid-template-columns:minmax(0,1fr) 124px; align-items:center; gap:10px; min-width:0; padding:3px 0; }
+.iar-page .addon-cover-label { display:flex; align-items:flex-start; gap:9px; min-width:0; line-height:1.45; color:#303846; font-size:13px; cursor:pointer; }
+.iar-page .addon-cover-label input[type=checkbox] { flex:0 0 14px; width:14px; height:14px; margin:3px 0 0; }
+.iar-page .addon-cover-amount { width:100%; height:29px; border:1px solid #d1d5db; border-radius:4px; padding:4px 7px; text-align:right; font:inherit; background:#fff; }
+.iar-page .addon-cover-amount:focus { outline:none; border-color:#0739b8; box-shadow:0 0 0 2px rgba(7,57,184,.08); }
+.iar-page .field-hint { display:block; margin-top:4px; color:#64748b; font-size:10px; }
+@media(max-width:900px) { .iar-page .addon-cover-grid { grid-template-columns:1fr; } }
+
+/* .iar-btn sets display:inline-flex, which overrides the [hidden] attribute (Save/Update both showed) */
+.iar-page [hidden] { display: none !important; }
+
+/* editable header discounts */
+.iar-page .premium-input.hdr-discount { border-color: #ccc; background: #fff; }
+.iar-page .eff-rate { display: block; text-align: right; font-size: 10px; color: #64748b; line-height: 1.2; }
+.iar-page .eff-rate:empty { display: none; }
+
+/* location / claim grids live in the side panel (same place as the forms) */
+.iar-page #sideLists .list-card { margin-top: 0; margin-bottom: 14px; }
+.iar-page #sideLists .location-grid th, .iar-page #sideLists .location-grid td { font-size: 11px; padding: 4px 6px; white-space: nowrap; }
+
+/* Sum Insured table: fixed layout so Description / Sum Insured columns fit inside the panel */
+.iar-page .sum-table { table-layout: fixed; width: 100%; }
+.iar-page .sum-table th:nth-child(1), .iar-page .sum-table td:nth-child(1) { width: 44px; }
+.iar-page .sum-table th:nth-child(2), .iar-page .sum-table td:nth-child(2) { width: 105px; }
+.iar-page .sum-table th:nth-child(3), .iar-page .sum-table td:nth-child(3) { width: 38%; }
+.iar-page .sum-table th:nth-child(4), .iar-page .sum-table td:nth-child(4) { width: auto; }
+.iar-page .sum-table input { min-width: 0; max-width: 100%; }
+
+/* Side panel must never scroll sideways: fieldsets default to min-content width, which let the Sum Insured table push the panel wider */
+.iar-page .side-panel { overflow-x: hidden; }
+.iar-page .location-card, .iar-page .location-card .location-body { min-width: 0; max-width: 100%; }
+.iar-page .location-card .loc-block { min-inline-size: 0; min-width: 0; max-width: 100%; overflow: hidden; }
+.iar-page .location-card .sum-table { table-layout: fixed; width: 100%; max-width: 100%; }
+.iar-page .location-card .sum-table th:nth-child(3), .iar-page .location-card .sum-table td:nth-child(3) { width: 36%; }
+.iar-page .location-card .sum-table td, .iar-page .location-card .sum-table th { overflow: hidden; }
+.iar-page .location-card .sum-desc, .iar-page .location-card .sum-amount { width: 100%; min-width: 0; }
+
+/* Sum Insured table: narrower Description / Sum Insured columns, no clipping of Sr. / Particulars */
+.iar-page .location-card .loc-block { overflow: visible; }
+.iar-page .location-card .sum-table td, .iar-page .location-card .sum-table th { overflow: visible; padding: 4px; }
+.iar-page .location-card .sum-table th:nth-child(1), .iar-page .location-card .sum-table td:nth-child(1) { width: 40px; }
+.iar-page .location-card .sum-table th:nth-child(2), .iar-page .location-card .sum-table td:nth-child(2) { width: 105px; }
+.iar-page .location-card .sum-table th:nth-child(3), .iar-page .location-card .sum-table td:nth-child(3) { width: 28%; }
+.iar-page .location-card .sum-table th:nth-child(4), .iar-page .location-card .sum-table td:nth-child(4) { width: auto; }
+.iar-page .location-card .sum-table .sum-amount { max-width: 150px; display: block; margin-left: auto; }
+.iar-page .location-card .sum-table .sum-desc { font-size: 11px; }
+
+/* Sum Insured as a CSS grid (replaces the table): columns can never push the panel wider */
+.iar-page .sum-grid { display: grid; grid-template-columns: 34px 92px minmax(0, 1fr) minmax(0, 125px); width: 100%; min-width: 0; border: 1px solid #e2e8f0; }
+.iar-page .sum-grid > div { min-width: 0; padding: 4px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; font-size: 12px; }
+.iar-page .sum-grid .sg-h { background: #0739b8; color: #fff; justify-content: center; font-size: 11px; font-weight: 700; padding: 7px 4px; border-bottom: 0; }
+.iar-page .sum-grid .ctr { justify-content: center; }
+.iar-page .sum-grid .strong { font-weight: 700; }
+.iar-page .sum-grid .total { background: #eef2fb; font-weight: 800; border-bottom: 0; }
+.iar-page .sum-grid .num { justify-content: flex-end; padding-right: 8px; }
+.iar-page .sum-grid input { width: 100%; min-width: 0; max-width: 100%; height: 29px; border: 1px solid #dce2ec; border-radius: 3px; padding: 4px 6px; font: inherit; font-size: 11px; outline: none; }
+.iar-page .sum-grid .sum-amount { text-align: right; font-size: 12px; }

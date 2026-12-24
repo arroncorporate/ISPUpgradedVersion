@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CPM Generate Slip</title>
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js"></script>
+    <script src="/js/msal-config.js?v=20261130-1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/CPM/cpm-premium-calc.css?v=20261204-1">
+    <link rel="stylesheet" href="/CPM/cpm-generate-slip.css?v=20261201-1">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"></div>
+    </nav>
+
+    <div class="page-body">
+        <main class="cpm-page slip-page" id="slipPage">
+
+            <!-- Header bar -->
+            <div class="slip-header">
+                <h1 class="cpm-title">CPM — Generate Slip <span id="entityTitle"></span></h1>
+                <a class="slip-back" id="backBtnLink" href="#">&larr;&nbsp; Back to Quotation</a>
+            </div>
+            <p class="slip-subtitle">Request for Quote for Renewal of CPM Policy</p>
+
+            <div id="errorBox" class="cpm-message error" role="alert" hidden></div>
+            <div id="loadingBox" class="cpm-message info">Loading slip…</div>
+
+            <!-- Export / mail actions -->
+            <div class="slip-actions">
+                <button id="excelBtn" class="slip-btn excel" type="button">&#9635;&nbsp; Export Excel</button>
+                <button id="wordBtn" class="slip-btn word" type="button">&#9635;&nbsp; Export Word</button>
+                <button id="pdfBtn" class="slip-btn pdf" type="button">&#9635;&nbsp; Export PDF</button>
+                <button id="mailBtn" class="slip-btn mail" type="button">&#9993;&nbsp; Send Mail</button>
+                <button id="connectMicrosoft365Button" class="slip-btn mail" type="button">Connect Microsoft 365</button>
+                <button id="printBtn" class="slip-btn print" type="button">&#9113;&nbsp; Print Slip</button>
+            </div>
+
+            <!-- 1. QUOTATION DETAILS (RFQ rows 1–9) -->
+            <section class="cpm-card slip-section" id="basicSection">
+                <h2 class="cpm-section-title slip-toggle" data-section="basicSection">1. Quotation Details <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <table class="slip-rfq">
+                        <thead><tr><th class="slip-sr">Sr.</th><th>Particulars</th><th>Description</th></tr></thead>
+                        <tbody id="rfqBody"></tbody>
+                    </table>
+                    <p class="slip-note slip-expiry" id="expiryPolicy" hidden></p>
+                </div>
+            </section>
+
+            <!-- 2. ADD-ON COVERS -->
+            <section class="cpm-card slip-section" id="addonSection">
+                <h2 class="cpm-section-title slip-toggle" data-section="addonSection">2. Add-On Covers <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <div class="cpm-table-scroll">
+                        <table class="cpm-table">
+                            <thead><tr><th class="slip-sr">Sr.</th><th>Add-On Cover</th><th class="cpm-num">Value</th></tr></thead>
+                            <tbody id="addonsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. ANNEXURE (CPM_Quotation_RiskRows) -->
+            <section class="cpm-card slip-section" id="annexSection">
+                <h2 class="cpm-section-title slip-toggle" data-section="annexSection">3. Annexure — Sum Insured Particulars <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <div class="cpm-table-scroll">
+                        <table class="cpm-table slip-wrap-table slip-annex-table">
+                            <thead>
+                                <tr>
+                                    <th class="slip-sr">Sr. No.</th><th>Location</th><th>Description of Item Covered</th>
+                                    <th>Risk Code</th><th>Group</th><th>Make, Model, Sr.</th><th>Year</th>
+                                    <th class="cpm-num">Qty.</th><th class="cpm-num">Sum Insured (Rs.)</th>
+                                    <th class="cpm-num">Rate</th><th class="cpm-num">Premium</th>
+                                </tr>
+                            </thead>
+                            <tbody id="annexBody"></tbody>
+                            <tfoot>
+                                <tr class="cpm-subtotal-row">
+                                    <td colspan="7">TOTAL</td>
+                                    <td class="cpm-num" id="annexQty"></td><td class="cpm-num" id="annexSI"></td>
+                                    <td></td><td class="cpm-num" id="annexPremium"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. PREMIUM BREAKDOWN -->
+            <section class="cpm-card slip-section" id="premiumSection">
+                <h2 class="cpm-section-title slip-toggle" data-section="premiumSection">4. Premium Breakdown <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <div class="cpm-totals-box" id="premiumBox"></div>
+                </div>
+            </section>
+
+            <!-- 5. CLAUSES -->
+            <section class="cpm-card slip-section" id="clauseSection">
+                <h2 class="cpm-section-title slip-toggle" data-section="clauseSection">5. Clauses <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <ol class="slip-list" id="clausesList"></ol>
+                </div>
+            </section>
+
+            <!-- 6. DEDUCTIBLE / EXCESS -->
+            <section class="cpm-card slip-section" id="excessSection">
+                <h2 class="cpm-section-title slip-toggle" data-section="excessSection">6. Deductible — Excess <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <p class="slip-note">Contractors Plant &amp; Machinery — for all machinery under Group I, II, III, IV, including cranes above 10 tonne capacity under Group III.</p>
+                    <div class="cpm-table-scroll">
+                        <table class="cpm-table slip-wrap-table">
+                            <thead><tr><th class="slip-sr">Sr.</th><th>Value of equipments</th><th>For claims arising out of AOG perils</th><th>For claims arising out of perils other than AOG</th></tr></thead>
+                            <tbody id="excessBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. CLAIM EXPERIENCE (one card per company + consolidated) -->
+            <section class="cpm-card slip-section" id="claimSection">
+                <h2 class="cpm-section-title slip-toggle" data-section="claimSection">7. CPM Claim Experience <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content">
+                    <div class="slip-claim-cards" id="claimCards"></div>
+                </div>
+            </section>
+
+            <!-- 8. NOTES -->
+            <section class="cpm-card slip-section" id="notesSection">
+                <h2 class="cpm-section-title slip-toggle" data-section="notesSection">8. Notes <span class="slip-arrow">&#8963;</span></h2>
+                <div class="slip-content"><p class="slip-note" id="notesText"></p></div>
+            </section>
+        </main>
+    </div>
+
+    <footer>Developed &amp; Maintained by Arron Technical | Copyright &copy; <span id="year"></span></footer>
+
+    <!-- Mail popup (same as Engineering) -->
+    <div id="mailOverlay" class="mail-overlay" aria-hidden="true" hidden></div>
+    <div id="mailPopup" class="mail-popup" role="dialog" aria-modal="true" aria-hidden="true" hidden>
+        <form id="mailForm" novalidate>
+            <div class="mail-header">
+                <div class="mail-title"><img src="/Adani_Logo.png" alt="Adani Logo"><b>Send CPM Quotation</b></div>
+                <button type="button" class="mail-close" id="closeMail" aria-label="Close">&times;</button>
+            </div>
+            <div class="mail-body">
+                <div class="mail-row"><label for="mailTo">To *</label><div class="mail-recipient-wrap"><input id="mailTo" type="text" autocomplete="off" placeholder="Search by name, email or group" required><div id="acListTo" class="mail-suggestions" role="listbox" hidden></div><small>Search a group and select “Group: …” to add all matching recipients. Multiple addresses can be separated by comma or semicolon.</small></div></div>
+                <div class="mail-row"><label for="mailCc">CC</label><div class="mail-recipient-wrap"><input id="mailCc" type="text" autocomplete="off" placeholder="Optional CC recipients"><div id="acListCC" class="mail-suggestions" role="listbox" hidden></div></div></div>
+                <div class="mail-row"><label for="mailSubject">Subject *</label><input id="mailSubject" type="text" maxlength="200" required></div>
+                <div class="mail-row"><label for="mailBody">Message</label><textarea id="mailBody" rows="7"></textarea></div>
+                <div class="mail-row"><label>Attachments</label><div class="mail-attachment-list"><label class="attachment-check"><input id="keepExcel" type="checkbox" checked> &#128206; Attach Excel RFQ</label><label class="attachment-check"><input id="keepPdf" type="checkbox" checked> &#128206; Attach PDF slip</label></div></div>
+                <div id="mailError" class="mail-error" role="alert" hidden></div>
+            </div>
+            <div class="mail-footer">
+                <button type="submit" class="send-mail-button" id="sendMailBtn">Send Mail</button>
+                <button type="button" class="cancel-mail-button" id="cancelMail">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="/js/dashboard.js?v=6"></script>
+    <script src="/js/mail-upload.js?v=20261218-1"></script>
+    <script src="/CPM/cpm-generate-slip.js?v=20261218-1"></script>
+</body>
+</html>

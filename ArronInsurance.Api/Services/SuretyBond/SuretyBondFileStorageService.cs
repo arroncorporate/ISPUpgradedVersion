@@ -9,14 +9,39 @@ public sealed class SuretyBondFileStorageService
         new(StringComparer.OrdinalIgnoreCase) { ".pdf", ".doc", ".docx", ".xls", ".xlsx" };
 
     private readonly string _rootPath;
+    private readonly string _legacyRootPath;
 
-    public SuretyBondFileStorageService(IWebHostEnvironment environment, IConfiguration configuration)
+
+    public SuretyBondFileStorageService(
+        IWebHostEnvironment environment,
+        IConfiguration configuration)
     {
-        var configuredPath = configuration["SuretyBond:DocumentStoragePath"];
-        _rootPath = Path.GetFullPath(string.IsNullOrWhiteSpace(configuredPath)
-            ? Path.Combine(environment.ContentRootPath, "App_Data", "SuretyBond", "SupportingDocuments")
-            : configuredPath);
+        var legacyRoot = configuration["SuretyBond:DocumentStoragePath"];
+
+        _legacyRootPath = Path.GetFullPath(
+            string.IsNullOrWhiteSpace(legacyRoot)
+                ? Path.Combine(environment.ContentRootPath, "App_Data", "SuretyBond", "SupportingDocuments")
+                : legacyRoot);
+
+        var sharedRoot = configuration["FileStorage:QueryAttachmentPath"];
+
+        _rootPath = Path.GetFullPath(
+            !string.IsNullOrWhiteSpace(sharedRoot)
+                ? Path.Combine(
+                    environment.ContentRootPath,
+                    sharedRoot,
+                    "..",
+                    "SuretyBond")
+                : !string.IsNullOrWhiteSpace(legacyRoot)
+                    ? legacyRoot
+                    : Path.Combine(
+                        environment.ContentRootPath,
+                        "Uploads",
+                        "SuretyBond"));
+
+        Directory.CreateDirectory(_rootPath);
     }
+
 
     public async Task<(string StorageKey, string ContentType)> SaveAsync(
         long quoteId,
@@ -76,31 +101,41 @@ public sealed class SuretyBondFileStorageService
     }
 
     public FileStream OpenRead(string storageKey)
-        => new(
-            ResolvePath(storageKey),
+    {
+        var path = ResolvePath(storageKey);
+        if (!File.Exists(path))
+            path = ResolvePath(storageKey, _legacyRootPath);
+
+        return new FileStream(
+            path,
             FileMode.Open,
             FileAccess.Read,
             FileShare.Read,
             81920,
             FileOptions.Asynchronous | FileOptions.SequentialScan);
+    }
 
     public Task DeleteAsync(string storageKey)
     {
         var path = ResolvePath(storageKey);
         if (File.Exists(path))
             File.Delete(path);
+        var legacyPath = ResolvePath(storageKey, _legacyRootPath);
+        if (!string.Equals(path, legacyPath, StringComparison.OrdinalIgnoreCase) && File.Exists(legacyPath))
+            File.Delete(legacyPath);
         return Task.CompletedTask;
     }
 
-    private string ResolvePath(string storageKey)
+    private string ResolvePath(string storageKey, string? rootPath = null)
     {
         if (string.IsNullOrWhiteSpace(storageKey) || Path.IsPathRooted(storageKey))
             throw new InvalidOperationException("The stored Surety Bond file key is invalid.");
 
-        var fullPath = Path.GetFullPath(Path.Combine(_rootPath, storageKey));
-        var rootPrefix = _rootPath.EndsWith(Path.DirectorySeparatorChar)
-            ? _rootPath
-            : _rootPath + Path.DirectorySeparatorChar;
+        var root = rootPath ?? _rootPath;
+        var fullPath = Path.GetFullPath(Path.Combine(root, storageKey));
+        var rootPrefix = root.EndsWith(Path.DirectorySeparatorChar)
+            ? root
+            : root + Path.DirectorySeparatorChar;
         if (!fullPath.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("The stored Surety Bond file key is outside the private storage directory.");
         return fullPath;

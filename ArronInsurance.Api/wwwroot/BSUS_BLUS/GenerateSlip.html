@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BLUS / BSUS - Generate Slip</title>
+    <!-- Page styles first, shared master styles after (same order as IAR/GenerateSlip.html). -->
+    <link rel="stylesheet" href="/BSUS_BLUS/GenerateSlip.css?v=20261211-2">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <!-- Microsoft 365 (MSAL) - same libraries/config as IAR/GenerateSlip.html -->
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/lib/msal-browser.min.js"></script>
+    <script src="/js/msal-config.js"></script>
+
+    <!-- =========================
+         TOP HEADER (shared master header)
+    ========================== -->
+    <header class="topbar">
+        <div class="brand">
+            <img id="Img" src="/Adani_Logo.png" height="140" style="mix-blend-mode:multiply;" alt="Adani Logo">
+        </div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+    </header>
+
+    <!-- =========================
+         DYNAMIC MENU (shared master menu)
+    ========================== -->
+    <nav class="nav">
+        <div id="dynamicMenu">
+            <a href="/Default.html" class="menu-item active">Home</a>
+        </div>
+    </nav>
+
+    <div class="page" id="generateSlipRoot">
+        <div id="message" class="mvc-alert" role="alert" hidden></div>
+
+        <!-- Page header bar -->
+        <div class="header">
+            <div><b>⚙ GENERATE SLIP</b><span>Create Insurance Slip for the Quotation</span></div>
+            <a class="back" id="backLink" href="#">←&nbsp; Back to Quotation</a>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+            <button type="button" class="export-button excel" id="btnExcel">▣&nbsp; Export Excel</button>
+            <button type="button" class="export-button word" id="btnWord">▣&nbsp; Export Word</button>
+            <button type="button" class="export-button pdf" id="btnPdf" title="Opens the print dialog - choose &quot;Save as PDF&quot;">▣&nbsp; Export PDF</button>
+            <button type="button" class="export-button mail" id="openMailButton" aria-haspopup="dialog">✉&nbsp; Send Mail</button>
+            <button type="button" class="export-button mail" id="connectMicrosoft365Button">Connect Microsoft 365</button>
+            <button type="button" class="export-button print" id="btnPrint">▣&nbsp; Print Slip</button>
+        </div>
+
+        <!-- 1. RFQ -->
+        <section class="accordion open" id="rfqPanel">
+            <button class="accordion-head" type="button" aria-expanded="true" aria-controls="rfqBody">
+                <span class="number">1</span><span class="accordion-title" id="rfqTitle">RFQ</span><span class="chevron" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-body flush" id="rfqBody">
+                <div class="rfq"><b aria-hidden="true"></b><strong>Quote Number</strong><span id="uniqueNumber">—</span></div>
+                <div class="rfq"><b aria-hidden="true"></b><strong>Name of Insured:</strong><span id="insuredName">—</span></div>
+                <div class="rfq"><b aria-hidden="true"></b><strong>Correspondence Address</strong><span class="pre-line" id="insuredAddress">—</span></div>
+                <!--<div class="rfq"><b aria-hidden="true"></b><strong>Location Address</strong><span class="pre-line" id="locationAddress">—</span></div>-->
+                <div class="rfq"><b aria-hidden="true"></b><strong>Occupancy</strong><span class="pre-line" id="occupancy">—</span></div>
+                <div class="rfq"><b aria-hidden="true"></b><strong>Policy Period</strong><span id="policyPeriod">—</span></div>
+                <div class="rfq"><b aria-hidden="true"></b><strong>Previous Policy No.</strong><span id="previousPolicyNumber">—</span></div>
+                <div class="rfq"><b aria-hidden="true"></b><strong>Previous Policy Date</strong><span id="previousPolicyDate">—</span></div>
+                <div class="rfq" id="subjectBlock"><b aria-hidden="true"></b><strong>Subject Matter Insured</strong><span class="pre-line" id="subjectMatterInsured">—</span></div>
+                <div class="rfq" id="coverageBlock"><b aria-hidden="true"></b><strong>Coverage</strong><span class="pre-line" id="coverage">—</span></div>
+                <div class="rfq" id="sumInsuredBlock"><b aria-hidden="true"></b><strong class="sum-insured-label">Sum Insured (Bifurcation in Annexure 1)</strong><span id="sumInsured">—</span></div>
+
+            </div>
+        </section>
+
+        <!-- 2. ANNEXURE A -->
+        <section class="accordion open" id="annexurePanel">
+            <button class="accordion-head" type="button" aria-expanded="true" aria-controls="annexureBody">
+                <span class="number">2</span><span class="accordion-title">ANNEXURE A</span><span class="chevron" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-body annex-content" id="annexureBody">
+                <h3 class="sub-title">Location Wise Sum Insured Bifurcation</h3>
+                <div class="table-wrap">
+                    <table class="slip-table annex-table">
+                        <thead>
+                            <tr>
+                                <th>Sr. No.</th>
+                                <th>Location / Company Name</th>
+                                <th>Building (₹)</th>
+                                <th>Plant &amp; Machinery (₹)</th>
+                                <th>Stock (₹)</th>
+                                <th>Furniture (₹)</th>
+                                <th>Other Contents (₹)</th>
+                                <th>Total Sum Insured (₹)</th>
+                                <th>Premium Payable (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="locationsBody"></tbody>
+                        <tfoot id="locationsFoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. CLAIM EXPERIENCE -->
+        <section class="accordion open" id="claimPanel">
+            <button class="accordion-head" type="button" aria-expanded="true" aria-controls="claimBody">
+                <span class="number">3</span><span class="accordion-title" id="claimTitle">CLAIM EXPERIENCE</span><span class="chevron" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-body claim-content" id="claimBody">
+                <p id="claimMessage" class="claim-description" hidden></p>
+                <div id="claimTables" class="claim-cards"></div>
+            </div>
+        </section>
+
+        <!-- 4 / 5. COVERAGES -->
+        <section class="accordion open" id="standardPanel">
+            <button class="accordion-head" type="button" aria-expanded="true" aria-controls="standardBody">
+                <span class="number">4</span><span class="accordion-title">STANDARD COVERAGES</span><span class="chevron" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-body" id="standardBody">
+                <ul id="standardList" class="plain-list"></ul>
+                <p id="standardEmpty" class="muted hidden">No standard coverages selected.</p>
+            </div>
+        </section>
+
+        <section class="accordion open" id="additionalPanel">
+            <button class="accordion-head" type="button" aria-expanded="true" aria-controls="additionalPanelBody">
+                <span class="number">5</span><span class="accordion-title">ADDITIONAL COVERAGES</span><span class="chevron" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-body" id="additionalPanelBody">
+                <div class="table-wrap">
+                    <table class="slip-table addon-table">
+                        <thead><tr><th>COVERAGE</th><th>VALUE</th></tr></thead>
+                        <tbody id="additionalBody"></tbody>
+                    </table>
+                </div>
+                <p id="additionalEmpty" class="muted hidden">No additional coverages selected.</p>
+            </div>
+        </section>
+
+        <!-- 5. CLAUSES -->
+        <section class="accordion open" id="clausePanel">
+            <button class="accordion-head" type="button" aria-expanded="true" aria-controls="clauseBody">
+                <span class="number">6</span><span class="accordion-title">CLAUSES</span><span class="chevron" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-body" id="clauseBody">
+                <ul id="clausesList" class="plain-list"></ul>
+                <p id="clauseEmpty" class="muted hidden">No clauses were returned for this quotation.</p>
+            </div>
+        </section>
+
+        <!-- 6. SPECIAL CONDITIONS -->
+        <section class="accordion open" id="specialPanel">
+            <button class="accordion-head" type="button" aria-expanded="true" aria-controls="specialBody">
+                <span class="number">7</span><span class="accordion-title">SPECIAL CONDITIONS</span><span class="chevron" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-body" id="specialBody">
+                <div id="specialConditions" class="special-condition">—</div>
+            </div>
+        </section>
+
+        <!-- 7. NOTES -->
+        <section class="accordion open" id="notesPanel">
+            <button class="accordion-head" type="button" aria-expanded="true" aria-controls="notesBody">
+                <span class="number">8</span><span class="accordion-title">NOTES</span><span class="chevron" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-body" id="notesBody">
+                <div id="notes" class="notes-box">—</div>
+            </div>
+        </section>
+
+        <!-- 8. EXTRA DESCRIPTIONS (shown only when the API returns any) -->
+        <section class="accordion open hidden" id="extraPanel">
+            <button class="accordion-head" type="button" aria-expanded="true" aria-controls="extraBody">
+                <span class="number">9</span><span class="accordion-title">EXTRA DESCRIPTIONS</span><span class="chevron" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-body" id="extraBody">
+                <ul id="extraList" class="plain-list"></ul>
+            </div>
+        </section>
+
+        <footer>
+            Developed &amp; Maintained by Arron Technical | Copyright &copy; <span id="year">2026</span>
+        </footer>
+    </div>
+
+    <!-- =========================
+         SEND QUOTATION POPUP
+    ========================== -->
+    <div id="mailOverlay" class="mail-overlay" hidden></div>
+    <div id="mailPopup" class="mail-popup" role="dialog" aria-modal="true" aria-labelledby="mailTitle" hidden>
+        <form id="emailForm" novalidate>
+            <div class="mail-header">
+                <div class="mail-title"><img src="/Adani_Logo.png" alt="Adani Logo"><b id="mailTitle">Send Quotation</b></div>
+                <button type="button" class="mail-close" id="mailClose" aria-label="Close">&times;</button>
+            </div>
+            <div class="mail-body">
+                <div class="mail-row">
+                    <label for="mailTo">To *</label>
+                    <div class="mail-recipient-wrap">
+                        <input id="mailTo" type="text" autocomplete="off" placeholder="recipient@example.com">
+                        <div id="mailToSuggestions" class="mail-suggestions" hidden></div>
+                        <small>Use comma or semicolon for multiple recipients.</small>
+                    </div>
+                </div>
+                <div class="mail-row">
+                    <label for="mailCc">CC</label>
+                    <div class="mail-recipient-wrap">
+                        <input id="mailCc" type="text" autocomplete="off" placeholder="Optional; separate addresses with ;">
+                        <div id="mailCcSuggestions" class="mail-suggestions" hidden></div>
+                    </div>
+                </div>
+                <div class="mail-row">
+                    <label for="mailSubject">Subject</label>
+                    <input id="mailSubject" type="text" maxlength="200">
+                </div>
+                <div class="mail-row">
+                    <label for="mailBody">Message</label>
+                    <textarea id="mailBody" rows="14">Dear Sir/Madam,
+
+We request you to kindly provide your quotation for the captioned insurance based on the enclosed information and documents.
+
+Kindly review the attached information and share your most competitive terms and conditions, including:
+
+- Scope of coverage
+- Premium
+- Deductibles
+- Key terms, conditions, warranties, and exclusions
+
+Should you require any additional information or clarification, please let us know.
+
+We appreciate receiving your quotation at your earliest.</textarea>
+                </div>
+                <div class="mail-row mail-attachments-row" id="attachRow">
+                    <label class="mail-attachments-label">Attachments</label>
+                    <div class="mail-attachments-content">
+                        <div class="mail-attachment-list">
+                            <label class="attachment-check"><input type="checkbox" id="attachExcel" checked> 📎 BSUS_BLUS_QuoteSlip.xlsx</label>
+                            <label class="attachment-check"><input type="checkbox" id="attachPdf" checked> 📎 BSUS_BLUS_QuoteSlip.pdf</label>
+                        </div>
+                        <div class="additional-document-upload">
+                            <label for="additionalDocuments" class="additional-document-title">Browse &amp; Upload Document</label>
+                            <input id="additionalDocuments" type="file" multiple accept=".pdf,.xls,.xlsx,.doc,.docx,.jpg,.jpeg,.png,.txt,.csv">
+                            <small class="additional-document-help">Select one or more documents. Click Remove to cancel a selected attachment.</small>
+                            <div id="additionalDocumentsList" class="additional-document-list"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mail-error" id="mailError" role="alert" hidden></div>
+            </div>
+            <div class="mail-footer">
+                <button type="submit" class="send-mail-button" id="sendEmail">Send Mail</button>
+                <button type="button" class="cancel-mail-button" id="mailCancel">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="/BSUS_BLUS/GenerateSlip.js?v=20261211-4"></script>
+    <script src="/js/dashboard.js?v=5"></script>
+</body>
+</html>

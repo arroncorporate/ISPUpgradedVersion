@@ -21,6 +21,7 @@ public sealed class BurglaryQuotationService : IBurglaryQuotationService
     private readonly IEntityMigrationService _entityMigrationService;
     private readonly ICommonLookupService _commonLookupService;
     private readonly string _locationFileRoot;
+    private readonly string _legacyLocationFileRoot;
     private readonly ILogger<BurglaryQuotationService> _logger;
 
     public BurglaryQuotationService(
@@ -36,10 +37,16 @@ public sealed class BurglaryQuotationService : IBurglaryQuotationService
         _commonLookupService = commonLookupService;
         _logger = logger;
 
-        var configuredRoot = configuration["Burglary:LocationFilesPath"];
-        _locationFileRoot = Path.GetFullPath(string.IsNullOrWhiteSpace(configuredRoot)
+        var legacyRoot = configuration["Burglary:LocationFilesPath"];
+        _legacyLocationFileRoot = Path.GetFullPath(string.IsNullOrWhiteSpace(legacyRoot)
             ? Path.Combine(environment.ContentRootPath, "App_Data", "Burglary", "LocationFiles")
-            : configuredRoot);
+            : legacyRoot);
+        var sharedRoot = configuration["FileStorage:QueryAttachmentPath"];
+        _locationFileRoot = Path.GetFullPath(!string.IsNullOrWhiteSpace(sharedRoot)
+            ? Path.Combine(environment.ContentRootPath, sharedRoot, "Burglary")
+            : !string.IsNullOrWhiteSpace(legacyRoot)
+                ? legacyRoot
+                : Path.Combine(environment.ContentRootPath, "Uploads", "InsuranceCompanyQueries", "Burglary"));
     }
 
     public Task<BurglaryQuotationResponse?> GetAsync(
@@ -336,7 +343,7 @@ public sealed class BurglaryQuotationService : IBurglaryQuotationService
         if (file is null)
             return null;
 
-        var path = ResolveStoredFilePath(file.StorageName);
+        var path = ResolveExistingStoredFilePath(file.StorageName);
         if (!System.IO.File.Exists(path))
         {
             _logger.LogError(
@@ -373,7 +380,7 @@ public sealed class BurglaryQuotationService : IBurglaryQuotationService
 
         try
         {
-            DeleteIfExists(ResolveStoredFilePath(file.StorageName));
+            DeleteIfExists(ResolveExistingStoredFilePath(file.StorageName));
         }
         catch (IOException exception)
         {
@@ -466,10 +473,25 @@ public sealed class BurglaryQuotationService : IBurglaryQuotationService
         if (Path.GetFileName(storageName) != storageName)
             throw new InvalidOperationException("The stored Burglary file name is invalid.");
 
-        var path = Path.GetFullPath(Path.Combine(_locationFileRoot, storageName));
-        var rootPrefix = _locationFileRoot.EndsWith(Path.DirectorySeparatorChar)
-            ? _locationFileRoot
-            : _locationFileRoot + Path.DirectorySeparatorChar;
+        return ResolveStoredFilePath(storageName, _locationFileRoot);
+    }
+
+    private string ResolveExistingStoredFilePath(string storageName)
+    {
+        var currentPath = ResolveStoredFilePath(storageName);
+        if (System.IO.File.Exists(currentPath))
+            return currentPath;
+
+        var legacyPath = ResolveStoredFilePath(storageName, _legacyLocationFileRoot);
+        return System.IO.File.Exists(legacyPath) ? legacyPath : currentPath;
+    }
+
+    private static string ResolveStoredFilePath(string storageName, string root)
+    {
+        var path = Path.GetFullPath(Path.Combine(root, storageName));
+        var rootPrefix = root.EndsWith(Path.DirectorySeparatorChar)
+            ? root
+            : root + Path.DirectorySeparatorChar;
         if (!path.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("The stored Burglary file path is invalid.");
         return path;
@@ -482,7 +504,7 @@ public sealed class BurglaryQuotationService : IBurglaryQuotationService
 
         try
         {
-            DeleteIfExists(ResolveStoredFilePath(storageName));
+            DeleteIfExists(ResolveExistingStoredFilePath(storageName));
         }
         catch (IOException exception)
         {

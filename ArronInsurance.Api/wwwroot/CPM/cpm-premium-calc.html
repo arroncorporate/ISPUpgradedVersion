@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CPM Premium Calculation</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/CPM/cpm-premium-calc.css?v=20261214-1">
+    <link rel="stylesheet" href="/css/company-picker.css?v=1">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div>
+        <div class="top-actions">
+            <span id="welcomeUser">Welcome</span>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+    </header>
+    <nav class="nav">
+        <div id="dynamicMenu"></div>
+    </nav>
+
+    <!-- A4-width centred wrapper (matches SAT layout) -->
+    <div class="page-body">
+        <main class="cpm-page">
+            <h1 class="cpm-title">Contractor's Plant &amp; Machinery (CPM)</h1>
+            <div id="message" class="cpm-message" role="status" aria-live="polite" hidden></div>
+
+            <form id="premiumForm" novalidate>
+
+                <!-- ═══════════════════════════════════════════════════════
+                     SECTION 1 — CLIENT INFORMATION  (SAT-style)
+                ══════════════════════════════════════════════════════════ -->
+                <section class="cpm-card">
+                    <h2 class="cpm-section-title">1. Client Information</h2>
+
+                    <!-- Row 1: Entity + Company picker -->
+                    <div class="cpm-row">
+                        <div class="cpm-col-4">
+                            <label class="cpm-label" for="entity">Entity <span class="cpm-req">*</span></label>
+                            <select class="cpm-input" id="entity" required>
+                                <option value="">-- Select Entity --</option>
+                            </select>
+                        </div>
+                        <div class="cpm-col-8">
+                            <label class="cpm-label">Company Code(s)</label>
+                            <!-- SAT-style multiselect control -->
+                            <div class="cpm-ms-wrapper">
+                                <div id="companyControl" class="cpm-ms-control" tabindex="0"
+                                     role="combobox" aria-expanded="false" aria-haspopup="listbox"
+                                     aria-owns="companyOptions" aria-label="Select company codes">
+                                    <div id="companyChips" class="cpm-ms-chips"></div>
+                                    <input id="companySearch" class="cpm-ms-input" type="text"
+                                           placeholder="Search Company Code / Name…"
+                                           autocomplete="off" aria-autocomplete="list"
+                                           aria-controls="companyOptions">
+                                    <span class="cpm-ms-arrow">▾</span>
+                                </div>
+                                <div id="companyOptions" class="cpm-ms-dropdown" role="listbox"
+                                     aria-label="Company options" hidden></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Insured Name (readonly) -->
+                    <div class="cpm-row" style="margin-top:10px">
+                        <div class="cpm-col-12">
+                            <label class="cpm-label" for="insuredName">Insured Name</label>
+                            <input class="cpm-input" id="insuredName" readonly
+                                   placeholder="Auto-filled from entity / company">
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Address -->
+                    <div class="cpm-row" style="margin-top:10px">
+                        <div class="cpm-col-12">
+                            <label class="cpm-label" for="clientAddress">Insured Address <span class="cpm-req">*</span></label>
+                            <textarea class="cpm-textarea" id="clientAddress" rows="2" required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Mobile + Email -->
+                    <div class="cpm-row" style="margin-top:10px">
+                        <div class="cpm-col-6">
+                            <label class="cpm-label" for="mobileNo">Mobile Number <span class="cpm-req">*</span></label>
+                            <input class="cpm-input" id="mobileNo" inputmode="numeric" maxlength="10"
+                                   placeholder="10-digit mobile number">
+                            <span class="cpm-field-error" id="mobileNoErr"></span>
+                        </div>
+                        <div class="cpm-col-6">
+                            <label class="cpm-label" for="emailId">Email Address <span class="cpm-req">*</span></label>
+                            <input class="cpm-input" id="emailId" type="email"
+                                   placeholder="email@example.com">
+                            <span class="cpm-field-error" id="emailIdErr"></span>
+                        </div>
+                    </div>
+
+                    <!-- Row 5: Additional Insured -->
+                    <div class="cpm-row" style="margin-top:10px">
+                        <div class="cpm-col-12">
+                            <label class="cpm-label">Additional Insured</label>
+                            <div id="additionalInsuredList" class="cpm-dynamic-list"></div>
+                            <button type="button" class="cpm-btn-add-sm" id="addAdditionalInsured">+ Add</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════════════════
+                     SECTION 2 — POLICY & ZONE DETAILS
+                ══════════════════════════════════════════════════════════ -->
+                <section class="cpm-card">
+                    <h2 class="cpm-section-title">2. Policy &amp; Zone Details</h2>
+                    <div class="cpm-row">
+
+                        <!-- Left: Policy fields -->
+                        <div class="cpm-col-6">
+                            <div class="cpm-row">
+                                <div class="cpm-col-6">
+                                    <label class="cpm-label" for="inceptionDate">Inception Date <span class="cpm-req">*</span></label>
+                                    <input class="cpm-input" id="inceptionDate" type="date" required>
+                                </div>
+                                <div class="cpm-col-6">
+                                    <label class="cpm-label" for="expiryDate">Expiry Date</label>
+                                    <input class="cpm-input" id="expiryDate" type="date" readonly>
+                                </div>
+                            </div>
+                            <div class="cpm-row" style="margin-top:10px">
+                                <div class="cpm-col-12">
+                                    <label class="cpm-label" for="insuranceCompany">Insurance Company <span class="cpm-req">*</span></label>
+                                    <select class="cpm-input" id="insuranceCompany" required>
+                                        <option value="">Select</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <!-- Hypothication -->
+                            <div style="margin-top:10px">
+                                <label class="cpm-label">Hypothication</label>
+                                <div id="hypothicationList" class="cpm-dynamic-list"></div>
+                                <button type="button" class="cpm-btn-add-sm" id="addHypothication">+ Add</button>
+                            </div>
+                        </div>
+
+                        <!-- Right: Zone Details -->
+                        <div class="cpm-col-6">
+                            <h3 class="cpm-sub-heading">Zone Details</h3>
+                            <div style="margin-bottom:10px">
+                                <label class="cpm-label" for="ddlState">State <span class="cpm-req">*</span></label>
+                                <select class="cpm-input" id="ddlState" required>
+                                    <option value="0">Select Data</option>
+                                </select>
+                            </div>
+                            <div style="margin-bottom:10px">
+                                <label class="cpm-label" for="ddlDistrict">District <span class="cpm-req">*</span></label>
+                                <select class="cpm-input" id="ddlDistrict" required>
+                                    <option value="0">Select Data</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="cpm-label">Zone</label>
+                                <div class="cpm-zone-badge" id="lblZone">—</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════════════════
+                     SECTION 3 — RISK DESCRIPTION (Excel Upload)
+                ══════════════════════════════════════════════════════════ -->
+                <section class="cpm-card">
+                    <h2 class="cpm-section-title">3. Policy Related Details — Risk Description</h2>
+
+                    <div class="cpm-excel-flow">
+                        <div class="cpm-excel-step">
+                            <span class="cpm-step-badge">1</span>
+                            <div>
+                                <p class="cpm-step-label">Download Rate Template</p>
+                                <p class="cpm-step-hint">Excel pre-filled with all risk descriptions &amp; locked rates.</p>
+                                <button type="button" id="btnDownloadTemplate" class="cpm-btn-secondary">⬇ Download Template</button>
+                            </div>
+                        </div>
+                        <div class="cpm-excel-step">
+                            <span class="cpm-step-badge">2</span>
+                            <div>
+                                <p class="cpm-step-label">Fill &amp; Upload Template</p>
+                                <p class="cpm-step-hint">Enter Sum Insured &amp; Machine Description, save, then upload.</p>
+                                <p class="cpm-step-hint" style="color:#0739b8;font-size:11px">New columns: Location, Year, Quantity also required.</p>
+                                <div class="cpm-upload-row">
+                                    <input type="file" id="riskFile" accept=".xlsx" class="cpm-file-input">
+                                    <button type="button" id="btnUploadRisks" class="cpm-btn-primary">⬆ Upload &amp; Calculate</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="riskTableWrapper" hidden>
+                        <div class="cpm-table-scroll">
+                            <table class="cpm-table">
+                                <thead>
+                                    <tr>
+                                        <th>Sr No.</th>
+                                        <th>Risk Description</th>
+                                        <th>Risk Code</th>
+                                        <th>Risk Group</th>
+                                        <th>Machine Description</th>
+                                        <th>Location</th>
+                                        <th class="cpm-num">Year</th>
+                                        <th class="cpm-num">Qty</th>
+                                        <th class="cpm-num">Sum Insured (₹)</th>
+                                        <th class="cpm-num">Rate</th>
+                                        <th class="cpm-num">Premium (₹)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="riskTableBody"></tbody>
+                                <tfoot>
+                                    <tr class="cpm-subtotal-row">
+                                        <td colspan="8"><strong>Subtotal</strong></td>
+                                        <td class="cpm-num" id="subtotalSumInsured">0</td>
+                                        <td></td>
+                                        <td class="cpm-num" id="subtotalPremium">0</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════════════════
+                     SECTION 4 — ADD-ON COVERS
+                ══════════════════════════════════════════════════════════ -->
+                <section class="cpm-card">
+                    <h2 class="cpm-section-title">4. Add-On Covers</h2>
+                    <div class="cpm-table-scroll">
+                        <table class="cpm-table">
+                            <thead>
+                                <tr>
+                                    <th>Select</th>
+                                    <th>Add-On Name</th>
+                                    <th class="cpm-num">Sum Insured (₹)</th>
+                                    <th class="cpm-num">Rate</th>
+                                    <th class="cpm-num">Premium (₹)</th>
+                                    <th>Subject to Discount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="addonTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════════════════
+                     SECTION 5 — PREMIUM CALCULATION SUMMARY
+                ══════════════════════════════════════════════════════════ -->
+                <section class="cpm-card">
+                    <h2 class="cpm-section-title">5. Premium Calculation Summary</h2>
+                    <div class="cpm-row">
+
+                        <!-- Left: toggles + discount -->
+                        <div class="cpm-col-6">
+                            <div class="cpm-calc-row">
+                                <label class="cpm-chk-label">
+                                    <input type="checkbox" id="chkEarthquake"> Earthquake
+                                </label>
+                                <div class="cpm-calc-fields">
+                                    <span>Rate: <strong id="eqRate">0.0000</strong></span>
+                                    <span>Premium: <strong id="eqPremium">0</strong></span>
+                                </div>
+                            </div>
+                            <div class="cpm-calc-row">
+                                <label class="cpm-chk-label">
+                                    <input type="checkbox" id="chkStfi"> Storm Tempest Flood &amp; Inundation (STFI)
+                                </label>
+                                <div class="cpm-calc-fields">
+                                    <span>Rate: <strong id="stfiRate">0.0000</strong></span>
+                                    <span>Premium: <strong id="stfiPremium">0</strong></span>
+                                </div>
+                            </div>
+                            <div class="cpm-calc-row">
+                                <label class="cpm-chk-label">
+                                    <input type="checkbox" id="chkFloter"> Floater (10%)
+                                </label>
+                                <strong id="floterPremium">0</strong>
+                            </div>
+                            <div style="margin-top:12px; display:flex; align-items:center; gap:10px">
+                                <label class="cpm-label" for="odDiscount" style="margin:0; white-space:nowrap">Discount %</label>
+                                <input class="cpm-input" id="odDiscount" type="number"
+                                       min="0" max="100" step="0.01" value="0" style="max-width:100px">
+                            </div>
+                        </div>
+
+                        <!-- Right: Totals -->
+                        <div class="cpm-col-6">
+                            <div class="cpm-totals-box">
+                                <div class="cpm-total-row"><span>CPM Premium</span>              <strong id="totalPremium">0</strong></div>
+                                <div class="cpm-total-row"><span>Discount @</span>               <strong id="discountRate">0%</strong></div>
+                                <div class="cpm-total-row"><span>Discount Amount</span>          <strong id="discountAmount">0</strong></div>
+                                <div class="cpm-total-row cpm-hl"><span>Premium After Discount</span><strong id="premAfterDisc">0</strong></div>
+                                <div class="cpm-total-row"><span>Earthquake Premium</span>       <strong id="eqPremDisplay">0</strong></div>
+                                <div class="cpm-total-row"><span>STFI Premium</span>             <strong id="stfiPremDisplay">0</strong></div>
+                                <div class="cpm-total-row"><span>Add-On Premium</span>           <strong id="addonTotal">0</strong></div>
+                                <div class="cpm-total-row cpm-hl"><span>Total Premium</span>     <strong id="allTotalPremium">0</strong></div>
+                                <div class="cpm-total-row"><span>Floater Premium</span>          <strong id="floterPremDisplay">0</strong></div>
+                                <div class="cpm-total-row cpm-hl"><span>Net Premium</span>       <strong id="netPremium">0</strong></div>
+                                <div class="cpm-total-row"><span id="gstLabel">GST (18%)</span>  <strong id="gstAmount">0</strong></div>
+                                <div class="cpm-total-row cpm-grand"><span>Premium Payable</span><strong id="premiumPayable">0</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════════════════
+                     SECTION 6 — STANDARD CLAUSES
+                ══════════════════════════════════════════════════════════ -->
+                <section class="cpm-card">
+                    <h2 class="cpm-section-title">6. Standard Clauses</h2>
+                    <div id="clausesList" class="cpm-clauses-list">
+                        <span class="cpm-loading">Loading clauses…</span>
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════════════════
+                     SECTION 7 — EXCESS
+                ══════════════════════════════════════════════════════════ -->
+                <section class="cpm-card">
+                    <h2 class="cpm-section-title">7. Excess</h2>
+                    <div id="excessList" class="cpm-clauses-list">
+                        <span class="cpm-loading">Loading excess…</span>
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════════════════
+                     SECTION 8 — ANNEXURE
+                ══════════════════════════════════════════════════════════ -->
+                <section class="cpm-card">
+                    <h2 class="cpm-section-title">8. Expiry Policy <span style="font-weight:400;font-size:13px">(optional)</span></h2>
+                    <div style="max-width:400px">
+                        <label class="cpm-label" for="annexureFile">Upload Expiry Policy (Word / PDF / Excel)</label>
+                        <input type="file" id="annexureFile" accept=".doc,.docx,.pdf,.xls,.xlsx" class="cpm-file-input">
+                        <div id="annexureStatus" class="cpm-annexure-status" hidden></div>
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════════════════
+                     SECTION 9 — CLAIM EXPERIENCE
+                ══════════════════════════════════════════════════════════ -->
+                <section class="cpm-card" id="claimSection">
+                    <!-- Collapsible header — using a <button> so click always fires -->
+                    <button type="button" class="cpm-collapse-header" id="claimCollapseBtn"
+                            aria-expanded="false" aria-controls="claimCollapseBody">
+                        <span class="cpm-section-title" style="margin:0;flex:1;text-align:left;font-size:inherit;font-weight:inherit;color:inherit">
+                            9. Claim Experience <span style="font-weight:400;font-size:13px">(optional)</span>
+                        </span>
+                        <span class="cpm-collapse-arrow" id="claimCollapseArrow">▶</span>
+                    </button>
+
+                    <!-- Collapsible body — hidden by default -->
+                    <div id="claimCollapseBody" hidden>
+                        <div style="margin-top:16px">
+                            <!-- Add claim button -->
+                            <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+                                <button type="button" id="btnAddClaim" class="cpm-btn-secondary">+ Add Claim Record</button>
+                            </div>
+
+                            <!-- Claim entries container -->
+                            <div id="claimEntriesList"></div>
+
+                            <!-- Empty state -->
+                            <div id="claimEmptyState" class="cpm-claim-empty">
+                                No claim records added. Click "+ Add Claim Record" to start.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ACTION BUTTONS -->
+                <div class="cpm-actions">
+                    <button type="button" id="btnSave" class="cpm-action-btn cpm-btn-save">Save Quotation</button>
+                    <button type="button" id="btnUpdate" class="cpm-action-btn cpm-btn-save" hidden>Update Quotation</button>
+                    <button type="button" id="btnGenerateSlip" class="cpm-action-btn cpm-btn-blue" disabled title="Save the quotation first">Generate Slip</button>
+                    <button type="button" id="btnAddToCompare" class="cpm-action-btn cpm-btn-purple" disabled title="Not wired yet">Add to Compare</button>
+                    <button type="button" id="btnPlacementSlip" class="cpm-action-btn cpm-btn-peach" disabled title="Save the quotation first">Placement Slip</button>
+                    <button type="button" id="btnCancelQuotation" class="cpm-action-btn cpm-btn-red">Cancel</button>
+                </div>
+
+            </form>
+        </main>
+    </div><!-- .page-body -->
+    <!-- hidden state / elements referenced by JS -->
+    <input type="hidden" id="hfQuoteId" value="0">
+    <input type="hidden" id="hfQuotationId" value="0">
+    <input type="hidden" id="shortPeriod" value="0">
+    <input type="hidden" id="intermediary" value="">
+
+    <script src="/js/dashboard.js?v=6"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/CPM/cpm-premium-calc.js?v=20261204-1-p1"></script>
+</body>
+</html>

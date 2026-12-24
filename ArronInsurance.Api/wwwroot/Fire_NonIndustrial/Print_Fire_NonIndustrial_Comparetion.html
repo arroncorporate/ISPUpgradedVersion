@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fire Non-Industrial Quotation Comparison</title>
+<link rel="stylesheet" href="/css/dashboard.css">
+<link rel="stylesheet" href="/IAR/iar.css?v=20261013-2">
+<link rel="stylesheet" href="/Fire_NonIndustrial/View_Fire_NonIndustrial_Detail.css?v=20261127-1">
+<style>
+  .cmp-low td{background:#e8f6ec;font-weight:700}
+  .cmp-note{font-size:12px;color:#5b6478;margin-top:8px}
+  @media print{.topbar,.nav,.iar-footer,.cgl-filter-actions{display:none!important}}
+</style>
+</head>
+<body class="cgl-list-body-page">
+<header class="topbar"><div class="brand"><img src="/Adani_Logo.png" alt="Adani Logo"></div><div class="top-actions"><span id="welcomeUser">Welcome</span><button id="logoutBtn" class="logout-btn" type="button">Logout</button></div></header>
+<nav class="nav"><div id="dynamicMenu"><a href="/Default.html" class="menu-item active">Home</a></div></nav>
+<main class="cgl-page cgl-list-page">
+  <div class="cgl-list-title-row"><div class="cgl-list-title-group"><h1 class="cgl-title">Fire Non-Industrial Quotation Comparison</h1><span class="cgl-subtitle" id="insured"></span></div></div>
+  <div id="message" class="cgl-alert cgl-alert-error" role="alert" hidden></div>
+  <section class="cgl-card cgl-list-card"><div class="cgl-list-header"><span>QUOTATIONS</span><span class="cgl-count-badge" id="count"></span></div>
+    <div class="cgl-list-body">
+      <div class="cgl-table-wrap"><table class="cgl-grid-table"><thead><tr class="cgl-grid-header-row"><th>Sr. No.</th><th>Date</th><th>Time</th><th>Insurance Company</th><th>Premium</th></tr></thead><tbody id="body"></tbody></table></div>
+      <div class="cmp-note">Highlighted row = lowest premium.</div>
+      <div class="cgl-filter-actions"><button class="cgl-list-button secondary" id="back" type="button">Back</button><button class="cgl-list-button" id="print" type="button">Print</button></div>
+    </div></section>
+</main>
+<footer class="iar-footer">Developed &amp; Maintained by Arron Technical | Copyright &copy; <span id="year"></span></footer>
+<script src="/js/dashboard.js?v=6"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id), p = new URLSearchParams(location.search);
+  const quoteId = p.get("quoteId") || p.get("quoteid") || "0", info = p.get("Info") || p.get("info") || "", qs = p.get("qs") || "1";
+  const loginId = sessionStorage.getItem("loginId") || sessionStorage.getItem("OTPUserID") || "", loginType = sessionStorage.getItem("loginType") || sessionStorage.getItem("TempLoginType") || "";
+  const token = () => String(localStorage.getItem("Arron-Token") || sessionStorage.getItem("Arron-Token") || sessionStorage.getItem("authToken") || localStorage.getItem("authToken") || "").replace(/^Bearer\s+/i, "").trim();
+  const keys = o => Object.keys(o || {});
+  const val = (o, ...n) => { for (const x of n) { const k = keys(o).find(y => y.toLowerCase() === x.toLowerCase()); if (k && o[k] != null) return o[k]; } return ""; };
+  const find = (o, re) => { const k = keys(o).find(x => re.test(x) && o[x] != null && o[x] !== ""); return k ? o[k] : ""; };
+  const pick = (o, n, re) => { const v = val(o, ...n); return v !== "" ? v : (re ? find(o, re) : ""); };
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const dt = r => pick(r, ["Fire_CDate", "Fire_CreDate", "fire_Cdate", "CDate"], /date/i);
+  const prem = r => pick(r, ["Fire_PremiumPay", "fire_PayablePremium", "Fire_Premium", "PayablePremium", "Premium", "TotalPremium", "Fire_NetPremium"], /premium/i);
+  const comp = r => pick(r, ["Ins_companyName", "Ins_CompanyName", "CompanyName", "Company_Name", "InsuranceCompany"], /(compan|insur).*name|^ins_/i);
+  const fmtD = v => { const d = new Date(v); return v && !isNaN(d) ? d.toLocaleDateString("en-GB") : "-"; };
+  const fmtT = v => { const d = new Date(v); return v && !isNaN(d) ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) : "-"; };
+  const money = v => { if (v === "" || v == null) return "-"; const n = Number(v); return Number.isFinite(n) ? n.toLocaleString("en-IN", { maximumFractionDigits: 0 }) : "-"; };
+  const fail = t => { $("message").textContent = t; $("message").hidden = !t; };
+  $("year").textContent = new Date().getFullYear();
+  $("back").onclick = () => history.length > 1 ? history.back() : location.href = `/Fire_NonIndustrial/View_Fire_NonIndustrial_Detail.html?Info=${encodeURIComponent(info)}`;
+  $("print").onclick = () => window.print();
+  $("logoutBtn")?.addEventListener("click", () => { sessionStorage.clear(); location.replace("/AdminLogin.html"); });
+  (async () => {
+    try {
+      const h = new Headers({ Accept: "application/json" });
+      if (token()) h.set("Authorization", `Bearer ${token()}`); if (loginId) h.set("X-Login-Id", loginId); if (loginType) h.set("X-Login-Type", loginType);
+      const r = await fetch(`/FireNonIndustrialQuotation/Details/${encodeURIComponent(quoteId)}?qs=${encodeURIComponent(qs)}`, { credentials: "same-origin", headers: h });
+      if (r.status === 401) { location.replace("/AdminLogin.html?reason=session-expired"); return; }
+      if (!r.ok) throw new Error(`Request failed (${r.status})`);
+      const rows = await r.json();
+      $("insured").textContent = rows[0] ? val(rows[0], "Fire_InsuredName", "fire_InsuredName") : "";
+      $("count").textContent = `${rows.length} ${rows.length === 1 ? "Quotation" : "Quotations"}`;
+      const nums = rows.map(x => Number(prem(x))).filter(n => Number.isFinite(n) && n > 0), low = nums.length ? Math.min(...nums) : null;
+      $("body").innerHTML = rows.length ? rows.map((x, i) => `<tr${low !== null && Number(prem(x)) === low ? ' class="cmp-low"' : ""}><td>${i + 1}</td><td>${esc(fmtD(dt(x)))}</td><td>${esc(fmtT(dt(x)))}</td><td>${esc(comp(x) || "-")}</td><td>${esc(money(prem(x)))}</td></tr>`).join("") : '<tr><td colspan="5">No quotations found.</td></tr>';
+    } catch (e) { fail(e.message || "Unable to load comparison."); }
+  })();
+})();
+</script>
+</body></html>
