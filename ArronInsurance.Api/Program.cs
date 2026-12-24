@@ -8,10 +8,18 @@ using ArronInsurance.Api.Peei.Repositories;
 using ArronInsurance.Api.Repositories;
 using ArronInsurance.Api.Repositories.AllRisk;
 using ArronInsurance.Api.Repositories.Burglary;
+using ArronInsurance.Api.Repositories.Cyber;
+using ArronInsurance.Api.Repositories.DirectorsOfficers;
+using ArronInsurance.Api.Repositories.Fidelity;
+using ArronInsurance.Api.Repositories.Money;
 using ArronInsurance.Api.Repositories.SuretyBond;
 using ArronInsurance.Api.Services;
 using ArronInsurance.Api.Services.AllRisk;
 using ArronInsurance.Api.Services.Burglary;
+using ArronInsurance.Api.Services.Cyber;
+using ArronInsurance.Api.Services.DirectorsOfficers;
+using ArronInsurance.Api.Services.Fidelity;
+using ArronInsurance.Api.Services.Money;
 using ArronInsurance.Api.Services.SuretyBond;
 using IAR.MVC10.Data;
 using IAR.MVC10.Repositories.BSUSBLUS;
@@ -226,6 +234,35 @@ builder.Services.AddScoped<ISuretyBondRepository, SuretyBondRepository>();
 builder.Services.AddScoped<ISuretyBondService, SuretyBondService>();
 builder.Services.AddScoped<SuretyBondFileStorageService>();
 builder.Services.AddScoped<SuretyBondDocumentService>();
+
+// =====================================================
+// CYBER
+// =====================================================
+builder.Services.AddScoped<ICyberRepository, CyberRepository>();
+builder.Services.AddScoped<ICyberService, CyberService>();
+builder.Services.AddScoped<CyberFileStorageService>();
+builder.Services.AddScoped<CyberDocumentService>();
+
+// =====================================================
+// FIDELITY
+// =====================================================
+builder.Services.AddScoped<IFidelityQuotationRepository, FidelityQuotationRepository>();
+builder.Services.AddScoped<IFidelityQuotationService, FidelityQuotationService>();
+builder.Services.AddScoped<FidelityDocumentService>();
+
+// =====================================================
+// DIRECTORS & OFFICERS
+// =====================================================
+builder.Services.AddScoped<IDirectorsOfficersRepository, DirectorsOfficersRepository>();
+builder.Services.AddScoped<IDirectorsOfficersService, DirectorsOfficersService>();
+builder.Services.AddScoped<DirectorsOfficersDocumentService>();
+
+// =====================================================
+// MONEY
+// =====================================================
+builder.Services.AddScoped<IMoneyQuotationRepository, MoneyQuotationRepository>();
+builder.Services.AddScoped<IMoneyQuotationService, MoneyQuotationService>();
+builder.Services.AddScoped<MoneyDocumentService>();
 
 // =====================================================
 // ENGINEERING ABOVE RISK

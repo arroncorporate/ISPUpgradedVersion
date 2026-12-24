@@ -708,11 +708,13 @@
             }
             const key = groupName.toLocaleLowerCase();
             if (!groupedRecipients.has(key))
-                groupedRecipients.set(key, []);
+            // groupedRecipients.set(key, []);
+                groupedRecipients.set(key, { addresses: [] });
             groupedRecipients.get(key).addresses.push(address);
         });
         const deliveries = [
-            ...[...groupedRecipients.values()].map(addresses => ({ addresses })),
+            // ...[...groupedRecipients.values()].map(addresses => ({ addresses })),
+            ...groupedRecipients.values(),
             ...individualRecipients.map(address => ({ addresses: [address] }))
         ];
         const totalDeliveries = deliveries.length + (cc.length ? 1 : 0);
