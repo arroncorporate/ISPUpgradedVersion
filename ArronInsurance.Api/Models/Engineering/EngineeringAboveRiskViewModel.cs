@@ -38,6 +38,8 @@ public sealed class EngineeringAboveRiskViewModel
     // Hypothecation entries joined with '|' (page sends/reads it in this form)
     public string Hypothecation { get; set; } = "";
 
+    // Separate Coverage field (independent of Add-on Covers)
+    public string Coverage { get; set; } = "";
     public List<EARLocationViewModel> Locations { get; set; } = new();
     public List<SelectListItem> States { get; set; } = new();
 

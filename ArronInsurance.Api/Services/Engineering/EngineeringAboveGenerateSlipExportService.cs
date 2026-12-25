@@ -127,7 +127,7 @@ public sealed class EngineeringAboveGenerateSlipExportService
             model.Address);
 
         WriteLegacyRfqRow(ws, ref row, "6", "Surrounding exposures",
-            string.Empty);
+            "NONE");
 
         WriteLegacyRfqRow(ws, ref row, "7", "Brief profile of Project",
             model.ProjectDescription);
@@ -140,9 +140,10 @@ public sealed class EngineeringAboveGenerateSlipExportService
                 ? "Erection All Risks Policy"
                 : model.PolicyType);
 
-        // Legacy Excel leaves Coverage blank.
+        // Coverage is now populated from the saved EAR quotation.
+        // Keep the existing RFQ row, position, and formatting unchanged.
         WriteLegacyRfqRow(ws, ref row, "10", "Coverage",
-            string.Empty);
+            model.Coverage ?? string.Empty);
 
         WriteLegacyRfqRow(ws, ref row, "11",
             "Policy Period ( testing period included)",
@@ -800,11 +801,14 @@ public sealed class EngineeringAboveGenerateSlipExportService
         AddRfqRow(sb, "3", "Name of Insured", H(model.InsuredName));
         AddRfqRow(sb, "4", "Additional Insured", "TBA");
         AddRfqRow(sb, "5", "Location of Risk", HtmlMultiline(model.Address));
-        AddRfqRow(sb, "6", "Surrounding Exposures", "");
+        AddRfqRow(sb, "6", "Surrounding Exposures", "NONE");
         AddRfqRow(sb, "7", "Brief Profile of Project", H(model.ProjectDescription));
         AddRfqRow(sb, "8", "Claim Details", "Fresh Proposal");
         AddRfqRow(sb, "9", "Type of Policy", H(model.PolicyType));
-        AddRfqRow(sb, "10", "Coverage", "<b>Section I: Property Damage</b><br/>All Risks cover including fire, accidental damages, earthquake, heavy wind and rains, flood, cyclone, storm, inundation, lightning, tsunami, hailstorm and other natural catastrophes, electrical/electronic/mechanical breakdown during the project period.<br/><br/><b>Section II — Third Party Liability (including cross liability)</b><br/>Legal liability arising out of performance of the project work in respect of death/injury, third-party property damage and associated litigation costs.");
+        AddRfqRow(sb, "10", "Coverage",
+            !string.IsNullOrWhiteSpace(model.Coverage)
+                ? HtmlMultiline(model.Coverage)
+                : "<b>Section I: Property Damage</b><br/>All Risks cover including fire, accidental damages, earthquake, heavy wind and rains, flood, cyclone, storm, inundation, lightning, tsunami, hailstorm and other natural catastrophes, electrical/electronic/mechanical breakdown during the project period.<br/><br/><b>Section II — Third Party Liability (including cross liability)</b><br/>Legal liability arising out of performance of the project work in respect of death/injury, third-party property damage and associated litigation costs.");
         AddRfqRow(sb, "11", "Policy Period (Testing Period Included)", HtmlMultiline(CombineLines(model.PolicyPeriod, model.ProjectPeriod)));
         AddRfqRow(sb, "12", "Testing Period", "No additional testing period required");
         AddRfqRow(sb, "13", "Extended Maintenance Period", "12 Months");
@@ -1024,6 +1028,7 @@ public sealed class EngineeringAboveGenerateSlipExportService
             ("Name of Insured", model.InsuredName),
             ("Brief Scope of Work", model.ProjectDescription),
             ("Location of Risk", model.Address),
+            ("Surrounding Exposures", "NONE"),
             ("Type of Policy", model.PolicyType),
             ("Policy Period", CombineLines(model.PolicyPeriod, model.ProjectPeriod)),
             ("Testing Period", "No additional testing period required"),
@@ -1033,8 +1038,10 @@ public sealed class EngineeringAboveGenerateSlipExportService
 
         AddPdfSectionHeader(document, "COVERAGE", heading);
         document.Add(new Paragraph(
-            "Section I: Property Damage — All Risks cover including fire, accidental damages, earthquake, heavy wind and rains, flood, cyclone, storm, inundation, lightning, tsunami, hailstorm and other natural catastrophes, electrical/electronic/mechanical breakdown during the project period.\n\n" +
-            "Section II: Third Party Liability (including cross liability) — Legal liability arising out of performance of the project work in respect of death/injury, third-party property damage and associated litigation costs.",
+            !string.IsNullOrWhiteSpace(model.Coverage)
+                ? model.Coverage
+                : "Section I: Property Damage — All Risks cover including fire, accidental damages, earthquake, heavy wind and rains, flood, cyclone, storm, inundation, lightning, tsunami, hailstorm and other natural catastrophes, electrical/electronic/mechanical breakdown during the project period.\n\n" +
+                  "Section II: Third Party Liability (including cross liability) — Legal liability arising out of performance of the project work in respect of death/injury, third-party property damage and associated litigation costs.",
             value));
 
         AddPdfSectionHeader(document, "ADD ON COVERS", heading);

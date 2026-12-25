@@ -80,6 +80,23 @@ public sealed class EngineeringAboveGenerateSlipRepository : IEngineeringAboveGe
 
         var qd = AsDictionary(q);
 
+        // Read Coverage directly from the EAR quotation description master.
+        // quoteId and quotationId are the same parameters used by the existing EAR lookup.
+        var coverage = await db.QueryFirstOrDefaultAsync<string>(
+            new CommandDefinition(@"
+SELECT TOP (1) EAR_Coverage
+FROM [C358413_imguru].[Engineering_Above_Risk_Desc_Master]
+WHERE FK_Above_QuoteID = @QuoteId
+  AND PK_Above_QuotationID = @QuotationId;",
+                new
+                {
+                    QuoteId = quoteId,
+                    QuotationId = quotationId
+                },
+                cancellationToken: ct));
+
+        coverage ??= string.Empty;
+
         var uniqueNumber = GetString(qd, "UniqueNumber");
         if (string.IsNullOrWhiteSpace(uniqueNumber))
             uniqueNumber = await GetUniqueNumberFromEarHeaderAsync(db, quoteId, ct);
@@ -94,6 +111,7 @@ public sealed class EngineeringAboveGenerateSlipRepository : IEngineeringAboveGe
             Address = GetString(qd, "Ear_Address"),
             ProjectDescription = GetString(qd, "ProjectDiscription_EAR"),
             ProjectCost = GetDecimal(qd, "Ear_Project_Cost"),
+            Coverage = coverage,
             PolicyPeriod = FormatDateRange(GetDate(qd, "Ear_Policy_SDate"), GetDate(qd, "Ear_Policy_EDate")),
             ProjectPeriod = FormatMonths(GetString(qd, "Ear_PolicyPeriod")),
             Notes = GetString(qd, "Ear_Notes")

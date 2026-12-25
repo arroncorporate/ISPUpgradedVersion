@@ -19,6 +19,9 @@ public sealed class EngineeringAboveGenerateSlipViewModel
     public string ProjectPeriod { get; set; } = "";
     public string ProjectDescription { get; set; } = "";
     public decimal ProjectCost { get; set; }
+
+    public string Coverage { get; set; } = "";
+
     public string Notes { get; set; } = "";
     public string ErrorMessage { get; set; } = "";
     public string MailError { get; set; } = "";

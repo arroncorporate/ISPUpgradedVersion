@@ -874,6 +874,7 @@
             zones: S.locations.map(function (l) { return { stateId: l.stateId, districtId: l.districtId, zone: l.eqZone, rate: l.locationRate }; }),
             addons: addons, clauses: clauses, deductibles: deductibles,
             specialConditions: collectNotes('rptSpecialConditions'), exclusions: collectNotes('rptExclusions'),
+            coverage: getVal('txtCoverage').trim(),
             notes: getVal('txtnotes').trim(), gstRate: 18,
             installmentType: S.mainInstall, noOfInstallment: S.locations.length ? n : 0,
             firstInstallment: fin / n, otherInstallment: n > 1 ? fin / n : 0
@@ -1094,6 +1095,7 @@
             renderDeductibles();
             renderNotes('rptSpecialConditions', (pick(m, 'specialConditions', 'SpecialConditions') || []).map(function (x) { return typeof x === 'string' ? x : (pick(x, 'specialConditions', 'Special_Conditions', 'text') || ''); }), 'Enter Special Condition');
             renderNotes('rptExclusions', (pick(m, 'exclusions', 'Exclusions') || []).map(function (x) { return typeof x === 'string' ? x : (pick(x, 'exclusions', 'Exclusions', 'text') || ''); }), 'Enter Exclusions');
+            setVal('txtCoverage', pick(m, 'coverage', 'Coverage', 'ear_Coverage', 'EAR_Coverage') || '');
             setVal('txtnotes', pick(m, 'notes', 'Notes') || '');
             renderLocations();
             if (cloning) {                                   // CLONE = INSERT mode: detach from the source quotation

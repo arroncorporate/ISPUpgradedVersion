@@ -203,6 +203,20 @@ WHERE QuoteID=@QuoteId AND QuotationID=@QuotationId AND ModuleName='EAR'
         }
         model.Notes = GetString(d ?? new Dictionary<string, object>(), "Ear_Notes", GetString(d ?? new Dictionary<string, object>(), "Notes"));
 
+        // Load the independent Coverage value for this exact quotation revision.
+        // This does not change or interfere with the existing Add-on Covers logic.
+        if (quoteId > 0 && quotationId > 0)
+        {
+            model.Coverage = await db.QueryFirstOrDefaultAsync<string>(
+                new CommandDefinition(
+                    @"SELECT EAR_Coverage
+                      FROM [C358413_imguru].[Engineering_Above_Risk_Desc_Master]
+                      WHERE FK_Above_QuoteID = @QuoteId
+                        AND PK_Above_QuotationID = @QuotationId",
+                    new { QuoteId = quoteId, QuotationId = quotationId },
+                    cancellationToken: ct)) ?? string.Empty;
+        }
+
         var deductibleRows = await db.QueryAsync<dynamic>(
             new CommandDefinition(
                                 //"SELECT ID, Deductibles, Deductibles_Values FROM [C358413_imguru].[dbo].[EAR_Above_Deductibles] ORDER BY ID",
@@ -994,7 +1008,7 @@ EXEC [C358413_imguru].[SP_Insert_Ear_Engineering_Above_Risk_Desc_Master]
 @p31,@p32,@p33,@p34,@p35,@p36,@p37,@p38,@p39,@p40,
 @p41,@p42,@p43,@p44,@p45,@p46,@p47,@p48,@p49,@p50,
 @p51,@p52,@p53,@p54,@p55,@p56,@p57,@p58,@p59,@p60,
-@p61,@p62,@p63,@p64,@p65,@p66,@p67,@p68,@p69";
+@p61,@p62,@p63,@p64,@p65,@p66,@p67,@p68,@p69,@p70";
 
             var mainParams = new
             {
@@ -1108,7 +1122,10 @@ EXEC [C358413_imguru].[SP_Insert_Ear_Engineering_Above_Risk_Desc_Master]
                 p68 = model.Locations?.Sum(x => x.LongTermAmt) ?? 0m,
 
                 // 69
-                p69 = model.Notes ?? string.Empty
+                p69 = model.Notes ?? string.Empty,
+
+                // 70 - Separate Coverage
+                p70 = model.Coverage ?? string.Empty
             };
 
             var newQuotationId = await ExecuteAndGetIdAsync(
